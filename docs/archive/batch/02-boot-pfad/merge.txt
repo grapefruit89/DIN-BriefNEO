@@ -1,0 +1,589 @@
+# Review 02-boot-pfad — Snapshot
+
+Dieses Dokument enthaelt den Auftrag UND alle Quelldateien der
+Review-Scheibe in EINER Datei. Reihenfolge = Tree. Der Auftrag steht
+unter „Auftrag" — er muss nicht mitgeschickt werden.
+
+Quellstand: Arbeitsbaum auf Basis HEAD 11f4e1a. Verbindlich ist die
+SHA256-Tabelle unten: passt sie nicht, ist der Anhang veraltet — dann
+sag das, statt gegen einen unbekannten Stand zu argumentieren.
+
+## Inhalt
+```
+02-boot-pfad/
+├── boot-state.js                    186 Zeilen
+├── boot.js                           86 Zeilen
+├── fakten.md                        138 Zeilen
+```
+
+---
+
+## Auftrag
+
+# Batch 02 — Boot-Pfad: trägt die Zeitachse?
+
+## Rolle
+
+Du bist Software-Architekt für **deklarative Web-Anwendungen**. Du änderst
+**nichts**. Du prüfst genau einen Pfad: **was vor dem ersten Paint passiert**,
+wer dort schreiben darf, und ob die Belege für die Behauptungen tragen.
+
+## Kontext
+
+**DIN-BriefNEO** druckt DIN 5008 als A4. Kein Framework, kein Build, klassische
+Skripte und ES-Module direkt im Browser. Baseline **Chrome 150+**.
+
+Warum dieser Pfad heikel ist: Alles, was nach dem ersten Paint passiert, sieht
+der Nutzer als Sprung (FOUC). Der Vorgänger-Batch hat zwei Zustands-Spiegel
+entfernt (`data-visible`, `data-anlagen`/`data-fuss`) — die Sichtbarkeit liest
+CSS jetzt direkt aus den Controls.
+
+Harte Randbedingungen:
+
+- kein Framework, kein Build, keine neue Abhängigkeit
+- Die Optik bleibt unverändert.
+- Der Druck (DIN-Geometrie) ist tabu.
+- Kein Vorschlag, der `localStorage`-Formate ändert (Nutzerdaten).
+
+## Stand: diese Scheibe war schon einmal draußen
+
+Runde 1 hat acht Befunde geliefert; alle sind geschlossen. Du prüfst deshalb
+**nicht** die Fragen von Runde 1, sondern **die Belege** — und ob die
+Entscheidungen tragen. Was bereits entschieden ist:
+
+| Frage aus Runde 1 | Entscheidung | Beleg |
+|---|---|---|
+| Drei Boolean-Semantiken (`asBool` / `!== false` / `Boolean()`) | **eine** Regel: `istAn(v) = v !== false && v !== 'false'` | Gegenprobe im Browser: `marks: null` und fehlender `pluginTestbrief` → Attribut und Schalter jetzt gleich |
+| Seeder schrieb in jedes Element mit passender `id` | Allowlist: nur Felder, die `EDITABLE_FIELD_SELECTOR` matchen | 1 Test hält Seeder und `document.js` deckungsgleich |
+| Marker `data-seeded` vs. `data-ready` | **zwei** Marker, getrennte Aufgaben | Messung unten: `ready` liegt überwiegend **nach** dem Paint |
+| `boot.js` + `boot-state.js` zusammenlegen | **nein** | `boot.js` muss im Head laufen (Theme vor dem ersten Frame), der Seeder braucht den fertigen Body |
+| „12 von 12 vor dem Paint" | **war falsch** — eine lokale Einzelmessung | 3 Profile × 30 Läufe, siehe unten |
+
+**Die Messung (CDP, Cache aus, voller Entwurf, `performance.mark` gegen
+`getEntriesByType('paint')`):**
+
+| Profil | `seeded` vor Paint | `ready` vor Paint | `ready` nach Paint | Fenster `seeded`→`ready` (Median) |
+|---|---:|---:|---:|---:|
+| local | 30/30 | 14/30 | 16/30 | 19 ms |
+| 6× CPU | 11/30 | 0/30 | 30/30 | 72 ms |
+| 150 ms RTT | 1/30 | 0/30 | 30/30 | 1704 ms |
+
+## Was du bekommst
+
+| Datei | Inhalt |
+|---|---|
+| `fakten.md` | Ladereihenfolge, **alle** Schreibzugriffe mit Zeile, CSS-Wächter, `JSON.parse`-Aufrufstellen, Messung |
+| `boot.js` | 86 Zeilen, klassisch im `<head>`, blockierend |
+| `boot-state.js` | 182 Zeilen, klassisch am Body-Ende |
+
+`settings.js` (344 Zeilen, Reparaturpfad nach dem Paint) ist **nicht** im
+Anhang — seine Schreibzugriffe stehen mit Zeile in `fakten.md` §2, seine Rolle
+in `KONTRAKT.md`.
+
+## Aufgaben
+
+**1. Zeitachse.** Zeichne den Ablauf von „HTML-Parse beginnt" bis „erster
+Paint" mit den Stellen, an denen die drei Skripte laufen. Belege jede Station
+mit Zeile. Sag, welche Aussagen der Kommentare („vor dem ersten Paint") durch
+den Code gedeckt sind und welche nur durch eine Messung — und ob diese
+Unterscheidung im Code sichtbar ist.
+
+**2. Trägt die Zweiteilung?** `boot.js` begründet sie mit der
+Element-Verfügbarkeit (`getElementById` liefert im Head `null`). Prüfe das
+gegen den Code. Dann: **was kostet** die Zweiteilung (Request, doppelter
+`JSON.parse`, zwei gedankliche Orte) — und ist der Preis durch die Messung
+gedeckt, oder gäbe es einen Schnitt, der beides behält?
+
+**3. Wer schreibt doppelt?** Der Seeder setzt die Controls vor dem Paint,
+`settings.js` (nicht im Anhang, Zeilen in `fakten.md` §2) und `main.js` danach.
+Prüfe anhand der Zeilen: Sind das echte zweite Schreiber, oder ist der Seeder
+nur ein Vorlauf? Was passiert, wenn der Seeder ausfällt (gemessen: Regler
+sichtbar nach 88 ms, gesetzt von `main.js`)?
+
+**4. Greife die Messung an.** 3 Profile × 30 Läufe, Cache aus, voller Entwurf,
+eine Maschine. Welche Verzerrung fehlt (Hardware, Zoomstufe, Erweiterungen,
+warmer Cache, Erstbesuch mit leerem Speicher)? Welche Zahl würdest du
+verlangen, um die Aussage „`ready` liegt überwiegend nach dem Paint" zu
+kippen? Nenne den Test, nicht die Meinung.
+
+**5. Das Rest-Fenster.** Im langsamen Netz liegen 1,7 s zwischen `seeded` und
+`ready`. Welche sichtbare Regel hängt in diesem Fenster an `data-ready`, und
+was sieht der Nutzer dort? Ist das ein Fehler, ein bewusst akzeptierter Preis
+oder ein Fall für einen dritten Marker?
+
+**6. Was dir fehlt.** Welche Datei oder Messung bräuchtest du für welche Frage?
+Sei konkret — das ist der Auftrag für die nächste Scheibe.
+
+## Form deiner Antwort
+
+- Maximal zwei Bildschirmseiten.
+- Jede Behauptung: Datei + Zeile oder Zahl aus `fakten.md`. Ohne Beleg:
+  **ungeprüft** markieren und die Gegenprobe nennen.
+- Am Ende drei Blöcke: **Zeitachse** (tabellarisch), **Befunde**,
+  **Nächster Batch**.
+- Empfehlungen als A/B/C mit Kosten in Zeilen und Risiko in einem Satz.
+
+## Was du nicht tun sollst
+
+- Kein Framework, kein Build, keine Abhängigkeit.
+- Die fünf Entscheidungen oben **nicht** neu aufrollen. Wenn du eine für falsch
+  hältst: sag, **welche Messung** sie widerlegt, nicht, dass du es anders
+  machen würdest.
+- Keine Aussage über Dateien, die nicht im Anhang sind (`draft-manager.js`,
+  CSS-Dateien, `index.html`) — du kennst sie nicht; verweise auf die nächste
+  Scheibe.
+- Die beantworteten Fragen aus Batch 01 nicht wiederholen:
+  `webmcp-bridge.js` ist geparkt, `sheet.css` ist tot, `aria-pressed` schreibt
+  `document.js`, `data-visible` und `data-anlagen`/`data-fuss` sind migriert.
+- Keine Screenshots fordern. Zahlen und Zitate reichen.
+
+---
+
+## Quellen (Snapshot)
+| Datei | Pfad im Repo | Zeilen | SHA256 |
+|---|---|---:|---|
+| `boot-state.js` | `website/js/boot-state.js` | 186 | `127c5e3f` |
+| `boot.js` | `website/js/boot.js` | 86 | `0d64e1cb` |
+| `fakten.md` | `batch/02-boot-pfad/fakten.md` | 138 | `f6f55f25` |
+
+Gesamt: 22363 Zeichen ≈ 5k Token.
+
+## Messwerte (maschinell gezaehlt — hier nachlesen statt schaetzen)
+
+| Datei | Zeilen | export-Zeilen | Funktionen | addEventListener | DOM-Abfragen |
+|---|---:|---:|---:|---:|---:|
+| `boot-state.js` | 186 | 0 | 6 | 0 | 12 |
+| `boot.js` | 86 | 0 | 2 | 0 | 0 |
+
+Gezählt per Textsuche auf `name(`. Aufrufe über Callback, Alias,
+`window[name]` oder dynamisches Dispatch sind **nicht** erkannt — die
+Zahlen sind eine Untergrenze. Nicht nachzählen, sondern interpretieren.
+
+
+==============================================================================
+===== boot-state.js  (website/js/boot-state.js, 186 Zeilen, sha256:127c5e3f)
+==============================================================================
+
+// @ts-check
+// @adr [[ADR-HTML]] {Boot-Zustand}
+// @guide [[din-5008-css-architektur]]
+
+/*
+ * Classic script am Ende von <body>: setzt den GESPEICHERTEN UI-Zustand so
+ * frueh wie moeglich - im schnellen Fall vor dem ersten Paint, im langsamen
+ * nicht (gemessen 2026-11-14, tools/paint-probe.mjs, 3 Profile x 30 Laeufe:
+ * lokal 30/30 vor dem Paint, 6x CPU 11/30, 150 ms RTT 1/30 - dort kam das
+ * Skript im Median 228 ms nach dem Paint). Ein klassisches Skript am
+ * Body-Ende blockiert den Parser, nicht das Rendern; die Garantie "unsichtbar
+ * bis fertig" leisten die Waechter-Regeln, nicht dieses Skript.
+ *
+ * Deshalb bleibt es bei zwei Dateien (B71): boot.js muss im <head> laufen
+ * (data-theme vor dem ersten Frame, sonst heller Blitz im Dunkelmodus),
+ * dieser Seeder braucht den fertigen Body. Zusammenlegen ginge nur, indem
+ * eins von beiden seine Aufgabe verliert.
+ *
+ * Warum: `boot.js` laeuft im <head> und kann nur Attribute auf <html> setzen
+ * (Theme, Layout, Marks) - die Bedienelemente existieren dort noch nicht.
+ * Ohne diesen Seeder sieht man beim Hard-Reload (Strg+F5) kurz die
+ * HTML-Defaults: Form B statt der gespeicherten Form A, "— kein —" statt des
+ * gespeicherten Postvermerks, leerer Vermerk. Danach springt die Anzeige
+ * (FOUC, gemeldet 2026-11-12).
+ *
+ * Die Wahrheit bleibt bei main.js/draft-manager.js: hier wird nur gelesen und
+ * gesetzt, ohne `input`-Events - kein Schreibpfad, keine zweite Restore-Logik.
+ */
+
+(() => {
+  try {
+    /* Messmarke INNERHALB des try: stand sie davor, war sie die einzige
+       Zeile, die ohne Fehlerpfad werfen konnte (T2, gemessen 2026-11-14) —
+       der catch unten deckt jetzt auch sie ab. */
+    if (typeof performance !== 'undefined' && performance.mark) performance.mark('seeder-start');
+    /** @param {string} key @returns {Record<string, unknown>} */
+    const lies = (key) => {
+      try {
+        const roh = localStorage.getItem(key);
+        const wert = roh ? JSON.parse(roh) : null;
+        return wert && typeof wert === 'object' ? wert : {};
+      } catch {
+        return {};
+      }
+    };
+
+    /* Gleiche Regel wie persistence.js#istAn (klassisches Skript, kein
+       Import). Vorher stand hier `!== false` neben `asBool` in boot.js und
+       `Boolean()` in settings.js - drei Antworten auf dieselbe Frage (B65). */
+    /** @param {unknown} v */
+    const istAn = (v) => v !== false && v !== 'false';
+
+    const settings = lies('din_settings');
+    const draft = lies('din_draft_current');
+
+    /* 1. Briefform: gespeicherte Wahl vor dem Paint in die Radios. */
+    const layout = settings.layout === 'form-a' ? 'form-a' : 'form-b';
+    const radio = /** @type {HTMLInputElement | null} */ (
+      document.getElementById(layout === 'form-a' ? 'btn-form-a' : 'btn-form-b')
+    );
+    if (radio) radio.checked = true;
+
+    /* 2. Falz-/Lochmarken: Schalter folgt der gespeicherten Einstellung. */
+    const marks = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-falzmarken'));
+    if (marks) marks.checked = istAn(settings.marks);
+
+    /* 2b. Die restlichen gespeicherten Regler. Sie standen bis 2026-11-12 nur
+       in settings.js / font-feature.js / salutation.js - also NACH dem ersten
+       Paint. Belegt an #stil-select: erster Frame "formal" (HTML-Default),
+       15 ms nach FCP sprang er auf den Speicherwert. Jeder Wert wird gegen die
+       vorhandenen Optionen geprueft, damit nichts Fremdes aus localStorage in
+       ein Control wandert. Die alten Stellen bleiben (idempotent). */
+    const stil = /** @type {HTMLSelectElement | null} */ (document.getElementById('stil-select'));
+    if (stil && [...stil.options].some((o) => o.value === settings.formality)) {
+      stil.value = String(settings.formality);
+    }
+    const schrift = /** @type {HTMLSelectElement | null} */ (document.getElementById('select-schriftart'));
+    if (schrift && [...schrift.options].some((o) => o.value === settings.previewFont)) {
+      schrift.value = String(settings.previewFont);
+    }
+    const randU = /** @type {HTMLInputElement | null} */ (document.getElementById('btn-rand-u-30'));
+    if (randU) randU.checked = settings.randU === 30;
+    const testbrief = /** @type {HTMLInputElement | null} */ (document.getElementById('plugin-testbrief'));
+    if (testbrief) testbrief.checked = istAn(settings.pluginTestbrief);
+
+    /* 2c. Die "Gefuellt"-Optik der Auswahllisten braucht hier nichts mehr:
+       sie kommt aus `:has(option:checked:not([value=""]))` (B62, siehe
+       sidebar.css). Das fruehere Attribut wurde an dieser Stelle berechnet,
+       BEVOR Abschnitt 3 den Postvermerk setzte - und blieb deshalb falsch.
+    */
+
+    /* 3. Postvermerk: Auswahlliste und Blattfeld zeigen denselben Wert. */
+    const vermerk = typeof draft.vermerke === 'string' ? draft.vermerke : '';
+    const feld = /** @type {HTMLInputElement | null} */ (document.getElementById('vermerke'));
+    if (feld) {
+      /* Sichtbarkeit folgt aus dem Wert (:placeholder-shown) - kein Attribut. */
+      feld.value = vermerk;
+    }
+    const auswahl = /** @type {HTMLSelectElement | null} */ (
+      document.getElementById('seitenleiste-postvermerk-select')
+    );
+    if (auswahl && [...auswahl.options].some((o) => o.value === vermerk)) auswahl.value = vermerk;
+
+    /* 4. Anlagen-/Fusszeilen-Schalter. Der Entwurf speichert sie als Boolean
+       (draft-manager akzeptiert true und 'true'); ein reiner String-Vergleich
+       machte aus true ein false und der Schalter sprang nach dem Restore um
+       (gemessen 2026-11-12). */
+    for (const id of ['toggle-anlagen', 'toggle-fuss']) {
+      const box = /** @type {HTMLInputElement | null} */ (document.getElementById(id));
+      if (box) box.checked = draft[id] === true || draft[id] === 'true';
+    }
+
+    /* 5. Alle Feldwerte aus dem Entwurf — sonst ist der erste Frame leer und
+       der Text ploppt nach dem Draft-Restore rein (gemessen 2026-11-12:
+       FCP 156 ms, Werte erst 161 ms). `text` liegt als HTML im Entwurf,
+       alles andere als Wert.
+
+       Allowlist (B69): geschrieben wird nur in Elemente, die ein Entwurfsfeld
+       SIND — nicht in jedes Element, dessen `id` zufaellig als Schluessel im
+       Entwurf steht. Vorher genuegte `getElementById(id)`: ein manipulierter
+       oder veralteter Entwurf konnte jeden Wert in ein beliebiges Control
+       schreiben. Der Selektor ist derselbe wie EDITABLE_FIELD_SELECTOR in
+       document.js; weil diese Datei ein klassisches Skript ist und nicht
+       importieren kann, steht er hier lokal. `test/all.js`
+       ("Draft-Feld-Selektor") haelt beide Fassungen deckungsgleich.
+
+       Kein zweiter Sanitizer: was hier ankommt, ist bereits gesaeubert —
+       collectDraft (document.js) ruft sanitizeRichText vor dem Speichern auf.
+       Dieser Block materialisiert nur, was so gespeichert wurde. */
+    const FELD_SELECTOR =
+      '[contenteditable]:not([data-feldtyp="systemwert"]), textarea[data-feldtyp], input[data-atom], select[data-speichern]';
+    for (const [id, wert] of Object.entries(draft)) {
+      if (id.endsWith('__quelle') || typeof wert !== 'string') continue;
+      const el = document.getElementById(id);
+      if (!el?.matches(FELD_SELECTOR)) continue;
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+        /* Der Restore liest den Vermerk getrimmt (draft-manager.js, Select-Sync).
+           Ohne denselben Schnitt zeigt der Seeder "  Unser Zeichen: 4711  " und
+           der Restore danach "Unser Zeichen: 4711" — gemessen mit
+           tools/seeder-diff.mjs (Fall `vermerk-leerzeichen`). */
+        el.value = el.id === 'vermerke' ? wert.trim() : wert;
+      } else if (el.isContentEditable) {
+        /* Kein schreibender innerHTML-Zugriff (A61): DOMParser + replaceChildren
+           erhaelt das Markup des Entwurfs unveraendert. */
+        const geparst = new DOMParser().parseFromString(wert, 'text/html');
+        el.replaceChildren(...geparst.body.childNodes);
+      }
+    }
+    /* 5b. Briefdatum: fehlt `datum` im Entwurf, blieb das Feld bis
+       applyLetterDate() (main.js, nach dem Paint) leer - im Infoblock sichtbar
+       (Befund B11). Hier denselben Text vorbelegen, den format.js erzeugt:
+       gleiche Quelle wie currentISODate(), also Temporal mit expliziter Zone
+       und dateStyle 'long' (A48/TM1 und A50 verlangen das so, auch in
+       Kommentaren). Wer format.js aendert, muss diese Zeile mitpruefen. */
+    const datum = /** @type {HTMLInputElement | null} */ (document.getElementById('datum'));
+    /* Baseline ist Chrome 150+; Temporal ist dort vorhanden (B68). */
+    if (datum && !datum.value.trim()) {
+      datum.value = Temporal.Now.zonedDateTimeISO('Europe/Berlin')
+        .toPlainDate()
+        .toLocaleString('de-DE', { dateStyle: 'long' });
+    }
+
+    /* Einmal Style/Layout erzwingen, BEVOR die Sperre faellt. Sonst landen die
+       Attribut-Aenderungen und die Freigabe der Uebergaenge im selben Recalc -
+       CSS sieht "Wert neu + Uebergaenge an" und startet die Transition trotz
+       Sperre (gemessen 2026-11-12: #stil-select blendete von 0 bis 200 ms auf,
+       obwohl data-seeded erst am Ende gesetzt wird). Ein einzelner Read,
+       kein Polling (A49). */
+    void document.documentElement.offsetHeight;
+
+    /* Signal fuer CSS: Zustand steht. Die Regler, deren Wert aus localStorage
+       kommt, sind bis hierher unsichtbar (siehe sidebar.css). NICHT an
+       data-ready haengen: das setzt main.js erst am Ende von initApp, also
+       ~20 ms nach dem ersten Paint — dann ploppen sie sichtbar nach
+       (gemessen 2026-11-12: FCP 56 ms, sichtbar erst 73 ms). */
+    /* Messmarke fuer tools/paint-probe.mjs: erlaubt den Zeitvergleich mit
+       firstPaint (B72). Kostet nichts und laeuft nur einmal. */
+    if (typeof performance !== 'undefined' && performance.mark) performance.mark('seeded');
+    document.documentElement.setAttribute('data-seeded', 'true');
+  } catch (e) {
+    /* Kein Blocker: main.js stellt denselben Zustand gleich noch einmal her.
+       Aber nicht still: ohne Seeder bleiben die Regler bis data-ready
+       versteckt, und niemand sieht warum (B67). */
+    console.error('[Boot-State] Seeder fehlgeschlagen:', e);
+  }
+})();
+
+
+==============================================================================
+===== boot.js  (website/js/boot.js, 86 Zeilen, sha256:0d64e1cb)
+==============================================================================
+
+// @ts-check
+// @adr [[ADR-JS]] {Boot}
+// @guide [[din-5008-css-architektur]]
+
+/*
+ * Blocking classic script (head): setzt Theme, Stil und Layout-Flags VOR dem
+ * ersten Paint (FOUC-Schutz). Aus boot-theme.js und boot-switches.js
+ * zusammengelegt (2026-11-08): beide lasen denselben localStorage-Eintrag,
+ * der Browser blockierte den FCP zweimal und parste das JSON zweimal.
+ *
+ * Warum klassisch im Kopf: die Attribute muessen stehen, bevor der Body
+ * existiert - ein Modul koennte das nicht, weil es erst nach dem Parse laeuft.
+ * (Die fruehere Begruendung "Module kaemen nach dem ersten Paint, gemessen FCP
+ * 96 ms" ist ueberholt: am 2026-11-14 lief initApp in 30 von 30 kalten Laeufen
+ * vollstaendig vor dem ersten Paint. Siehe B71.)
+ */
+try {
+  const defaults = {
+    theme: 'auto',
+    layout: 'form-b',
+    marks: true,
+    pluginTestbrief: true,
+    randU: 20
+  };
+
+  let parsed = {};
+  try {
+    parsed = JSON.parse(localStorage.getItem('din_settings') || '{}');
+  } catch {
+    /* kaputtes JSON: mit Defaults weiter */
+  }
+  const settings = parsed && typeof parsed === 'object' ? { ...defaults, ...parsed } : defaults;
+  const root = document.documentElement;
+
+  /* Gleiche Regel wie persistence.js#istAn (klassisches Skript, kein Import).
+     Nur ein explizites `false` schaltet aus; die Defaults aus
+     DEFAULT_SETTINGS sind fuer marks und pluginTestbrief `true`. */
+  /** @param {any} v */
+  const istAn = (v) => v !== false && v !== 'false';
+
+  const THEME_WHITELIST = new Set(['auto', 'light', 'dark']);
+  const LAYOUT_WHITELIST = new Set(['form-a', 'form-b']);
+
+  const theme = THEME_WHITELIST.has(settings.theme) ? settings.theme : 'auto';
+  const layout = LAYOUT_WHITELIST.has(settings.layout) ? settings.layout : 'form-b';
+
+  root.setAttribute('data-theme', theme);
+  root.setAttribute('data-layout', layout);
+  root.setAttribute('data-marks', istAn(settings.marks) ? 'true' : 'false');
+  root.setAttribute('data-plugin-testbrief', istAn(settings.pluginTestbrief) ? 'true' : 'false');
+  /* Der Einzelseiten-Modus ist stillgelegt ([[ADR-EINSEITEN-STILLGELEGT]]):
+   * das Attribut bleibt fuer CSS/Tests gesetzt, ist aber immer 'true', und
+   * es gibt keinen Stylesheet-Tausch mehr. `sheet.css` bleibt ungenutzt
+   * liegen (nichts geloescht). */
+  root.setAttribute('data-plugin-multipage', 'true');
+
+  /* Anlagen und Fusszeile liest CSS direkt aus den Schaltern (:has). Die
+   * Checkbox setzt boot-state.js (klassisches Skript am Body-Ende) vor dem
+   * ersten Paint;
+   * gemessen 2026-11-14: 30 von 30 kalten Laeufen, :has() traf am firstPaint
+   * bereits zu (Paint 48-96 ms). Damit faellt hier ein JSON.parse auf dem
+   * kritischen Pfad weg. */
+
+  /* Unterrand 20/30mm vor dem ersten Paint setzen (FOUC-Schutz): die
+   * Druckregel von #kern liest --rand-u. Nur 20 und 30 sind zulaessig. */
+  const RAND_U_WHITELIST = new Set([20, 30]);
+  const randU = RAND_U_WHITELIST.has(Number(settings.randU)) ? Number(settings.randU) : 20;
+  root.style.setProperty('--rand-u', `${randU}mm`);
+
+  /* Sicherheitsnetz fuer den Platzhalter-FOUC-Schutz (sheet-common.css):
+   * Bleibt initApp haengen, duerfen die Platzhalter nicht dauerhaft
+   * verschwinden. Nach 2 s wird freigegeben, komme was mag.
+   *
+   * Bewusst im selben try: vor dieser Zeile kann nur `documentElement` oder
+   * `setProperty` werfen, und beides ist praktisch ausgeschlossen (geprueft
+   * 2026-11-12). Der Timer ist ausserdem KEIN Nachweis eines erfolgreichen
+   * Starts — er gibt nur die Platzhalter frei. Wer hier einen Startbeweis
+   * braucht, muss ihn an `data-ready` haengen, nicht an diese 2 Sekunden. */
+  setTimeout(() => {
+    if (!root.dataset.ready) root.dataset.ready = 'true';
+  }, 2000);
+} catch (e) {
+  /* Ohne Boot-Zustand startet die App im falschen Farbschema — sichtbar,
+   * aber ohne Ursache. Daher loggen. */
+  console.error('[Boot] Initialisierung fehlgeschlagen:', e);
+}
+
+
+==============================================================================
+===== fakten.md  (batch/02-boot-pfad/fakten.md, 138 Zeilen, sha256:f6f55f25)
+==============================================================================
+
+# Fakten zum Boot-Pfad
+
+**Erzeugt von `tools/batch-facts.mjs` — nicht von Hand bearbeiten.**
+`node tools/batch-facts.mjs --check` bricht ab, wenn dieses Blatt nicht mehr
+zum Quelltext passt. Alle Zeilennummern sind aus den Dateien gelesen.
+
+## 1. Ladereihenfolge
+
+| Zeile in `index.html` | Typ | Quelle |
+|---|---|---|
+| 36 | klassisch | `js/boot.js?v=boot2` |
+| 37 | Modul (deferred) | `js/main.js?v=live6` |
+| 471 | klassisch | `js/boot-state.js?v=bs2` |
+
+Klassische Skripte blockieren den Parser; Module laufen nach dem Parse.
+
+Gezählt werden **Aufrufstellen**, nicht Ausführungen: der Helfer `lies()` in
+`boot-state.js` hat eine Aufrufstelle und läuft zweimal (`din_settings`,
+`din_draft_current`). Genau diese Verwechslung machte das handgetippte Blatt
+falsch („2× JSON.parse", tatsächlich 3).
+
+## 2. Schreibzugriffe in `boot.js`
+
+87 Zeilen · 7 Schreibzugriffe · 1× `JSON.parse` (Aufrufstelle)
+
+| Zeile | Art | Ziel | Quelle |
+|---:|---|---|---|
+| 47 | setAttribute | `data-theme` | `root.setAttribute('data-theme', theme);` |
+| 48 | setAttribute | `data-layout` | `root.setAttribute('data-layout', layout);` |
+| 49 | setAttribute | `data-marks` | `root.setAttribute('data-marks', istAn(settings.marks) ? 'true' : 'false');` |
+| 50 | setAttribute | `data-plugin-testbrief` | `root.setAttribute('data-plugin-testbrief', istAn(settings.pluginTestbrief) ? 'true' : 'fal` |
+| 55 | setAttribute | `data-plugin-multipage` | `root.setAttribute('data-plugin-multipage', 'true');` |
+| 68 | style.setProperty | `--rand-u` | `root.style.setProperty('--rand-u', `${randU}mm`);` |
+| 80 | dataset | `ready` | `if (!root.dataset.ready) root.dataset.ready = 'true';` |
+
+## 2. Schreibzugriffe in `boot-state.js`
+
+187 Zeilen · 15 Schreibzugriffe · 1× `JSON.parse` (Aufrufstelle)
+
+| Zeile | Art | Ziel | Quelle |
+|---:|---|---|---|
+| 35 | mark | `seeder-start` | `if (typeof performance !== 'undefined' && performance.mark) performance.mark('seeder-start` |
+| 61 | checked | `—` | `if (radio) radio.checked = true;` |
+| 65 | checked | `—` | `if (marks) marks.checked = istAn(settings.marks);` |
+| 75 | value | `—` | `stil.value = String(settings.formality);` |
+| 79 | value | `—` | `schrift.value = String(settings.previewFont);` |
+| 82 | checked | `—` | `if (randU) randU.checked = settings.randU === 30;` |
+| 84 | checked | `—` | `if (testbrief) testbrief.checked = istAn(settings.pluginTestbrief);` |
+| 97 | value | `—` | `feld.value = vermerk;` |
+| 102 | value | `—` | `if (auswahl && [...auswahl.options].some((o) => o.value === vermerk)) auswahl.value = verm` |
+| 110 | checked | `—` | `if (box) box.checked = draft[id] === true \|\| draft[id] === 'true';` |
+| 141 | value | `—` | `el.value = el.id === 'vermerke' ? wert.trim() : wert;` |
+| 146 | replaceChildren | `—` | `el.replaceChildren(...geparst.body.childNodes);` |
+| 158 | value | `—` | `datum.value = Temporal.Now.zonedDateTimeISO('Europe/Berlin')` |
+| 178 | mark | `seeded` | `if (typeof performance !== 'undefined' && performance.mark) performance.mark('seeded');` |
+| 179 | setAttribute | `data-seeded` | `document.documentElement.setAttribute('data-seeded', 'true');` |
+
+## 2. Schreibzugriffe in `main.js`
+
+344 Zeilen · 5 Schreibzugriffe · 0× `JSON.parse` (Aufrufstellen)
+
+| Zeile | Art | Ziel | Quelle |
+|---:|---|---|---|
+| 31 | value | `—` | `if (sel && sel.value !== val) sel.value = val;` |
+| 54 | setAttribute | `role` | `box.setAttribute('role', 'alert');` |
+| 173 | mark | `ready` | `if (typeof performance !== 'undefined' && performance.mark) performance.mark('ready');` |
+| 174 | dataset | `ready` | `document.documentElement.dataset.ready = 'true';` |
+| 244 | value | `—` | `anlagenEl.value = 'Anlage 1';` |
+
+## 3. Marker im CSS
+
+`data-seeded` und `data-ready` sind keine Dubletten: `seeded` heisst „Zustand
+steht", `data-ready` heisst „Booten fertig oder aufgegeben (2-s-Timer in
+`boot.js`)". Die Messung in §4 zeigt, wie weit die beiden auseinanderliegen.
+
+| Marker | Treffer in CSS |
+|---|---|
+| `data-seeded` | 19 |
+| `data-ready` | 15 |
+
+### `data-seeded`
+
+| Datei | Zeile | Regel |
+|---|---:|---|
+| `base.css` | 46 | `:root:not([data-seeded="true"]):not([data-ready="true"]) *,` |
+| `base.css` | 47 | `:root:not([data-seeded="true"]):not([data-ready="true"]) *::before,` |
+| `base.css` | 48 | `:root:not([data-seeded="true"]):not([data-ready="true"]) *::after {` |
+| `sheet-common.css` | 66 | `:root[data-seeded="true"] #rucksendeangabe,` |
+| `sheet-common.css` | 67 | `:root[data-seeded="true"] #anschriftfeld,` |
+| `sheet-common.css` | 68 | `:root[data-seeded="true"] #infoblock,` |
+| `sheet-common.css` | 69 | `:root[data-seeded="true"] #kern,` |
+| `sheet-common.css` | 70 | `:root[data-seeded="true"] din-falzmarke-1,` |
+| `sheet-common.css` | 71 | `:root[data-seeded="true"] din-falzmarke-2 {` |
+| `sheet-common.css` | 75 | `:root[data-seeded="true"] #spacer {` |
+| `sheet-common.css` | 652 | `Anker ist `data-seeded`, nicht `data-ready` (B70, gemessen 2026-11-14):` |
+| `sheet-common.css` | 655 | `im langsamen Netz in 30 von 30 (bis 1,9 s spaeter). `data-seeded` ist der` |
+| `sheet-common.css` | 661 | `:root:not([data-seeded="true"]):not([data-ready="true"]) & [data-placeholder]:empty::before,` |
+| `sheet-common.css` | 662 | `:root:not([data-seeded="true"]):not([data-ready="true"]) & [contenteditable][data-placeholder]:empty` |
+| `sheet-common.css` | 666 | `:root:not([data-seeded="true"]):not([data-ready="true"]) & textarea[data-feldtyp]::placeholder,` |
+| `sheet-common.css` | 667 | `:root:not([data-seeded="true"]):not([data-ready="true"]) & input[data-atom]::placeholder {` |
+| `sidebar.css` | 631 | `:root:not([data-seeded="true"]):not([data-ready="true"]) #seitenleiste-postvermerk-select,` |
+| `sidebar.css` | 632 | `:root:not([data-seeded="true"]):not([data-ready="true"]) #seitenleiste input[switch] {` |
+| `sidebar.css` | 712 | `base.css alle Uebergaenge bis `data-seeded`, und der Seeder setzt die Werte` |
+
+### `data-ready`
+
+| Datei | Zeile | Regel |
+|---|---:|---|
+| `base.css` | 46 | `:root:not([data-seeded="true"]):not([data-ready="true"]) *,` |
+| `base.css` | 47 | `:root:not([data-seeded="true"]):not([data-ready="true"]) *::before,` |
+| `base.css` | 48 | `:root:not([data-seeded="true"]):not([data-ready="true"]) *::after {` |
+| `sheet-common.css` | 652 | `Anker ist `data-seeded`, nicht `data-ready` (B70, gemessen 2026-11-14):` |
+| `sheet-common.css` | 653 | ``data-ready` kommt erst am Ende von initApp und lag in 21 von 30 lokalen` |
+| `sheet-common.css` | 658 | ``data-ready` bleibt als Netz: faellt der Seeder aus, setzt boot.js es nach` |
+| `sheet-common.css` | 661 | `:root:not([data-seeded="true"]):not([data-ready="true"]) & [data-placeholder]:empty::before,` |
+| `sheet-common.css` | 662 | `:root:not([data-seeded="true"]):not([data-ready="true"]) & [contenteditable][data-placeholder]:empty` |
+| `sheet-common.css` | 666 | `:root:not([data-seeded="true"]):not([data-ready="true"]) & textarea[data-feldtyp]::placeholder,` |
+| `sheet-common.css` | 667 | `:root:not([data-seeded="true"]):not([data-ready="true"]) & input[data-atom]::placeholder {` |
+| `sidebar.css` | 623 | `data-ready fest (boot.js setzt es am Ende von initApp, Sicherheitsnetz nach` |
+| `sidebar.css` | 628 | `data-ready haengen: das kommt erst am Ende von initApp und liesse die Regler` |
+| `sidebar.css` | 629 | `nach dem ersten Paint nachploppen. data-ready bleibt als Sicherheitsnetz,` |
+| `sidebar.css` | 631 | `:root:not([data-seeded="true"]):not([data-ready="true"]) #seitenleiste-postvermerk-select,` |
+| `sidebar.css` | 632 | `:root:not([data-seeded="true"]):not([data-ready="true"]) #seitenleiste input[switch] {` |
+
+## 4. Messung: steht der Zustand vor dem ersten Paint?
+
+Quelle: `paint-probe-2026-11-14.json` (erzeugt von
+`tools/paint-probe.mjs`, CDP, Cache aus, voller Entwurf).
+
+| Profil | Läufe | `seeded` vor Paint | `ready` vor Paint | Paint | Paint (Median) | `ready` (Median) |
+|---|---:|---:|---:|---:|---:|---:|
+| local | 30 | 30/30 | 14/30 | 44–100 | 64 | 65 |
+| cpu6 | 30 | 11/30 | 0/30 | 108–196 | 124 | 197 |
+| slow | 30 | 1/30 | 0/30 | 900–1212 | 944 | 2875 |
+
+Lesart: `seeded` steht in allen Profilen frueher als `ready`. Im Profil `slow`
+liegen **beide** nach dem Paint — der Body-End-Seeder ist dann von der
+Netzlieferung abhaengig, nicht von der Parse-Reihenfolge.
+

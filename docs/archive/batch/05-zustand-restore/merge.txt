@@ -1,0 +1,1054 @@
+# Review 05-zustand-restore — Snapshot
+
+Dieses Dokument enthaelt den Auftrag UND alle Quelldateien der
+Review-Scheibe in EINER Datei. Reihenfolge = Tree. Der Auftrag steht
+unter „Auftrag" — er muss nicht mitgeschickt werden.
+
+Quellstand: Arbeitsbaum auf Basis HEAD 11f4e1a. Verbindlich ist die
+SHA256-Tabelle unten: passt sie nicht, ist der Anhang veraltet — dann
+sag das, statt gegen einen unbekannten Stand zu argumentieren.
+
+## Inhalt
+```
+05-zustand-restore/
+├── boot-state.js                    186 Zeilen
+├── draft-manager.js                 559 Zeilen
+├── fakten.md                         88 Zeilen
+```
+
+---
+
+## Auftrag
+
+# Batch 05 — Zustand und Restore: sind die zwei Pfade gleich?
+
+> **STATUS: Der Review zu dieser Scheibe ist gelaufen und ausgewertet (2026-11-15).**
+> Ergebnis: **F5 behoben** (Datum überlebt den Reload über `datum__dirty`),
+> Vermerk-Leerzeichen im Seeder getrimmt, **F1/F6 gegenstandslos** (kein
+> Element trägt `data-speichern`), **F3 nicht reproduziert**. Das Werkzeug
+> `tools/seeder-diff.mjs` ist daraus entstanden. Nicht erneut verschicken.
+
+## Rolle
+
+Du bist JavaScript-Architekt für **Zustandsspeicherung in einer Ein-Datei-App**
+(nativ, ES-Module, kein Framework, kein Build). Du änderst **nichts**. Du
+prüfst eine Frage: **es gibt zwei Wege, denselben Entwurf in die Seite
+zurückzuspielen — sind sie äquivalent, und was fällt zwischen ihnen durch?**
+
+## Kontext
+
+**DIN-BriefNEO** druckt DIN 5008 im Browser (Baseline Chrome 150+).
+Gespeichert wird in `localStorage`: der Entwurf (`din_draft_current`) und die
+Einstellungen (`din_settings`). Zwei Stellen wenden ihn an:
+
+1. **`boot-state.js`** — klassisches Skript im `<body>`, läuft **vor** dem
+   ersten Paint (als IIFE, kann nichts importieren). Setzt Einstellungen am
+   `<html>` und Feldwerte, damit nichts aufblitzt.
+2. **`draft-manager.js`** — ES-Modul, läuft **nach** dem Boot
+   (`loadDraft()` → `#restoreState()`), kennt Historie, `data-quelle`-Marker
+   und die Allowlist.
+
+Die Zahlen (aus `fakten.md`, dort mit Zeile belegt):
+
+| | |
+|---|---:|
+| `boot-state.js` | 183 Zeilen, IIFE 30–182 |
+| `draft-manager.js` | 551 Zeilen, 18 Methoden |
+| `persistence.js` | 896 Zeilen (nicht im Anhang, Zahlen in `fakten.md`) |
+| `main.js` | 344 Zeilen (nicht im Anhang) |
+| `DEFAULT_SETTINGS`-Schlüssel | **7** |
+| tatsächlich benutzte `settings.<key>` | **9** (2 fehlen in den Defaults) |
+| Stellen mit `EDITABLE_FIELD_SELECTOR` in `draft-manager.js` | 2 |
+| `AddressIntelligence.targetLock = …` | **4** Stellen |
+| dynamische `import()` | **4** Stellen |
+
+Harte Randbedingungen:
+
+- Kein Framework, kein Build, keine neue Abhängigkeit.
+- **Nutzerdaten sind Format, nicht Beiwerk.** Ein geänderter Schlüssel in
+  `localStorage` braucht Migration und einen Test, sonst verliert ein
+  bestehender Nutzer seinen Entwurf.
+- Optik, Druck und Geometrie sind tabu.
+- Kein Vorschlag, der `localStorage`-Formate ohne Migrationspfad ändert.
+
+## Was seit dem letzten Review schon behoben ist
+
+Ohne diesen Block meldest du Erledigtes erneut. Alles hier ist committet und
+getestet.
+
+| Befund | Ausgang |
+|---|---|
+| Drei Schalter-Semantiken (`asBool`, `!== false`, `Boolean()`) | ✅ **B65** — `istAn` in `persistence.js:76`, lokale Kopien in `boot.js`/`boot-state.js`, ein Test hält alle drei deckungsgleich |
+| `settings.js` schrieb `layout` ohne Whitelist | ✅ **B66** — `LAYOUT_WHITELIST` in `boot.js:45` |
+| Seeder ohne Allowlist | ✅ **B69** — `boot-state.js` prüft `EDITABLE_FIELD_SELECTOR` (Zeile 122 ff.), dieselbe Bedingung wie der Draft-Manager |
+| `data-gesetzt` als zweiter Schreiber | ✅ **B62** — jetzt `:has(option:checked…)`, kein Schreiber mehr |
+| `sheet.css` als toter Ladeweg | ✅ **B60** — stillgelegt, Statuskopf, 0 Byte Netzlast |
+| Erster Paint als „Zusage" (racy) | ✅ **B72** — `tools/paint-probe.mjs`, 3 Profile × 30 Läufe |
+
+**Nicht** Teil dieser Scheibe: `data-layout` mit zwei Spuren (B63, offen).
+
+## Was du bekommst
+
+| Datei | Inhalt |
+|---|---|
+| `boot-state.js` | 183 Zeilen — der Seeder, komplett |
+| `draft-manager.js` | 551 Zeilen — der zweite Pfad, komplett |
+| `fakten.md` | Kennzahlen, alle Methoden mit Zeile, **alle vier `targetLock`-Stellen**, alle dynamischen Importe, `DEFAULT_SETTINGS` gegen die tatsächliche Nutzung |
+
+**Nicht im Anhang** (Rolle und Zahlen in `KONTRAKT.md`): `persistence.js`
+(`DEFAULT_SETTINGS`, `STORAGE_KEYS`, `istAn`, `loadJSON`), `main.js`
+(Boot-Reihenfolge), `document.js` (`EDITABLE_FIELD_SELECTOR`,
+`collectDraft`). Zusammen mit beiden Pfad-Dateien wären das 65 KiB — dann wäre
+der Schnitt zu grob. Fehlt dir eine dieser Dateien für eine Antwort, sag es
+unter Aufgabe 6.
+
+**Der Anhang hat 37 KiB statt der üblichen 30** — bewusst: es sind zwei
+vollständige Pfade (183 + 551 Zeilen). Eine Datei wegzulassen hieße, die Hälfte
+der Frage wegzulassen. Der Schnitt ist nicht grob, er ist dicht.
+
+## Aufgaben
+
+**1. Die Schlüssel-Tabelle.** Welche Feld-IDs setzt der Seeder, welche setzt
+`#restoreState`, welche beide? Belege mit Zeile. Nenne ausdrücklich die
+Schlüssel, die **nur einer** kennt — das ist der interessante Teil.
+Methode: `EDITABLE_FIELD_SELECTOR` (`document.js:878`) gegen
+`collectDraft()` (`document.js`) stellen, nicht raten.
+
+**2. `targetLock` viermal.** `fakten.md` zählt vier Setzstellen: 
+`draft-manager.js:274` (in `#restoreState`), `:470` (in `resetDraft`),
+`main.js:128` (nach `loadDraft()`), `main.js:215` (nach `resetDraft()`).
+Prüfe die Aufrufkette (`loadDraft:245` → `#restoreState:255` und
+`resetDraft:431`). Sind die beiden `main.js`-Zeilen beweisbar **tot**, oder
+gibt es einen Pfad, auf dem sie etwas tun? Wenn tot: gehört das Entfernen in
+diese Scheibe oder ist es zu riskant?
+
+**3. Die vier dynamischen Importe.** `main.js:151` startet den
+Mehrseiten-Controller (im `bootStep` „Plugins", **ohne** `await`), `:288/302/314`
+laden das Testbrief-Addon im Klick-Handler. Welche davon hängen am Boot-Pfad,
+und was passiert, wenn einer scheitert? Konkret: bleibt `data-ready` korrekt,
+wenn `mountMultipage()` nach dem Boot fertig wird — und was sieht der Nutzer,
+wenn es nie fertig wird?
+
+**4. `DEFAULT_SETTINGS` ist unvollständig.** 7 Schlüssel dort, 9 werden
+benutzt: `signatureImage` (3 Stellen) und `signatureState` (2 Stellen) fehlen.
+`signatureState` hat im Lesepfad harte Fallbacks (`x: 11.9`, `y: 96.0`,
+`scale: 0.5`), `signatureImage` wird nur auf `undefined` gesetzt. Ist das ein
+Fehler oder Absicht? Was sieht ein **frisches Profil** (kein `localStorage`) —
+und was passiert, wenn ein Nutzer aus einem alten Export importiert?
+
+**5. Der Schnitt für eine gemeinsame Funktion.** Zielbild (aus der Skizze):
+**eine** Funktion „Zustand aus einem Objekt anwenden", die beide Pfade
+benutzen. Sag, wo genau die Naht liegt und wie viele Zeilen sie kostet —
+oder belege, warum das **nicht** geht (der Seeder ist ein klassisches Skript,
+kann also nichts importieren; wie löst man das ohne Build?). Ein „geht nicht"
+mit Begründung ist hier ein vollwertiges Ergebnis.
+
+**6. Was dir fehlt.** Welche Datei oder Messung bräuchtest du für welche
+Frage? Sei konkret — das ist der Auftrag für die nächste Scheibe.
+
+## Messmethode (mitliefern, nicht nachfragen)
+
+- Browser: Chrome 150+, Dev-Server `python3 -m http.server 8088` im
+  `website/`-Ordner, CDP auf Port 9222.
+- `Network.setCacheDisabled` **ist Pflicht** — sonst misst du den alten Stand.
+- `focus`-Events feuern nur mit `Emulation.setFocusEmulationEnabled`.
+- `localStorage`-Zustände setzt man **vor** dem Navigieren, nicht danach:
+  `Page.navigate` auf die Origin, `Runtime.evaluate` zum Schreiben, dann
+  `Page.reload({ ignoreCache: true })`.
+- „Feld gefüllt" heißt `Field.getValue(el) !== ''`, nicht
+  `el.value !== ''` (Contenteditable-Felder haben kein `value`).
+
+## Form deiner Antwort
+
+- Maximal zwei Bildschirmseiten.
+- Jede Behauptung: Datei + Zeile. Ohne Beleg: **ungeprüft** markieren und die
+  Gegenprobe nennen.
+- Am Ende drei Blöcke: **Schlüssel-Tabelle**, **Befunde**,
+  **Schnitt-Empfehlung** mit Zeilen und Risiko.
+- Empfehlungen als A/B/C mit Kosten in geänderten Zeilen und Risiko in einem
+  Satz.
+
+## Was du nicht tun sollst
+
+- Nichts ändern. Kein Patch, kein „so sollte es aussehen" als Codeblock-Umbau.
+- Keine Aussage über Dateien, die nicht im Anhang sind (`persistence.js`,
+  `main.js`, `document.js`) — verweise auf den Kontrakt.
+- Keine Optik-, Druck- oder Geometrievorschläge.
+- Kein Vorschlag, der einen `localStorage`-Schlüssel umbenennt oder entfernt,
+  ohne Migrationspfad und Test.
+- `sheet.css` ist stillgelegt und bleibt es; sie kommt in dieser Scheibe nicht
+  vor.
+
+---
+
+## Quellen (Snapshot)
+| Datei | Pfad im Repo | Zeilen | SHA256 |
+|---|---|---:|---|
+| `boot-state.js` | `website/js/boot-state.js` | 186 | `127c5e3f` |
+| `draft-manager.js` | `website/js/draft-manager.js` | 559 | `7c919c6f` |
+| `fakten.md` | `batch/05-zustand-restore/fakten.md` | 88 | `86a392e6` |
+
+Gesamt: 36256 Zeichen ≈ 9k Token.
+
+## Messwerte (maschinell gezaehlt — hier nachlesen statt schaetzen)
+
+| Datei | Zeilen | export-Zeilen | Funktionen | addEventListener | DOM-Abfragen |
+|---|---:|---:|---:|---:|---:|
+| `boot-state.js` | 186 | 0 | 6 | 0 | 12 |
+| `draft-manager.js` | 559 | 1 | 17 | 4 | 20 |
+
+Gezählt per Textsuche auf `name(`. Aufrufe über Callback, Alias,
+`window[name]` oder dynamisches Dispatch sind **nicht** erkannt — die
+Zahlen sind eine Untergrenze. Nicht nachzählen, sondern interpretieren.
+
+
+==============================================================================
+===== boot-state.js  (website/js/boot-state.js, 186 Zeilen, sha256:127c5e3f)
+==============================================================================
+
+// @ts-check
+// @adr [[ADR-HTML]] {Boot-Zustand}
+// @guide [[din-5008-css-architektur]]
+
+/*
+ * Classic script am Ende von <body>: setzt den GESPEICHERTEN UI-Zustand so
+ * frueh wie moeglich - im schnellen Fall vor dem ersten Paint, im langsamen
+ * nicht (gemessen 2026-11-14, tools/paint-probe.mjs, 3 Profile x 30 Laeufe:
+ * lokal 30/30 vor dem Paint, 6x CPU 11/30, 150 ms RTT 1/30 - dort kam das
+ * Skript im Median 228 ms nach dem Paint). Ein klassisches Skript am
+ * Body-Ende blockiert den Parser, nicht das Rendern; die Garantie "unsichtbar
+ * bis fertig" leisten die Waechter-Regeln, nicht dieses Skript.
+ *
+ * Deshalb bleibt es bei zwei Dateien (B71): boot.js muss im <head> laufen
+ * (data-theme vor dem ersten Frame, sonst heller Blitz im Dunkelmodus),
+ * dieser Seeder braucht den fertigen Body. Zusammenlegen ginge nur, indem
+ * eins von beiden seine Aufgabe verliert.
+ *
+ * Warum: `boot.js` laeuft im <head> und kann nur Attribute auf <html> setzen
+ * (Theme, Layout, Marks) - die Bedienelemente existieren dort noch nicht.
+ * Ohne diesen Seeder sieht man beim Hard-Reload (Strg+F5) kurz die
+ * HTML-Defaults: Form B statt der gespeicherten Form A, "— kein —" statt des
+ * gespeicherten Postvermerks, leerer Vermerk. Danach springt die Anzeige
+ * (FOUC, gemeldet 2026-11-12).
+ *
+ * Die Wahrheit bleibt bei main.js/draft-manager.js: hier wird nur gelesen und
+ * gesetzt, ohne `input`-Events - kein Schreibpfad, keine zweite Restore-Logik.
+ */
+
+(() => {
+  try {
+    /* Messmarke INNERHALB des try: stand sie davor, war sie die einzige
+       Zeile, die ohne Fehlerpfad werfen konnte (T2, gemessen 2026-11-14) —
+       der catch unten deckt jetzt auch sie ab. */
+    if (typeof performance !== 'undefined' && performance.mark) performance.mark('seeder-start');
+    /** @param {string} key @returns {Record<string, unknown>} */
+    const lies = (key) => {
+      try {
+        const roh = localStorage.getItem(key);
+        const wert = roh ? JSON.parse(roh) : null;
+        return wert && typeof wert === 'object' ? wert : {};
+      } catch {
+        return {};
+      }
+    };
+
+    /* Gleiche Regel wie persistence.js#istAn (klassisches Skript, kein
+       Import). Vorher stand hier `!== false` neben `asBool` in boot.js und
+       `Boolean()` in settings.js - drei Antworten auf dieselbe Frage (B65). */
+    /** @param {unknown} v */
+    const istAn = (v) => v !== false && v !== 'false';
+
+    const settings = lies('din_settings');
+    const draft = lies('din_draft_current');
+
+    /* 1. Briefform: gespeicherte Wahl vor dem Paint in die Radios. */
+    const layout = settings.layout === 'form-a' ? 'form-a' : 'form-b';
+    const radio = /** @type {HTMLInputElement | null} */ (
+      document.getElementById(layout === 'form-a' ? 'btn-form-a' : 'btn-form-b')
+    );
+    if (radio) radio.checked = true;
+
+    /* 2. Falz-/Lochmarken: Schalter folgt der gespeicherten Einstellung. */
+    const marks = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-falzmarken'));
+    if (marks) marks.checked = istAn(settings.marks);
+
+    /* 2b. Die restlichen gespeicherten Regler. Sie standen bis 2026-11-12 nur
+       in settings.js / font-feature.js / salutation.js - also NACH dem ersten
+       Paint. Belegt an #stil-select: erster Frame "formal" (HTML-Default),
+       15 ms nach FCP sprang er auf den Speicherwert. Jeder Wert wird gegen die
+       vorhandenen Optionen geprueft, damit nichts Fremdes aus localStorage in
+       ein Control wandert. Die alten Stellen bleiben (idempotent). */
+    const stil = /** @type {HTMLSelectElement | null} */ (document.getElementById('stil-select'));
+    if (stil && [...stil.options].some((o) => o.value === settings.formality)) {
+      stil.value = String(settings.formality);
+    }
+    const schrift = /** @type {HTMLSelectElement | null} */ (document.getElementById('select-schriftart'));
+    if (schrift && [...schrift.options].some((o) => o.value === settings.previewFont)) {
+      schrift.value = String(settings.previewFont);
+    }
+    const randU = /** @type {HTMLInputElement | null} */ (document.getElementById('btn-rand-u-30'));
+    if (randU) randU.checked = settings.randU === 30;
+    const testbrief = /** @type {HTMLInputElement | null} */ (document.getElementById('plugin-testbrief'));
+    if (testbrief) testbrief.checked = istAn(settings.pluginTestbrief);
+
+    /* 2c. Die "Gefuellt"-Optik der Auswahllisten braucht hier nichts mehr:
+       sie kommt aus `:has(option:checked:not([value=""]))` (B62, siehe
+       sidebar.css). Das fruehere Attribut wurde an dieser Stelle berechnet,
+       BEVOR Abschnitt 3 den Postvermerk setzte - und blieb deshalb falsch.
+    */
+
+    /* 3. Postvermerk: Auswahlliste und Blattfeld zeigen denselben Wert. */
+    const vermerk = typeof draft.vermerke === 'string' ? draft.vermerke : '';
+    const feld = /** @type {HTMLInputElement | null} */ (document.getElementById('vermerke'));
+    if (feld) {
+      /* Sichtbarkeit folgt aus dem Wert (:placeholder-shown) - kein Attribut. */
+      feld.value = vermerk;
+    }
+    const auswahl = /** @type {HTMLSelectElement | null} */ (
+      document.getElementById('seitenleiste-postvermerk-select')
+    );
+    if (auswahl && [...auswahl.options].some((o) => o.value === vermerk)) auswahl.value = vermerk;
+
+    /* 4. Anlagen-/Fusszeilen-Schalter. Der Entwurf speichert sie als Boolean
+       (draft-manager akzeptiert true und 'true'); ein reiner String-Vergleich
+       machte aus true ein false und der Schalter sprang nach dem Restore um
+       (gemessen 2026-11-12). */
+    for (const id of ['toggle-anlagen', 'toggle-fuss']) {
+      const box = /** @type {HTMLInputElement | null} */ (document.getElementById(id));
+      if (box) box.checked = draft[id] === true || draft[id] === 'true';
+    }
+
+    /* 5. Alle Feldwerte aus dem Entwurf — sonst ist der erste Frame leer und
+       der Text ploppt nach dem Draft-Restore rein (gemessen 2026-11-12:
+       FCP 156 ms, Werte erst 161 ms). `text` liegt als HTML im Entwurf,
+       alles andere als Wert.
+
+       Allowlist (B69): geschrieben wird nur in Elemente, die ein Entwurfsfeld
+       SIND — nicht in jedes Element, dessen `id` zufaellig als Schluessel im
+       Entwurf steht. Vorher genuegte `getElementById(id)`: ein manipulierter
+       oder veralteter Entwurf konnte jeden Wert in ein beliebiges Control
+       schreiben. Der Selektor ist derselbe wie EDITABLE_FIELD_SELECTOR in
+       document.js; weil diese Datei ein klassisches Skript ist und nicht
+       importieren kann, steht er hier lokal. `test/all.js`
+       ("Draft-Feld-Selektor") haelt beide Fassungen deckungsgleich.
+
+       Kein zweiter Sanitizer: was hier ankommt, ist bereits gesaeubert —
+       collectDraft (document.js) ruft sanitizeRichText vor dem Speichern auf.
+       Dieser Block materialisiert nur, was so gespeichert wurde. */
+    const FELD_SELECTOR =
+      '[contenteditable]:not([data-feldtyp="systemwert"]), textarea[data-feldtyp], input[data-atom], select[data-speichern]';
+    for (const [id, wert] of Object.entries(draft)) {
+      if (id.endsWith('__quelle') || typeof wert !== 'string') continue;
+      const el = document.getElementById(id);
+      if (!el?.matches(FELD_SELECTOR)) continue;
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+        /* Der Restore liest den Vermerk getrimmt (draft-manager.js, Select-Sync).
+           Ohne denselben Schnitt zeigt der Seeder "  Unser Zeichen: 4711  " und
+           der Restore danach "Unser Zeichen: 4711" — gemessen mit
+           tools/seeder-diff.mjs (Fall `vermerk-leerzeichen`). */
+        el.value = el.id === 'vermerke' ? wert.trim() : wert;
+      } else if (el.isContentEditable) {
+        /* Kein schreibender innerHTML-Zugriff (A61): DOMParser + replaceChildren
+           erhaelt das Markup des Entwurfs unveraendert. */
+        const geparst = new DOMParser().parseFromString(wert, 'text/html');
+        el.replaceChildren(...geparst.body.childNodes);
+      }
+    }
+    /* 5b. Briefdatum: fehlt `datum` im Entwurf, blieb das Feld bis
+       applyLetterDate() (main.js, nach dem Paint) leer - im Infoblock sichtbar
+       (Befund B11). Hier denselben Text vorbelegen, den format.js erzeugt:
+       gleiche Quelle wie currentISODate(), also Temporal mit expliziter Zone
+       und dateStyle 'long' (A48/TM1 und A50 verlangen das so, auch in
+       Kommentaren). Wer format.js aendert, muss diese Zeile mitpruefen. */
+    const datum = /** @type {HTMLInputElement | null} */ (document.getElementById('datum'));
+    /* Baseline ist Chrome 150+; Temporal ist dort vorhanden (B68). */
+    if (datum && !datum.value.trim()) {
+      datum.value = Temporal.Now.zonedDateTimeISO('Europe/Berlin')
+        .toPlainDate()
+        .toLocaleString('de-DE', { dateStyle: 'long' });
+    }
+
+    /* Einmal Style/Layout erzwingen, BEVOR die Sperre faellt. Sonst landen die
+       Attribut-Aenderungen und die Freigabe der Uebergaenge im selben Recalc -
+       CSS sieht "Wert neu + Uebergaenge an" und startet die Transition trotz
+       Sperre (gemessen 2026-11-12: #stil-select blendete von 0 bis 200 ms auf,
+       obwohl data-seeded erst am Ende gesetzt wird). Ein einzelner Read,
+       kein Polling (A49). */
+    void document.documentElement.offsetHeight;
+
+    /* Signal fuer CSS: Zustand steht. Die Regler, deren Wert aus localStorage
+       kommt, sind bis hierher unsichtbar (siehe sidebar.css). NICHT an
+       data-ready haengen: das setzt main.js erst am Ende von initApp, also
+       ~20 ms nach dem ersten Paint — dann ploppen sie sichtbar nach
+       (gemessen 2026-11-12: FCP 56 ms, sichtbar erst 73 ms). */
+    /* Messmarke fuer tools/paint-probe.mjs: erlaubt den Zeitvergleich mit
+       firstPaint (B72). Kostet nichts und laeuft nur einmal. */
+    if (typeof performance !== 'undefined' && performance.mark) performance.mark('seeded');
+    document.documentElement.setAttribute('data-seeded', 'true');
+  } catch (e) {
+    /* Kein Blocker: main.js stellt denselben Zustand gleich noch einmal her.
+       Aber nicht still: ohne Seeder bleiben die Regler bis data-ready
+       versteckt, und niemand sieht warum (B67). */
+    console.error('[Boot-State] Seeder fehlgeschlagen:', e);
+  }
+})();
+
+
+==============================================================================
+===== draft-manager.js  (website/js/draft-manager.js, 559 Zeilen, sha256:7c919c6f)
+==============================================================================
+
+// @ts-check
+// @adr [[ADR-DATA-PERSISTENCE]] {DraftManager}
+// @adr [[ADR-JS]]
+// @adr [[ADR-EVENT-DRIVEN-ARCHITECTURE]]
+// @guide [[glossary]]
+
+/**
+ * @file draft-manager.js — Autosave, Undo/Redo, Mehr-Tab-Sync und der
+ * Speicherzustand des Entwurfs. Aus `document.js` ausgelagert (2026-11-08):
+ * die State-Machine hat nichts mit DOM- und Caret-Manipulation zu tun.
+ */
+
+import { AddressIntelligence } from './address.js';
+import { Constants, Events, eventBus } from './core.js';
+import { collectDraft, EDITABLE_FIELD_SELECTOR, getCaretCharacterOffset, sanitizeRichText, setCaretCharacterOffset } from './document.js';
+import { Field } from './field.js';
+import { isPrintTitleActive, loadJSON, remove, STORAGE_KEYS, save, saveJSON, stripHtmlToPlaintext } from './persistence.js';
+
+export class DraftManager {
+  /* Undo/Redo liegt bewusst NUR im RAM (entschieden 2026-11-13, B13).
+     Der letzte Stand ist durch saveDraft() gesichert; Undo ueber einen Reload
+     hinweg waere ein neues Feature und kostet Quota plus Multi-Tab-Kohaerenz.
+     Wer es einbaut, muss beides mitloesen - nicht nur einen Ring schreiben. */
+  /** @type {Array<{draftStr: string, caretInfo: {id: string, offset: number} | null}>} */
+  #undoStack = [];
+  /** @type {Array<{draftStr: string, caretInfo: {id: string, offset: number} | null}>} */
+  #redoStack = [];
+  /** @type {{draftStr: string, caretInfo: {id: string, offset: number} | null} | null} */
+  #currentState = null;
+  /** @type {boolean} */
+  #isRestoring = false;
+  /** @type {(() => void) | null} */
+  #unsubSaveRequested = null;
+  /** @type {(() => void) | null} */
+  #unsubSaveFailed = null;
+  /**
+   * Deterministischer Speicherzustand:
+   * pending  = Änderungen im DOM, noch nicht geschrieben
+   * synced   = letzter Schreibvorgang erfolgreich
+   * error    = letzter Schreibvorgang fehlgeschlagen (Quota/Serde)
+   * @type {'pending' | 'synced' | 'error'}
+   */
+  #saveState = 'synced';
+
+  /**
+   * @param {ReturnType<typeof import('./core.js').createEventBus> | null} [bus]
+   */
+  constructor(bus = eventBus) {
+    /** @type {ReturnType<typeof import('./core.js').createEventBus> | null} */
+    this.bus = bus;
+    /** @type {any} */
+    this.debounceTimer = null;
+    this.DEBOUNCE_DELAY = 500;
+    this.#initShortcuts();
+    this.#initEventBus();
+    this.#initLifecycleFlush();
+    this.#initMultiTabSync();
+  }
+
+  #initEventBus() {
+    if (this.bus && typeof this.bus.subscribe === 'function') {
+      this.#unsubSaveRequested = this.bus.subscribe(Events.DOCUMENT_SAVE_REQUESTED, (payload) => {
+        if (payload?.debounce) {
+          this.scheduleAutoSave();
+        } else {
+          this.saveDraft();
+        }
+      });
+      // Auch Fehler aus anderen Speicherpfaden (z. B. Einstellungen/Signatur)
+      // müssen am Status-Punkt sichtbar werden, nicht nur als Toast.
+      this.#unsubSaveFailed = this.bus.subscribe(Events.DOCUMENT_SAVE_FAILED, () => {
+        /* Auch die interne Wahrheit setzen: vorher zeigte die Leiste "Fehler",
+           waehrend `saveState` weiter "synced" meldete (B4-Review 2026-11-12,
+           O1). Scheitert ein fremder Pfad (Einstellungen, Signatur), ist der
+           Speicherzustand des Dokuments ebenfalls nicht mehr "synchron". */
+        this.#saveState = 'error';
+        this.#setSaveStatus('error');
+      });
+    }
+  }
+
+  #initLifecycleFlush() {
+    const flush = () => this.flushPendingSave();
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flush();
+      });
+    }
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('pagehide', flush);
+    }
+  }
+
+  /** Aktueller Speicherzustand (pending | synced | error). */
+  get saveState() {
+    return this.#saveState;
+  }
+
+  /**
+   * Schreibt anstehende Änderungen sofort. No-op, wenn nichts offen ist —
+   * verhindert zusätzliche Schreibvorgänge beim bloßen Tab-Wechsel.
+   * @returns {boolean} true, wenn geschrieben wurde
+   */
+  flushPendingSave() {
+    if (this.debounceTimer === null && this.#saveState === 'synced') return false;
+    if (this.debounceTimer !== null) {
+      clearTimeout(this.debounceTimer);
+      this.debounceTimer = null;
+    }
+    this.saveDraft();
+    return true;
+  }
+
+  /* Bewusste Entscheidung: Kein Web-Locks-Mechanismus (Over-Engineering für
+   * Single-User-App). Bei fokussiertem Tab gewinnt der aktive Tab; der Toast
+   * warnt vor dem Multi-Tab-Fall. Restrisiko: paralleles Tippen in 2 Tabs
+   * kann den älteren Stand überschreiben — akzeptiert. */
+  #initMultiTabSync() {
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', (event) => {
+        if (event.key !== STORAGE_KEYS.draft || !event.newValue) return;
+        // Wenn dieser Tab im Hintergrund ist und keine ungespeicherten Eingaben hat:
+        if (typeof document !== 'undefined' && !document.hasFocus() && this.debounceTimer === null) {
+          this.loadDraft();
+        } else {
+          eventBus.publish(Events.NOTIFICATION_REQUESTED, {
+            message: Constants.TOASTS.DRAFT.MULTI_TAB,
+            type: 'info'
+          });
+        }
+      });
+    }
+  }
+
+  destroy() {
+    clearTimeout(this.debounceTimer);
+    this.debounceTimer = null;
+    if (this.#unsubSaveRequested) {
+      this.#unsubSaveRequested();
+      this.#unsubSaveRequested = null;
+    }
+    if (this.#unsubSaveFailed) {
+      this.#unsubSaveFailed();
+      this.#unsubSaveFailed = null;
+    }
+  }
+
+  #initShortcuts() {
+    // Shortcuts nur innerhalb des Briefblatts abfangen; andere Inputs behalten natives Undo/Redo
+    document.addEventListener('keydown', (e) => {
+      const blatt = /** @type {Element | null} */ (e.target instanceof Element ? e.target.closest('din-blatt') : null);
+      if (!blatt || !(e.ctrlKey || e.metaKey)) return;
+      const key = e.key.toLowerCase();
+      if (key === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) this.redo(); else this.undo();
+      } else if (key === 'y') {
+        e.preventDefault();
+        this.redo();
+      }
+    });
+  }
+
+  saveDraft() {
+    /* Ein expliziter Save macht einen geplanten Debounce-Save gegenstandslos:
+     * sonst schreibt der Timer kurz danach denselben Stand ein zweites Mal. */
+    if (this.debounceTimer !== null) {
+      clearTimeout(this.debounceTimer);
+      this.debounceTimer = null;
+    }
+    /** @type {Record<string, string | boolean>} */
+    let draft;
+    let draftStr = '';
+    try {
+      draft = collectDraft();
+      draftStr = JSON.stringify(draft);
+    } catch (fehler) {
+      /* NICHT speichern: fruehere Fassung schrieb '{}' und meldete Erfolg —
+         der letzte gute Entwurf war damit weg, obwohl ein Fehler vorlag
+         (B4-Review 2026-11-12). */
+      console.error('[DraftManager] Entwurf nicht serialisierbar:', fehler);
+      this.#saveState = 'error';
+      try {
+        this.#setSaveStatus('error');
+      } catch {
+        /* Status-Rendering darf den Fehlerpfad nicht abbrechen (B54) */
+      }
+      return false;
+    }
+
+    const saved = save(STORAGE_KEYS.draft, draftStr);
+    this.#saveState = saved ? 'synced' : 'error';
+
+    try {
+      this.#setSaveStatus(saved ? 'saved' : 'error');
+    } catch {
+      /* Status-Rendering darf den Fehlerpfad niemals abbrechen (B54) */
+    }
+
+    try {
+      this.#updateDocumentTitle();
+    } catch {
+      /* Titel-Update darf den Fehlerpfad nicht unterbrechen */
+    }
+
+    if (this.bus && typeof this.bus.publish === 'function') {
+      try {
+        this.bus.publish(saved ? Events.DOCUMENT_SAVED : Events.DOCUMENT_SAVE_FAILED, { draft });
+      } catch (err) {
+        console.warn('[DraftManager] Event-Publish fehlgeschlagen:', err);
+      }
+    }
+
+    if (this.#isRestoring) return saved;
+
+    let caretInfo = null;
+
+    const activeElem = document.activeElement;
+    /* Beide Feldtypen: nativ (input/textarea) ueber selectionStart, #text als
+       Rich-Text ueber Range. Vorher war die Bedingung `hasAttribute(
+       'contenteditable')` — in Einzeilern wurde der Caret nie gemerkt und
+       sprang nach Undo/Redo (Befund B12/S1). */
+    const istFeld = activeElem instanceof HTMLElement
+      && (Field.isNative(activeElem) || activeElem.hasAttribute('contenteditable'));
+    if (istFeld && activeElem.id && activeElem.id !== 'datum') {
+      caretInfo = { id: activeElem.id, offset: getCaretCharacterOffset(activeElem) };
+    }
+
+    if (!this.#currentState) {
+      this.#currentState = { draftStr, caretInfo };
+    } else if (draftStr !== this.#currentState.draftStr) {
+      this.#undoStack.push(this.#currentState);
+      if (this.#undoStack.length > Constants.LIMITS.HISTORY_MAX_ITEMS) this.#undoStack.shift();
+      this.#currentState = { draftStr, caretInfo };
+      this.#redoStack = [];
+    } else {
+      this.#currentState.caretInfo = caretInfo;
+    }
+
+    return saved;
+  }
+
+  loadDraft() {
+    const draft = loadJSON(STORAGE_KEYS.draft, null);
+    if (!draft) return false;
+
+    /* Ein fremder Stand (Reload, Multi-Tab) macht die eigene Historie
+       ungueltig: ohne das holt Undo Texte aus einem anderen Dokument zurueck
+       (B4-Review 2026-11-12). */
+    this.#undoStack = [];
+    this.#redoStack = [];
+    this.#currentState = { draftStr: JSON.stringify(draft), caretInfo: null };
+    this.#restoreState(draft);
+    return true;
+  }
+
+  /**
+   * Stellt einen Snapshot (z. B. aus Undo nach Reset) im DOM wieder her und persistiert ihn.
+   * @param {Record<string, string | boolean>} draft
+   */
+  restoreDraft(draft) {
+    if (!draft || typeof draft !== 'object') return;
+    this.#restoreState(draft);
+    this.saveDraft();
+  }
+
+  /**
+   * @param {Record<string, string | boolean>} draft
+   */
+  #restoreState(draft) {
+    this.#isRestoring = true;
+    AddressIntelligence.targetLock = null;
+    /* Herkunftsmarker haengen an der Entwurfsdatei, nicht am Feldwert. Erst
+     * alle loeschen: sonst bliebe nach einem Reset die alte Herkunft stehen
+     * und die Rücksendezeile bliebe faelschlich gesperrt (E1, 2026-11-12). */
+    document.querySelectorAll('[data-quelle]').forEach(el => {
+      el.removeAttribute('data-quelle');
+    });
+    Object.keys(draft).forEach(id => {
+      if (id.endsWith('__quelle')) {
+        const ziel = document.getElementById(id.slice(0, -'__quelle'.length));
+        /* Whitelist: der Wert kommt aus localStorage und landet in einem
+           Attribut. Nur die zwei erlaubten Herkuenfte durchlassen (A61-Naehe:
+           nichts Ungeprueftes aus dem Speicher ins DOM). */
+        const ERLAUBTE_QUELLEN = new Set(['auto', 'manuell']);
+        if (ziel && typeof draft[id] === 'string' && ERLAUBTE_QUELLEN.has(draft[id])) {
+          ziel.dataset.quelle = draft[id];
+        }
+        return;
+      }
+      const elem = document.getElementById(id);
+      /* Schutz vor UI-Zerstörung durch fremde/manipulierte IDs: nur editierbare Felder beschreiben */
+      if (!elem?.matches(EDITABLE_FIELD_SELECTOR)) return;
+      if (elem.dataset.feldtyp === 'systemwert' && elem.id !== 'datum') return;
+      // Boolean-Werte sind Toggle-Zustaende; sie werden weiter unten als `checked` gesetzt.
+      if (typeof draft[id] !== 'string') return;
+
+      if (elem instanceof HTMLSelectElement) {
+        elem.value = draft[id];
+        return;
+      }
+
+      if (Field.isNative(elem)) {
+        /* Migration alter Drafts: <li>-HTML -> \n-Text (einmalig). */
+        let val = draft[id];
+        if (elem.id === 'anlagen-angabe' && typeof val === 'string' && val.includes('<')) {
+          val = stripHtmlToPlaintext(val);
+        }
+        Field.setValue(elem, val);
+      // HTML-Restore ausschließlich über sanitizeRichText (Allowlist)
+      } else if (elem.getAttribute('data-feldtyp')?.includes('rich')) {
+        const isListe = Boolean(elem.getAttribute('data-feldtyp')?.includes('liste'));
+        if (isListe && typeof draft[id] === 'string' && !draft[id].includes('<li')) {
+          const lines = draft[id].split('\n').map((l) => l.trim()).filter(Boolean);
+          if (lines.length > 0) {
+            elem.replaceChildren(...lines.map((line) => {
+              const li = document.createElement('li');
+              Field.setValue(li, line);
+              return li;
+            }));
+          } else {
+            elem.replaceChildren();
+          }
+        } else {
+          const extra = isListe ? { extraTags: ['UL', 'OL', 'LI'] } : undefined;
+          elem.replaceChildren(sanitizeRichText(draft[id], extra));
+          if (isListe && elem.children.length === 0) {
+            elem.replaceChildren(document.createElement('li'));
+          }
+        }
+      } else if (!elem.querySelector('select[data-speichern]')) {
+        Field.setValue(elem, draft[id]);
+      }
+    });
+
+    /* Das Datum traegt den Nutzerwunsch, nicht den Tagesstand: `applyLetterDate`
+     * (format.js:404) ueberschreibt nur, wenn `data-dirty` fehlt. Die Markierung
+     * stand vorher im `else`-Zweig fuer NICHT-native Felder — #datum ist aber
+     * ein <input>, also lief sie nie, und jeder Reload setzte „heute"
+     * (gemessen 2026-11-15: Entwurf "1. März 2020" -> "15. November 2026").
+     * Jetzt entscheidet die gespeicherte Absicht (`datum__dirty`), nicht das
+     * blosse Vorhandensein eines Werts — sonst bliebe das Datum fuer immer
+     * stehen, auch wenn der Nutzer es nie angefasst hat. */
+    if (draft['datum__dirty'] === true) {
+      const datumEl = document.getElementById('datum');
+      if (datumEl) datumEl.dataset.dirty = 'true';
+    }
+
+    const postvermerk = document.getElementById('vermerke');
+    const pvSelect = /** @type {HTMLSelectElement | null} */ (document.getElementById('seitenleiste-postvermerk-select'));
+    if (pvSelect) {
+      // Auswahlliste folgt dem Feld — sonst zeigt sie nach einem Restore „kein“,
+      // während der Vermerk im Brief steht.
+      pvSelect.value = Field.getValue(postvermerk).trim();
+      if (pvSelect.selectedIndex === -1) pvSelect.selectedIndex = 0;
+    }
+
+    const anlagenSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-anlagen'));
+    if (anlagenSwitch && 'toggle-anlagen' in draft) {
+      anlagenSwitch.checked = draft['toggle-anlagen'] === true || draft['toggle-anlagen'] === 'true';
+    }
+    /* Sichtbarkeit: CSS liest :has(#toggle-anlagen:checked); der Schalter oben
+       ist die Wahrheit, kein Attribut. */
+
+    const fussSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-fuss'));
+    if (fussSwitch) {
+      if ('toggle-fuss' in draft) {
+        fussSwitch.checked = draft['toggle-fuss'] === true || draft['toggle-fuss'] === 'true';
+      } else {
+        // Migration: alte Drafts kennen den Toggle nicht. Vorhandener Text
+        // bedeutet "Fusszeile war an" - sonst waere er unsichtbar.
+        /* `#geschaeftsangaben` enthaelt seit 2026-11-12 native <input>
+           (fuss-*), keine contenteditable-Felder mehr. Der alte Selektor fand
+           nichts, `some()` war immer false und Alt-Entwuerfe ohne
+           `toggle-fuss` verloren ihre Fusszeile (Befund B11). */
+        fussSwitch.checked = Array.from(
+          document.querySelectorAll('#geschaeftsangaben > input, #geschaeftsangaben > [contenteditable]')
+        ).some((sp) => Field.getValue(sp).trim() !== '');
+      }
+    }
+
+    this.#isRestoring = false;
+    this.#setSaveStatus('saved');
+  }
+
+  undo() {
+    clearTimeout(this.debounceTimer);
+    this.debounceTimer = null;
+    this.saveDraft();
+    if (this.#undoStack.length === 0 || !this.#currentState) return;
+    this.#redoStack.push(this.#currentState);
+    this.#currentState = this.#undoStack.pop() || null;
+    this.#applyHistoryState(this.#currentState);
+  }
+
+  redo() {
+    clearTimeout(this.debounceTimer);
+    this.debounceTimer = null;
+    this.saveDraft();
+    if (this.#redoStack.length === 0 || !this.#currentState) return;
+    this.#undoStack.push(this.#currentState);
+    this.#currentState = this.#redoStack.pop() || null;
+    this.#applyHistoryState(this.#currentState);
+  }
+
+  /**
+   * @param {{draftStr: string, caretInfo: {id: string, offset: number} | null} | null} stateObj
+   */
+  #applyHistoryState(stateObj) {
+    if (!stateObj) return;
+    const draft = JSON.parse(stateObj.draftStr);
+    this.#restoreState(draft);
+    /* Rueckgabe pruefen: sonst zeigt der Status "gespeichert", waehrend der
+       Speicher den alten Stand haelt und der naechste Reload den Undo-Schritt
+       verliert (B4-Review 2026-11-12). */
+    if (!saveJSON(STORAGE_KEYS.draft, draft)) {
+      this.#saveState = 'error';
+      try {
+        this.#setSaveStatus('error');
+      } catch {
+        /* Status-Rendering darf den Fehlerpfad nicht abbrechen (B54) */
+      }
+    }
+
+    if (stateObj.caretInfo) {
+      const elem = document.getElementById(stateObj.caretInfo.id);
+      if (elem) {
+        elem.focus();
+        setCaretCharacterOffset(elem, stateObj.caretInfo.offset);
+      }
+    }
+
+    if (this.bus && typeof this.bus.publish === 'function') {
+      this.bus.publish(Events.DOCUMENT_CHANGED, { draft });
+    }
+  }
+
+  resetDraft() {
+    document.querySelectorAll(EDITABLE_FIELD_SELECTOR).forEach(el => {
+      if (el.getAttribute('data-feldtyp') === 'systemwert') return;
+      if (Field.isNative(el)) {
+        Field.setValue(el, '');
+      } else if (el.getAttribute('data-feldtyp')?.includes('liste')) {
+        if (el.id === 'anlagen-angabe') {
+          el.replaceChildren();
+        } else {
+          el.replaceChildren(document.createElement('li'));
+        }
+      } else {
+        el.replaceChildren();
+        Field.setValue(el, '');
+      }
+    });
+    document.querySelectorAll('select[data-speichern]').forEach(el => {
+      const sel = /** @type {HTMLSelectElement} */ (el);
+      sel.selectedIndex = 0;
+    });
+    const anlagenSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-anlagen'));
+    if (anlagenSwitch) {
+      anlagenSwitch.checked = false;
+    }
+    const fussSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-fuss'));
+    if (fussSwitch) {
+      fussSwitch.checked = false;
+    }
+    /* Reset ist auch ein Zustandswechsel: Attribute (CSS-Wahrheit) mitziehen. */
+    // Datum: Markierung loeschen und Feld leeren, damit applyLetterDate wieder "heute" setzt.
+    const datumEl = document.getElementById('datum');
+    if (datumEl) {
+      datumEl.removeAttribute('data-dirty');
+      Field.setValue(datumEl, '');
+    }
+    const pvSelect = /** @type {HTMLSelectElement | null} */ (document.getElementById('seitenleiste-postvermerk-select'));
+    if (pvSelect) {
+      pvSelect.selectedIndex = 0;
+    }
+    AddressIntelligence.targetLock = null;
+    /* Herkunft der gespiegelten Felder mit loeschen: nach dem Reset ist nichts
+     * mehr "vom Nutzer getippt" (E1, 2026-11-12). */
+    document.querySelectorAll('[data-quelle]').forEach(el => {
+      el.removeAttribute('data-quelle');
+    });
+    /* Privacy: die lokale Adress-Historie haelt bis zu 50 zuletzt gewaehlte
+     * Empfaengeradressen und gehoert damit zum Brief, nicht zu den
+     * Praeferenzen. Der Reset muss sie mitnehmen, sonst bleiben echte
+     * Adressen auf einem geteilten Rechner stehen (gemessen 2026-11-11).
+     * din_settings/din_geoapify_key/din_sender_coords bleiben bewusst.
+     * `remove()` faengt einen gesperrten Storage selbst ab. */
+    remove(STORAGE_KEYS.addresses);
+    /* Erst publizieren, dann speichern: Listener (Anrede- und Gruss-Seed)
+     * schreiben ihren Folgezustand ins DOM, danach wird der fertige Stand in
+     * EINEM Zug gesichert. Vorher entstanden zwei Schreibvorgaenge: leer, dann
+     * geseedet. Der Publish steht im try/catch, damit ein fehlerhafter Listener
+     * das Zuruecksetzen nicht unspeicherbar macht. */
+    try {
+      if (this.bus && typeof this.bus.publish === 'function') {
+        this.bus.publish(Events.DOCUMENT_CHANGED, { draft: {} });
+      }
+    } catch (err) {
+      console.warn('[DraftManager] DOCUMENT_CHANGED nach Reset fehlgeschlagen:', err);
+    }
+    this.saveDraft();
+  }
+
+  scheduleAutoSave() {
+    this.#saveState = 'pending';
+    this.#setSaveStatus('dirty');
+    clearTimeout(this.debounceTimer);
+    this.debounceTimer = setTimeout(() => {
+      this.debounceTimer = null;
+      this.saveDraft();
+    }, this.DEBOUNCE_DELAY);
+  }
+
+  /**
+   * Autosave-Indikator: Status-Dot im Sidebar-Footer.
+   * Zustandsgetrieben über data-state="saved" | "dirty" | "error".
+   * @param {'saved' | 'dirty' | 'error'} state
+   */
+  #setSaveStatus(state) {
+    const el = /** @type {HTMLElement | null} */ (document.getElementById('save-status'));
+    if (!el) return;
+    el.dataset.state = state;
+    const labels = { saved: 'Gespeichert', dirty: 'Speichern…', error: 'Fehler beim Speichern!' };
+    Field.setValue(el, labels[state]);
+    el.title = labels[state];
+
+    // Fallback auf ARIA-Live-Regionen (B54: Screenreader auch ohne ariaNotify informieren)
+    if (state === 'error') {
+      el.setAttribute('role', 'alert');
+      el.setAttribute('aria-live', 'assertive');
+    } else {
+      /* Im Regelbetrieb keine Live-Region: sonst kuendigt jeder Autosave
+       * (~500 ms) "Speichern…" und "Gespeichert" an. Nur Fehler werden
+       * angekuendigt — der Status bleibt visuell unveraendert. */
+      el.removeAttribute('role');
+      el.removeAttribute('aria-live');
+    }
+
+    if (state === 'error') {
+      try {
+        if (typeof document.ariaNotify === 'function') {
+          // Standard-konforme Priorität 'high' oder 'normal' (Chrome 156+, B54)
+          document.ariaNotify('Fehler beim Speichern', { priority: 'high' });
+        }
+      } catch {
+        /* Experimentelle API darf den Fehlerpfad niemals blockieren (B54) */
+      }
+    }
+  }
+
+  #updateDocumentTitle() {
+    if (isPrintTitleActive()) return;
+    const betreff = Field.getValue(document.getElementById('betreff')).replace(/[\x00-\x1f\r\n]/g, ' ').replace(/\s+/g, ' ').trim() || 'Unbenannt';
+    document.title = betreff;
+  }
+}
+
+
+==============================================================================
+===== fakten.md  (batch/05-zustand-restore/fakten.md, 88 Zeilen, sha256:86a392e6)
+==============================================================================
+
+# Fakten zu Zustand und Restore
+
+**Erzeugt von `tools/batch-facts.mjs --scheibe 05` — nicht von Hand bearbeiten.**
+`node tools/batch-facts.mjs --scheibe 05 --check` bricht ab, wenn dieses Blatt
+nicht mehr zum Quelltext passt. Alle Zeilennummern sind aus den Dateien gelesen.
+
+## 1. Die vier Dateien
+
+| Datei | Zeilen | Methoden | freie Funktionen | Rolle |
+|---|---:|---:|---:|---|
+| `boot-state.js` | 187 | 0 | 0 | Seeder vor dem ersten Paint (klassisches Skript) |
+| `draft-manager.js` | 560 | 18 | 0 | Entwurf laden, speichern, zuruecksetzen |
+| `persistence.js` | 896 | 4 | 18 | DEFAULT_SETTINGS, STORAGE_KEYS, loadJSON/saveJSON, istAn |
+| `main.js` | 344 | 0 | 7 | Boot-Reihenfolge (bootStep) und die Aufrufstellen |
+
+### Methoden und Funktionen mit Zeile
+
+**boot-state.js** — IIFE 30–186 (klassisches Skript, kann nichts importieren)
+
+**draft-manager.js** — `constructor` (48), `#initEventBus` (60), `#initLifecycleFlush` (82), `flushPendingSave` (106), `#initMultiTabSync` (120), `destroy` (137), `#initShortcuts` (150), `saveDraft` (166), `loadDraft` (245), `restoreDraft` (263), `#restoreState` (272), `undo` (388), `redo` (398), `#applyHistoryState` (411), `resetDraft` (440), `scheduleAutoSave` (507), `#setSaveStatus` (522), `#updateDocumentTitle` (554)
+
+**persistence.js** — `prepare` (262), `_cleanupInjectedTags` (294), `_injectMetaTags` (306), `restore` (332), `load` (96), `save` (110), `remove` (124), `loadJSON` (140), `saveJSON` (169), `requestPersistentStorage` (182), `collectLetterIdentity` (212), `buildLetterFileName` (237), `isPrintTitleActive` (252), `stripHtmlToPlaintext` (425), `buildDinLetterPayload` (453), `parseDinLetterPayload` (512), `exportDocumentToFile` (659), `registerDraftCollector` (713), `buildDINLetterJSON` (723), `stelleAltenStandWiederHer` (741), `applyImportedData` (755), `initImportExport` (802)
+
+**main.js** — `syncPostvermerkFromSidebar` (25), `zeigeBootFehler` (52), `bootStep` (71), `kritischerWert` (96), `initApp` (106), `initTestData` (283), `setupPhoneFormatting` (327)
+
+## 2. `targetLock`: alle Setzstellen
+
+Gesucht nach `AddressIntelligence.targetLock =` in allen JavaScript-Dateien.
+
+| Datei | Zeile | Zeile im Quelltext |
+|---|---:|---|
+| `draft-manager.js` | 274 | `AddressIntelligence.targetLock = null;` |
+| `draft-manager.js` | 479 | `AddressIntelligence.targetLock = null;` |
+| `main.js` | 128 | `AddressIntelligence.targetLock = null;` |
+| `main.js` | 215 | `AddressIntelligence.targetLock = null;` |
+
+## 3. Dynamische Importe
+
+| Datei | Zeile | Ziel |
+|---|---:|---|
+| `main.js` | 151 | `./multipage-controller.js` |
+| `main.js` | 288 | `../addons/testbrief/testbrief.js` |
+| `main.js` | 302 | `../addons/testbrief/testbrief.js` |
+| `main.js` | 314 | `../addons/testbrief/testbrief.js` |
+
+## 4. `DEFAULT_SETTINGS` gegen die tatsächliche Nutzung
+
+`DEFAULT_SETTINGS` enthält **7** Schlüssel:
+`theme`, `layout`, `marks`, `pluginTestbrief`, `previewFont`, `formality`, `randU`.
+
+Gelesen oder geschrieben werden über `settings.<key>` **9** verschiedene Schlüssel.
+Nicht in `DEFAULT_SETTINGS`:
+
+- `signatureImage` — 3 Stelle(n): `signature.js:47`, `signature.js:226`, `signature.js:320`
+- `signatureState` — 2 Stelle(n): `signature.js:225`, `signature.js:321`
+
+## 5. Schalter-Semantik (B65)
+
+`istAn(...)` oder `!== false` an **14** Stellen:
+
+- `boot-state.js:47`
+- `boot-state.js:48`
+- `boot-state.js:51`
+- `boot-state.js:65`
+- `boot-state.js:84`
+- `boot.js:35`
+- `boot.js:39`
+- `boot.js:49`
+- `boot.js:50`
+- `persistence.js:63`
+- `persistence.js:76`
+- `settings.js:105`
+- `settings.js:106`
+- `settings.js:138`
+
+## 6. Allowlist im Restore-Pfad
+
+`EDITABLE_FIELD_SELECTOR` wird in `draft-manager.js` an diesen Stellen geprüft:
+
+| Zeile | Zeile im Quelltext |
+|---:|---|
+| 15 | `import { collectDraft, EDITABLE_FIELD_SELECTOR, getCaretCharacterOffset, sanitizeRichText,` |
+| 295 | `if (!elem?.matches(EDITABLE_FIELD_SELECTOR)) return;` |
+| 441 | `document.querySelectorAll(EDITABLE_FIELD_SELECTOR).forEach(el => {` |
+
+Das ist die Allowlist, die der Seeder (`boot-state.js`) seit B69 ebenfalls
+benutzt — dort als lokale Kopie des Selektors, weil ein klassisches Skript
+nichts importieren kann.
+

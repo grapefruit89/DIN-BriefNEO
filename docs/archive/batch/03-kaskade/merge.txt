@@ -1,0 +1,915 @@
+# Review 03-kaskade — Snapshot
+
+Dieses Dokument enthaelt den Auftrag UND alle Quelldateien der
+Review-Scheibe in EINER Datei. Reihenfolge = Tree. Der Auftrag steht
+unter „Auftrag" — er muss nicht mitgeschickt werden.
+
+Quellstand: Arbeitsbaum auf Basis HEAD 11f4e1a. Verbindlich ist die
+SHA256-Tabelle unten: passt sie nicht, ist der Anhang veraltet — dann
+sag das, statt gegen einen unbekannten Stand zu argumentieren.
+
+## Inhalt
+```
+03-kaskade/
+├── sheet-multipage.css              612 Zeilen
+├── fakten.md                        142 Zeilen
+```
+
+---
+
+## Auftrag
+
+# Batch 03 — Kaskade: warum `!important`, und was kann `@layer`?
+
+> **STATUS: Der Review zu dieser Scheibe ist gelaufen und ausgewertet.**
+> Er kam als GitHub #20 zurück; Ergebnis: **B88** (35 spiegelnde `!important`
+> entfernt, 0 Pixel Unterschied) und **B92** (vier Restfälle, drei davon
+> tragend). Dieser Text ist der **Neuschnitt** vom 2026-11-15 mit dem Stand
+> danach (92 statt 91) — er ist die Vorlage für **B59** (`@layer`), kein
+> offener Review-Auftrag. Nicht erneut verschicken, ohne B59 zu meinen.
+
+## Rolle
+
+Du bist CSS-Architekt für **kaskadentreue, druckbare Dokumente**. Du änderst
+**nichts**. Du prüfst eine Frage: **warum braucht diese Codebasis 92
+`!important`, und welchen Teil davon kann `@layer` ersetzen — ohne dass ein
+einziges Maß auf dem Papier wandert?**
+
+## Kontext
+
+**DIN-BriefNEO** druckt DIN 5008 als A4 im Browser. Kein Framework, kein Build,
+kein Präprozessor — vier `<link>`-Dateien, nativ, Baseline **Chrome 150+**.
+`@layer` ist verfügbar (seit Chrome 99), wird aber **nirgends** benutzt.
+
+Die Zahlen (aus `fakten.md`, dort mit Zeile belegt):
+
+| | |
+|---|---:|
+| `!important` im Betrieb (ohne die stillgelegte `sheet.css`), **Vorkommen** | **92** |
+| davon im Druckkontext (`@media print` oder `@page`) | **55** |
+| allein in `sheet-multipage.css` | **63** (38 davon Druck) |
+| ID-Selektor-Vorkommen (ohne die stillgelegte `sheet.css`) | **295** |
+| `@layer`-Deklarationen | **0** |
+
+Gezählt werden **Vorkommen, nicht Zeilen**: `base.css:332` trägt vier
+`!important` in einer Regel, und die Zahl 91 aus dem ersten Entwurf war eine
+Zeilenzählung. Wer nachzählt, muss `grep -o` benutzen, nicht `grep -c`.
+
+Harte Randbedingungen:
+
+- **Der Druck ist tabu.** Jede Änderung muss die Papiergeometrie unverändert
+  lassen (vorher/nachher als PDF vergleichen, Toleranz 0,5 px). Ein Vorschlag,
+  der ein Maß verschiebt, ist kein Vorschlag.
+- Kein Framework, kein Build, keine neue Abhängigkeit, kein Präprozessor.
+- Kein Vorschlag, der Nutzerdaten (`localStorage`-Formate) betrifft.
+
+## Was seit dem letzten Review schon passiert ist
+
+Das Review zu dieser Scheibe (GitHub #20) hat 35 spiegelnde `!important`
+gefunden — Druckregeln, die denselben Wert wiederholen, den die Datei
+ohnehin schon setzt. Sie sind am 2026-11-15 **entfernt**: 37 Zeilen weniger,
+4 Referenzbriefe (Form A/B × kurz/lang, 6 Seiten) sind **pixelgleich**,
+0 abweichende Pixel bei 150 dpi. Der Anhang zeigt den Stand **danach**.
+
+Übrig bleiben die echten Fälle: Kämpfe mit anderem Wert, `!important` gegen
+`!important`, und die Regeln ohne Partner in dieser Datei.
+
+## Was du bekommst
+
+| Datei | Inhalt |
+|---|---|
+| `fakten.md` | Ladereihenfolge mit Zeile, Kennzahlen je Datei, `!important` nach Eigenschaft, **alle 100 Regeln aus `sheet-multipage.css`** mit Zeile, Selektor und ob sie im `@media print`-Block stehen |
+| `sheet-multipage.css` | 605 Zeilen, **63 `!important`**, 38 davon im Druck, 6 `@function` |
+
+**Nicht im Anhang** (Rolle und Zahlen in `KONTRAKT.md`): `base.css` (359
+Zeilen, 24 `!important`, 17 davon print, 67 Custom Properties, 7 `@function`),
+`sheet-common.css` (723 Zeilen, 1 `!important`, 123 ID-Selektoren),
+`sidebar.css` (1270 Zeilen, 3 `!important`), `index.html` (Ladereihenfolge).
+
+## Aufgaben
+
+**1. Die Kaskade zeichnen.** Welche Datei gewinnt wogegen — und wo reicht die
+Reihenfolge **nicht**, sodass `!important` überhaupt nötig wurde? Belege mit
+Datei und Zeile. Sag ausdrücklich, welche Kämpfe du **nicht** beurteilen
+kannst, weil die Gegenpartei nicht im Anhang ist.
+
+**2. Die 38 Druck-`!important` klassifizieren.** Teile sie in drei Gruppen:
+(a) nötig, weil eine Screen-Regel gleicher Spezifität sonst gewinnt,
+(b) nur gegen eine **andere** `!important`-Regel gerichtet (echter Wettrüstungs-
+Rest), (c) gegen Inline-Style oder `@page`-Randboxen. Nenne je Gruppe die
+Zahl und drei Beispiele mit Zeile.
+
+**3. Die 25 Nicht-Druck-`!important`.** Diese sitzen im normalen Fluß
+(`overflow`, `display`, `height`, `container-type`). Warum stehen sie dort?
+Sind sie Layout-Kampf oder Absicht? Das ist der verdächtigste Teil der Datei.
+
+**4. `@layer`-Entwurf.** Schlage eine Layer-Reihenfolge vor und sage je Layer,
+**wie viele** `!important` dadurch entfallen. Beachte: eine `!important`-Regel
+in einer *niedrigeren* Schicht schlägt eine normale Regel in einer *höheren* —
+die Invertierung ist die Falle, nicht das Feature. Ziel ist **weniger** Code:
+jede neue Layer-Zeile muss mindestens eine `!important`-Regel ersetzen.
+
+**5. Der Messplan.** Was genau misst man vor und nach dem Umbau, damit
+„Optik unverändert" belegbar ist und nicht behauptet? Nenne das Werkzeug, die
+Toleranz und die Anzahl der Referenzen (Seiten, Marken, Textblöcke).
+
+**6. Was dir fehlt.** Welche Datei oder Messung bräuchtest du für welche Frage?
+Sei konkret — das ist der Auftrag für die nächste Scheibe.
+
+## Form deiner Antwort
+
+- Maximal zwei Bildschirmseiten.
+- Jede Behauptung: Datei + Zeile oder Zahl aus `fakten.md`. Ohne Beleg:
+  **ungeprüft** markieren und die Gegenprobe nennen.
+- Am Ende drei Blöcke: **Kaskade** (tabellarisch), **Befunde**,
+  **Layer-Entwurf** mit Netto-Zeilen.
+- Empfehlungen als A/B/C mit Kosten in geänderten Zeilen und Risiko in einem
+  Satz.
+
+## Was du nicht tun sollst
+
+- Keine Optik- oder Geometrieänderung vorschlagen. Kein „das könnte man
+  schöner machen".
+- Keine Aussage über Dateien, die nicht im Anhang sind (`base.css`,
+  `sheet-common.css`, `sidebar.css`, `index.html`) — verweise auf den Kontrakt.
+- Keine Spezifitätsberechnung verlangen, die das Faktenblatt nicht leistet;
+  wenn du sie brauchst, sag es als fehlende Messung (Aufgabe 6).
+- `sheet.css` ist stillgelegt und bleibt es. Sie ist im Faktenblatt nur
+  enthalten, damit die Zählung vollständig ist.
+
+---
+
+## Quellen (Snapshot)
+| Datei | Pfad im Repo | Zeilen | SHA256 |
+|---|---|---:|---|
+| `sheet-multipage.css` | `website/css/sheet-multipage.css` | 612 | `c28fdcc3` |
+| `fakten.md` | `batch/03-kaskade/fakten.md` | 142 | `8f7b253e` |
+
+Gesamt: 26725 Zeichen ≈ 6k Token.
+
+
+==============================================================================
+===== sheet-multipage.css  (website/css/sheet-multipage.css, 612 Zeilen, sha256:c28fdcc3)
+==============================================================================
+
+/* @adr [[ADR-CSS]]  */
+/* @guide [[din-5008-css-architektur]]  */
+
+/* css/sheet-multipage.css — DIN-A4-Blatt Mehrseiten-Layout (Multicol Level 2) */
+
+:root {
+  --seite: 297mm;
+  --luecke: 8mm;                 /* sichtbarer Abstand zwischen zwei Blättern auf dem Bildschirm */
+  --rand-o: 25mm;                /* oberer Rand ab Seite 2 */
+  --rand-u: 20mm;                /* unterer Rand, alle Seiten */
+  --rand-l: 25mm;                /* linker Rand */
+  --rand-r: 20mm;                /* rechter Rand */
+
+  --nutz: calc(var(--seite) - var(--rand-o) - var(--rand-u)); /* 252mm */
+  --zeilenabstand: calc(var(--rand-o) + var(--rand-u) + var(--luecke)); /* 53mm */
+}
+
+/* Spacer-Höhe auf Seite 1: schiebt den Betreff an die DIN-5008-Position.
+   Ableitung statt Doppelpflege — die Falzmarke ist die Quelle, der Betreff
+   liegt 2 mm darunter (Form B 105+2=107, Form A 87+2=89). Bewusst auf
+   `din-blatt`: dort lebt `--falz-oben-y` (sheet-common.css), auf `:root` wäre
+   die Variable unbekannt und der Spacer kollabiert auf 0 (gemessen
+   2026-11-12). Das Ausblenden der Marken ist nur `visibility`, das Attribut
+   bleibt lesbar. */
+din-blatt {
+  --spacer-hoehe: calc(var(--falz-oben-y) + 2mm - var(--rand-o));
+}
+
+/* Exakte physische Millimeter-Umrechnung für Mehrseiten-Layout (C1: explizit --mm-abs-*) */
+@function --mm-abs-x(--mm) {
+  result: calc(var(--mm) * 1mm);
+}
+@function --mm-abs-y(--mm) {
+  result: calc(var(--mm) * 1mm);
+}
+@function --pt-abs(--points) {
+  result: calc(var(--points) * 1pt);
+}
+
+@function --mm-x(--mm) {
+  result: --mm-abs-x(var(--mm));
+}
+@function --mm-y(--mm) {
+  result: --mm-abs-y(var(--mm));
+}
+@function --pt(--points) {
+  result: --pt-abs(var(--points));
+}
+
+/* Viewport-Scrolling für Mehrseiten (A43 Zero-Scroll Invariante)
+   Explizit nur dann vertikales Scrollen im Viewport, wenn mehr als eine Seite beschrieben wird! */
+/* B59-Test 1: diese zwei !important waren gegen base.css:293 gerichtet, das
+   dieselben Werte setzt — und gegen den Druckblock, der `overflow: visible`
+   weiterhin mit !important setzt. Beides braucht kein !important, wenn die
+   Regel in einer Schicht liegt und der Druck ungeschichtet bleibt:
+   ungeschichtete Regeln gewinnen gegen jede Schicht, unabhaengig von der
+   Spezifitaet. Gemessen: 6 PDF-Seiten 0 Pixel, 8 Geometrie-Zustaende gleich. */
+@layer screen {
+  #viewport {
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) transparent;
+    min-height: 0;
+  }
+}
+
+/* Seite 1: Zentriert und ohne unnoetiges Scrollen (Zero-Scroll-Garantie) */
+body:not([data-seiten]) #viewport,
+body[data-seiten="1"] #viewport,
+#viewport:not([data-seiten]),
+#viewport[data-seiten="1"] {
+  overflow-y: hidden !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 10px 20px !important;
+}
+
+/* Erst ab Seite 2 wird das vertikale Scrollen im Viewport freigegeben */
+body[data-seiten]:not([data-seiten="1"]) #viewport,
+#viewport[data-seiten]:not([data-seiten="1"]) {
+  overflow-y: auto !important;
+  display: block !important;
+  padding: 40px 20px 80px !important;
+}
+
+body:not([data-seiten]) #brief-ansicht,
+body[data-seiten="1"] #brief-ansicht,
+#viewport:not([data-seiten]) #brief-ansicht,
+#viewport[data-seiten="1"] #brief-ansicht {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  height: 100% !important;
+  width: 100% !important;
+  container-type: normal !important;
+}
+
+body[data-seiten]:not([data-seiten="1"]) #brief-ansicht,
+#viewport[data-seiten]:not([data-seiten="1"]) #brief-ansicht {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: flex-start !important;
+  min-height: 100% !important;
+  height: auto !important;
+  width: 100% !important;
+  container-type: normal !important;
+}
+
+/* --- DIN A4 MULTIPAGE CANVAS --- */
+@scope (din-blatt) {
+  :scope {
+    display: block;
+    position: relative;
+    width: 210mm;
+    max-width: 210mm;
+    margin: 0 auto 40px;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+    overflow: visible;
+    color: var(--blatt-text);
+    box-sizing: border-box;
+  }
+
+  body:not([data-seiten]) :scope,
+  body[data-seiten="1"] :scope {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto !important;
+  }
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  /* --- DIN-MARKEN (System-Atome auf Seite 1) --- */
+  din-falzmarke-1, din-falzmarke-2, din-lochmarke {
+    position: absolute;
+    left: 0;
+    width: --mm-abs-x(attr(data-w type(<number>)));
+    /* 0.5pt = 0,176 mm im Druck. Chromium klemmt sub-pixel Rahmenbreiten auf dem
+       Bildschirm auf 1px (auch bei DPR 2) — der Unterschied ist nur im Druck/PDF
+       sichtbar. Wert deckt sich mit print.css / print-multipage.css. */
+    border-bottom: 0.5pt solid oklch(0.35 0 0);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* --- DIN ELEMENTE SEITE 1 (Absolut) --- */
+  /* Das Anschriftfeld besteht aus ZWEI Feldern (DIN 19.4.3/19.4.4):
+     Zusatz-/Vermerkzone 85x17,7mm, darunter unmittelbar die Anschriftzone
+     85x27,3mm. Die Zonen sind echte Wrapper — dadurch ist die Geometrie
+     deklarativ statt aus padding-top + top-Arithmetik zusammengerechnet. */
+  #anschriftfeld {
+    position: absolute;
+    /* Feldoberkante: 45,8mm (Form B) / 28,9mm (Form A). Das ist NICHT die
+       erste Schreibzeile (50,8/33,9), sondern 5,0mm darueber — der Rand, den
+       19.4.3 im 17,7mm hohen Feld nennt. Tab. B.1 bleibt damit exakt:
+       Feldkante 45,8 + 17,7 = 63,5 (erste Zeile Anschriftzone). */
+    top: var(--anschriftfeld-y);
+    left: --mm-abs-x(attr(data-x type(<number>)));
+    width: --mm-abs-x(attr(data-w type(<number>)));
+    height: --mm-abs-y(attr(data-h type(<number>)));
+    font-size: --pt-abs(attr(data-font type(<number>)));
+    line-height: 1.4;
+    display: flex;
+    flex-direction: column;
+    /* 80-mm-Textgrenze fuer alle Kinder (DIN Tab. A.1: Zeilenende 105mm). */
+    box-sizing: border-box;
+    padding-right: 5mm;
+    z-index: 10;
+  }
+
+  /* Zusatz-/Vermerkzone: 17,7mm hoch. Der Inhalt sitzt unten und beschriftet
+     sich von unten nach oben (DIN 20.7.1) — deshalb justify-content: flex-end.
+     Rücksendeangabe ist die oberste belegte Zeile, der Vermerk steht darunter. */
+  #zusatzzone {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 17.7mm;
+    flex: 0 0 17.7mm;
+  }
+
+  /* Anschriftzone: 27,3mm hoch, schliesst unmittelbar an. */
+  #anschriftzone {
+    display: flex;
+    flex-direction: column;
+    height: 27.3mm;
+    flex: 0 0 27.3mm;
+  }
+
+  /* Eine Schreibzeile = 4,23mm (DIN Tab. B.1, Fussnote a). */
+  #rucksendeangabe,
+  #vermerke {
+    width: 100%;
+    height: 4.23mm;
+    min-height: 4.23mm;
+    max-height: 4.23mm;
+    line-height: 4.23mm;
+    /* Kein Margin: jede Zeile ist genau eine Rasterzeile, sonst schiebt der
+       Vermerk-Margin (0,59mm) die Rücksendezeile aus dem Raster. */
+    margin: 0;
+    font-size: --pt-abs(attr(data-font type(<number>)));
+    box-sizing: border-box;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    z-index: 10;
+  }
+
+  #rucksendeangabe {
+    padding-right: 0;
+  }
+
+  /* Genau eine Zeile (KISS): kein Umbruch in die Anschriftzone. */
+  #vermerke {
+    padding-right: 0;
+  }
+
+  #infoblock {
+    position: absolute;
+    top: var(--infoblock-y);
+    left: --mm-abs-x(attr(data-x type(<number>)));
+    width: --mm-abs-x(attr(data-w type(<number>)));
+    font-size: --pt-abs(attr(data-font type(<number>)));
+    line-height: 1.4;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 10;
+  }
+
+  #datum {
+    /* DIN 19.5: das Datum ist das letzte Leitwort des Informationsblocks —
+       kein eigenes position/top/left/width mehr. Es fliesst als Flex-Kind in
+       #infoblock und erbt dessen linke Kante (125mm) und Ausrichtung; data-x
+       und data-w am Feld sind entfallen. Die eigene Schriftgroesse bleibt:
+       data-font 10pt hebt das Datum gegen die 8,5pt des Blocks ab (Nutzer-
+       entscheidung, hervorgehobenes Leitwort). Gemessen 2026-11-11: vorher
+       y 92,37mm (absolut), jetzt letzte Zeile des Blocks. */
+    font-size: --pt-abs(attr(data-font type(<number>)));
+  }
+
+  /* ============================================================
+     BRIEFKERN: CSS Multi-column Layout Level 2 (Chromium 150+)
+     column-count: 1; column-height: var(--nutz); column-wrap: wrap;
+     Lässt überlaufenden Text nahtlos in Spalte 2 (= Seite 2) fließen.
+     ============================================================ */
+  #kern {
+    position: relative;
+    width: 210mm;
+    min-height: var(--seite);
+    /* padding-top 0 in BEIDEN Pfaden: der Abstand zum Blattrand kommt aus
+       #spacer (--spacer-hoehe), nicht zusaetzlich aus dem Padding. Vorher
+       hatte der Bildschirm hier 25mm (--rand-o), der Druck 0 — deshalb stand
+       der Betreff auf dem Schirm 25mm tiefer als im PDF (gemessen 2026-11-11:
+       105,11 vs 80,11mm). */
+    padding: 25mm var(--rand-r) 0 var(--rand-l);
+    background-origin: border-box;
+    column-count: 1;
+    column-height: var(--nutz);
+    column-wrap: wrap;
+    row-gap: var(--zeilenabstand);
+    background:
+      linear-gradient(var(--blatt-hintergrund) 0 var(--seite), transparent var(--seite))
+      0 0 / 100% calc(var(--seite) + var(--luecke)) repeat-y;
+    filter: drop-shadow(0 4px 14px oklch(0 0 0 / 12%));
+    box-sizing: border-box;
+    display: block;
+    overflow: visible;
+  }
+
+  #spacer {
+    display: block !important;
+    height: var(--spacer-hoehe);
+    min-height: var(--spacer-hoehe);
+    max-height: var(--spacer-hoehe);
+    box-sizing: border-box;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  #betreff {
+    display: block;
+    font-size: 12pt;
+    font-weight: 700;
+    line-height: 1.4;
+    /* DIN 5008 § 20.9.2: „Der Wortlaut des Betreffs ist nach zwei Leerzeilen
+       nach dem Informationsblock zu schreiben." Der Infoblock endet seit dem
+       Datum-Umzug (2026-11-11) mit dem Datum als letzter Zeile bei 80,90mm
+       (Ink, gemessen); das DIN-Minimum waere 80,90 + 8,46 = 89,36mm.
+       Der Betreff steht bewusst tiefer: Falzmarke 1 (105mm) plus 2mm, damit
+       die Falte nicht durch den Text geht — 107mm (Form B), 87 + 2 = 89mm
+       (Form A).
+       Der Wert ist fuer BEIDE Formen 33,54mm, weil sich --spacer-hoehe um
+       exakt 18mm unterscheidet (98,46 - 80,46) und das Ziel-Delta identisch
+       ist; das haelt Bildschirm und Druck deckungsgleich.
+       Vorher stand hier 6.65mm (312cc67) — das ergab 80,11mm und damit
+       -15,62mm Abstand zum Infoblock-Ende, also mitten im Infoblock. */
+    margin-top: 0;
+    margin-bottom: 8.46mm;
+    text-wrap: balance;
+  }
+
+  #anrede {
+    display: block;
+    font-size: 10.5pt;
+    line-height: 1.4;
+    margin-bottom: 4.23mm;
+  }
+
+  #text {
+    display: block;
+    font-size: 10.5pt;
+    line-height: 4.5mm;
+    min-height: 20mm;
+    text-align: justify;
+    hyphens: auto;
+    text-wrap: pretty;
+    orphans: 2;
+    widows: 2;
+    /* Absaetze des Generators sind \n\n — ohne pre-line kollabieren sie. */
+    white-space: pre-line;
+  }
+
+  
+
+  #grussformel {
+    display: block;
+    font-size: 10.5pt;
+    margin-top: 4.23mm;
+    margin-bottom: 12.69mm;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .unterschrift-zeile {
+    display: block;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  #unterschrift {
+    font-size: 10.5pt;
+    font-weight: 500;
+  }
+
+  #anlagenvermerk {
+    margin-top: --mm-abs-y(attr(data-margin-top type(<number>)));
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Fußzeile auf Seite 1 */
+  #geschaeftsangaben {
+    display: none;
+    position: absolute;
+    top: 241mm;
+    left: var(--rand-l);
+    right: var(--rand-r);
+    height: 15mm;
+    font-size: --pt-abs(attr(data-font type(<number>)));
+    color: var(--blatt-schwach);
+    padding-top: 2mm;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, auto);
+    gap: 0 10mm;
+    column-rule: 0.5px solid var(--blatt-schwach);
+    z-index: 10;
+  }
+
+  
+}
+
+/* Folgekopf auf Bildschirm (ab Seite 2) */
+.folgekopf-screen {
+  position: absolute;
+  top: calc(var(--i, 1) * (var(--seite) + var(--luecke)) + 12mm);
+  left: var(--rand-l);
+  right: var(--rand-r);
+  display: flex;
+  justify-content: space-between;
+  font-size: 9pt;
+  color: var(--blatt-schwach);
+  pointer-events: none;
+  z-index: 10;
+  font-family: inherit;
+}
+
+#probe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  height: 1000mm;
+  width: 1px;
+  pointer-events: none;
+}
+
+/* Custom Elements Block-Display (DIN-Normelemente) */
+
+/* Leere Anschriftzeilen duerfen keinen Platz behalten. `.single-line` hat eine
+   feste Hoehe von 1.4em — ohne diese Regel reisst eine fehlende Strasse Name und
+   Ort auseinander (Fall: Figuren ohne belegte Anschrift, Marker in der JSON). */
+
+/* --- BLATT-BEDINGTE ELEMENTE & UTILITIES --- */
+
+/* Schalter: Falz- & Lochmarken ausblenden */
+
+/* DIN 5008 Maße Overlay an den Marken */
+
+/* Optionale DIN-Blöcke */
+#vermerke, din-anlagenvermerk, #anlagenvermerk, din-geschaeftsangaben {
+  display: none;
+}
+
+/* Fußzone: feste 4-Spalten-Zuordnung. Explizite grid-area statt grid-auto-flow:
+   12 Atome in DOM-Reihenfolge wären bei 4 Spalten nur 3 Spalten geworden, und
+   automatische Platzierung verschiebt leere Felder in fremde Spalten. So bleibt
+   jede Spalte stabil, auch wenn Felder leer sind.
+   Spalte 1 = 19.7 (Register), Spalte 2 = 19.7 (Organe), Spalte 3 = 19.6 (Steuern),
+   Spalte 4 = 19.6 (Bank und Geschäftsräume). */
+
+/* Vier Zeilen à 7.5pt müssen in die 15-mm-Zone passen. `.single-line` erzwingt
+   1.4em Höhe (4 × 3.70 mm + 2 mm Padding = 16.8 mm, also 1.8 mm Überlauf).
+   Mit 1.2 Zeilenhöhe: 4 × 3.18 mm + 2 mm = 14.7 mm. */
+
+/* Sichtbarkeit direkt aus dem Schalter (:has). NICHT auf
+   :has(#toggle-anlagen:checked) zurueckstellen: der Schalter wird erst am
+   Body-Ende gesetzt, das Blatt war damit im ersten Frame falsch. */
+:root:has(#toggle-anlagen:checked) din-anlagenvermerk,
+:root:has(#toggle-anlagen:checked) #anlagenvermerk {
+  display: block;
+}
+
+/* Single-Line: Strikt einzeilig mit unveränderlicher, fixer Zeilenhöhe (Kein Stauchen, Kein Wachsen) */
+
+/* Anchors auf dem Blatt */
+
+/* --- SIGNATUR-OVERLAY (CAD-Geometrie & Snapping) --- */
+
+/* --- Druck (aus print-multipage.css zusammengelegt, 2026-11-08) ---
+   Drucklayout Mehrseite (Paged Media) */
+
+@page {
+  size: A4;
+  margin: 25mm 0 var(--rand-u) 0;
+  @top-left {
+    padding-left: 25mm;
+    font: 9pt var(--font-system-stack, sans-serif);
+    color: oklch(25% 0 0);
+    vertical-align: middle;
+  }
+  @top-right {
+    padding-right: 20mm;
+    font: 9pt var(--font-system-stack, sans-serif);
+    color: oklch(25% 0 0);
+    vertical-align: middle;
+    content: "Seite " counter(page) " von " counter(pages);
+  }
+}
+
+@page :first {
+  /* Oberrand wie auf jeder Folgeseite: der Textfluss beginnt im Band
+     (25-277mm). Das Blatt selbst wird per margin-top: -25mm auf die
+     Papierkante zurueckgezogen, damit die absoluten Blattkoordinaten
+     (Betreff 107/89mm, Fuss 241mm) stimmen. Nur der Unterrand kommt aus
+     @page, nicht aus geklontem Padding (gemessen 2026-11-12). */
+  margin: 25mm 0 var(--rand-u) 0;
+  @top-left { content: none !important; }
+  @top-right { content: none !important; }
+}
+
+
+@media print {
+
+  html, body {
+    overflow: visible !important;
+    height: auto !important;
+    background: oklch(100% 0 0) !important;
+  }
+
+  #probe {
+    display: none !important;
+  }
+
+  aside, .nicht-drucken, [popover], #hinweis-v4, #font-uploader,
+  .unterschriftsbild-griff, .unterschriftsbild-drehgriff,
+  #anschriftfeld::after, #folgekoepfe, .folgekopf-screen {
+    display: none !important;
+  }
+
+  /* Spezifitaet: die Bildschirm-Regeln setzen das Padding in JEDEM
+     data-seiten-Zustand — bei n >= 2 mit
+     `body[data-seiten]:not([data-seiten="1"]) #viewport` (1,2,1). Das schlaegt
+     sowohl `#viewport` (1,0,0) als auch `body[data-seiten="1"] #viewport`
+     (1,1,1). `#app-shell #viewport` (2,0,0) deckt alle Zustaende ab, ohne sie
+     einzeln aufzuzaehlen (gemessen 2026-11-11: Pad blieb 40px/20px/80px). */
+  #app-shell #viewport {
+    padding: 0 !important;
+    background: transparent !important;
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+    container-type: normal !important;
+  }
+
+  #brief-ansicht,
+  body[data-seiten="1"] #brief-ansicht {
+    margin: 0 !important;
+    width: 210mm !important;
+    display: block !important;
+    container-type: normal !important;
+  }
+
+  din-blatt {
+    /* `position`, `box-shadow`, `width` und `max-width` standen hier als
+       Spiegel: `@scope (din-blatt) :scope` setzt ausserhalb des Druckblocks
+       dieselben Werte, und die Datei hat kein @media screen. Entfernt
+       2026-11-15 (B88-Nachtrag), 0 Pixel Unterschied im PDF-Vergleich. */
+    transform: none !important;
+    /* -25mm: hebt den Oberrand aus @page wieder auf, damit das Blatt bei
+       Papierkante 0 beginnt (sonst wandern alle absoluten Y-Werte um 25mm). */
+    margin: -25mm 0 0 0 !important;
+    min-width: 210mm !important;
+    height: auto !important;
+    /* ohne das ragt das 297mm-Blatt 20mm ueber die Seite und erzeugt ein
+       leeres Zusatzblatt (gemessen 2026-11-12: 5 Saetze -> 2 PDF-Seiten). */
+    min-height: 0 !important;
+    container-type: normal !important;
+  }
+
+  #kern {
+    min-height: 0 !important;
+    padding: 25mm 20mm 0 25mm !important; /* Oberrand aus dem Band, Unterrand aus @page */
+    /* Unterrand fuer JEDE Seite, nicht nur die letzte: ein fragmentierter
+       Block bekommt padding-bottom sonst nur am Blockende (gemessen
+       2026-11-11: padding-bottom allein aenderte nichts, Seite 1 lief
+       weiter bis 294,99mm). `clone` wiederholt die Box-Dekoration an jeder
+       Seitengrenze -> Seite 1 endet bei 272,50mm, der Fussblock ab 285mm
+       ueberlappt nicht mehr. */
+    box-decoration-break: slice !important; /* clone wuerde das obere Padding auf jeder Seite wiederholen */
+    column-count: auto !important;
+    column-height: auto !important;
+    column-wrap: nowrap !important;
+    row-gap: normal !important;
+    background: none !important;
+    filter: none !important;
+  }
+
+  /* Hier standen zwei wirkungslose Regeln:
+       #spacer { height: 98.46mm !important; }        (Form B)
+       … [data-layout="form-a"] #spacer { height: 80.46mm !important; }
+     Beide wurden von `max-height: var(--spacer-hoehe)` (73,46 bzw. 55,46mm,
+     ohne !important) geklemmt — ein normaler max-height schlaegt ein
+     !important-height. Sie lieferten also nie 98,46mm, sondern behaupteten
+     es nur. Der Abstand kommt jetzt ausschliesslich aus --spacer-hoehe
+     (2026-11-11 entfernt). */
+
+
+
+
+  #text p {
+    /* Halbe Zeile (2,25 mm) - gleicher Wert wie auf dem Schirm, sonst
+       paginiert der Druck anders als die Vorschau (Nutzerentscheidung
+       2026-11-15, vorher 2,9 mm). */
+    margin: 0 0 2.25mm 0 !important;
+  }
+
+  #text p:last-child {
+    margin-bottom: 0 !important;
+  }
+
+
+
+  /* Nur der Container hat keinen Screen-Partner: `.unterschrift-zeile` und
+     #anlagenvermerk setzen break-inside bereits ausserhalb des Druckblocks
+     (die Datei hat kein @media screen). Beim Entfernen der spiegelnden
+     Druckregel am 2026-11-15 fiel dieser Selektor mit weg — der Pixelvergleich
+     konnte es nicht sehen, weil im Testbrief kein Signaturbild haengt. */
+  #unterschriftsbild-container {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  :root:not(:has(#toggle-anlagen:checked)) din-anlagenvermerk,
+  :root:not(:has(#toggle-anlagen:checked)) #anlagenvermerk {
+    display: none !important;
+  }
+
+}
+
+/* Ein-Seiten-Pfad: `body[data-seiten="1"] :scope { margin: 0 auto }` gewinnt
+   ueber Scope-Naehe gegen die Druckregel oben. Override gehoert in denselben
+   Scope, sonst bleibt das Blatt 25mm zu tief (gemessen 2026-11-12). */
+@media print {
+  @scope (din-blatt) {
+    body[data-seiten="1"] :scope {
+      margin: -25mm 0 0 0 !important;
+    }
+  }
+}
+
+
+==============================================================================
+===== fakten.md  (batch/03-kaskade/fakten.md, 142 Zeilen, sha256:8f7b253e)
+==============================================================================
+
+# Fakten zur Kaskade
+
+**Erzeugt von `tools/batch-facts.mjs --scheibe 03` — nicht von Hand bearbeiten.**
+Alle Zahlen und Zeilen sind aus den CSS-Dateien gelesen. Gezaehlt werden
+**Vorkommen** von `!important`, nicht Zeilen (eine Zeile kann zwei tragen).
+
+Zwei Regeln, die das Blatt anwendet und die man kennen muss:
+
+1. **Kommentare zaehlen nicht.** Der Scanner entfernt `/* … */` vor dem
+   Zaehlen. Ohne das zaehlt er die Historie mit — in `sheet-multipage.css`
+   standen vier `!important` in einem Kommentar ueber entfernte Regeln
+   (Zeilen 558, 559, 561, 562). Gefunden vom externen Review am 2026-11-15.
+2. **`@page` ist Druck.** Die Spalte „im Druckkontext" umfasst
+   `@media print` **und** `@page`-Bloecke (Randboxen wie `@top-right`).
+   Ein Reviewer, der nur `@media print` zaehlt, kommt auf 2 weniger.
+
+## 1. Ladereihenfolge
+
+| Zeile in `index.html` | Datei |
+|---:|---|
+| 32 | `css/base.css` |
+| 33 | `css/sidebar.css` |
+| 34 | `css/sheet-common.css` |
+| 35 | `css/sheet-multipage.css` |
+
+Quelle der Wahrheit ist die Reihenfolge der `<link>`-Elemente: bei gleicher
+Spezifitaet gewinnt die spaetere Datei. `sheet.css` wird **nicht** geladen.
+
+## 2. Kennzahlen je Datei
+
+| Datei | Zeilen | `!important` | davon im Druckkontext | ID-Selektoren | Custom Properties | `@layer` | `@scope` | `@function` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `base.css` | 402 | 25 | 17 | 22 | 67 | 0 | 0 | 6 |
+| `sheet-common.css` | 725 | 1 | 0 | 123 | 10 | 0 | 1 | 0 |
+| `sheet-multipage.css` | 612 | 61 | 38 | 56 | 9 | 1 | 2 | 6 |
+| `sheet.css` (stillgelegt) | 354 | 23 | 21 | 22 | 0 | 0 | 1 | 0 |
+| `sidebar.css` | 1263 | 3 | 0 | 94 | 3 | 0 | 0 | 0 |
+
+Im Betrieb (ohne `sheet.css`): **90** `!important`, davon **55**
+in `@media print`-Kontexten. `@layer` kommt **1**-mal vor.
+
+## 3. `!important` nach Eigenschaft
+
+| Eigenschaft | Vorkommen |
+|---|---:|
+| `display` | 14 |
+| `height` | 6 |
+| `margin` | 6 |
+| `container-type` | 5 |
+| `#viewport { padding` | 5 |
+| `#app-shell { display` | 4 |
+| `background` | 4 |
+| `padding` | 4 |
+| `width` | 4 |
+| `justify-content` | 3 |
+| `align-items` | 3 |
+| `min-height` | 3 |
+| `overflow` | 3 |
+| `transform` | 3 |
+| `transition` | 2 |
+
+## 4. Die `!important`-Regeln in `sheet-multipage.css`
+
+Block = der zuletzt gesehene Selektor (bei `@media`-Kontexten der Selektor
+davor). "print" heisst: steht in einem `@media print`-Block
+(Zeilen 455, 473, 485, 606).
+
+| Zeile | print | Selektor | Eigenschaft |
+|---:|:---:|---|---|
+| 72 | — | `#viewport[data-seiten="1"]` | `overflow-y` |
+| 73 | — | `#viewport[data-seiten="1"]` | `display` |
+| 74 | — | `#viewport[data-seiten="1"]` | `justify-content` |
+| 75 | — | `#viewport[data-seiten="1"]` | `align-items` |
+| 76 | — | `#viewport[data-seiten="1"]` | `padding` |
+| 82 | — | `#viewport[data-seiten]:not([data-seiten="1"])` | `overflow-y` |
+| 83 | — | `#viewport[data-seiten]:not([data-seiten="1"])` | `display` |
+| 84 | — | `#viewport[data-seiten]:not([data-seiten="1"])` | `padding` |
+| 91 | — | `#viewport[data-seiten="1"] #brief-ansicht` | `display` |
+| 92 | — | `#viewport[data-seiten="1"] #brief-ansicht` | `justify-content` |
+| 93 | — | `#viewport[data-seiten="1"] #brief-ansicht` | `align-items` |
+| 94 | — | `#viewport[data-seiten="1"] #brief-ansicht` | `height` |
+| 95 | — | `#viewport[data-seiten="1"] #brief-ansicht` | `width` |
+| 96 | — | `#viewport[data-seiten="1"] #brief-ansicht` | `container-type` |
+| 101 | — | `#viewport[data-seiten]:not([data-seiten="1"]) #brief-ansicht` | `display` |
+| 102 | — | `#viewport[data-seiten]:not([data-seiten="1"]) #brief-ansicht` | `justify-content` |
+| 103 | — | `#viewport[data-seiten]:not([data-seiten="1"]) #brief-ansicht` | `align-items` |
+| 104 | — | `#viewport[data-seiten]:not([data-seiten="1"]) #brief-ansicht` | `min-height` |
+| 105 | — | `#viewport[data-seiten]:not([data-seiten="1"]) #brief-ansicht` | `height` |
+| 106 | — | `#viewport[data-seiten]:not([data-seiten="1"]) #brief-ansicht` | `width` |
+| 107 | — | `#viewport[data-seiten]:not([data-seiten="1"]) #brief-ansicht` | `container-type` |
+| 130 | — | `body[data-seiten="1"] :scope` | `margin` |
+| 284 | — | `#spacer` | `display` |
+| 480 | ja | `:root:has(#toggle-anlagen:checked) #anlagenvermerk` | `@top-left { content` |
+| 481 | ja | `:root:has(#toggle-anlagen:checked) #anlagenvermerk` | `@top-right { content` |
+| 488 | ja | `html, body` | `overflow` |
+| 489 | ja | `html, body` | `height` |
+| 490 | ja | `html, body` | `background` |
+| 494 | ja | `#probe` | `display` |
+| 500 | ja | `#anschriftfeld::after, #folgekoepfe, .folgekopf-screen` | `display` |
+| 510 | ja | `#app-shell #viewport` | `padding` |
+| 511 | ja | `#app-shell #viewport` | `background` |
+| 512 | ja | `#app-shell #viewport` | `height` |
+| 513 | ja | `#app-shell #viewport` | `overflow` |
+| 514 | ja | `#app-shell #viewport` | `display` |
+| 515 | ja | `#app-shell #viewport` | `container-type` |
+| 520 | ja | `body[data-seiten="1"] #brief-ansicht` | `margin` |
+| 521 | ja | `body[data-seiten="1"] #brief-ansicht` | `width` |
+| 522 | ja | `body[data-seiten="1"] #brief-ansicht` | `display` |
+| 523 | ja | `body[data-seiten="1"] #brief-ansicht` | `container-type` |
+| 531 | ja | `din-blatt` | `transform` |
+| 534 | ja | `din-blatt` | `margin` |
+| 535 | ja | `din-blatt` | `min-width` |
+| 536 | ja | `din-blatt` | `height` |
+| 539 | ja | `din-blatt` | `min-height` |
+| 540 | ja | `din-blatt` | `container-type` |
+| 544 | ja | `#kern` | `min-height` |
+| 545 | ja | `#kern` | `padding` |
+| 552 | ja | `#kern` | `box-decoration-break` |
+| 553 | ja | `#kern` | `column-count` |
+| 554 | ja | `#kern` | `column-height` |
+| 555 | ja | `#kern` | `column-wrap` |
+| 556 | ja | `#kern` | `row-gap` |
+| 557 | ja | `#kern` | `background` |
+| 558 | ja | `#kern` | `filter` |
+| 577 | ja | `#text p` | `margin` |
+| 581 | ja | `#text p:last-child` | `margin-bottom` |
+| 592 | ja | `#unterschriftsbild-container` | `break-inside` |
+| 593 | ja | `#unterschriftsbild-container` | `page-break-inside` |
+| 598 | ja | `:root:not(:has(#toggle-anlagen:checked)) #anlagenvermerk` | `display` |
+| 609 | ja | `body[data-seiten="1"] :scope` | `margin` |
+
+## 5. Grenzen dieses Blatts
+
+- Der Scanner erkennt Bloecke, deren `{` am Zeilenende steht, und den
+  `@media print`-Kontext. Einzeilige Regeln und verschachtelte Selektoren in
+  einer Zeile werden nicht aufgeloest.
+- **Keine Spezifitaetsberechnung.** Welche `!important`-Regel eine andere
+  schlaegt, steht hier nicht — dafuer braucht es Selektorvergleich, nicht Regex.
+  Das ist eine Aufgabe des Reviews, nicht des Blatts.
+- **Kein Selektorvergleich zwischen Dateien.** Ob zwei Regeln wirklich
+  gegeneinander laufen, entscheidet erst der Druck. Das Blatt liefert die
+  Kandidaten, nicht das Urteil.
+

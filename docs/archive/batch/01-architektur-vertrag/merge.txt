@@ -1,0 +1,1096 @@
+# Review 01-architektur-vertrag — Snapshot
+
+Dieses Dokument enthaelt den Auftrag UND alle Quelldateien der
+Review-Scheibe in EINER Datei. Reihenfolge = Tree. Der Auftrag steht
+unter „Auftrag" — er muss nicht mitgeschickt werden.
+
+Quellstand: Arbeitsbaum auf Basis HEAD 11f4e1a. Verbindlich ist die
+SHA256-Tabelle unten: passt sie nicht, ist der Anhang veraltet — dann
+sag das, statt gegen einen unbekannten Stand zu argumentieren.
+
+## Inhalt
+```
+01-architektur-vertrag/
+├── index.html                       473 Zeilen
+├── main.js                          343 Zeilen
+├── fakten.md                        121 Zeilen
+```
+
+---
+
+## Auftrag
+
+# Batch 01 — Architektur-Vertrag: welche Schichten gibt es wirklich?
+
+## Rolle
+
+Du bist Software-Architekt für **deklarative Web-Anwendungen**. Du änderst
+**nichts** und schreibst keinen Code. Du leitest aus dem vorhandenen Code ab,
+welche Schichten es tatsächlich gibt, wo sie sich verletzen — und formulierst
+einen **prüfbaren Vertrag**, an dem künftige Änderungen gemessen werden können.
+
+Ziel des Auftrags ist **Klarheit**, nicht Umbau. Ein Rewrite ist ausdrücklich
+nicht gefragt.
+
+## Kontext
+
+**DIN-BriefNEO** ist ein Brief-Editor, der DIN 5008 als A4 druckt. Kein
+Framework, kein Build-Schritt, ES-Module direkt im Browser. Baseline ist
+**Chrome 150+** (kein Firefox, kein Safari, keine Polyfills).
+
+Der erklärte Anspruch des Projekts lautet: **HTML trägt die Bedeutung, CSS
+übernimmt die Darstellung, JavaScript koordiniert Verhalten.** Ob der Code das
+einhält, ist die Frage — nicht, ob man es noch einmal aufschreiben kann.
+
+Harte Randbedingungen (bestätigt, nicht verhandelbar in diesem Auftrag):
+
+- kein Framework, kein Bundler, keine neue Abhängigkeit
+- kein Build-Schritt (kein TypeScript-Emit, keine Bündelung). Die Typprüfung
+  läuft über `jsconfig.json` + `tsc --noEmit` im Gate — ohne Build.
+- **Die Optik bleibt unverändert.** Dieser Auftrag ändert Struktur, nicht
+  Aussehen: keine Farben, Abstände, Radien, Animationen.
+- kein Service Worker
+- Der Druck (DIN-5008-Geometrie) ist in diesem Auftrag **tabu** — lies ihn,
+  bewerte ihn nicht.
+- Zustandsquelle für Bedienelemente ist das Control selbst (`:checked`,
+  `:has()`), nicht eine JS-Klasse. Das ist entschieden.
+
+## Was du bekommst
+
+| Datei | Inhalt |
+|---|---|
+| `fakten.md` | maschinell erzeugte Kennzahlen: Dateigrößen, CSS-Kennzahlen je Datei, **alle Zustands-Schreiber in JS**, Importgraph |
+| `index.html` | das Dokument: Seitenleiste, Blatt, Dialoge, 457 Zeilen |
+| `main.js` | die Boot-Kette: was in welcher Reihenfolge verdrahtet wird, 373 Zeilen |
+
+Der Anhang ist bewusst klein. Wenn dir Material fehlt, ist das **kein Fehler** —
+sondern ein Befund, den du am Ende nennst (siehe Aufgabe 6).
+
+## Aufgaben
+
+**1. Schichten im Ist-Zustand.** Benenne die Schichten, die der Code
+*tatsächlich* bildet (nicht die, die man sich wünscht) — mit Beleg aus den
+angehängten Dateien oder aus `fakten.md`. Für jede Schicht: welche Dateien,
+welche Verantwortung, welche Richtung die Abhängigkeit läuft.
+
+**2. Verletzungen.** Liste konkrete Stellen, an denen eine Schicht in eine
+andere greift. Beispiele, die du prüfen sollst:
+
+- Schreibt JS Zustand, der nur Darstellung ist? (`fakten.md` → Zustands-Schreiber)
+- Liest CSS Zustand, den JS fachlich braucht?
+- Steckt Semantik in CSS-Klassen statt in HTML?
+- Ist die Boot-Kette in `main.js` eine Reihenfolge von Verantwortungen oder von
+  Zufällen?
+
+Format je Befund: **Datei:Zeile · Regel, die verletzt wird · Schwere
+(blockierend/mittel/kosmetisch) · Beleg (Zitat)**.
+
+**3. Der Vertrag.** Formuliere **6–8 Regeln**, die eine Maschine prüfen könnte.
+Jede Regel braucht: Aussage, was sie verbietet, was sie erlaubt (Ausnahmen),
+und **wie man sie prüft** (grep, AST, Messung). Keine Regel, die nur ein
+Gefühl beschreibt.
+
+**4. Geltungsprüfung.** Prüfe deinen eigenen Vertrag gegen den Ist-Zustand:
+Welche Regeln gelten heute schon? Welche würden sofort rot? Wie viele Treffer?
+Das ist die ehrliche Probe, ob der Vertrag brauchbar ist.
+
+**5. Drei Umbauten.** Nenne die drei Änderungen mit dem besten Verhältnis
+Wirkung:Risiko — **keine Rewrites**, jede in einem Satz, mit erwarteter
+Wirkung und dem, was kaputtgehen kann.
+
+**6. Was dir fehlt.** Welche Datei oder Messung bräuchtest du für welche Frage?
+Sei konkret (Datei + Frage). Das ist der Auftrag für den nächsten Batch.
+
+## Form deiner Antwort
+
+- Maximal zwei Bildschirmseiten. Keine Zusammenfassung der Dateien.
+- Jede Behauptung: Datei + Zeile oder Zahl aus `fakten.md`. Ohne Beleg:
+  **ungeprüft** markieren und die Gegenprobe nennen.
+- Am Ende drei Blöcke: **Vertrag** (die Regeln, nummeriert), **Befunde**
+  (Tabelle), **Nächster Batch** (was fehlt).
+- Empfehlungen als A/B/C mit Kosten in Zeilen, nicht in Adjektiven.
+
+## Was du nicht tun sollst
+
+- Kein Framework, kein Build, keine Abhängigkeit vorschlagen.
+- Kein Rewrite, keine „Neu denken"-Passage.
+- Nichts über Dateien behaupten, die nicht im Anhang sind — du kennst sie nicht.
+- Die bereits erledigten Punkte aus Issue #17 nicht wiederholen:
+  `data-style`/`applyStyle` und `data-generated` sind am 2026-11-14 entfernt.
+- Keine Screenshots fordern. Zahlen und Zitate reichen.
+
+---
+
+## Quellen (Snapshot)
+| Datei | Pfad im Repo | Zeilen | SHA256 |
+|---|---|---:|---|
+| `index.html` | `website/index.html` | 473 | `03fd4e70` |
+| `main.js` | `website/js/main.js` | 343 | `86c36ed2` |
+| `fakten.md` | `batch/01-architektur-vertrag/fakten.md` | 121 | `f8c41cc8` |
+
+Gesamt: 55080 Zeichen ≈ 13k Token.
+
+## Messwerte (maschinell gezaehlt — hier nachlesen statt schaetzen)
+
+| Datei | Zeilen | export-Zeilen | Funktionen | addEventListener | DOM-Abfragen |
+|---|---:|---:|---:|---:|---:|
+| `main.js` | 343 | 0 | 53 | 17 | 22 |
+
+Gezählt per Textsuche auf `name(`. Aufrufe über Callback, Alias,
+`window[name]` oder dynamisches Dispatch sind **nicht** erkannt — die
+Zahlen sind eine Untergrenze. Nicht nachzählen, sondern interpretieren.
+
+
+==============================================================================
+===== index.html  (website/index.html, 473 Zeilen, sha256:03fd4e70)
+==============================================================================
+
+<!-- @adr [[ADR-HTML]]  -->
+<!-- @guide [[din-5008-css-architektur]]  -->
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fa">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e2025">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="description" content="Normgerechter, datenschutzfreundlicher Brief-Editor nach DIN 5008 für geschäftliche und private Korrespondenz. Daten bleiben lokal (Adress-Suche optional extern).">
+    <link rel="canonical" href="https://grapefruit89.github.io/DIN-BriefNEO/">
+    <meta property="og:url" content="https://grapefruit89.github.io/DIN-BriefNEO/">
+    <meta property="og:title" content="DIN-BriefNEO | Normgerechter DIN-5008-Briefgenerator">
+    <meta property="og:description" content="Normgerechter, datenschutzfreundlicher Brief-Editor nach DIN 5008 für geschäftliche und private Korrespondenz.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://grapefruit89.github.io/DIN-BriefNEO/website/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="DIN-BriefNEO – Brief-Editor nach DIN 5008">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://grapefruit89.github.io/DIN-BriefNEO/website/og-image.png">
+    <!-- CSP: keine 'unsafe-inline'/'unsafe-eval'. Es gibt kein layers.css;
+         alle Styles kommen aus den vier externen Dateien unter css/. Der Boot
+         ist ein externes Classic-Script (js/boot.js), daher braucht die CSP
+         weder Inline-Hash noch Nonce. connect-src erlaubt nur die
+         A38-Allowlist (optionale Tier-2-Fach-API, ohne Key tot). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self' data: blob:; img-src 'self' data: blob:; connect-src 'self' https://api.geoapify.com https://api-eu.geoapify.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+    <title>DIN-BriefNEO | Pure Refactored</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2036%2036'%3E%3Crect%20width%3D'36'%20height%3D'26'%20y%3D'5'%20fill%3D'%23ccd6dd'%20rx%3D'4'%2F%3E%3Cpath%20stroke%3D'%2399aab5'%20stroke-linecap%3D'round'%20stroke-width%3D'2'%20d%3D'm2%2029%2013-13m6%200%2013%2013'%2F%3E%3Cpath%20fill%3D'%2399aab5'%20d%3D'M4%205h28a4%204%200%200%201%204%204v2L21%2025a5%205%200%200%201-6%200L0%2011V9a4%204%200%200%201%204-4'%2F%3E%3Cpath%20fill%3D'%23e1e8ed'%20d%3D'M4%205h28a4%204%200%200%201%204%204L21%2022a4%204%200%200%201-6%200L0%209a4%204%200%200%201%204-4'%2F%3E%3C%2Fsvg%3E">
+    <link rel="stylesheet" href="css/base.css?v=live6">
+    <link rel="stylesheet" href="css/sidebar.css?v=live7">
+    <link rel="stylesheet" href="css/sheet-common.css?v=common1">
+    <link rel="stylesheet" href="css/sheet-multipage.css?v=multi1">
+    <script src="js/boot.js?v=boot2"></script>
+    <script type="module" src="js/main.js?v=live6"></script>
+  </head>
+  <body>
+    <a href="#viewport" class="skip-link">Zum Briefkern springen</a>
+    <div id="app-shell">
+      <div id="probe" aria-hidden="true"></div>
+      <aside id="seitenleiste" class="seitenleiste nicht-drucken" aria-label="Seitenleiste Werkzeuge">
+        <!-- Normaler Modus Header -->
+        <div class="seitenleiste-header-row" role="group" aria-label="Allgemein">
+          <a href="https://github.com/grapefruit89/DIN-BriefNEO" target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="GitHub Repository">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-github" aria-hidden="true">
+              <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path>
+            </svg>
+          </a>
+          <div class="seitenleiste-header-actions">
+            <button type="button" id="btn-theme-toggle" class="icon-btn theme-toggle-btn" aria-label="Darstellung: Automatisch (System)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon theme-icon-auto lucide lucide-sun-moon" aria-hidden="true"><path d="M12 2v2"></path><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"></path><path d="M16 12a4 4 0 0 0-4-4"></path><path d="m19 5-1.256 1.256"></path><path d="M20 12h2"></path></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon theme-icon-light lucide lucide-sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon theme-icon-dark lucide lucide-moon-star" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"></path><path d="M20 3v4"></path><path d="M22 5h-4"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ansicht: Brief oder Einstellungen. Radiogruppe statt Checkbox —
+             der Zustand steht im Namen, die Pfeiltasten schalten nativ, und es
+             gibt EIN sichtbares Label statt zwei (WCAG 2.5.3, Befund B14).
+             Optik = dieselbe Segment-Pille wie Form A/B. -->
+        <fieldset class="seitenleiste-modus">
+          <legend class="sr-only">Ansicht</legend>
+          <div class="segmented-control">
+            <input type="radio" name="ansicht-modus" id="modus-brief" value="brief" class="sr-only" checked>
+            <label for="modus-brief">Brief</label>
+            <input type="radio" name="ansicht-modus" id="modus-einstellungen" value="einstellungen" class="sr-only">
+            <label for="modus-einstellungen">Einstellungen</label>
+          </div>
+        </fieldset>
+
+        <div class="seitenleiste-export-group seitenleiste-btn-row" role="group" aria-label="Ausgabe">
+          <button type="button" id="btn-print" class="btn primary w-full">🖨️ Drucken / PDF</button>
+          <button type="button" id="btn-export-dinletter" class="btn w-full" title="Speichert den Brief als .json-Datei">💾 Speichern (.json)</button>
+        </div>
+
+        <!-- Statuszeile: zeigt nur, was im Brief-Modus NICHT als Regler
+             sichtbar ist (Schrift, Unterrand) - Form und Falzmarken stehen
+             direkt darunter und sind hier entfernt (B74, gemessen 2026-11-14).
+             "ändern" springt in die Einstellungen. Kein neuer Zustand: die
+             Werte kommen aus den Einstellungen. -->
+        <p class="seitenleiste-zustand" role="group" aria-label="Aktueller Stand">
+          <span id="zustand-text">Schrift: System · Unterrand 20 mm</span>
+          <button type="button" id="btn-zustand-aendern" class="zustand-aendern" aria-label="Ansicht ändern">ändern</button>
+        </p>
+
+        <!-- Zone 1: Brief-Steuerung -->
+        <section id="zone-dokument" class="seitenleiste-zone">
+          <!-- Ueberschriften-Ebene: h1 (Seite, sr-only) -> h2 Zone -> h3 Gruppe.
+               Reine Struktur fuer Screenreader und die Gliederung; die Labels
+               an den Reglern bleiben Labels. -->
+          <h2 class="seitenleiste-h2">Brief</h2>
+
+          <!-- Adressen zuerst: der Brief beginnt mit dem Empfaenger. -->
+<search id="anschrift-suche-container" class="seitenleiste-options-group">
+            <label for="input-anschrift-suche" class="seitenleiste-sub-label">Anschrift suchen:</label>
+            <input type="search" id="input-anschrift-suche" class="input-field w-full" placeholder="Straße, PLZ, Ort…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="combobox" aria-controls="anschrift-vorschlaege" aria-expanded="false">
+            <ul id="anschrift-vorschlaege" popover="auto" class="autocomplete-dropdown nicht-drucken" role="listbox" aria-label="Adressvorschläge"></ul>
+            <ul id="plz-suggestions-popover" popover="auto" class="anschrift-vorschlaege-liste nicht-drucken" role="listbox" aria-label="PLZ-Vorschläge"></ul>
+          </search>
+
+          <button type="button" id="btn-zwischenablage-anschrift" class="btn w-full" title="Liest kopierte Anschrift- oder Impressumsdaten aus der Zwischenablage">📋 Anschrift aus Zwischenablage</button>
+          <ul id="clipboard-candidates-popover" class="autocomplete-dropdown nicht-drucken" popover="auto"></ul>
+
+          <hr class="seitenleiste-divider">
+
+<!-- 2. Briefelemente -->
+          <div class="seitenleiste-subgroup">
+            <div class="seitenleiste-field-group">
+              <label id="label-postvermerk" for="seitenleiste-postvermerk-select" class="seitenleiste-label">Postvermerk</label>
+              <select id="seitenleiste-postvermerk-select" class="seitenleiste-select" aria-labelledby="label-postvermerk">
+                <option value="">— kein —</option>
+                <optgroup label="Versandarten">
+                  <option value="Einschreiben">Einschreiben</option>
+                  <option value="Einschreiben Einwurf">Einschreiben Einwurf</option>
+                  <option value="Einschreiben Rückschein">Einschreiben Rückschein</option>
+                  <option value="Einschreiben Wert">Einschreiben Wert</option>
+                  <option value="Warensendung">Warensendung</option>
+                  <option value="Büchersendung">Büchersendung</option>
+                  <option value="Einschreiben / Rückschein / Persönlich">Einschreiben / Rückschein / Persönlich</option>
+                </optgroup>
+                <optgroup label="Vertraulichkeit">
+                  <option value="Persönlich">Persönlich</option>
+                  <option value="Vertraulich">Vertraulich</option>
+                  <option value="Persönlich / Vertraulich">Persönlich / Vertraulich</option>
+                  <option value="Nicht nachsenden!">Nicht nachsenden!</option>
+                  <option value="Bei Umzug mit neuer Anschrift zurück">Bei Umzug mit neuer Anschrift zurück</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div class="seitenleiste-field-group">
+              <label for="stil-select" class="seitenleiste-label">Brief-Stil &amp; Anrede</label>
+              <select id="stil-select" class="seitenleiste-select" aria-label="Brief-Stil &amp; Anrede">
+                <option value="formal">Förmlich (Sehr geehrte(r)...)</option>
+                <option value="polite">Höflich (Guten Tag...)</option>
+                <option value="casual">Locker (Hallo...)</option>
+              </select>
+            </div>
+
+          </div>
+
+          <hr class="seitenleiste-divider">
+
+          <!-- 3. Textformatierung -->
+          <div class="seitenleiste-subgroup">
+            <div class="seitenleiste-field-group">
+              <h3 class="seitenleiste-label" id="titel-textformatierung">Textformatierung</h3>
+              <!-- aria-labelledby statt aria-label: der Name kommt aus der
+                   sichtbaren Ueberschrift und wird nicht zweimal vorgelesen. -->
+              <div class="seitenleiste-btn-row" role="group" aria-labelledby="titel-textformatierung">
+                <button type="button" id="btn-bold" class="icon-btn"
+                        aria-pressed="false" aria-label="Fett (Strg+B)" title="Fett (Strg+B)">
+                  <b aria-hidden="true">B</b>
+                </button>
+                <button type="button" id="btn-italic" class="icon-btn"
+                        aria-pressed="false" aria-label="Kursiv (Strg+I)" title="Kursiv (Strg+I)">
+                  <i aria-hidden="true">I</i>
+                </button>
+                <button type="button" id="btn-quote" class="icon-btn"
+                        aria-pressed="false" aria-label="Zitat (Strg+Q)" title="Zitat (Strg+Q)">
+                  <span aria-hidden="true">❝</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <hr class="seitenleiste-divider">
+
+          <!-- 4. Zusatzblöcke -->
+          <div class="seitenleiste-subgroup">
+            <div class="seitenleiste-switch-row">
+              <label for="toggle-anlagen" class="seitenleiste-label">Anlagen</label>
+              <input type="checkbox" switch id="toggle-anlagen">
+            </div>
+
+            <div class="seitenleiste-switch-row">
+              <label for="toggle-fuss" class="seitenleiste-label">Fußzeile (§ 35a GmbHG)</label>
+              <input type="checkbox" switch id="toggle-fuss">
+            </div>
+          </div>
+          <!-- Layout zuletzt: global, selten, wirkt auf das ganze Blatt. -->
+          <!-- 1. Format & Ansicht -->
+          <div class="seitenleiste-subgroup">
+            <fieldset class="seitenleiste-field-group">
+              <legend class="seitenleiste-label">DIN-Brief Layout</legend>
+              <!-- Eigene Klasse: dieser Schalter haengt an `data-layout` (B63),
+                   nicht an :checked. Begruendung in sidebar.css. -->
+              <div class="segmented-control segmented-control-layout">
+                <input type="radio" name="layout-form" id="btn-form-a" value="form-a" class="sr-only">
+                <label for="btn-form-a" title="Form A: Hoher Briefkopf (27mm)">Form A</label>
+                <input type="radio" name="layout-form" id="btn-form-b" value="form-b" class="sr-only" checked>
+                <label for="btn-form-b" title="Form B: Tiefer Briefkopf (45mm)">Form B</label>
+              </div>
+            </fieldset>
+
+            <div class="seitenleiste-switch-row">
+              <label for="toggle-falzmarken" class="seitenleiste-label">Falz- &amp; Lochmarken</label>
+              <input type="checkbox" switch id="toggle-falzmarken" checked>
+            </div>
+
+          </div>
+
+          <hr class="seitenleiste-divider">
+        </section>
+
+        <!-- Zone 2: Dateien & Testbrief. Hies "Daten" und deckte den Inhalt
+             nicht: die Zone enthaelt Oeffnen, Testbrief und In-Zwischenablage,
+             waehrend Speichern/Drucken in der Gruppe "Ausgabe" oben liegen
+             (B75). -->
+        <section id="zone-werkzeuge" class="seitenleiste-zone">
+          <h2 class="sr-only">Dateien &amp; Testbrief</h2>
+          
+
+          <button type="button" id="btn-import-dinletter" class="btn w-full" title="Importiert eine .json-Datei und ersetzt den aktuellen Brief">📤 Öffnen (.json)</button>
+          <input type="file" id="dinletter-uploader" accept=".json,application/json" hidden tabindex="-1" aria-label="DIN-Brief JSON-Datei auswählen">
+
+          <button type="button" id="btn-testbrief" class="btn btn-ghost w-full" title="Zufälligen Testbrief mit zwei Figuren generieren">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg> Testbrief
+          </button>
+          <button type="button" id="btn-copy-dinletter" class="btn w-full" title="Kopiert das vollständige Brief-JSON direkt in die Zwischenablage">📋 In Zwischenablage (.json)</button>
+        </section>
+
+        <!-- Zone 3: Grundeinstellungen & Setup -->
+        <!-- Keine sichtbare h2: der Modus-Schalter darueber heisst bereits
+             "Einstellungen". Der Zonenname bleibt als aria-label, damit die
+             Zone ein Landmark bleibt (ein section-Element ohne Namen ist
+             generic und taucht in der Landmark-Liste nicht auf). -->
+        <section id="zone-setup" class="seitenleiste-zone seitenleiste-setup" aria-label="Einstellungen">
+          <div class="seitenleiste-setup-content">
+            <div class="seitenleiste-field-group">
+              <label for="select-schriftart" class="seitenleiste-sub-label">Schriftart / Stil:</label>
+              <select id="select-schriftart" class="seitenleiste-select w-full" aria-label="Schriftart für DIN-Brief wählen">
+                <optgroup label="System-Standard">
+                  <option value="default" selected>Liberation Sans / System-UI</option>
+                </optgroup>
+                <optgroup label="Test-Schriften (Lokal)">
+                  <option value="inter">Inter (18pt DIN-Subset)</option>
+                  <option value="aptos">Aptos (Lokal)</option>
+                  <option value="michelangelus">Michelangelus (Serife)</option>
+                </optgroup>
+              </select>
+              <button type="button" id="btn-schrift-aktion" class="btn w-full" data-font-state="empty">
+                🔤 Eigene Schriftart laden
+              </button>
+              <input type="file" id="font-uploader" accept=".woff2,.ttf,.otf" class="hidden" aria-label="Schriftart-Datei auswählen">
+              <!-- Local Font Access API (Chrome 103+): zeigt die auf dem Rechner
+                   installierten Familien in derselben Auswahlliste. Wird erst
+                   eingeblendet, wenn der Browser die API kennt — ohne sie gibt
+                   es nichts anzubieten. Berechtigung fragt der Browser. -->
+              <button type="button" id="btn-systemschriften" class="btn w-full" hidden>
+                🖥️ Systemschriften anzeigen
+              </button>
+            </div>
+
+            <div class="seitenleiste-field-group">
+              <div class="seitenleiste-switch-row">
+                <label for="btn-rand-u-30" class="seitenleiste-label">Unterrand 30 mm</label>
+                <input type="checkbox" switch id="btn-rand-u-30" aria-describedby="unterrand-hinweis">
+              </div>
+              <p class="seitenleiste-sub-label" id="unterrand-hinweis">Aus = 20 mm (DIN-5008-Standard). An = 30 mm, mehr Abstand zum Fußblock (nicht normgerecht, aber zulässig).</p>
+            </div>
+
+            <div class="seitenleiste-field-group">
+              <span class="seitenleiste-sub-label">Unterschrift / Stempel:</span>
+              <button type="button" id="btn-unterschrift-aktion" class="btn w-full" data-state="empty">
+                ✒️ Unterschrift / Stempel laden
+              </button>
+              <input type="file" id="unterschriftsbild-datei" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden">
+            </div>
+
+            <div class="seitenleiste-field-group">
+              <label for="input-geoapify-key" class="seitenleiste-sub-label">Geoapify API-Key:</label>
+              <input
+                type="password"
+                id="input-geoapify-key" aria-describedby="geoapify-status"
+                class="input-field"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Key einfügen (optional für Adress-Vorschläge)…">
+              <small id="geoapify-status" class="input-status-hint" role="status"></small>
+              <a class="key-hint-link" href="https://myprojects.geoapify.com/projects" target="_blank" rel="noopener noreferrer">
+                Key bei Geoapify erstellen <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+
+            <button type="button" id="btn-din-info" class="btn w-full btn-ghost" commandfor="din-info-dialog" command="show-modal" aria-label="DIN 5008 Hilfe">ℹ️ DIN 5008 Leitfaden</button>
+
+            <hr class="seitenleiste-divider">
+
+            <div class="seitenleiste-subgroup">
+              <h3 class="seitenleiste-label">Erweiterungen (Plugins)</h3>
+              <div class="seitenleiste-switch-row">
+                <label for="plugin-testbrief" class="seitenleiste-label">Testdaten-Generator</label>
+                <input type="checkbox" switch id="plugin-testbrief" checked>
+              </div>
+              <!-- Werkbank ist immer sichtbar: der Einzelseiten-Modus ist
+                   stillgelegt (ADR-EINSEITEN-STILLGELEGT). -->
+              <div class="seitenleiste-subgroup workbench-box">
+                <div class="workbench-header">
+                  <strong class="workbench-title">📄 Mehrseiten-Workbench</strong>
+                  <span id="seiten-status" class="workbench-status">Seite 1 von 1</span>
+                </div>
+                <div class="workbench-actions">
+                  <button type="button" id="btn-demo-lang" class="btn" title="Fügt langen 2-3 Seiten Fließtext ein">📝 Langer Text</button>
+                  <button type="button" id="btn-demo-kurz" class="btn" title="Setzt auf kurzen 1-Seiten-Text zurück">↩️ 1 Seite</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Zone 4: Fester Fußbereich -->
+        <div role="group" id="zone-aktionen" class="seitenleiste-footer" aria-label="Aktionen">
+          <!-- Name nennt beide Inhalte: der Speicherstatus und das Zuruecksetzen.
+               "Aktionen" verschwieg den Status, "Status" das Zuruecksetzen
+               (Befund B15/B3). -->
+          <h2 class="sr-only">Status &amp; Zurücksetzen</h2>
+          <div class="save-status-row">
+            <span id="save-status" class="save-status saved" title="Alle Änderungen gespeichert">Gespeichert</span>
+          </div>
+          <button type="button" id="btn-reset" class="btn btn-ghost btn-danger-subtle w-full" commandfor="reset-dialog" command="show-modal">🗑️ Brief zurücksetzen</button>
+        </div>
+      </aside>
+      <main id="viewport">
+        <h1 class="sr-only">DIN-BriefNEO – Brief-Editor nach DIN 5008</h1>
+        <div id="brief-ansicht">
+          <din-blatt class="blatt-theme seite-1"
+            data-width-mm="210"
+            data-height-mm="297"
+            data-lochmarke-y="148.5"
+            data-briefkopf-y-b="45"
+            data-anschriftfeld-y-b="45.8"
+            data-infoblock-y-b="51"
+            data-kern-y-b="109"
+            data-falzmarke-1-y-b="105"
+            data-falzmarke-2-y-b="210"
+            data-briefkopf-y-a="27"
+            data-anschriftfeld-y-a="28.9"
+            data-infoblock-y-a="34"
+            data-kern-y-a="91"
+            data-falzmarke-1-y-a="87"
+            data-falzmarke-2-y-a="192"
+            role="article"
+            writingsuggestions="false"
+            aria-label="DIN 5008 Brief">
+            <din-falzmarke-1 data-w="8"></din-falzmarke-1>
+            <din-falzmarke-2 data-w="8"></din-falzmarke-2>
+            <din-lochmarke data-w="12"></din-lochmarke>
+            <din-briefkopf hidden></din-briefkopf>
+            <!-- Guard: contenteditable="plaintext-only" + enterkeyhint. Umbrueche sind NICHT
+                 nativ gesperrt — die Sperre lebt in enforceLineLimits.
+                 Verbindlicher Text: js/document.js — Law Catalog A55/A49. -->
+            <!-- DIN 5008 19.4.3/4: EIN Block. Die Rücksendeangabe ist die oberste
+                 Zeile des Anschriftfelds (17,7-mm-Zusatz-/Vermerkzone), kein
+                 eigenes Element daneben. data-x/data-w erbt sie vom Container
+                 (SSoT). -->
+            <din-anschriftfeld id="anschriftfeld" role="group" aria-label="Anschriftfeld"
+              data-x="25" data-w="85" data-h="45" data-font="10">
+              <div id="zusatzzone" role="group" aria-label="Zusatz- und Vermerkzone">
+                <input type="text" id="rucksendeangabe" data-font="7" data-atom placeholder="Ihr Name, Ihre Straße 1, 12345 Musterstadt" aria-label="Absender (Rücksendezeile)" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="120">
+                <input type="text" id="vermerke" data-atom data-font="8" placeholder="Postvermerk" aria-label="Postvermerk" autocomplete="off" spellcheck="false" autocapitalize="words" maxlength="80">
+              </div>
+              <div id="anschriftzone" role="group" aria-label="Anschriftzone">
+                <input type="text" id="empfaenger-firma" data-atom placeholder="Firma / Institution (optional)" aria-label="Firma" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="50">
+                <input type="text" id="empfaenger-name" data-atom placeholder="Empfänger Name" aria-label="Name des Empfängers" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
+                <input type="text" id="empfaenger-strasse" data-atom placeholder="Straße &amp; Hausnummer" aria-label="Straße und Hausnummer" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
+                <input type="text" id="empfaenger-ort" data-atom placeholder="PLZ &amp; Ort" aria-label="Postleitzahl und Ort" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
+              </div>
+            </din-anschriftfeld>
+            <din-infoblock id="infoblock" data-x="125" data-w="65" data-font="8.5" role="group" aria-label="Infoblock">
+              <input type="text" id="absender-name" data-atom class="single-line" placeholder="Vor- und Nachname" aria-label="Name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" maxlength="50">
+              <input type="text" id="absender-strasse" data-atom class="single-line" placeholder="Straße und Hausnummer" aria-label="Straße und Hausnummer" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" maxlength="50">
+              <input type="text" id="absender-ort" data-atom class="single-line" placeholder="PLZ und Ort" aria-label="Postleitzahl und Ort" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" maxlength="50">
+              <input type="tel" id="absender-tel" data-atom class="single-line" placeholder="Telefon (optional)" aria-label="Telefonnummer" autocomplete="off" inputmode="tel" spellcheck="false" enterkeyhint="next" maxlength="50">
+              <input type="email" id="absender-mail" data-atom class="single-line" placeholder="E-Mail (optional)" aria-label="E-Mail-Adresse" autocomplete="off" inputmode="email" autocapitalize="none" spellcheck="false" enterkeyhint="done" maxlength="50">
+              <input type="text" id="datum" data-atom data-font="10" class="single-line" data-feldtyp="systemwert" placeholder="2. September 2026" aria-label="Datum" autocomplete="off" spellcheck="false" enterkeyhint="done" maxlength="30">
+              <din-bezugszeichen id="bezugszeichen" hidden></din-bezugszeichen>
+            </din-infoblock>
+            <din-kern id="kern" data-left="25" data-right="20" role="region" aria-label="Briefkern">
+              <div id="spacer" contenteditable="false" aria-hidden="true"></div>
+              <input type="text" id="betreff" data-atom data-font="12" class="single-line" placeholder="Betreffzeile hier eingeben" aria-label="Betreff" autocomplete="off" spellcheck="true" autocapitalize="sentences" maxlength="140">
+              <input type="text" id="anrede" data-atom data-font="10.5" class="single-line" placeholder="Sehr geehrte Damen und Herren," aria-label="Anrede" autocomplete="off" spellcheck="false" autocapitalize="sentences" maxlength="70">
+              <din-text id="text" data-font="10.5" data-feldtyp="rich mehrzeilig" role="textbox" aria-multiline="true" contenteditable="true" enterkeyhint="enter" spellcheck="true" autocapitalize="sentences" writingsuggestions="false" data-placeholder="Schreiben Sie hier den eigentlichen Inhalt Ihres Briefes…" aria-label="Text"></din-text>
+              <input type="text" id="grussformel" data-atom data-font="10.5" class="single-line" placeholder="Mit freundlichen Grüßen" aria-label="Grußformel" autocomplete="off" spellcheck="false" autocapitalize="sentences" maxlength="45">
+              <din-unternehmensbezeichnung id="unternehmensbezeichnung" hidden></din-unternehmensbezeichnung>
+              <div class="unterschrift-zeile">
+                <din-zusaetze id="zusaetze" hidden></din-zusaetze>
+                <input type="text" id="unterschrift" data-atom data-font="10.5" class="single-line" enterkeyhint="done" placeholder="Ihr getippter Name" aria-label="Getippter Name unter der Unterschrift" autocomplete="off" spellcheck="false" autocapitalize="words" maxlength="45">
+              </div>
+              <din-anlagenvermerk id="anlagenvermerk" data-margin-top="12.69">
+                <label for="anlagen-angabe" class="anlagen-heading">Anlagen</label>
+                <din-anlagen-angabe>
+                  <textarea id="anlagen-angabe" name="anlagen-angabe" rows="2" data-feldtyp="mehrzeilig" spellcheck="false" autocapitalize="sentences" writingsuggestions="false" aria-label="Anlagen – eine pro Zeile" placeholder="eine Anlage pro Zeile"></textarea>
+                </din-anlagen-angabe>
+              </din-anlagenvermerk>
+              <din-verteilvermerk id="verteilvermerk" hidden></din-verteilvermerk>
+              <din-beglaubigungsvermerk id="beglaubigungsvermerk" hidden></din-beglaubigungsvermerk>
+              <din-werbliche-elemente id="werbliche-elemente" hidden></din-werbliche-elemente>
+            </din-kern>
+            <div id="folgekoepfe" aria-hidden="true"></div>
+            <din-geschaeftsangaben id="geschaeftsangaben" data-left="25" data-right="20" data-h="15" data-padding-top="2" data-gap="10" data-font="7.5" role="region" aria-label="Geschäftsangaben Fußzeile">
+              <input type="text" id="fuss-firma" data-atom class="single-line" placeholder="Muster GmbH" aria-label="Firmenname" autocomplete="off" spellcheck="false" maxlength="60">
+              <input type="text" id="fuss-sitz" data-atom class="single-line" placeholder="Musterstadt" aria-label="Sitz der Gesellschaft" autocomplete="off" spellcheck="false" maxlength="40">
+              <input type="text" id="fuss-gericht" data-atom class="single-line" placeholder="Amtsgericht Musterstadt" aria-label="Registergericht" autocomplete="off" spellcheck="false" maxlength="60">
+              <input type="text" id="fuss-hrb" data-atom class="single-line" placeholder="HRB 12345" aria-label="Handelsregisternummer" autocomplete="off" spellcheck="false" maxlength="30">
+              <input type="text" id="fuss-vorstand" data-atom class="single-line" placeholder="Vorsitzender: Erika Mustermann" aria-label="Vorstand" autocomplete="off" spellcheck="false" maxlength="60">
+              <input type="text" id="fuss-gf" data-atom class="single-line" placeholder="Geschäftsführer: Max Mustermann" aria-label="Geschäftsführung" autocomplete="off" spellcheck="false" maxlength="60">
+              <input type="text" id="fuss-stnr" data-atom class="single-line" placeholder="12/345/67890" aria-label="Steuernummer" autocomplete="off" spellcheck="false" maxlength="30">
+              <input type="text" id="fuss-ustid" data-atom class="single-line" placeholder="DE123456789" aria-label="USt-IdNr." autocomplete="off" spellcheck="false" maxlength="20">
+              <input type="text" id="fuss-bank" data-atom class="single-line" placeholder="Musterbank" aria-label="Bankverbindung" autocomplete="off" spellcheck="false" maxlength="40">
+              <input type="text" id="fuss-iban" data-atom class="single-line" placeholder="DE00 0000 0000 0000 0000 00" aria-label="IBAN" autocomplete="off" spellcheck="false" maxlength="34">
+              <input type="text" id="fuss-bic" data-atom class="single-line" placeholder="ABCDDEFFXXX" aria-label="BIC" autocomplete="off" spellcheck="false" maxlength="11">
+              <input type="text" id="fuss-anschrift" data-atom class="single-line" placeholder="Musterstraße 1, 12345 Musterstadt" aria-label="Geschäftsräume" autocomplete="off" spellcheck="false" maxlength="60">
+              <din-seitennummerierung id="seitennummerierung" hidden></din-seitennummerierung>
+            </din-geschaeftsangaben>
+            <div id="unterschriftsbild-container">
+              <div class="unterschriftsbild-rahmen" id="unterschriftsbild-box" tabindex="0" aria-label="Unterschrift verschieben und skalieren">
+                <div class="unterschriftsbild-griff bottom-right" data-aktion="resize"></div>
+                <div class="unterschriftsbild-drehgriff" data-aktion="rotate"></div>
+                <img id="unterschriftsbild-vorschau" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'/%3E" alt="Unterschrift" draggable="false">
+              </div>
+            </div>
+          </din-blatt>
+        </div>
+      </main>
+    </div>
+    <!-- Guard: nativer Popover-Toast im Top-Layer, Uebergaenge via @starting-style.
+         Verbindlicher Text: js/core.js — Law Catalog A56. -->
+    <!-- Guard: role="status"/aria-live="polite" ist Pflicht, keine Success-Toasts.
+         Verbindlicher Text: js/core.js bei Constants.TOASTS. -->
+    <div id="hinweis-v4" popover="auto" class="hinweis-container type-info nicht-drucken" role="status" aria-live="polite" aria-atomic="true">
+      <span id="hinweis-message"></span>
+      <button type="button" id="hinweis-close" class="btn-icon" aria-label="Schließen" popovertarget="hinweis-v4" popovertargetaction="hide">×</button>
+    </div>
+    <dialog id="reset-dialog" class="glass-dialog nicht-drucken" closedby="any">
+      <form method="dialog">
+        <p>Möchtest du alle Texte wirklich zurücksetzen?</p>
+        <div class="dialog-actions">
+          <button value="cancel" class="btn">Abbrechen</button>
+          <button value="confirm" class="btn danger">Zurücksetzen</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="import-dialog" class="glass-dialog nicht-drucken" closedby="any">
+      <form method="dialog">
+        <p>Diesen Brief importieren und den aktuellen Inhalt ersetzen?</p>
+        <p class="import-file-name" id="import-file-name"></p>
+        <div class="dialog-actions">
+          <button value="cancel" class="btn">Abbrechen</button>
+          <button value="confirm" class="btn primary">Importieren</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="din-info-dialog" class="glass-dialog nicht-drucken" closedby="any" aria-labelledby="din-info-title">
+      <h2 id="din-info-title" class="din-info-title">DIN 5008 Standard-Leitfaden</h2>
+      <div class="din-info-content">
+        <p><strong>Form A vs. Form B:</strong> Form A hat einen 27-mm-Briefkopf (mehr Platz für Text). Form B nutzt 45 mm (Standard für Privatbriefe mit Absenderblock oder Logo).</p>
+        <p><strong>Fensterumschlag (DIN Lang):</strong> Das Anschriftfeld (85 × 45 mm) ist exakt so platziert, dass es bei korrekter Faltung im 90 × 45 mm Sichtfenster liegt.</p>
+        <p><strong>Falz- & Lochmarken:</strong> Falzmarke 1 (105 mm, Form A: 87 mm) und Falzmarke 2 (210 mm, Form A: 192 mm) teilen das Blatt in Drittel (Zickzack- oder Wickelfalz). Die Lochmarke (148,5 mm) zentriert das Blatt im Ordner.</p>
+      </div>
+      <div class="dialog-actions">
+        <form method="dialog"><button class="btn primary">Verstanden</button></form>
+      </div>
+    </dialog>
+
+    <!-- Setzt den gespeicherten UI-Zustand (Form, Postvermerk, Schalter) vor
+         dem ersten Paint; ohne ihn springt die Anzeige beim Hard-Reload. -->
+    <script src="js/boot-state.js?v=bs2"></script>
+  </body>
+</html>
+
+
+==============================================================================
+===== main.js  (website/js/main.js, 343 Zeilen, sha256:86c36ed2)
+==============================================================================
+
+// @ts-check
+// @adr [[ADR-JS]] 
+// @guide [[no-scroll-techniques]] 
+
+import { AddressIntelligence, initAddressServices, initSenderSync } from './address.js';
+import { ClipboardAddressParser } from './clipboard-parser.js';
+import { Events, eventBus, initToastSystem } from './core.js';
+import { collectDraft, initFormatSync, toggleBlockquote, toggleInlineFormat, UIProtections } from './document.js';
+import { DraftManager } from './draft-manager.js';
+import { Field } from './field.js';
+import { FontFeature } from './font-feature.js';
+import { applyLetterDate, formatTelefonnummer } from './format.js';
+/* js/main.js */
+import { initImportExport, MetadataService, requestPersistentStorage } from './persistence.js';
+import { SalutationFeature } from './salutation.js';
+import { SettingsManager } from './settings.js';
+import { SignatureFeature } from './signature.js';
+
+/**
+ * Setzt den Postvermerk im Blattfeld und hält die Auswahlliste synchron.
+ * Das Feld ist die Wahrheit (Sichtbarkeit folgt aus seinem Text), die Liste
+ * ist nur Bedienoberfläche.
+ * @param {string} [value]
+ */
+function syncPostvermerkFromSidebar(value) {
+  const sel = /** @type {HTMLSelectElement | null} */ (document.getElementById('seitenleiste-postvermerk-select'));
+  const field = document.getElementById('vermerke');
+  if (!field) return;
+
+  const val = typeof value === 'string' ? value : (sel?.value ?? '');
+  if (sel && sel.value !== val) sel.value = val;
+
+  /* Field statt textContent: #vermerke ist seit 2026-11-12 ein <input>.
+     Mit textContent blieb das Feld leer und zeigte nur seinen Platzhalter
+     ("Postvermerk") - gemeldet 2026-11-12. */
+  Field.setValue(field, val);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
+
+/**
+ * Sichtbarer Fallback, wenn ein kritischer Boot-Schritt scheitert. Ohne ihn
+ * bliebe die Seite in einem halb initialisierten Zustand stehen, ohne dass
+ * der Nutzer den Grund sieht.
+ * @param {string} schritt
+ * @param {unknown} fehler
+ */
+function zeigeBootFehler(schritt, fehler) {
+  const box = document.createElement('div');
+  box.setAttribute('role', 'alert');
+  box.style.cssText =
+    'position:fixed;inset:auto 0 0 0;z-index:9999;padding:12px 16px;background:#7f1d1d;color:#fff;' +
+    'font:14px/1.4 system-ui,sans-serif;white-space:pre-wrap';
+  box.textContent =
+    `Start fehlgeschlagen (${schritt}). Die Seite ist nicht vollständig funktionsfähig.\n` +
+    (fehler instanceof Error ? fehler.message : String(fehler));
+  document.body.appendChild(box);
+}
+
+/**
+ * Führt einen Boot-Schritt aus. Unkritische Fehler werden protokolliert, der
+ * Start läuft weiter; kritische zeigen den Fallback und brechen ab.
+ * @param {string} name
+ * @param {() => void} fn
+ * @param {{ critical?: boolean }} [optionen]
+ */
+function bootStep(name, fn, { critical = false } = {}) {
+  try {
+    fn();
+  } catch (fehler) {
+    console.error(`[Bootstrap] ${name} fehlgeschlagen:`, fehler);
+    if (critical) {
+      zeigeBootFehler(name, fehler);
+      throw fehler;
+    }
+  }
+}
+
+/**
+ * Wie `bootStep`, aber liefert den Wert und meldet den Fehler sichtbar.
+ *
+ * Warum es das gibt: `new DraftManager()` stand vorher nackt in `initApp`. Der
+ * Konstruktor haengt die Speicher-Abos (`draft-manager.js`, `#initEventBus`);
+ * wirft er, bricht `initApp` ohne jede Meldung ab — die Seite sieht normal aus
+ * und speichert nichts. Gemessen 2026-11-12: das Abo auf
+ * `DOCUMENT_SAVE_REQUESTED` entsteht ausschliesslich im Konstruktor.
+ * @template T
+ * @param {string} name
+ * @param {() => T} fn
+ * @returns {T}
+ */
+function kritischerWert(name, fn) {
+  try {
+    return fn();
+  } catch (fehler) {
+    console.error(`[Bootstrap] ${name} fehlgeschlagen:`, fehler);
+    zeigeBootFehler(name, fehler);
+    throw fehler;
+  }
+}
+
+function initApp() {
+  // Kritische Barriere: ohne Briefblatt und Betreff ist nichts benutzbar.
+  bootStep('DOM-Grundgerüst', () => {
+    if (!document.querySelector('din-blatt') || !document.getElementById('betreff')) {
+      throw new Error('Briefblatt (din-blatt) oder Betreff fehlt im DOM.');
+    }
+  }, { critical: true });
+
+  bootStep('Altlasten entfernen', () => {
+    /* Binär-Assets liegen seit Schema-Umstellung in IndexedDB ([[ADR-BINARY-ASSETS]]).
+     * Die alten Base64-Schlüssel werden bewusst verworfen, nicht migriert. */
+    localStorage.removeItem('din_custom_font');
+    localStorage.removeItem('din_signature_asset');
+  });
+  bootStep('Dauerhafter Speicher', () => requestPersistentStorage());
+
+  const draftManager = kritischerWert('Speicher-Abos', () => new DraftManager());
+  /* Kritisch, weil ein stiller Fehlschlag hier den gespeicherten Entwurf
+     verbirgt: die Seite startet leer, der naechste Tastendruck speichert darueber.
+     Besser sichtbar abbrechen als den Entwurf ueberschreiben. */
+  bootStep('Entwurf laden', () => {
+    draftManager.loadDraft();
+    AddressIntelligence.targetLock = null;
+  }, { critical: true });
+  bootStep('Postvermerk', () => {
+    /* Zustand steht schon aus boot-state.js (vor dem Paint). Nur schreiben,
+       wenn Liste und Feld wirklich auseinanderlaufen — sonst zweiter Schreiber. */
+    const pvWert = Field.getValue(document.getElementById('vermerke')).trim();
+    const pvAuswahl = /** @type {HTMLSelectElement | null} */ (
+      document.getElementById('seitenleiste-postvermerk-select')
+    );
+    if (!pvAuswahl || pvAuswahl.value !== pvWert) syncPostvermerkFromSidebar(pvWert);
+  });
+  bootStep('Briefdatum', () => applyLetterDate());
+
+  const uiProtections = kritischerWert('UI-Schutz-Objekt', () => new UIProtections());
+  bootStep('UI-Schutz', () => uiProtections.init());
+  bootStep('Telefon-Formatierung', () => setupPhoneFormatting());
+
+  const settingsManager = kritischerWert('Einstellungen-Objekt', () => new SettingsManager());
+  bootStep('Einstellungen', () => settingsManager.init());
+
+  bootStep('Plugins', () => {
+    // Mehrseiten-Modus ist fest eingeschaltet ([[ADR-EINSEITEN-STILLGELEGT]]).
+    // Kein Umschalt-Signal mehr: der Controller wird genau einmal gemountet.
+    import('./multipage-controller.js')
+      .then((m) => m.mountMultipage())
+      .catch((err) => console.error('[Plugins] Mehrseiten-Start fehlgeschlagen:', err));
+  });
+
+  /* Kritisch: hier entsteht der Listener input -> Speichern. Faellt er aus,
+     tippt der Nutzer in eine vollstaendig wirkende App, und nichts wird
+     gespeichert (main.js:191, gemessen 2026-11-12). */
+  bootStep('Globale Listener', () => attachGlobalListeners(draftManager), { critical: true });
+  bootStep('Toast-System', () => initToastSystem());
+  bootStep('Absender-Sync', () => initSenderSync());
+  bootStep('Adressdienste', () => initAddressServices());
+  bootStep('Import/Export', () => initImportExport({ collectDraft }));
+  bootStep('Clipboard-Button', () => ClipboardAddressParser.wireSidebarButton());
+  bootStep('Anrede', () => new SalutationFeature(settingsManager).init());
+  bootStep('Signatur', () => new SignatureFeature(settingsManager).init());
+  bootStep('Schriftart', () => new FontFeature(settingsManager).init());
+  bootStep('Testdaten', () => initTestData());
+
+  bootStep('Darstellung freigeben', () => {
+    // data-ready schaltet die Platzhalter frei (siehe sheet-common.css).
+    // Bei Fehlschlag dieses Schritts versteckt boot.js sie nach 2 s (Sicherheitsnetz).
+    if (typeof performance !== 'undefined' && performance.mark) performance.mark('ready');
+    document.documentElement.dataset.ready = 'true';
+  });
+}
+
+  /**
+   * @param {DraftManager} draftManager
+   */
+  function attachGlobalListeners(draftManager) {
+    const btnPrint = document.getElementById('btn-print');
+    const btnReset = document.getElementById('btn-reset');
+    /** @type {any} */
+    let metaCtx = null;
+    window.addEventListener('beforeprint', () => {
+      metaCtx = MetadataService.prepare();
+    });
+    window.addEventListener('afterprint', () => {
+      if (metaCtx) {
+        MetadataService.restore(metaCtx);
+        metaCtx = null;
+      }
+    });
+
+    if (btnPrint) {
+      btnPrint.addEventListener('click', () => {
+        window.print();
+      });
+    }
+
+    const resetDialog = /** @type {HTMLDialogElement} */ (document.getElementById('reset-dialog'));
+
+    if (btnReset && resetDialog) {
+      resetDialog.addEventListener('close', () => {
+        const confirmed = resetDialog.returnValue === 'confirm';
+        queueMicrotask(() => { resetDialog.returnValue = ''; });
+        if (!confirmed) return;
+
+        /* Kein zweites Undo-Popover: der Dialog fragt bereits „Möchtest du
+           alle Texte wirklich zurücksetzen?". Ein „Rückgängig"-Hinweis danach
+           erklärt den Nutzer für unmündig (Entscheidung 2026-11-12). */
+        draftManager.resetDraft();
+        applyLetterDate();
+        AddressIntelligence.targetLock = null;
+      });
+    }
+
+    const briefblatt = document.querySelector('din-blatt') || document;
+    briefblatt.addEventListener('input', (e) => {
+      if (
+        e.target instanceof Element &&
+        e.target.closest('[contenteditable], input[data-atom], textarea[data-feldtyp]')
+      ) {
+        eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: true });
+      }
+    });
+    // Natives select: ein change-Event deckt Maus, Tastatur und Picker ab.
+    const pvSelect = /** @type {HTMLSelectElement | null} */ (document.getElementById('seitenleiste-postvermerk-select'));
+    if (pvSelect) {
+      pvSelect.addEventListener('change', () => {
+        syncPostvermerkFromSidebar(pvSelect.value);
+        eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: true });
+      });
+    }
+
+    const anlagenSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-anlagen'));
+    if (anlagenSwitch) {
+      anlagenSwitch.addEventListener('change', () => {
+        /* Attribut ist die Wahrheit fuer CSS (pre-paint gesetzt), der Schalter
+           ist das Eingabegeraet - beide hier synchron halten. */
+        const anlagenEl = document.getElementById('anlagen-angabe');
+        if (anlagenEl instanceof HTMLTextAreaElement && anlagenSwitch.checked && !anlagenEl.value.trim()) {
+          anlagenEl.value = 'Anlage 1';
+        }
+        eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: true });
+      });
+    }
+
+    // Der Fuss-Schalter hat keine eigene UI-Logik, braucht aber denselben
+    // Speicherimpuls: ohne ihn landet sein Zustand nie im Entwurf und ist nach
+    // einem Neuladen weg. Die Sichtbarkeit liest CSS direkt (:has).
+    for (const id of ['toggle-fuss']) {
+      const schalter = /** @type {HTMLInputElement | null} */ (document.getElementById(id));
+      if (!schalter) continue;
+      schalter.addEventListener('change', () => {
+        eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: true });
+      });
+    }
+
+    // Textformatierung (B, I, ❝): Range-API, kein nativer Editing-Befehl (A52). pointerdown
+    // + preventDefault haelt Fokus und Selection im #text, sonst wirkt der
+    // Umbau ins Leere und auf Touch kollabiert die Auswahl.
+    const btnBold = document.getElementById('btn-bold');
+    const btnItalic = document.getElementById('btn-italic');
+    const btnQuote = document.getElementById('btn-quote');
+    const textEl = document.getElementById('text');
+    if (btnBold && btnItalic && btnQuote && textEl) {
+      for (const btn of [btnBold, btnItalic, btnQuote]) {
+        btn.addEventListener('pointerdown', (e) => e.preventDefault());
+      }
+      btnBold.addEventListener('click', () => toggleInlineFormat(textEl, 'b'));
+      btnItalic.addEventListener('click', () => toggleInlineFormat(textEl, 'i'));
+      btnQuote.addEventListener('click', () => toggleBlockquote(textEl));
+      initFormatSync();
+    }
+  }
+
+/**
+ * Verdrahtet die Testdaten- & Demo-Buttons. Das Plugin wird erst beim Klick geladen,
+ * damit weder Figurendaten noch Demo-Texte im Startpfad liegen.
+ */
+function initTestData() {
+  const btnTestbrief = /** @type {HTMLButtonElement | null} */ (document.getElementById('btn-testbrief'));
+  if (btnTestbrief) {
+    btnTestbrief.addEventListener('click', async () => {
+      try {
+        const plugin = await import('../addons/testbrief/testbrief.js');
+        await plugin.starteTestbrief();
+      } catch (error) {
+        console.warn('[Testbrief] Plugin nicht verfügbar:', error);
+        btnTestbrief.disabled = true;
+        btnTestbrief.title = 'Testbrief-Plugin nicht gefunden';
+      }
+    });
+  }
+
+  const btnDemoLang = document.getElementById('btn-demo-lang');
+  if (btnDemoLang) {
+    btnDemoLang.addEventListener('click', async () => {
+      try {
+        const { fuelleDemoText } = await import('../addons/testbrief/testbrief.js');
+        fuelleDemoText('lang');
+      } catch (error) {
+        console.warn('[Testbrief] Demo-Text nicht verfügbar:', error);
+      }
+    });
+  }
+
+  const btnDemoKurz = document.getElementById('btn-demo-kurz');
+  if (btnDemoKurz) {
+    btnDemoKurz.addEventListener('click', async () => {
+      try {
+        const { fuelleDemoText } = await import('../addons/testbrief/testbrief.js');
+        fuelleDemoText('kurz');
+      } catch (error) {
+        console.warn('[Testbrief] Demo-Text nicht verfügbar:', error);
+      }
+    });
+  }
+}
+
+/**
+ * DIN 5008 11.3.2: Formatierung deutscher Rufnummern beim Verlassen des Telefonfeldes.
+ * Bewusst nur bei blur, nicht während des Tippens.
+ */
+function setupPhoneFormatting() {
+  const tel = document.getElementById('absender-tel');
+  if (!tel) return;
+  tel.addEventListener('blur', () => {
+    /* Field statt textContent: `#absender-tel` ist seit 2026-11-12 ein
+       <input>. textContent ist dort immer leer - die Formatierung lief
+       dadurch nie (gemeldet 2026-11-12 im Umfeld des Empfaenger-Feldes). */
+    const current = Field.getValue(tel).trim();
+    if (!current) return;
+    const formatted = formatTelefonnummer(current);
+    if (formatted && formatted !== current) {
+      Field.setValue(tel, formatted);
+      tel.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+}
+
+
+==============================================================================
+===== fakten.md  (batch/01-architektur-vertrag/fakten.md, 121 Zeilen, sha256:f8c41cc8)
+==============================================================================
+
+# Fakten zum Ist-Zustand
+
+**Erzeugt von `tools/batch-facts.mjs --scheibe 01` — nicht von Hand bearbeiten.**
+`node tools/batch-facts.mjs --scheibe 01 --check` bricht ab, wenn das Blatt
+nicht mehr zum Quelltext passt. Alle Zahlen sind aus den Dateien gezaehlt.
+
+## Umfang
+
+- HTML-Dateien: 1, JS-Dateien: 21, CSS-Dateien: 5
+- Zeilen gesamt: HTML 473, JS 10603, CSS 3356
+- Tests: 347 (`it(`-Aufrufe in `test/all.js`, statisch gezaehlt)
+- Antipattern-Regeln: 51 (Summe aus `tools/antipatterns/*.json`)
+- Fitness-Score: bewusst nicht hier — entsteht nur durch `node tools/build_db.js`
+
+## Groesste Dateien (Top 15)
+
+| Datei | Zeilen |
+|---|---:|
+| `website/addons/testbrief/testbrief.js` | 1510 |
+| `website/js/address.js` | 1383 |
+| `website/css/sidebar.css` | 1263 |
+| `website/js/address-data.js` | 1066 |
+| `website/js/document.js` | 940 |
+| `website/js/persistence.js` | 895 |
+| `website/css/sheet-common.css` | 725 |
+| `website/js/clipboard-parser.js` | 615 |
+| `website/css/sheet-multipage.css` | 612 |
+| `website/js/draft-manager.js` | 559 |
+| `website/index.html` | 473 |
+| `website/js/format.js` | 450 |
+| `website/js/font-feature.js` | 416 |
+| `website/css/base.css` | 402 |
+| `website/addons/verlauf/verlauf.js` | 361 |
+
+## CSS: Kennzahlen je Datei
+
+| Datei | Zeilen | `!important` | ID-Selektoren | Custom Properties | `@scope` | `@function` |
+|---|---:|---:|---:|---:|---:|---:|
+| `website/css/base.css` | 402 | 25 | 28 | 67 | 0 | 7 |
+| `website/css/sheet-common.css` | 725 | 2 | 138 | 10 | 2 | 0 |
+| `website/css/sheet-multipage.css` | 612 | 68 | 67 | 9 | 3 | 6 |
+| `website/css/sheet.css` | 354 | 26 | 22 | 0 | 3 | 3 |
+| `website/css/sidebar.css` | 1263 | 3 | 100 | 3 | 0 | 0 |
+
+## DOM-Zustands-Schreiber in JS
+
+Grundlage fuer Issue #17/#18. Gezaehlt werden nur Schreibzugriffe auf Attribute,
+`dataset` und Custom Properties — objekt-interne Felder (`this.#state.dirty`)
+sind per Regex nicht sicher von lokalen Variablen zu trennen und bleiben draussen.
+
+| Zustand | Schreibzugriffe | Dateien |
+|---|---:|---|
+| `dirty` | 8 | js/salutation.js (4), js/document.js (2), js/draft-manager.js (1), js/format.js (1) |
+| `role` | 8 | js/address.js (5), js/clipboard-parser.js (1), js/draft-manager.js (1), js/main.js (1) |
+| `aria-selected` | 6 | js/address.js (6) |
+| `state` | 4 | js/signature.js (3), js/draft-manager.js (1) |
+| `aria-disabled` | 3 | js/address.js (3) |
+| `aria-pressed` | 3 | js/document.js (3) |
+| `data-autofilled` | 3 | js/address.js (3) |
+| `fontState` | 3 | js/font-feature.js (3) |
+| `index` | 3 | js/address.js (2), js/clipboard-parser.js (1) |
+| `quelle` | 3 | js/address.js (2), js/draft-manager.js (1) |
+| `--active-font-family` | 2 | js/font-feature.js (2) |
+| `--rand-u` | 2 | js/boot.js (1), js/settings.js (1) |
+| `data-plugin-multipage` | 2 | js/boot.js (1), js/settings.js (1) |
+| `data-plugin-testbrief` | 2 | js/boot.js (1), js/settings.js (1) |
+| `data-theme` | 2 | js/boot.js (1), js/settings.js (1) |
+| `delegated` | 2 | js/address.js (2) |
+| `ready` | 2 | js/boot.js (1), js/main.js (1) |
+| `seiten` | 2 | js/multipage-controller.js (2) |
+| `status` | 2 | js/address.js (2) |
+| `type` | 2 | js/core.js (2) |
+| `wired` | 2 | js/address.js (2) |
+| `--hinweis-dauer` | 1 | js/core.js (1) |
+| `--i` | 1 | js/multipage-controller.js (1) |
+| `--sig-rot` | 1 | js/signature.js (1) |
+| `--sig-scale` | 1 | js/signature.js (1) |
+| `--sig-x` | 1 | js/signature.js (1) |
+| `--sig-y` | 1 | js/signature.js (1) |
+| `aria-activedescendant` | 1 | js/address.js (1) |
+| `aria-expanded` | 1 | js/address.js (1) |
+| `aria-label` | 1 | js/settings.js (1) |
+| `aria-live` | 1 | js/draft-manager.js (1) |
+| `data-active` | 1 | addons/testbrief/testbrief.js (1) |
+| `data-autofill-aus` | 1 | addons/testbrief/testbrief.js (1) |
+| `data-injected` | 1 | js/persistence.js (1) |
+| `data-layout` | 1 | js/boot.js (1) |
+| `data-marks` | 1 | js/boot.js (1) |
+| `data-placeholder` | 1 | js/address.js (1) |
+| `data-seeded` | 1 | js/boot-state.js (1) |
+| `data-systemschriften` | 1 | js/font-feature.js (1) |
+| `data-ueberlauf` | 1 | js/document.js (1) |
+| `data-ueberlauf-zeilen` | 1 | js/document.js (1) |
+| `data-voll` | 1 | js/document.js (1) |
+| `feldtyp` | 1 | js/draft-manager.js (1) |
+| `ortFarbe` | 1 | js/address.js (1) |
+| `tabindex` | 1 | js/clipboard-parser.js (1) |
+| `title` | 1 | js/settings.js (1) |
+| `typ` | 1 | js/address.js (1) |
+
+## Importgraph (wer wird am haeufigsten importiert)
+
+| Modul | Importeure |
+|---|---:|
+| `core.js` | 10 |
+| `field.js` | 9 |
+| `persistence.js` | 6 |
+| `address.js` | 3 |
+| `document.js` | 3 |
+| `format.js` | 3 |
+| `address-data.js` | 2 |
+| `binary-storage.js` | 2 |
+| `clipboard-parser.js` | 2 |
+| `font-feature.js` | 2 |
+| `draft-manager.js` | 1 |
+| `salutation.js` | 1 |
+| `settings.js` | 1 |
+| `signature.js` | 1 |
+
+- Kanten gesamt: 46
+- Module ohne eingehende Importe (Einstiegspunkte oder tot): `boot-state.js`, `boot.js`, `main.js`, `multipage-controller.js`, `testbrief.js`, `verlauf.js`, `webmcp-bridge.js`
+

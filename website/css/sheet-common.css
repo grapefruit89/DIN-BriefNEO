@@ -404,10 +404,9 @@ din-anlagen-angabe {
   line-height: 1.2;
 }
 
-/* Betreff, Anrede, Grussformel, Unterschrift: native <input> (2026-11-12).
+/* Anrede, Grussformel, Unterschrift: native <input> (2026-11-12).
    Browser-Optik zuruecksetzen; Hoehe 1.4em entspricht der bisherigen
    .single-line-Regel, damit das mm-Raster unveraendert bleibt. */
-#betreff,
 #anrede,
 #grussformel,
 #unterschrift {
@@ -425,6 +424,38 @@ din-anlagen-angabe {
   height: 1.4em;
   min-height: 1.4em;
   max-height: 1.4em;
+  line-height: 1.4;
+}
+
+/* Betreff: mehrzeilig wie Papier (2026-12-02), ein <textarea rows="1"> statt
+   eines <input>. Ein <input> kann konstruktiv nicht umbrechen: es scrollte
+   bei langem Betreff seitlich, der Anfang verschwand.
+   Gemessen am gerenderten Blatt (12 pt Inter, 165 mm Satzbreite = 624 px):
+   eine Zeile fasst 74 Zeichen, zwei Zeilen 147. maxlength = 140 passt also
+   mit 7 Zeichen Luft in zwei Zeilen. Deshalb waechst das Feld per
+   `field-sizing: content` bis 2.8em (zwei Zeilen à 1.4) und nicht weiter;
+   `overflow: hidden` garantiert: nie ein Balken, nie seitliches Scrollen. */
+#betreff {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size-adjust: inherit;
+  letter-spacing: inherit;
+  appearance: none;
+  box-sizing: border-box;
+  field-sizing: content;
+  resize: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow: hidden;
+  height: auto;
+  min-height: 1.4em;
+  max-height: 2.8em;
   line-height: 1.4;
 }
 

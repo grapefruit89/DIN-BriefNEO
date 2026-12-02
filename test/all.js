@@ -1703,10 +1703,11 @@ describe('CSS: Feld-Chrom gilt für contenteditable UND native Felder', () => {
   });
 });
 
-describe('Textfelder sind native <input> (Migration 2026-11-12)', () => {
+describe('Textfelder sind native Felder (Migration 2026-11-12)', () => {
   /* Betreff, Vermerk, Anrede, Grussformel und Unterschrift waren die letzten
-     contenteditable-Einzeiler. Sie sind jetzt <input> - verlorene
-     Zweizeiligkeit beim Betreff ist bewusst akzeptiert (Entscheid 2026-11-12). */
+     contenteditable-Einzeiler. Sie sind jetzt native Felder. Der Betreff ist
+     seit 2026-12-02 ein <textarea>: er muss wie Papier umbrechen, nicht
+     seitlich scrollen (Entscheid des Nutzers). */
   const MAXIMUM = { vermerke: 80, betreff: 140, anrede: 70, grussformel: 45, unterschrift: 45 };
 
   const ladeDoc = async () => {
@@ -1714,9 +1715,20 @@ describe('Textfelder sind native <input> (Migration 2026-11-12)', () => {
     return new DOMParser().parseFromString(html, 'text/html');
   };
 
-  it('alle fuenf sind <input type="text"> mit data-atom, Platzhalter und maxlength', async () => {
+  it('Betreff ist ein mehrzeiliges <textarea>, die anderen vier <input type="text">', async () => {
     const doc = await ladeDoc();
+    const betreff = doc.getElementById('betreff');
+    assert(betreff instanceof HTMLTextAreaElement, '#betreff ist ein <textarea> (bricht um, waechst mit)');
+    if (!betreff) return;
+    assertEqual(betreff.getAttribute('rows'), '1', '#betreff startet einzeilig');
+    assertEqual(betreff.getAttribute('maxlength'), '140', '#betreff maxlength 140');
+    assert(betreff.hasAttribute('data-feldtyp'), '#betreff hat data-feldtyp (Speicher-Selektor)');
+    assert(betreff.getAttribute('placeholder'), '#betreff hat einen Platzhalter');
+    assert(betreff.matches(EDITABLE_FIELD_SELECTOR), '#betreff wird von collectDraft erfasst');
+    assert(!betreff.hasAttribute('contenteditable'), '#betreff ist kein contenteditable');
+
     for (const [id, max] of Object.entries(MAXIMUM)) {
+      if (id === 'betreff') continue;
       const el = /** @type {HTMLInputElement | null} */ (doc.getElementById(id));
       assert(el instanceof HTMLInputElement, `#${id} ist ein <input>`);
       if (!el) continue;
@@ -1727,6 +1739,21 @@ describe('Textfelder sind native <input> (Migration 2026-11-12)', () => {
       assert(!el.hasAttribute('contenteditable'), `#${id} ist nicht mehr contenteditable`);
       assert(el.matches(EDITABLE_FIELD_SELECTOR), `#${id} wird von collectDraft erfasst`);
     }
+  });
+
+  it('Betreff waechst bis zwei Zeilen und scrollt nie (Papier-Verhalten)', async () => {
+    /* Ein <input> kann nicht umbrechen. Der <textarea> waechst per
+       field-sizing: content bis zwei Zeilen (2.8em bei line-height 1.4) und
+       kappt dann: overflow hidden statt Balken. Gemessen 2026-12-02:
+       74 Zeichen/Zeile, 147 Zeichen auf zwei Zeilen, maxlength = 140. */
+    const roh = await (await fetch('/website/css/sheet-common.css')).text();
+    const css = roh.replace(/\/\*[\s\S]*?\*\//g, '');
+    const regel = (css.match(/#betreff\s*\{([^}]*)\}/) || [])[1] ?? '';
+    assert(regel !== '', 'Regel #betreff gefunden');
+    assert(regel.includes('field-sizing: content'), 'field-sizing: content (waechst mit)');
+    assert(regel.includes('max-height: 2.8em'), 'max-height 2.8em (zwei Zeilen)');
+    assert(regel.includes('overflow: hidden'), 'overflow hidden (kein Balken, kein seitliches Scrollen)');
+    assert(regel.includes('resize: none'), 'resize none');
   });
 
   it('alle migrierten Felder sind frei von contenteditable', async () => {

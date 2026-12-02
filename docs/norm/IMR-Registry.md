@@ -358,7 +358,7 @@ Normative Kollisionsvermeidung (ehemals ADR-BETREFF): Falzmarken dürfen nicht i
 
 | Atom | Tag | DIN 5008 | Rolle | DOM / ID | Anmerkung |
 |---|---|---|---|---|---|
-| `betreff` | `<input id="betreff">` | 20.9 | atom | ja, `#betreff` | höchstens zwei Zeilen (Empfehlung) |
+| `betreff` | `<textarea id="betreff">` | 20.9 | atom | ja, `#betreff` | mehrzeilig: bricht um, wächst bis zwei Zeilen (`field-sizing: content`), maxlength 140 |
 | `anrede` | `<input id="anrede">` | 20.9.4 | atom | ja, `#anrede` |  |
 | `text` | `<din-text>` | 20.10 | atom | ja, `#text` | mehrzeilig |
 | `grussformel` | `<input id="grussformel">` | 20.11 | atom | ja, `#grussformel` | DIN: „Gruß" |
@@ -697,7 +697,7 @@ Normative maschinenlesbare Fassung für Geometrie, verbotene Aliase und Komposit
       "source": "DIN",
       "inDom": true,
       "export": true,
-      "eingabe": "input"
+      "eingabe": "textarea"
     },
     "din-anrede": {
       "id": "anrede",

@@ -6,19 +6,20 @@
  *
  * Warum es das gibt: WebMCP wirkt nur mit einem Agenten im Browser. Ein Agent
  * in der Kommandozeile braucht einen Transport — und zwar einen ohne
- * Debug-Port: **die Seite ruft an.** Mit einem Token (aus `#agent=<token>` oder
- * aus der Einstellung `agentToken`) öffnet sie einen Server-Sent-Events-Kanal
+ * Debug-Port: **die Seite ruft an.** Sie öffnet einen Server-Sent-Events-Kanal
  * zu `http://127.0.0.1:8765`, empfängt Werkzeugaufrufe und antwortet per
- * `fetch`. Der Agent in der Kommandozeile spricht mit `tools/mcp-live.mjs`,
- * nicht mit dem Browser.
+ * `fetch`. Der Agent spricht mit `tools/runtime.mjs`, nicht mit dem Browser.
  *
  * Invarianten:
- * 1. **Ohne Token passiert nichts.** Kein Kanal, kein Timer, kein Netz —
+ * 1. **Ohne eingeschalteten Kanal passiert nichts.** Kein Timer, kein Netz —
  *    die veröffentlichte Seite verhält sich für Besucher exakt wie vorher.
  * 2. Ausgeführt wird über `ausfuehren()` aus webmcp.js: dieselbe Werkzeugliste,
  *    dieselbe Logik wie WebMCP.
  * 3. Kein Schreibzugriff auf Dateien, kein Upload, keine Dialoge — nur das,
  *    was auch `dinApi` kann.
+ * 4. **Kein Token.** Der Dienst hört nur auf 127.0.0.1 und lässt ausschließlich
+ *    den Origin dieser Seite durch. Ein Geheimnis wäre eine zweite Stelle, die
+ *    auseinanderlaufen kann (Nachtrag 2026-12-02: genau ein Benutzerkonto).
  */
 
 import { showToast } from './core.js';
@@ -28,78 +29,35 @@ import { ausfuehren } from './webmcp.js';
 /** Vorgabe-Port; die CSP erlaubt jeden Port auf 127.0.0.1. */
 export const BRIDGE_PORT = 8765;
 
-/** `#agent=<token>` oder `#agent=<token>@<port>` — Token ist ein Hex-String. */
-const HASH_MUSTER = /(?:^|[#&])agent=([A-Za-z0-9._-]{4,64})(?:@(\d{2,5}))?/;
+/** Port aus dem Hash: `#bridge=8778` oder ein alter Link `#agent=…@8778`. */
+const PORT_MUSTER = /(?:^|[#&])(?:bridge=|agent=[^@&\s]*@)(\d{2,5})/;
 
 /**
- * Liest das Token aus dem URL-Hash. Exportiert, weil es pur prüfbar ist.
- * @param {string} [hash] Standard: `location.hash`
- * @returns {string} Token oder leerer String
- */
-export function liveToken(hash = typeof location === 'undefined' ? '' : location.hash) {
-  const treffer = String(hash || '').match(HASH_MUSTER);
-  return treffer ? treffer[1] : '';
-}
-
-/**
- * Liest den Port aus dem Hash (`#agent=<token>@8766`), sonst die Vorgabe.
+ * Liest den Port aus dem Hash, sonst die Vorgabe.
  * @param {string} [hash] Standard: `location.hash`
  * @returns {number}
  */
 export function livePort(hash = typeof location === 'undefined' ? '' : location.hash) {
-  const treffer = String(hash || '').match(HASH_MUSTER);
-  const port = treffer?.[2] ? Number(treffer[2]) : BRIDGE_PORT;
+  const treffer = String(hash || '').match(PORT_MUSTER);
+  const port = treffer ? Number(treffer[1]) : BRIDGE_PORT;
   return Number.isInteger(port) && port > 1024 && port < 65536 ? port : BRIDGE_PORT;
 }
 
 /**
- * Die Adresse, die der Agent öffnen muss — als Hilfe für Doku und Konsole.
- * @param {string} token
- * @param {string} [seite] Standard: aktuelle Seite ohne Hash
- * @param {number} [port] Standard: BRIDGE_PORT
- * @returns {string}
- */
-export function liveAdresse(
-  token,
-  seite = typeof location === 'undefined' ? '' : `${location.origin}${location.pathname}`,
-  port = BRIDGE_PORT
-) {
-  const marker = port === BRIDGE_PORT ? '' : `@${port}`;
-  return `${seite}#agent=${token}${marker}`;
-}
-
-/**
- * Verbindet die Seite mit `tools/mcp-live.mjs`, falls die URL ein Token trägt.
+ * Verbindet die Seite mit dem lokalen Dienst, wenn der Kanal eingeschaltet ist.
  * EventSource verbindet bei Abbruch selbst neu; ein eigener Retry ist unnötig.
- * @returns {{ ok: boolean, aktiv: boolean, grund?: string, token?: string, port?: number }}
+ * @returns {{ ok: boolean, aktiv: boolean, grund?: string, port?: number }}
  */
 export function initLiveBridge() {
-  const gespeichert = /** @type {{ agentKanal?: boolean, agentToken?: string }} */ (
-    loadJSON(STORAGE_KEYS.settings, DEFAULT_SETTINGS)
-  );
-  const token = liveToken() || (gespeichert.agentKanal ? String(gespeichert.agentToken || '') : '');
-  if (!token) return { ok: true, aktiv: false, grund: 'kein #agent=<token> in der URL und Kanal aus' };
-  kanalStarten(token, livePort());
-  return { ok: true, aktiv: true, token, port: livePort() };
+  const gespeichert = /** @type {{ agentKanal?: boolean }} */ (loadJSON(STORAGE_KEYS.settings, DEFAULT_SETTINGS));
+  if (gespeichert.agentKanal !== true) return { ok: true, aktiv: false, grund: 'Kanal aus' };
+  kanalStarten(livePort());
+  return { ok: true, aktiv: true, port: livePort() };
 }
 
 /* --------------------------------------------------------------- Kanalsteuerung */
 
-/**
- * Erzeugt einen Token in der Seite: 16 Zufallsbytes als 32 Hex-Zeichen.
- *
- * Warum in der Seite und nicht im Programm: der Nutzer soll nur einen Knopf
- * drücken und den Eintrag einfügen. `crypto.getRandomValues` ist überall da;
- * ein Fallback auf Math.random wäre schlechter als kein Token.
- * @returns {string}
- */
-export function neuerToken() {
-  const bytes = new Uint8Array(16);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-/** @type {{ token: string, port: number, beenden: () => void } | null} */
+/** @type {{ port: number, beenden: () => void } | null} */
 let aktuelle = null;
 let istVerbunden = false;
 
@@ -111,12 +69,12 @@ export function kanalVerbunden() {
   return istVerbunden;
 }
 
-/** @type {(stand: { verbunden: boolean, token?: string, port?: number }) => void} */
+/** @type {(stand: { verbunden: boolean, port?: number }) => void} */
 let statusMelder = () => {};
 
 /**
  * Meldet jeden Verbindungswechsel (verbunden/getrennt) an eine Stelle.
- * @param {(stand: { verbunden: boolean, token?: string, port?: number }) => void} melder
+ * @param {(stand: { verbunden: boolean, port?: number }) => void} melder
  * @returns {void}
  */
 export function aufKanalStatus(melder) {
@@ -125,16 +83,20 @@ export function aufKanalStatus(melder) {
 
 /**
  * Öffnet den Kanal zum lokalen Server. Ein bereits offener Kanal wird ersetzt.
- * @param {string} token
+ *
+ * Ohne Token: Der Dienst hört nur auf 127.0.0.1 und lässt ausschließlich den
+ * Origin dieser Seite durch. Ein Geheimnis würde hier nur eine zweite Stelle
+ * schaffen, die auseinanderlaufen kann (gemessen 2026-12-02: auf diesem Rechner
+ * gibt es genau einen Benutzer mit Login-Shell).
  * @param {number} [port]
- * @returns {{ token: string, port: number }}
+ * @returns {{ port: number }}
  */
-export function kanalStarten(token, port = BRIDGE_PORT) {
+export function kanalStarten(port = BRIDGE_PORT) {
   kanalStoppen();
   const basis = `http://127.0.0.1:${port}`;
 
   /** @type {EventSource} */
-  const quelle = new EventSource(`${basis}/events?token=${encodeURIComponent(token)}`);
+  const quelle = new EventSource(`${basis}/events`);
   let warVerbunden = false;
 
   quelle.addEventListener('open', () => {
@@ -143,17 +105,17 @@ export function kanalStarten(token, port = BRIDGE_PORT) {
       showToast('Agent verbunden — schreibbereit', 'info');
       warVerbunden = true;
     }
-    statusMelder({ verbunden: true, token, port });
+    statusMelder({ verbunden: true, port });
   });
 
   /* EventSource versucht es selbst weiter; wenn der Server 403 liefert oder schließt, sauber stoppen */
   quelle.addEventListener('error', () => {
     istVerbunden = false;
     if (quelle.readyState === EventSource.CLOSED) {
-      statusMelder({ verbunden: false, token, port });
+      statusMelder({ verbunden: false, port });
       kanalStoppen();
     } else {
-      statusMelder({ verbunden: false, token, port });
+      statusMelder({ verbunden: false, port });
     }
   });
 
@@ -176,14 +138,14 @@ export function kanalStarten(token, port = BRIDGE_PORT) {
     void fetch(`${basis}/result`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token, id: auftrag.id, result: ergebnis })
+      body: JSON.stringify({ id: auftrag.id, result: ergebnis })
     }).catch(() => {
       /* Der Agent ist weg — der nächste Aufruf kommt über den Kanal neu. */
     });
   });
 
-  aktuelle = { token, port, beenden: () => quelle.close() };
-  return { token, port };
+  aktuelle = { port, beenden: () => quelle.close() };
+  return { port };
 }
 
 /**

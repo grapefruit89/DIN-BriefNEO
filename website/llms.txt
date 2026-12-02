@@ -52,25 +52,31 @@ Aufruf über `window.dinBriefAgent.run(name, argumente)` oder
 ## Live-Kanal für Agenten in der Kommandozeile
 
 Diese Seite ist ein Client. Der Brief lebt im Browser-Tab; ein Agent steuert ihn
-über einen lokalen Server-Sent-Events-Kanal auf 127.0.0.1. Kein Debug-Port,
-kein Server im Netz, keine Datenübertragung nach außen.
+über einen lokalen Kanal auf 127.0.0.1. Kein Debug-Port, kein Server im Netz,
+keine Datenübertragung nach außen.
 
-Der Schlüssel steht im URL-Fragment: `#agent=<TOKEN>`. Fehlt er, fordere den
-Nutzer auf, die Seite mit einem Token zu öffnen.
+**Kein Token.** Der Dienst hört ausschließlich auf 127.0.0.1 und lässt nur den
+Origin dieser Seite durch; fremde Seiten bekommen `403`. Nichts zu synchronisieren.
 
 Drei Schritte, in dieser Reihenfolge:
 
-1. Server starten (im Repo DIN-BriefNEO):
-   `node tools/runtime.mjs live --token=<TOKEN> --port=8765`
-   JSON-RPC über stdin; die Endpunkte heißen `/events` und `/result`.
-2. Den Nutzer bitten, `https://grapefruit89.github.io/DIN-BriefNEO/#agent=<TOKEN>`
-   im Browser zu öffnen und zu warten, bis in der Seitenleiste „verbunden" steht.
+1. Dienst starten (im Repo DIN-BriefNEO): `node tools/runtime.mjs live --port=8765`
+   Zwei Wege zum selben Werkzeugkasten:
+   - **HTTP** (einfachster Weg, jeder Agent mit Shell):
+     `GET http://127.0.0.1:8765/api/<werkzeug>` für lesende Werkzeuge,
+     `POST http://127.0.0.1:8765/api/<werkzeug>` mit JSON-Körper für schreibende.
+     `GET /api` listet alle Werkzeuge.
+   - **MCP über stdio** (JSON-RPC: `initialize`, `tools/list`, `tools/call`).
+2. Der Nutzer öffnet `https://grapefruit89.github.io/DIN-BriefNEO/` und schaltet
+   in der Seitenleiste „Zugriff erlauben" ein. Die Einstellung bleibt gespeichert.
 3. Erst dann Werkzeuge aufrufen (`brief_schreiben`, `brief_seiten`, `brief_pruefen`).
 
-Häufigster Fehler: `FEHLER: Kein Browser-Tab verbunden.` — dann fehlt Schritt 2.
+Häufigster Fehler: `FEHLER: Kein Browser-Tab verbunden.` — dann fehlt Schritt 2
+oder der Kanal ist ausgeschaltet.
 
-Jedes Feld hat ein `maxlength`. Programmatisches Setzen umgeht es; vor dem
-Schreiben prüfen (Backlog B98).
+Feldgrenzen (`maxlength`) gelten auch für programmatisches Schreiben: Ein zu
+langer Wert wird mit `ok:false` und der erlaubten Länge abgelehnt, statt still
+abgeschnitten zu werden.
 
 - WebMCP: Bietet der Browser `document.modelContext` an (Chrome 149+ mit
   Origin Trial oder Flag `#enable-webmcp-testing`), sind dieselben Werkzeuge

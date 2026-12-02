@@ -6369,3 +6369,43 @@ verdeckt (sie war es vorher auch). Sie kann kurz falsche Schalterstellungen
 zeigen, wenn man die Maske auch für sie öffnet — deshalb bleibt sie zu.
 
 **Nachweis Gates:** Fitness 100 %, `npm test` 431/431, Korpus 7 ok / 0 fail.
+
+---
+
+## 2026-12-02 — Token entfernt: der Dienst prueft den Origin, nicht ein Geheimnis
+
+**Ausgangsfrage des Users:** „braucht es wirklich diesen token?" — und dann:
+„ich denke nicht das es diesen anderen lokalen Benutzerprozess gibt".
+
+**Gemessen:** `getent passwd` zeigt genau **ein** Konto mit Login-Shell
+(`moritz`, uid 1000); `/home` enthaelt nur `moritz`; die 32 `nixbld*` haben
+`/sbin/nologin`; `root` kann ohnehin alles. Der Token bewachte eine Tuer ohne
+Person dahinter.
+
+**Was er tatsaechlich leistete:** gegen fremde Webseiten nichts (das macht die
+Origin-Allowlist, `403`), gegen DNS-Rebinding nichts (Origin bleibt fremd),
+gegen Formular-Posts nichts (JSON-Pflicht + Preflight). Uebrig blieb: ein
+sandboxed Prozess unter derselben UID ohne Home-Zugriff — und der muesste
+wollen, dass ein Brief sich aendert, waehrend ein Tab offen ist.
+
+**Was er kostete:** Token in der MCP-Config, Token im Seitenspeicher,
+`#agent=` in der URL — drei Stellen, die auseinanderlaufen koennen.
+
+**Umsetzung:**
+
+- `live-bridge.js`: kein Token, kein `neuerToken`, kein `liveToken`.
+  `#bridge=<port>` (und alte `#agent=…@<port>`) steuern nur noch den Port.
+- `runtime.mjs`: `tokenGueltig`, `--token`, `--token-datei` und die Token-Datei
+  entfernt. Bindung an `127.0.0.1` und Origin-Allowlist bleiben.
+- `settings.js` / `index.html`: „Verbindung kopieren" und der Token-Absatz im
+  Popover entfallen; der Schalter startet den Kanal direkt.
+- `persistence.js`: `agentToken` aus den Defaults entfernt.
+- `llms.txt`: HTTP-Endpunkte (`GET/POST /api/<werkzeug>`) als einfachster Weg.
+- `~/.config/opencode/opencode.jsonc`: `--token=…` aus dem Kommando entfernt.
+
+**Nebenbei behoben:** `tools/call` gab das fachliche Objekt roh zurueck; MCP
+verlangt `{content:[{type:'text',…}]}` — ohne Huelle zeigte opencode fuer jedes
+Werkzeug `null`. Und die REST-Huelle rief `ausfuehren()` direkt (Browser-Code in
+Node) statt ueber den Tab.
+
+**Nachweis:** `npm test` 429/429, Fitness 100 %, Korpus 7 ok / 0 fail.

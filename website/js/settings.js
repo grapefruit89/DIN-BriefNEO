@@ -11,7 +11,7 @@
 import { toggleAddon } from './addons.js';
 import { wendeGespeicherteAnsicht } from './ansicht.js';
 import { Events, eventBus, transitionOn } from './core.js';
-import { aufKanalStatus, kanalOffen, kanalStarten, kanalStoppen, kanalVerbunden } from './live-bridge.js';
+import { aufKanalStatus, kanalOffen, kanalStarten, kanalStoppen, kanalVerbunden, verbindungsText } from './live-bridge.js';
 import { DEFAULT_SETTINGS, istAn, loadJSON, STORAGE_KEYS, saveJSON } from './persistence.js';
 import { applyValue } from './state-binding.js';
 
@@ -383,6 +383,7 @@ export function initAgentenHilfe() {
   const status = document.getElementById('agenten-info-status');
   const kanalStatus = document.getElementById('agenten-kanal-status');
   const schalter = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-agent-kanal'));
+  const knopfLive = /** @type {HTMLButtonElement | null} */ (document.getElementById('btn-agent-konfig'));
   if (!status) return;
 
   const agent = /** @type {any} */ (window).dinBriefAgent;
@@ -419,6 +420,37 @@ export function initAgentenHilfe() {
       kanalStoppen();
       zeigeKanal({ verbunden: false });
     }
+  });
+
+  /**
+   * Kopiert einen Text und quittiert kurz am Knopf.
+   * @param {HTMLButtonElement | null} knopf
+   * @param {() => string} text
+   * @returns {Promise<void>}
+   */
+  const kopiere = async (knopf, text) => {
+    if (!knopf) return;
+    const beschriftung = knopf.dataset.beschriftung || knopf.textContent || '';
+    knopf.dataset.beschriftung = beschriftung;
+    let geklappt = false;
+    try {
+      await navigator.clipboard.writeText(text());
+      geklappt = true;
+    } catch {
+      geklappt = false;
+    }
+    knopf.textContent = geklappt ? '✓ Kopiert' : '✗ gesperrt';
+    setTimeout(() => {
+      knopf.textContent = beschriftung;
+    }, 1500);
+  };
+
+  /* Ein Klick: Kanal einschalten und die Anleitung in die Zwischenablage.
+     Der Text nennt Endpunkt, Werkzeuge und den haeufigsten Fehlerfall. */
+  knopfLive?.addEventListener('click', async () => {
+    agentenKanalEinschalten();
+    zeigeKanal({ verbunden: kanalVerbunden() });
+    await kopiere(knopfLive, () => verbindungsText());
   });
 
   window.addEventListener('storage', (ereignis) => {

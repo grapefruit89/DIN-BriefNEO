@@ -44,6 +44,36 @@ export function livePort(hash = typeof location === 'undefined' ? '' : location.
 }
 
 /**
+ * Der Text, den „Verbindung kopieren“ in die Zwischenablage legt: alles, was
+ * ein fremder Agent braucht, um sich zu verbinden — ohne Token, ohne
+ * Installationsschritt. Bewusst als Fließtext und nicht als JSON: ein Agent,
+ * der nur einen Link bekommt, soll damit arbeiten können.
+ * @param {number} [port]
+ * @returns {string}
+ */
+export function verbindungsText(port = BRIDGE_PORT) {
+  const basis = `http://127.0.0.1:${port}`;
+  return [
+    'DIN-BriefNEO: der Brief liegt im offenen Browser-Tab.',
+    '',
+    `Kanal: ${basis}   (kein Token, kein Debug-Port)`,
+    '  GET  /api                  → {tab, werkzeuge[]}',
+    '  GET  /api/brief_hilfe      → Feldkatalog mit Pflichtfeldern und Grenzen',
+    '  GET  /api/brief_lesen      → aktueller Brief',
+    '  GET  /api/brief_seiten     → Seitenzahl und Umbruch',
+    '  GET  /api/brief_pruefen    → Befunde statt Daumen hoch',
+    '  POST /api/brief_schreiben  → ganzer Brief als JSON',
+    '  POST /api/brief_setzen     → {"feld":"betreff","wert":"..."}',
+    '',
+    'Meldet ein Aufruf "Kein Browser-Tab verbunden": der Nutzer muss den Zugriff',
+    'in der Seitenleiste einschalten ("Zugriff erlauben").',
+    '',
+    'MCP-Client? Einmalig eintragen, dann dieselben Werkzeuge:',
+    `{"mcp":{"servers":{"briefneo":{"type":"local","command":["node","<PFAD>/tools/runtime.mjs","live","--port=${port}"]}}}}`,
+  ].join('\n');
+}
+
+/**
  * Verbindet die Seite mit dem lokalen Dienst, wenn der Kanal eingeschaltet ist.
  * EventSource verbindet bei Abbruch selbst neu; ein eigener Retry ist unnötig.
  * @returns {{ ok: boolean, aktiv: boolean, grund?: string, port?: number }}

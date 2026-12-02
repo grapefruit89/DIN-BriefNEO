@@ -10,7 +10,7 @@ import { Constants, createEventBus, Events, eventBus, initToastSystem } from '..
 import { heute, leseDatum, monatsName, monatsTage, startOffset, titelText, WOCHENTAGE } from '../website/js/date-picker.js';
 import { initApi } from '../website/js/api.js';
 import { ausfuehren, initWebMCP, WERKZEUGE, werkzeugListe } from '../website/js/webmcp.js';
-import { initLiveBridge, livePort } from '../website/js/live-bridge.js';
+import { initLiveBridge, livePort, verbindungsText } from '../website/js/live-bridge.js';
 import { collectDraft, EDITABLE_FIELD_SELECTOR, formatElementMicroTypography, getCaretCharacterOffset, sanitizeRichText, setCaretCharacterOffset, syncFormatState, toggleBlockquote, toggleInlineFormat, UIProtections } from '../website/js/document.js';
 import { applyDraftValues, clearBootFingerprint, publishBootFingerprint, readBootFingerprint } from '../website/js/draft-model.js';
 import { Field } from '../website/js/field.js';
@@ -3171,6 +3171,14 @@ describe('Agenten-Kanal ohne Debug-Port (live-bridge.js, 2026-12-02)', () => {
     assertEqual(livePort('#bridge=8778'), 8778);
     assertEqual(livePort('#agent=irgendwas@8778'), 8778, 'alte Links bleiben gueltig');
     assertEqual(livePort('#bridge=99'), 8765, 'unplausibler Port faellt auf die Vorgabe');
+  });
+
+  it('Verbindungsanleitung nennt Endpunkt, Werkzeuge und kein Geheimnis', () => {
+    const text = verbindungsText();
+    assert(text.includes('http://127.0.0.1:8765'), 'Endpunkt enthalten');
+    assert(text.includes('/api/brief_schreiben'), 'Schreibweg enthalten');
+    assert(text.includes('Kein Browser-Tab verbunden'), 'Fehlerfall erklaert');
+    assert(!/token=/i.test(text), 'kein Token-Wert im kopierten Text');
   });
 
   it('verbindet nichts, solange der Kanal aus ist', () => {

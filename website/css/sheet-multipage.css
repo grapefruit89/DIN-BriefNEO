@@ -20,21 +20,14 @@
    --------------------------------------------------------------------------- */
 
 /* ---------------------------------------------------------------------------
-   BEREITSCHAFTS-GATE (2026-12-02)
+   KEIN BEREITSCHAFTS-GATE (zurueckgenommen 2026-12-02)
 
-   Das statische HTML kennt die Seitenzahl nicht. Der Controller ermittelt sie
-   korrekt erst nach `document.fonts.ready` — Zeilenumbrueche haengen an der
-   Schrift. Ohne Gate sieht man zu, wie das Blatt von einer auf n Seiten waechst
-   und der Folgekopf nachrutscht (gemessen: +146 px scrollHeight bei 122 ms,
-   waehrend die Statuszeile noch „Seite 1 von 1" behauptete).
-
-   Eigentuemer des Gates ist `multipage-controller.js`: nur er weiss, wann die
-   Pagination steht. `main.js` haelt einen Notausstieg, damit ein haengender
-   Import oder eine fehlende Schrift die App nicht unsichtbar laesst.
+   Zwischenzeitlich war `#brief-ansicht` unsichtbar, bis die Pagination stand.
+   Das hat den Seitensprung verdeckt, aber das Blatt beim Hard-Reload kurz
+   verschwinden lassen — ein schlimmerer Fehler als der Sprung. Die Ursache lag
+   ohnehin woanders (Moduswechsel in `#viewport`, siehe oben). Das Blatt ist
+   jetzt immer sichtbar und bleibt an derselben Stelle.
    --------------------------------------------------------------------------- */
-html:not([data-bereit]) #brief-ansicht {
-  visibility: hidden;
-}
 
 
 :root {
@@ -113,51 +106,29 @@ din-blatt {
    nicht erreichbar (gemeldet 2026-11-24). `auto` zeigt keinen Balken, solange
    alles passt, und erlaubt Scrollen, sobald es nicht passt. A43 erlaubt das
    ausdruecklich: „internes Scrollen MAY in abgegrenzter UI". */
-body:not([data-seiten]) #viewport,
-body[data-seiten="1"] #viewport,
-#viewport:not([data-seiten]),
-#viewport[data-seiten="1"] {
-  overflow-y: auto !important;
-  display: flex !important;
-  /* `safe center`: solange das Blatt passt, bleibt es zentriert; passt es
-     nicht, faellt die Ausrichtung auf `start` zurueck — sonst schneidet ein
-     zentriertes Flex-Kind oben ab und der obere Rand ist nicht erreichbar
-     (klassische Flexbox-Falle, gemessen 2026-11-24). */
-  justify-content: safe center !important;
-  align-items: safe center !important;
-  padding: 10px 20px !important;
-}
+/* EIN Layout fuer alle Seitenzahlen (2026-12-02).
 
-/* Erst ab Seite 2 wird das vertikale Scrollen im Viewport freigegeben */
-body[data-seiten]:not([data-seiten="1"]) #viewport,
-#viewport[data-seiten]:not([data-seiten="1"]) {
+   Vorher schaltete der `data-seiten`-Zustand zwischen zwei Modi: 1 Seite =
+   zentriert mit 10 px Rand, ab 2 Seiten = Block mit 40/20/80 px. Der Umschalter
+   kommt erst nach der Messung, also nach dem ersten Paint — das Blatt sprang
+   sichtbar (gemessen: 2514 -> 2660 px scrollHeight bei 122 ms, zusaetzlich
+   Padding 10 -> 40 und Zentrierung -> Block).
+
+   Jetzt haengt die Position nicht mehr an der Seitenzahl: das Blatt sitzt immer
+   an derselben Stelle und waechst nur nach unten. „Auf den Arbeitsbereich
+   geklebt" ist damit eine Layout-Eigenschaft, kein Timing-Zufall. */
+#viewport {
   overflow-y: auto !important;
   display: block !important;
   padding: 40px 20px 80px !important;
 }
 
-body:not([data-seiten]) #brief-ansicht,
-body[data-seiten="1"] #brief-ansicht,
-#viewport:not([data-seiten]) #brief-ansicht,
-#viewport[data-seiten="1"] #brief-ansicht {
-  display: flex !important;
-  justify-content: safe center !important;
-  align-items: safe center !important;
-  /* NICHT `height: 100%`: dann bleibt der Container so hoch wie der Viewport,
-     das Blatt ragt oben und unten heraus und der obere Rand ist nicht
-     erreichbar (gemessen 2026-11-24: Blatt 1156 px, Container 480 px,
-     scrollHeight 828 px). `min-height: 100%` zentriert weiterhin, wenn alles
-     passt, und laesst den Container mitwachsen, wenn nicht. */
-  min-height: 100% !important;
-  height: auto !important;
-  width: 100% !important;
-  container-type: normal !important;
-}
-
-body[data-seiten]:not([data-seiten="1"]) #brief-ansicht,
-#viewport[data-seiten]:not([data-seiten="1"]) #brief-ansicht {
+#brief-ansicht {
   display: flex !important;
   justify-content: center !important;
+  /* Oben ausrichten statt zentrieren: die Zentrierung verschiebt das Blatt,
+     sobald es hoeher wird. `min-height: 100%` haelt den Container trotzdem
+     voll hoch, ohne oben abzuschneiden (gemessen 2026-11-24). */
   align-items: flex-start !important;
   min-height: 100% !important;
   height: auto !important;
@@ -181,11 +152,10 @@ body[data-seiten]:not([data-seiten="1"]) #brief-ansicht,
     box-sizing: border-box;
   }
 
-  body:not([data-seiten]) :scope,
-  body[data-seiten="1"] :scope {
-    width: 210mm;
+  /* Dieselbe Position fuer jede Seitenzahl: kein Zustandswechsel mehr.
+     `min-height: 297mm` haelt das Blatt auch bei wenig Text auf A4-Hoehe. */
+  :scope {
     min-height: 297mm;
-    margin: 0 auto !important;
   }
 
   

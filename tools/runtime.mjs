@@ -41,7 +41,7 @@ import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
-import { werkzeugListe } from '../website/js/webmcp.js';
+import { ausfuehren, werkzeugListe } from '../website/js/webmcp.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -531,11 +531,35 @@ export async function startLive(argumente = process.argv.slice(2)) {
   };
 
   const tokenWert = wert('--token', '');
+  const konfigVerzeichnis = process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config');
+  const tokenDatei = wert('--token-datei', path.join(konfigVerzeichnis, 'briefneo', 'token'));
+
+  /**
+   * Der Token lebt in EINER Datei, nicht in Agenten-Configs. Ein Tausch der
+   * Datei braucht deshalb keinen Neustart irgendeines Clients.
+   * @returns {string}
+   */
+  function ladeToken() {
+    if (tokenWert.trim()) return tokenWert.trim();
+    try {
+      const vorhanden = readFileSync(tokenDatei, 'utf8').trim();
+      if (/^[0-9a-f]{32,128}$/i.test(vorhanden)) return vorhanden;
+    } catch {
+      /* Datei fehlt: unten erzeugen */
+    }
+    const neu = randomBytes(16).toString('hex');
+    mkdirSync(path.dirname(tokenDatei), { recursive: true, mode: 0o700 });
+    writeFileSync(tokenDatei, `${neu}\n`, { mode: 0o600 });
+    return neu;
+  }
+
   const optionen = {
     url: wert('--url', APP_URL),
-    token: tokenWert && tokenWert.trim() ? tokenWert.trim() : randomBytes(16).toString('hex'),
+    token: ladeToken(),
     port: Number(wert('--port', '0')),
     pruefen: argumente.includes('--check'),
+    dienst: argumente.includes('--dienst'),
+    tokenDatei,
   };
 
   function tokenGueltig(kandidat) {
@@ -585,22 +609,109 @@ export async function startLive(argumente = process.argv.slice(2)) {
     });
   }
 
-  const CORS = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-  };
+  /* Nur die ausgelieferte Seite darf aus einem Browser zugreifen. Agenten mit
+     Shell (curl) senden keinen Origin-Header und sind damit kein CSRF-Fall —
+     sie brauchen weiterhin den Token. */
+  const ERLAUBTE_ORIGINS = new Set(['https://grapefruit89.github.io']);
+  const MAX_KOERPER = 1024 * 1024;
+  const WERKZEUG_NAMEN = new Set(werkzeugListe().map((werkzeug) => werkzeug.name));
+  const NUR_LESEN = new Set(
+    werkzeugListe()
+      .filter((werkzeug) => werkzeug.annotations.readOnlyHint)
+      .map((werkzeug) => werkzeug.name),
+  );
+
+  /** @param {string | undefined} origin */
+  function corsFuer(origin) {
+    if (origin && ERLAUBTE_ORIGINS.has(origin)) {
+      return {
+        'Access-Control-Allow-Origin': origin,
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, X-Briefneo-Token',
+        'Access-Control-Max-Age': '600',
+        Vary: 'Origin',
+      };
+    }
+    return { Vary: 'Origin' };
+  }
+
+  /** @param {import('node:http').IncomingMessage} anfrage */
+  function herkunftErlaubt(anfrage) {
+    const origin = anfrage.headers.origin;
+    if (!origin) return true; // kein Browser: curl, Agent, Dienst
+    return ERLAUBTE_ORIGINS.has(origin);
+  }
+
+  /**
+   * @param {import('node:http').IncomingMessage} anfrage
+   * @param {URL} url
+   * @returns {string}
+   */
+  function tokenAus(anfrage, url) {
+    const kopf = anfrage.headers['x-briefneo-token'];
+    if (typeof kopf === 'string' && kopf) return kopf;
+    const auth = anfrage.headers.authorization;
+    if (typeof auth === 'string' && auth.startsWith('Bearer ')) return auth.slice(7).trim();
+    return url.searchParams.get('token') ?? '';
+  }
+
+  /**
+   * @param {import('node:http').ServerResponse} antwort
+   * @param {number} status
+   * @param {unknown} daten
+   * @param {Record<string, string>} kopf
+   */
+  function json(antwort, status, daten, kopf = {}) {
+    antwort
+      .writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...kopf })
+      .end(`${JSON.stringify(daten)}\n`);
+  }
+
+  /** @param {import('node:http').IncomingMessage} anfrage @returns {Promise<string>} */
+  function koerperLesen(anfrage) {
+    return new Promise((loesen, ablehnen) => {
+      let text = '';
+      let groesse = 0;
+      anfrage.on('data', (stueck) => {
+        groesse += stueck.length;
+        if (groesse > MAX_KOERPER) {
+          ablehnen(new Error('Anfrage zu gross'));
+          anfrage.destroy();
+          return;
+        }
+        text += stueck;
+      });
+      anfrage.on('end', () => loesen(text));
+      anfrage.on('error', ablehnen);
+    });
+  }
 
   const server = http.createServer((anfrage, antwort) => {
-    const pfad = (anfrage.url || '/').split('?')[0];
+    behandle(anfrage, antwort).catch(() => {
+      if (!antwort.headersSent) json(antwort, 500, { ok: false, fehler: 'Serverfehler' });
+    });
+  });
+
+  /**
+   * @param {import('node:http').IncomingMessage} anfrage
+   * @param {import('node:http').ServerResponse} antwort
+   */
+  async function behandle(anfrage, antwort) {
+    const url = new URL(anfrage.url || '/', 'http://127.0.0.1');
+    const pfad = url.pathname;
+    const kopf = corsFuer(anfrage.headers.origin);
+
+    if (!herkunftErlaubt(anfrage)) {
+      json(antwort, 403, { ok: false, fehler: 'Origin nicht erlaubt' }, kopf);
+      return;
+    }
     if (anfrage.method === 'OPTIONS') {
-      antwort.writeHead(204, CORS).end();
+      antwort.writeHead(204, kopf).end();
       return;
     }
     if (pfad === '/events' && anfrage.method === 'GET') {
-      const url = new URL(anfrage.url || '/', 'http://127.0.0.1');
       if (!tokenGueltig(url.searchParams.get('token'))) {
-        antwort.writeHead(401, { 'Content-Type': 'text/plain; charset=utf-8', ...CORS }).end('Token falsch');
+        antwort.writeHead(401, { 'Content-Type': 'text/plain; charset=utf-8', ...kopf }).end('Token falsch');
         return;
       }
       kanal?.end();
@@ -609,7 +720,7 @@ export async function startLive(argumente = process.argv.slice(2)) {
         'Content-Type': 'text/event-stream',
         'Cache-Control': 'no-cache, no-transform',
         Connection: 'keep-alive',
-        ...CORS,
+        ...kopf,
       });
       antwort.write(': verbunden\n\n');
       const ping = setInterval(() => antwort.write(': ping\n\n'), 15000);
@@ -626,7 +737,7 @@ export async function startLive(argumente = process.argv.slice(2)) {
         try {
           const daten = JSON.parse(koerper);
           if (!tokenGueltig(daten.token)) {
-            antwort.writeHead(401, CORS).end('Token falsch');
+            antwort.writeHead(401, kopf).end('Token falsch');
             return;
           }
           const loesen = antworten.get(daten.id);
@@ -634,15 +745,73 @@ export async function startLive(argumente = process.argv.slice(2)) {
             antworten.delete(daten.id);
             loesen(daten.result);
           }
-          antwort.writeHead(200, CORS).end('ok');
+          antwort.writeHead(200, kopf).end('ok');
         } catch {
-          antwort.writeHead(400, CORS).end('JSON kaputt');
+          antwort.writeHead(400, kopf).end('JSON kaputt');
         }
       });
       return;
     }
-    antwort.writeHead(404, CORS).end('Nicht gefunden');
-  });
+
+    /* ---- REST-Hülle: dünne Weiterleitung an die bestehende Registry ---- */
+    if (pfad === '/api' || pfad.startsWith('/api/')) {
+      if (!tokenGueltig(tokenAus(anfrage, url))) {
+        json(antwort, 401, { ok: false, fehler: 'Token falsch' }, kopf);
+        return;
+      }
+      const name = decodeURIComponent(pfad.slice('/api/'.length)).replace(/\/+$/, '');
+      if (!name || name === 'werkzeuge') {
+        if (anfrage.method !== 'GET') {
+          json(antwort, 405, { ok: false, fehler: 'Nur GET' }, kopf);
+          return;
+        }
+        json(antwort, 200, { ok: true, kanal: `http://127.0.0.1:${optionen.port}`, tab: Boolean(kanal), werkzeuge: werkzeugListe() }, kopf);
+        return;
+      }
+      if (!WERKZEUG_NAMEN.has(name)) {
+        json(antwort, 404, { ok: false, fehler: `unbekanntes Werkzeug "${name}"`, werkzeuge: [...WERKZEUG_NAMEN] }, kopf);
+        return;
+      }
+      if (anfrage.method === 'GET') {
+        if (!NUR_LESEN.has(name)) {
+          json(antwort, 405, { ok: false, fehler: `"${name}" schreibt — POST mit JSON-Körper benutzen` }, kopf);
+          return;
+        }
+        json(antwort, 200, await ausfuehren(name, {}), kopf);
+        return;
+      }
+      if (anfrage.method !== 'POST') {
+        json(antwort, 405, { ok: false, fehler: 'Nur GET oder POST' }, kopf);
+        return;
+      }
+      let roh = '';
+      try {
+        roh = await koerperLesen(anfrage);
+      } catch (fehler) {
+        json(antwort, 413, { ok: false, fehler: fehler instanceof Error ? fehler.message : 'zu gross' }, kopf);
+        return;
+      }
+      /** @type {unknown} */
+      let argumente = {};
+      if (roh.trim()) {
+        try {
+          argumente = JSON.parse(roh);
+        } catch {
+          json(antwort, 400, { ok: false, fehler: 'JSON nicht lesbar' }, kopf);
+          return;
+        }
+      }
+      if (argumente === null || typeof argumente !== 'object' || Array.isArray(argumente)) {
+        json(antwort, 400, { ok: false, fehler: 'Körper muss ein JSON-Objekt sein' }, kopf);
+        return;
+      }
+      json(antwort, 200, await ausfuehren(name, /** @type {Record<string, unknown>} */ (argumente)), kopf);
+      return;
+    }
+
+    antwort.writeHead(404, kopf).end('Nicht gefunden');
+  }
+
 
   const freierPort = () =>
     new Promise((loesen, ablehnen) => {
@@ -667,6 +836,19 @@ export async function startLive(argumente = process.argv.slice(2)) {
     );
     await new Promise((loesen) => server.close(() => loesen(undefined)));
     return 0;
+  }
+
+  if (optionen.dienst) {
+    log(`Kanal: http://127.0.0.1:${optionen.port}`);
+    log(`Token-Datei: ${optionen.tokenDatei}`);
+    const beenden = () => {
+      server.closeAllConnections?.();
+      server.close(() => process.exit(0));
+      setTimeout(() => process.exit(0), 1500).unref();
+    };
+    process.on('SIGTERM', beenden);
+    process.on('SIGINT', beenden);
+    await new Promise(() => {});
   }
 
   log(`Kanal: http://127.0.0.1:${optionen.port}`);

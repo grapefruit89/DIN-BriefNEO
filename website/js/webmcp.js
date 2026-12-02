@@ -630,7 +630,7 @@ export const WERKZEUGE = [
   {
     name: 'brief_layout_setzen',
     description:
-      'Schaltet das DIN-5008-Formular um: form-a (hoher Briefkopf, 27 mm) oder form-b (tiefer Briefkopf, 45 mm). Ändert die Seitenzahl — danach brief_seiten lesen.',
+      'Schaltet das DIN-5008-Formular um: form-a (hoher Briefkopf, 27 mm, mehr Textfläche) oder form-b (tiefer Briefkopf, 45 mm, wirkt luftiger). Faustregel: ab zwei Seiten form-a, bei einer Seite form-b. Ändert die Seitenzahl — danach brief_seiten lesen.',
     nurLesen: false,
     ausfuehren: (argumente) => {
       const form = text(argumente, 'form');

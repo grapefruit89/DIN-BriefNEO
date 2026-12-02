@@ -352,8 +352,6 @@
                   <span class="btn-latch-led" aria-hidden="true"></span>
                 </label>
               </seitenleiste-ratsche>
-              <button type="button" id="btn-agent-konfig" class="btn w-full agenten-kopieren"
-                      title="Verbindung für deinen Agenten kopieren">📋 Verbindung kopieren</button>
               <small id="agenten-kanal-status" class="agenten-kanal-status">aus</small>
             </seitenleiste-agent>
 
@@ -367,13 +365,13 @@
                 <dd>WebMCP: ein Browser-Agent im selben Tab ruft die Werkzeuge über
                     <code>document.modelContext</code> auf. Nichts einzurichten.</dd>
                 <dt>Agent im Terminal</dt>
-                <dd>„Kanal aktiv“ einschalten, „📋 Config kopieren“, Eintrag in den Agenten
-                    einfügen. Die Seite meldet sich dann selbst bei
+                <dd>Schalter einschalten. Die Seite meldet sich selbst bei
                     <code>127.0.0.1:8765</code> — <strong>kein Debug-Port, kein Flag</strong>.
-                    „verbunden“ erscheint, sobald der Agent den Server startet.</dd>
+                    „verbunden“ erscheint, sobald der Dienst läuft.</dd>
                 <dt>Sicherheit</dt>
-                <dd>Der Token entsteht hier in der Seite und steht in der kopierten Config.
-                    Ohne passenden Token antwortet der Kanal mit <code>403</code>.</dd>
+                <dd>Der Dienst hört nur auf <code>127.0.0.1</code> und lässt ausschließlich
+                    den Origin dieser Seite durch; fremde Seiten bekommen
+                    <code>403</code>. Kein Token, kein Geheimnis, nichts zu synchronisieren.</dd>
               </dl>
               <p class="agenten-stand" id="agenten-info-status">wird geprüft …</p>
             </div>

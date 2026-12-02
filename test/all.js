@@ -10,7 +10,7 @@ import { Constants, createEventBus, Events, eventBus, initToastSystem } from '..
 import { heute, leseDatum, monatsName, monatsTage, startOffset, titelText, WOCHENTAGE } from '../website/js/date-picker.js';
 import { initApi } from '../website/js/api.js';
 import { ausfuehren, initWebMCP, WERKZEUGE, werkzeugListe } from '../website/js/webmcp.js';
-import { initLiveBridge, liveAdresse, livePort, liveToken, neuerToken } from '../website/js/live-bridge.js';
+import { initLiveBridge, livePort } from '../website/js/live-bridge.js';
 import { collectDraft, EDITABLE_FIELD_SELECTOR, formatElementMicroTypography, getCaretCharacterOffset, sanitizeRichText, setCaretCharacterOffset, syncFormatState, toggleBlockquote, toggleInlineFormat, UIProtections } from '../website/js/document.js';
 import { applyDraftValues, clearBootFingerprint, publishBootFingerprint, readBootFingerprint } from '../website/js/draft-model.js';
 import { Field } from '../website/js/field.js';
@@ -3165,42 +3165,18 @@ describe('window.dinBriefAgent + WebMCP: Werkzeuge für Agenten (2026-11-23)', (
   });
 });
 
-describe('Agenten-Kanal ohne Debug-Port (live-bridge.js, 2026-11-23)', () => {
-  it('neuerToken liefert 32 Hex-Zeichen und jedes Mal einen anderen', () => {
-    const a = neuerToken();
-    const b = neuerToken();
-    assertEqual(a.length, 32, 'Laenge passt zur Config-Pruefung');
-    assert(/^[a-f0-9]{32}$/.test(a), 'nur Hex, klein geschrieben');
-    assert(a !== b, 'zwei Aufrufe ergeben verschiedene Tokens');
-  });
-
-  it('liest das Token nur aus #agent=…', () => {
-    assertEqual(liveToken('#agent=abc123'), 'abc123');
-    assertEqual(liveToken('#agent=ab'), '', 'zu kurzes Token wird abgelehnt');
-    assertEqual(liveToken(''), '');
-    assertEqual(liveToken('#foo&agent=deadbeef'), 'deadbeef', 'Token auch hinter anderen Fragmenten');
-    assertEqual(
-      liveAdresse('tok', 'https://example.org/index.html'),
-      'https://example.org/index.html#agent=tok',
-      'Öffnungsadresse'
-    );
-    assertEqual(
-      liveAdresse('tok', 'https://example.org/index.html', 8766),
-      'https://example.org/index.html#agent=tok@8766',
-      'abweichender Port steht im Fragment'
-    );
-  });
-
-  it('liest den Port nur aus dem Fragment, sonst Vorgabe', () => {
-    assertEqual(livePort('#agent=abc123'), 8765, 'ohne Port gilt die Vorgabe');
-    assertEqual(livePort('#agent=abc123@8766'), 8766);
+describe('Agenten-Kanal ohne Debug-Port (live-bridge.js, 2026-12-02)', () => {
+  it('liest den Port aus dem Fragment, sonst Vorgabe', () => {
     assertEqual(livePort(''), 8765);
+    assertEqual(livePort('#bridge=8778'), 8778);
+    assertEqual(livePort('#agent=irgendwas@8778'), 8778, 'alte Links bleiben gueltig');
+    assertEqual(livePort('#bridge=99'), 8765, 'unplausibler Port faellt auf die Vorgabe');
   });
 
-  it('verbindet nichts, wenn die URL kein Token trägt', () => {
+  it('verbindet nichts, solange der Kanal aus ist', () => {
     const ergebnis = initLiveBridge();
-    assertEqual(ergebnis.aktiv, false, 'ohne Token kein Kanal');
-    assert(String(ergebnis.grund).includes('#agent'), 'Grund nennt das fehlende Token');
+    assertEqual(ergebnis.aktiv, false, 'ohne eingeschalteten Kanal kein Netz');
+    assert(String(ergebnis.grund).includes('Kanal'), 'Grund nennt den Schalter');
   });
 });
 

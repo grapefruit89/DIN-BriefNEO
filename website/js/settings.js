@@ -11,7 +11,7 @@
 import { toggleAddon } from './addons.js';
 import { wendeGespeicherteAnsicht } from './ansicht.js';
 import { Events, eventBus, transitionOn } from './core.js';
-import { aufKanalStatus, kanalOffen, kanalStarten, kanalStoppen, kanalVerbunden, neuerToken } from './live-bridge.js';
+import { aufKanalStatus, kanalOffen, kanalStarten, kanalStoppen, kanalVerbunden } from './live-bridge.js';
 import { DEFAULT_SETTINGS, istAn, loadJSON, STORAGE_KEYS, saveJSON } from './persistence.js';
 import { applyValue } from './state-binding.js';
 
@@ -353,29 +353,6 @@ export class SettingsManager {
  * ========================================================================================= */
 
 /**
- * Die Konfiguration für den Live-Kanal: die Seite meldet sich beim Programm.
- * Kein Debug-Port, kein Flag — der Standardweg.
- * @param {string} token
- * @returns {string}
- */
-function agentenKonfigurationLive(token) {
-  return JSON.stringify(
-    {
-      mcp: {
-        servers: {
-          briefneo: {
-            type: 'local',
-            command: ['node', 'tools/runtime.mjs', 'live', `--token=${token}`]
-          }
-        }
-      }
-    },
-    null,
-    2
-  );
-}
-
-/**
  * Liest die Einstellungen so, wie sie gerade gespeichert sind.
  * @returns {import('./persistence.js').DinSettings}
  */
@@ -386,33 +363,26 @@ function agentenEinstellungen() {
 }
 
 /**
- * Sorgt dafür, dass ein Kanal-Token existiert und der Kanal läuft.
- * Wird beim Kopieren aufgerufen: wer die Config kopiert, will verbinden.
- * @returns {string} der Token
+ * Schaltet den Kanal ein und startet ihn. Kein Token mehr: der Dienst prüft
+ * den Origin der Seite, nicht ein Geheimnis (siehe live-bridge.js).
+ * @returns {void}
  */
-function agentenKanalSichern() {
+function agentenKanalEinschalten() {
   const einstellungen = agentenEinstellungen();
-  const gespeichert = String(einstellungen.agentToken || '');
-  const token = /^[a-f0-9]{32}$/.test(gespeichert) ? gespeichert : neuerToken();
-  if (token !== gespeichert) {
-    saveJSON(STORAGE_KEYS.settings, { ...einstellungen, agentKanal: true, agentToken: token });
-  } else if (einstellungen.agentKanal !== true) {
+  if (einstellungen.agentKanal !== true) {
     saveJSON(STORAGE_KEYS.settings, { ...einstellungen, agentKanal: true });
   }
-  if (!kanalOffen()) kanalStarten(token);
-  return token;
+  if (!kanalOffen()) kanalStarten();
 }
 
 /**
- * Füllt den Agenten-Abschnitt: Status, Kanal-Schalter und die beiden
- * Kopierknöpfe (Live-Kanal als Standard, Debug-Port als zweite Wahl).
+ * Füllt den Agenten-Abschnitt: Status und Kanal-Schalter.
  * @returns {void}
  */
 export function initAgentenHilfe() {
   const status = document.getElementById('agenten-info-status');
   const kanalStatus = document.getElementById('agenten-kanal-status');
   const schalter = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-agent-kanal'));
-  const knopfLive = /** @type {HTMLButtonElement | null} */ (document.getElementById('btn-agent-konfig'));
   if (!status) return;
 
   const agent = /** @type {any} */ (window).dinBriefAgent;
@@ -442,43 +412,13 @@ export function initAgentenHilfe() {
   schalter?.addEventListener('change', () => {
     const einstellungen = agentenEinstellungen();
     if (schalter.checked) {
-      const token = agentenKanalSichern();
+      agentenKanalEinschalten();
       zeigeKanal({ verbunden: kanalVerbunden() });
-      void token;
     } else {
       saveJSON(STORAGE_KEYS.settings, { ...einstellungen, agentKanal: false });
       kanalStoppen();
       zeigeKanal({ verbunden: false });
     }
-  });
-
-  /**
-   * Kopiert einen Text und quittiert kurz am Knopf.
-   * @param {HTMLButtonElement | null} knopf
-   * @param {() => string} text
-   * @returns {Promise<void>}
-   */
-  const kopiere = async (knopf, text) => {
-    if (!knopf) return;
-    const beschriftung = knopf.dataset.beschriftung || knopf.textContent || '';
-    knopf.dataset.beschriftung = beschriftung;
-    let geklappt = false;
-    try {
-      await navigator.clipboard.writeText(text());
-      geklappt = true;
-    } catch {
-      geklappt = false;
-    }
-    knopf.textContent = geklappt ? '✓ Kopiert' : '✗ gesperrt';
-    setTimeout(() => {
-      knopf.textContent = beschriftung;
-    }, 1500);
-  };
-
-  knopfLive?.addEventListener('click', async () => {
-    const token = agentenKanalSichern();
-    zeigeKanal({ verbunden: kanalVerbunden() });
-    await kopiere(knopfLive, () => agentenKonfigurationLive(token));
   });
 
   window.addEventListener('storage', (ereignis) => {

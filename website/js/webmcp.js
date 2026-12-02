@@ -319,6 +319,23 @@ function feldKatalog(ids) {
   });
 }
 
+/**
+ * Prüft einen Wert gegen die echte Grenze des Feldes (B98). `maxlength` greift
+ * nur bei Tastatureingaben; ein Agent schreibt programmatisch daran vorbei und
+ * der Druck schneidet den Rest wortlos ab.
+ * @param {string} feld
+ * @param {unknown} wert
+ * @returns {{ max: number, laenge: number } | null} Befund oder null
+ */
+function feldGrenze(feld, wert) {
+  const el = document.getElementById(feld);
+  if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return null;
+  if (el.maxLength <= 0) return null;
+  const text = typeof wert === 'string' ? wert : String(wert ?? '');
+  if (text.length <= el.maxLength) return null;
+  return { max: el.maxLength, laenge: text.length };
+}
+
 /* ----------------------------------------------------------- Werkzeugliste */
 
 /**
@@ -502,7 +519,18 @@ export const WERKZEUGE = [
     ausfuehren: (argumente) => {
       const api = briefApi();
       if (!api) return ohneApi();
-      return api.setzen(text(argumente, 'feld'), argumente.wert);
+      const feld = text(argumente, 'feld');
+      const grenze = feldGrenze(feld, argumente.wert);
+      if (grenze) {
+        return {
+          ok: false,
+          fehler: `„${feld}" ist ${grenze.laenge} Zeichen lang, erlaubt sind ${grenze.max}. Wert nicht geschrieben.`,
+          feld,
+          max: grenze.max,
+          laenge: grenze.laenge
+        };
+      }
+      return api.setzen(feld, argumente.wert);
     },
     inputSchema: {
       type: 'object',
@@ -821,6 +849,14 @@ export const WERKZEUGE = [
       const befunde = [];
       const befund = (/** @type {'fehler'|'warnung'|'hinweis'} */ stufe, /** @type {string} */ feld, /** @type {string} */ text) =>
         befunde.push({ stufe, feld, text });
+
+      /* B98: Feldgrenzen gelten auch für programmatische Schreiber. */
+      for (const [feld, wert] of Object.entries(werte)) {
+        const grenze = feldGrenze(feld, /** @type {string} */ (wert));
+        if (grenze) {
+          befund('fehler', feld, `${grenze.laenge} Zeichen, erlaubt sind ${grenze.max} — der Druck schneidet den Rest ab.`);
+        }
+      }
 
       if (!String(werte['empfaenger-name'] ?? '').trim() && !String(werte['empfaenger-firma'] ?? '').trim()) {
         befund('fehler', 'empfaenger-name', 'Empfänger fehlt (Name oder Firma).');

@@ -6409,3 +6409,40 @@ Werkzeug `null`. Und die REST-Huelle rief `ausfuehren()` direkt (Browser-Code in
 Node) statt ueber den Tab.
 
 **Nachweis:** `npm test` 429/429, Fitness 100 %, Korpus 7 ok / 0 fail.
+
+---
+
+## 2026-12-02 — „Verbindung kopieren": Anleitung statt Config, Blindtest bestanden
+
+**Nutzer-Wunsch (woertlich):** „aus dieser alten Idee das aufgreifen, wo wir den
+Zugriff erlauben koennen und dann die Verbindungsmodalitaeten in die
+Zwischenablage schieben … dann koennen wir dem Agent direkt sagen, guck mal
+hier, darauf connectest du dich".
+
+**Umsetzung:** Der Knopf aus dem entfernten MCP-Block kommt zurueck, der Inhalt
+ist neu. `verbindungsText()` in `live-bridge.js` nennt Endpunkt, sieben
+HTTP-Wege, den Fehlerfall „Kein Browser-Tab verbunden" und den optionalen
+MCP-Eintrag mit `<PFAD>`-Platzhalter. Der Platzhalter ist Absicht: die Seite
+liegt auf GitHub Pages und kennt den lokalen Repo-Pfad nicht — ein hartcodierter
+Pfad waere fuer jeden anderen Rechner falsch. Ein Klick schaltet den Kanal ein
+und kopiert.
+
+**Blindtest:** Ein frischer `general`-Subagent bekam ausschliesslich diesen
+Text und die Aufgabe „lies den Betreff". Ergebnis:
+
+```
+BETREFF: Beweis ohne Token
+Weg: HTTP direkt per curl gegen /api/brief_lesen (kein MCP-Werkzeug genutzt)
+```
+
+Damit ist die Kette „Nutzer drueckt Knopf → Agent verbindet sich" ohne
+Erklaerung, ohne Token und ohne MCP-Einrichtung nachgewiesen — auch fuer
+Agenten, die kein MCP sprechen.
+
+**Zwischenfall (nicht unser Code):** Der erste Pages-Deploy schlug fehl mit
+`No artifacts named "github-pages" were found` — laut Fehlertext ein
+GitHub-API-Problem („Please re-run the deployment"). Re-Run erfolgreich, live
+verifiziert: `btn-agent-konfig`, `verbindungsText` und `main.js?v=live8` sind
+ausgeliefert.
+
+**Gates:** Fitness 100 %, `npm test` 430/430, Korpus 7 ok / 0 fail.

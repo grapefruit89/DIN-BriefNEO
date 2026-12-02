@@ -102,7 +102,7 @@ export function kanalStarten(port = BRIDGE_PORT) {
   quelle.addEventListener('open', () => {
     istVerbunden = true;
     if (!warVerbunden) {
-      showToast('Agent verbunden — schreibbereit', 'info');
+      showToast('Agent verbunden — schreibbereit', 'kurz');
       warVerbunden = true;
     }
     statusMelder({ verbunden: true, port });

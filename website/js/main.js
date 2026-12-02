@@ -177,14 +177,6 @@ function initApp() {
     })().catch((err) => console.error('[Plugins] Mehrseiten-Start fehlgeschlagen:', err));
   });
 
-  /* Notausstieg fuer das Bereitschafts-Gate (multipage-controller.js): haengt
-     der dynamische Import oder loest `document.fonts.ready` nie auf, bleibt
-     `data-bereit` sonst fuer immer aus und das Blatt unsichtbar. Nach 1,5 s
-     zeigen wir lieber ein eventuell springendes Blatt als gar keins. */
-  setTimeout(() => {
-    document.documentElement.dataset.bereit = 'true';
-  }, 1500);
-
   /* Kritisch: hier entsteht der Listener input -> Speichern. Faellt er aus,
      tippt der Nutzer in eine vollstaendig wirkende App, und nichts wird
      gespeichert (main.js:191, gemessen 2026-11-12). */

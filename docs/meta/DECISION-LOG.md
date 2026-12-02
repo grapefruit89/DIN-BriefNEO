@@ -6314,3 +6314,58 @@ Würde das Springen ebenfalls beheben, fasst aber das Seitenlayout an — größ
 Eingriff bei gleichem Ergebnis.
 
 **Nachweis Gates:** Fitness 100 %, `npm test` 431/431, Korpus 7 ok / 0 fail.
+
+---
+
+## 2026-12-02 — Nachtrag: Bereitschafts-Gate zurückgenommen, Papier von der Boot-Maske ausgenommen
+
+**Nutzer-Befund (wörtlich):** „einseitig massiver fouc bei (strg) f5 das blatt
+verschwindet für den bruchteil einer sekunde das sollte **niemals** passieren
+das sollte den eindruck vermitteln als wäre das blatt auf den arbeitsbereich
+geklebt".
+
+**Der Eintrag von vorhin war falsch.** Das Gate verdeckte den Sprung, indem es
+das Blatt unsichtbar machte — und erzeugte damit einen schlimmeren Fehler. Zwei
+Messungen haben die Annahme widerlegt:
+
+1. `:root[data-booting="true"] #app-shell { visibility: hidden }`
+   (`base.css:59`) existierte längst und versteckt **das ganze Blatt** während
+   des Boots. Das Gate kam obendrauf und verlängerte die Phase bis
+   `document.fonts.ready`.
+2. Die eigentliche Sprungursache war nicht die Pagination, sondern ein
+   **Moduswechsel**: `#viewport` schaltete bei `data-seiten` von „flex,
+   zentriert, 10 px" auf „block, 40/20/80 px". Das passiert erst nach der
+   Messung, also nach dem ersten Paint.
+
+**Umsetzung:**
+
+- `sheet-multipage.css`: **ein** Layout für jede Seitenzahl (`#viewport` immer
+  block mit 40/20/80 px, `#brief-ansicht` immer `align-items: flex-start`).
+  Die Position hängt damit nicht mehr an der Seitenzahl.
+- `sheet-multipage.css`: Bereitschafts-Gate entfernt (Kommentar bleibt als
+  Begründung).
+- `multipage-controller.js`: kein `data-bereit` mehr, nur noch eine Nachmessung
+  nach `document.fonts.ready`.
+- `main.js`: Notausstieg entfernt (er existierte nur fürs Gate).
+- `base.css`: **das Papier ist von der Boot-Maske ausgenommen** —
+  `:root[data-booting="true"] #kern { visibility: visible }`, dessen Kinder
+  bleiben verdeckt. Ab dem ersten Frame liegt ein leeres A4-Blatt auf dem
+  Tisch, der Text erscheint darauf. Nie ein leeres Nichts, nie graue
+  Platzhalter.
+
+**Nachweis (CDP, 300 KB/s, Cache aus, 1000×760):**
+
+```
+t=714 ms  data-booting=true   #kern visible   Text hidden   Blatt-Oberkante 40
+t=947 ms  Maske weg           #kern visible   Text visible  Blatt-Oberkante 40
+```
+
+Screenshot während des Boots zeigt das Blatt an derselben Stelle wie im
+Endzustand. Zwei-Seiten-Brief: Oberkante bleibt über alle Messpunkte bei 40 px
+(Höhe wächst 1273 → 2494 nach unten).
+
+**Restrisiko, benannt:** Die Seitenleiste ist während des Boots weiterhin
+verdeckt (sie war es vorher auch). Sie kann kurz falsche Schalterstellungen
+zeigen, wenn man die Maske auch für sie öffnet — deshalb bleibt sie zu.
+
+**Nachweis Gates:** Fitness 100 %, `npm test` 431/431, Korpus 7 ok / 0 fail.

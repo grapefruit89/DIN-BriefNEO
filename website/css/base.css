@@ -59,6 +59,20 @@
   visibility: hidden;
 }
 
+/* Das PAPIER ist von der Boot-Maske ausgenommen (Vorgabe 2026-12-02: „das
+   Blatt soll den Eindruck vermitteln, als wäre es auf den Arbeitsbereich
+   geklebt"). `#kern` malt die Blattflaeche (Gradient + Schatten), seine Kinder
+   tragen den Text. Ergebnis: ab dem ersten Frame liegt ein leeres A4-Blatt
+   auf dem Tisch, der Text erscheint darauf — nie ein leeres Nichts und nie
+   graue Platzhalter. */
+:root[data-booting="true"] #kern {
+  visibility: visible;
+}
+
+:root[data-booting="true"] #kern * {
+  visibility: hidden;
+}
+
 :root[data-booting="true"] *,
 :root[data-booting="true"] *::before,
 :root[data-booting="true"] *::after {

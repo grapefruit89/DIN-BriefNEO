@@ -49,11 +49,32 @@ hoch), `brief_schreiben` (kompletter Brief in einem Aufruf), `brief_exportieren`
 Aufruf über `window.dinBriefAgent.run(name, argumente)` oder
 `window.dinBriefAgent.werkzeuge()`.
 
+## Live-Kanal für Agenten in der Kommandozeile
+
+Diese Seite ist ein Client. Der Brief lebt im Browser-Tab; ein Agent steuert ihn
+über einen lokalen Server-Sent-Events-Kanal auf 127.0.0.1. Kein Debug-Port,
+kein Server im Netz, keine Datenübertragung nach außen.
+
+Der Schlüssel steht im URL-Fragment: `#agent=<TOKEN>`. Fehlt er, fordere den
+Nutzer auf, die Seite mit einem Token zu öffnen.
+
+Drei Schritte, in dieser Reihenfolge:
+
+1. Server starten (im Repo DIN-BriefNEO):
+   `node tools/runtime.mjs live --token=<TOKEN> --port=8765`
+   JSON-RPC über stdin; die Endpunkte heißen `/events` und `/result`.
+2. Den Nutzer bitten, `https://grapefruit89.github.io/DIN-BriefNEO/#agent=<TOKEN>`
+   im Browser zu öffnen und zu warten, bis in der Seitenleiste „verbunden" steht.
+3. Erst dann Werkzeuge aufrufen (`brief_schreiben`, `brief_seiten`, `brief_pruefen`).
+
+Häufigster Fehler: `FEHLER: Kein Browser-Tab verbunden.` — dann fehlt Schritt 2.
+
+Jedes Feld hat ein `maxlength`. Programmatisches Setzen umgeht es; vor dem
+Schreiben prüfen (Backlog B98).
+
 - WebMCP: Bietet der Browser `document.modelContext` an (Chrome 149+ mit
-  Origin Trial oder Flag `#enable-webmcp-testing`), sind genau diese Werkzeuge
-  dort registriert.
-- MCP für Agenten in der Kommandozeile: `node tools/mcp-live.mjs` — die Seite
-  meldet sich am lokalen Kanal, ohne Debug-Port. Bietet genau diese Werkzeuge.
+  Origin Trial oder Flag `#enable-webmcp-testing`), sind dieselben Werkzeuge
+  dort registriert. Nicht mehr der empfohlene Weg — der Live-Kanal ist es.
 
 Drucken, Datei-Uploads (Unterschrift, Schrift) und Dialoge sind bewusst nicht
 Teil der API — sie brauchen eine Nutzergeste.

@@ -181,6 +181,9 @@ export function setCaretToEnd(element) {
 /** Fallback-Länge für Einzeiler ohne eigenen Eintrag in FIELD_MAX_LENGTHS. */
 const SINGLE_LINE_MAX = 50;
 
+/** Mindestabstand des Carets zum Rand des Scrollbereichs, in Pixeln. */
+const CARET_ABSTAND = 8;
+
 /**
  * Letzter gueltiger Stand je Feld, aufgenommen bei `beforeinput`.
  * Grund (A49-Ausnahme, siehe DECISION-LOG 2026-11-12): ein Feld, das die
@@ -378,7 +381,75 @@ export class UIProtections {
     if (this.initialized) return;
     this.enforceLineLimits();
     this.setupPrintProtection();
+    this.setupCaretSichtbarkeit();
     this.initialized = true;
+  }
+
+  /**
+   * Haelt den Caret nach einer Eingabe im Blick (Befund 2026-12-02).
+   *
+   * Chromium scrollt nach jedem Tastendruck den Caret per „reveal“ in Sicht.
+   * Im Briefkern (`#kern`) ist der Text ein Multi-Column-Container: der
+   * Caret steht oft in einem Textlauf, der ueber mehrere Spalten fragmentiert
+   * ist. Chromium nimmt dann das Rechteck des ERSTEN Fragments und springt
+   * seitenweise nach oben — der Nutzer loescht ein Zeichen und sieht plotzlich
+   * eine ganz andere Seite (gemeldet: Sprung bis zu vier Seiten).
+   *
+   * Der Sprung passiert NACH dem input-Event (gemessen 2026-12-02: im Handler
+   * ist `scrollTop` noch richtig, erst der naechste Frame steht falsch). Also
+   * wird im naechsten Frame die Position von vorher wiederhergestellt — aber
+   * nur, solange der Caret dadurch sichtbar bleibt. Sonst wird minimal
+   * nachgefuehrt, wie es ein Textfeld tut, wenn der Caret unten herauslaeuft.
+   */
+  setupCaretSichtbarkeit() {
+    this.text?.addEventListener('input', (event) => this.#halteCaretImBlick(event));
+  }
+
+  /**
+   * @param {Event} event
+   */
+  #halteCaretImBlick(event) {
+    const text = this.text;
+    const scroller = text?.closest('#viewport');
+    if (!text || !scroller || event.target !== text) return;
+    /* IME: waehrend der Komposition ist der sichtbare Text ein Zwischenstand. */
+    if (event instanceof InputEvent && event.isComposing) return;
+
+    const topVorher = scroller.scrollTop;
+    /* requestAnimationFrame statt setTimeout: der falsche Sprung wird sonst
+       einen Frame lang sichtbar, weil die Korrektur erst nach dem Paint kaeme. */
+    window.requestAnimationFrame(() => {
+      const rechteck = this.#caretRechteck(text);
+      if (!rechteck) return;
+      const kasten = scroller.getBoundingClientRect();
+      /* Y-Position im Scrollinhalt — unabhaengig von der aktuellen Scrollage. */
+      const imInhalt = rechteck.top - kasten.top + scroller.scrollTop;
+      const unten = scroller.clientHeight - CARET_ABSTAND;
+      let ziel = topVorher;
+      if (imInhalt - ziel < CARET_ABSTAND) ziel = imInhalt - CARET_ABSTAND;
+      else if (imInhalt - ziel > unten) ziel = imInhalt - unten;
+      const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+      ziel = Math.min(Math.max(0, ziel), max);
+      if (Math.abs(ziel - scroller.scrollTop) >= 1) scroller.scrollTop = ziel;
+    });
+  }
+
+  /**
+   * Client-Rechteck des Carets. `null`, wenn der Caret nicht in diesem Feld
+   * steht oder die Auswahl kein messbares Rechteck hat.
+   * @param {HTMLElement} text
+   * @returns {DOMRect | null}
+   */
+  #caretRechteck(text) {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0 || !selection.anchorNode) return null;
+    if (!text.contains(selection.anchorNode)) return null;
+    const range = selection.getRangeAt(0).cloneRange();
+    range.collapse(true);
+    const rects = range.getClientRects();
+    const rechteck = rects.length > 0 ? rects[0] : range.getBoundingClientRect();
+    if (!rechteck) return null;
+    return rechteck.height > 0 || rechteck.width > 0 ? rechteck : null;
   }
 
   setupPrintProtection() {
@@ -418,6 +489,20 @@ export class UIProtections {
    */
   #handleDocumentKeydown(event) {
     const keyboardEvent = /** @type {KeyboardEvent} */ (event);
+
+    /* Betreff ist ein <textarea> (2026-12-02), damit er umbricht und
+       mitwaechst. Als <input> war ein Absatzumbruch konstruktiv unmoeglich;
+       das bleibt so — der Betreff ist EIN logischer Absatz, Umbrueche macht
+       nur das Layout. IME-Enter (Kompositionsende) darf nicht abgefangen
+       werden. */
+    if (!keyboardEvent.isComposing
+        && keyboardEvent.target instanceof HTMLElement
+        && keyboardEvent.target.id === 'betreff'
+        && keyboardEvent.key === 'Enter') {
+      keyboardEvent.preventDefault();
+      return;
+    }
+
     const target = keyboardEvent.target instanceof Element ? keyboardEvent.target.closest('[contenteditable]') : null;
     if (!target || !(target instanceof HTMLElement)) return;
 
@@ -640,12 +725,23 @@ export class UIProtections {
    */
   #handleDocumentPaste(event) {
     const clipboardEvent = /** @type {ClipboardEvent} */ (event);
-    const target = clipboardEvent.target instanceof Element ? clipboardEvent.target.closest('[contenteditable]') : null;
-    if (!target || !(target instanceof HTMLElement)) return;
+    const ziel = clipboardEvent.target instanceof HTMLElement ? clipboardEvent.target : null;
 
     const clipboardData = clipboardEvent.clipboardData || /** @type {any} */ (clipboardEvent).originalEvent?.clipboardData;
     const pastedText = clipboardData ? clipboardData.getData('text/plain') : '';
     if (!pastedText) return;
+
+    /* Betreff ist ein <textarea>: der Browser wuerde Zeilenumbrueche
+       ungefiltert uebernehmen. Bei einem <input> hat er sie frueher selbst zu
+       Leerzeichen geglaettet — das stellen wir hier her. */
+    if (ziel?.id === 'betreff' && ziel instanceof HTMLTextAreaElement) {
+      clipboardEvent.preventDefault();
+      this.#fuegeInTextareaEin(ziel, pastedText.replace(/[\r\n]+/g, ' '));
+      return;
+    }
+
+    const target = clipboardEvent.target instanceof Element ? clipboardEvent.target.closest('[contenteditable]') : null;
+    if (!target || !(target instanceof HTMLElement)) return;
 
     // Rich-Text-Light: Plaintext-Paste im Text erhält Zeilenumbrüche, streift aber fremdes HTML/CSS ab
     if (target.id === 'text') {
@@ -702,6 +798,29 @@ export class UIProtections {
     selection.getRangeAt(0).insertNode(node);
     selection.collapseToEnd();
     target.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  /**
+   * Fuegt Text an der Caretposition eines nativen <textarea> ein.
+   *
+   * Die Selection-API kennt den Caret in Formularfeldern nicht (sie liefert
+   * dort ein leeres Range) — deshalb `selectionStart`/`selectionEnd`.
+   * `maxlength` greift nur bei Tastatureingaben; ein programmatisches
+   * Einfuegen umgeht es, deshalb wird die Grenze hier mitgezogen.
+   * @param {HTMLTextAreaElement} feld
+   * @param {string} text
+   */
+  #fuegeInTextareaEin(feld, text) {
+    const wert = feld.value;
+    const start = feld.selectionStart ?? wert.length;
+    const ende = feld.selectionEnd ?? start;
+    const max = FIELD_MAX_LENGTHS[feld.id] ?? 0;
+    const platz = max > 0 ? Math.max(0, max - (wert.length - (ende - start))) : text.length;
+    const einzufuegen = text.slice(0, platz);
+    feld.value = wert.slice(0, start) + einzufuegen + wert.slice(ende);
+    const position = start + einzufuegen.length;
+    feld.setSelectionRange(position, position);
+    feld.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
   /**

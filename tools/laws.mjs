@@ -279,15 +279,16 @@ function checkImr(targetDir) {
     }
 
     // IMR-4: export-Atom braucht ein Eingabeelement mit dieser id.
-    // Die Eingabeform steht im Inventar (`eingabe`): "input" (natives Feld,
-    // seit Paket A 2026-11-12) oder Default contenteditable.
+    // Die Eingabeform steht im Inventar (`eingabe`): "input" bzw. "textarea"
+    // (native Felder, seit Paket A 2026-11-12 / Betreff 2026-12-02) oder
+    // Default contenteditable.
     if (spec.export && spec.id) {
-      const istInput = spec.eingabe === 'input';
-      const re = istInput
-        ? new RegExp(`<input\\b[^>]*\\sid="${spec.id}"`)
+      const eingabe = spec.eingabe === 'input' || spec.eingabe === 'textarea' ? spec.eingabe : null;
+      const re = eingabe
+        ? new RegExp(`<${eingabe}\\b[^>]*\\sid="${spec.id}"`)
         : new RegExp(`id="${spec.id}"[^>]*contenteditable|contenteditable[^>]*id="${spec.id}"`);
       if (!re.test(htmlAll)) {
-        add(htmlFiles[0], `IMR-4 ${tag}: export true, aber kein ${istInput ? '<input>' : 'contenteditable'} mit id="${spec.id}"`);
+        add(htmlFiles[0], `IMR-4 ${tag}: export true, aber kein <${eingabe ?? 'contenteditable'}> mit id="${spec.id}"`);
       }
     }
 
@@ -297,8 +298,9 @@ function checkImr(targetDir) {
         const m = html[i].match(new RegExp(`<([a-z][a-z0-9-]*)\\b[^>]*\\sid="${escapeRe(spec.id)}"`));
         if (!m) continue; // fehlendes Element meldet IMR-3
         /* Zwei zulaessige Traeger: das Atom-Tag selbst oder — wenn das Inventar
-           `eingabe: "input"` sagt — ein natives <input>. */
-        const erlaubt = m[1] === tag || (spec.eingabe === 'input' && m[1] === 'input');
+           `eingabe: "input"`/`"textarea"` sagt — ein natives Feld. */
+        const nativ = spec.eingabe === 'input' || spec.eingabe === 'textarea' ? spec.eingabe : null;
+        const erlaubt = m[1] === tag || (nativ !== null && m[1] === nativ);
         if (!erlaubt) {
           add(htmlFiles[i], `IMR-8 ${tag}: ID "${spec.id}" sitzt auf <${m[1]}> statt auf <${tag}> (Komponenten-Regel, ADR-HTML 4.1)`);
         }

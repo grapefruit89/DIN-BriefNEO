@@ -597,7 +597,7 @@ export async function startLive(argumente = process.argv.slice(2)) {
       antwort.writeHead(204, CORS).end();
       return;
     }
-    if (pfad === '/live' && anfrage.method === 'GET') {
+    if (pfad === '/events' && anfrage.method === 'GET') {
       const url = new URL(anfrage.url || '/', 'http://127.0.0.1');
       if (!tokenGueltig(url.searchParams.get('token'))) {
         antwort.writeHead(401, { 'Content-Type': 'text/plain; charset=utf-8', ...CORS }).end('Token falsch');
@@ -619,7 +619,7 @@ export async function startLive(argumente = process.argv.slice(2)) {
       });
       return;
     }
-    if (pfad === '/reply' && anfrage.method === 'POST') {
+    if (pfad === '/result' && anfrage.method === 'POST') {
       let koerper = '';
       anfrage.on('data', (stueck) => (koerper += stueck));
       anfrage.on('end', () => {

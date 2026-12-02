@@ -6262,3 +6262,55 @@ Funktion existiert, gestaltet aber **Textbereiche** (`Range` in
 
 **Nachweis:** `node tools/fitness.mjs` = 100 %, `npm test` 431/431,
 Korpus-Gate 7 ok / 0 fail / 4 known.
+
+---
+
+## 2026-12-02 — Mehrseiten-Blatt springt beim Laden nicht mehr (Bereitschafts-Gate)
+
+**Nutzer-Befund (wörtlich):** „ein reload hat jetz massiv FOUC auf dem blatt das
+blatt springt nach oben die schriftart sprint und besonders der betreff" —
+präzisiert: „das blatt springt nur wenn es mehrere seiten hat … und dann strg f5
+oder nur f5".
+
+**Gemessen (CDP, 1920×1080, Cache aus, Sonde alle 40–50 ms):**
+
+```
+t= 71 ms  Blatthöhe 2494 · 3454 Zeichen · Status „Seite 1 von 1"
+t=122 ms  #viewport.scrollHeight 2514 → 2660   (+146 px) · Status „Seite 1 von 2"
+```
+
+Das Blatt selbst bleibt 2494 px. Die **146 px** sind der Folgekopf der zweiten
+Seite, den `aktualisieren()` nachträglich in den Fluss hängt. Ursache war nicht
+die Pagination, sondern der **Zeitpunkt**: das statische HTML behauptete
+„Seite 1 von 1", der Controller maß erst nach `DOMContentLoaded` (658 ms) und
+noch vor `document.fonts.ready` — also zweimal, mit sichtbarem Zwischenstand.
+
+**Umsetzung (drei Eigentümer, klar getrennt):**
+
+- `multipage-controller.js` wartet auf `document.fonts.ready`, misst dann
+  erneut und setzt `data-bereit` am `<html>`. Bewusst **ohne**
+  `requestAnimationFrame`: in einem Hintergrund-Tab feuert es nicht, das Gate
+  bliebe bis zum Notausstieg zu (gemessen 2026-12-02).
+- `sheet-multipage.css`: `html:not([data-bereit]) #brief-ansicht { visibility:
+  hidden }` — das Blatt ist unsichtbar, bis die Pagination steht. Die
+  Seitenleiste bleibt sichtbar, sie springt nicht.
+- `main.js`: Notausstieg nach 1,5 s (ab Boot, nicht ab Navigation), damit ein
+  hängender Import oder eine fehlende Schrift die App nicht unsichtbar lässt.
+- `index.html`: Statuszeile startet mit „Seite …" statt der Lüge „Seite 1 von 1".
+
+**Nachweis unter 150 KB/s und kaltem Cache:**
+
+```
+t=1,56 s  hidden · 1273 px · „Seite …"
+t=1,97 s  hidden · 2494 px
+t=5,72 s  visible · 2494 px · 2660 px · „Seite 1 von 2"   ← erster sichtbarer Frame
+```
+
+Der Zwischenstand wird nie gezeigt. Ohne Drosselung ist der erste Messpunkt bei
+70 ms bereits der Endzustand.
+
+**Verworfen:** den Folgekopf aus dem Fluss nehmen (absolute Positionierung).
+Würde das Springen ebenfalls beheben, fasst aber das Seitenlayout an — größerer
+Eingriff bei gleichem Ergebnis.
+
+**Nachweis Gates:** Fitness 100 %, `npm test` 431/431, Korpus 7 ok / 0 fail.

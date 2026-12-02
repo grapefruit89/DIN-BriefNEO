@@ -133,32 +133,15 @@ din-lochmarke {
     display: none;
   }
 
-  /* Platzhalter nicht drucken, Zeilenhoehe bleibt: dieselbe Wirkung wie
-     [data-placeholder]:empty::before bei den contenteditable-Feldern. */
-  #absender-name::placeholder,
-  #absender-strasse::placeholder,
-  #absender-ort::placeholder,
-  #absender-tel::placeholder,
-  #absender-mail::placeholder,
-  #datum::placeholder,
-  #betreff::placeholder,
-  #anrede::placeholder,
-  #grussformel::placeholder,
-  #unterschrift::placeholder,
-  #vermerke::placeholder,
-  #fuss-firma::placeholder,
-  #fuss-sitz::placeholder,
-  #fuss-gericht::placeholder,
-  #fuss-hrb::placeholder,
-  #fuss-vorstand::placeholder,
-  #fuss-gf::placeholder,
-  #fuss-stnr::placeholder,
-  #fuss-ustid::placeholder,
-  #fuss-bank::placeholder,
-  #fuss-iban::placeholder,
-  #fuss-bic::placeholder,
-  #fuss-anschrift::placeholder {
-    color: transparent;
+  /* Platzhalter nie auf Papier. Vorher stand hier eine Aufzaehlung einzelner
+     IDs; #rucksendeangabe fehlte darin, und ein leerer Brief druckte
+     "Ihr Name, Ihre Strasse 1, 12345 Musterstadt" in die Ruecksendezeile
+     (Befund 2026-12-02). Eine Liste laeuft bei jedem neuen Feld auseinander -
+     diese Regel gilt fuer jedes Feld, auch fuer kuenftige.
+     `color: transparent` statt `display: none`: die Zeilenhoehe bleibt. */
+  input::placeholder,
+  textarea::placeholder {
+    color: transparent !important;
   }
 }
 

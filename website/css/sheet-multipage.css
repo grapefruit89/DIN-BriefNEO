@@ -19,6 +19,24 @@
    fahren: zwei Seiten Text, Betreff auf Seite 2, Fusszeile, Druck-PDF.
    --------------------------------------------------------------------------- */
 
+/* ---------------------------------------------------------------------------
+   BEREITSCHAFTS-GATE (2026-12-02)
+
+   Das statische HTML kennt die Seitenzahl nicht. Der Controller ermittelt sie
+   korrekt erst nach `document.fonts.ready` — Zeilenumbrueche haengen an der
+   Schrift. Ohne Gate sieht man zu, wie das Blatt von einer auf n Seiten waechst
+   und der Folgekopf nachrutscht (gemessen: +146 px scrollHeight bei 122 ms,
+   waehrend die Statuszeile noch „Seite 1 von 1" behauptete).
+
+   Eigentuemer des Gates ist `multipage-controller.js`: nur er weiss, wann die
+   Pagination steht. `main.js` haelt einen Notausstieg, damit ein haengender
+   Import oder eine fehlende Schrift die App nicht unsichtbar laesst.
+   --------------------------------------------------------------------------- */
+html:not([data-bereit]) #brief-ansicht {
+  visibility: hidden;
+}
+
+
 :root {
   --seite: 297mm;
   --luecke: 8mm;                 /* sichtbarer Abstand zwischen zwei Blättern auf dem Bildschirm */

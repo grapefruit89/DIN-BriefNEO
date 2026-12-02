@@ -127,5 +127,25 @@ export function mountMultipage() {
   // Initialer Aufruf synchron (A26: redundanter setTimeout entfernt)
   aktualisieren();
 
+  /* Bereitschaftsgrenze: Vor `fonts.ready` ist jede Seitenzahl eine Schaetzung,
+     danach eine andere — dann springt das Blatt sichtbar. Erst messen, wenn die
+     Schrift steht, dann `data-bereit` setzen (CSS:
+     `html:not([data-bereit]) #brief-ansicht { visibility: hidden }`).
+     Bewusst ohne `requestAnimationFrame`: in einem Hintergrund-Tab feuert es
+     nicht, das Gate bliebe dann bis zum Notausstieg zu (gemessen 2026-12-02).
+     `main.js` haelt den Notausstieg fuer den Fall, dass `fonts.ready` nie
+     aufloest. */
+  const bereitMelden = () => {
+    document.documentElement.dataset.bereit = 'true';
+  };
+  if (document.fonts?.ready) {
+    void document.fonts.ready.then(() => {
+      aktualisieren();
+      bereitMelden();
+    });
+  } else {
+    bereitMelden();
+  }
+
   gestartet = true;
 }

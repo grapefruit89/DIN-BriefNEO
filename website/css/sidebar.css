@@ -1059,6 +1059,12 @@ input[type="checkbox"]:focus-visible + .btn-latch {
   font-weight: 600;
   box-shadow: var(--shadow-lg);
   pointer-events: none;
+  /* Der Hinweis ist eine Meldung, keine Fläche zum Bearbeiten (2026-12-02):
+     ohne diese Zeile zeigt der Browser über dem Text den Textbalken, weil er
+     selektierbar ist — und man sucht den Schliessen-Knopf mit dem falschen
+     Mauszeiger. `cursor` wird vererbt, der Knopf setzt selbst `pointer`. */
+  cursor: default;
+  user-select: none;
   align-items: center;
   gap: var(--space-xl);
   opacity: 0;

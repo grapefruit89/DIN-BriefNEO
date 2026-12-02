@@ -397,9 +397,11 @@ export class UIProtections {
    *
    * Der Sprung passiert NACH dem input-Event (gemessen 2026-12-02: im Handler
    * ist `scrollTop` noch richtig, erst der naechste Frame steht falsch). Also
-   * wird im naechsten Frame die Position von vorher wiederhergestellt — aber
-   * nur, solange der Caret dadurch sichtbar bleibt. Sonst wird minimal
-   * nachgefuehrt, wie es ein Textfeld tut, wenn der Caret unten herauslaeuft.
+   * wird im naechsten Frame die Position von vorher wiederhergestellt.
+   *
+   * Komfortzone: Bleibt der Caret dabei zwischen 20 % und 80 % der Hoehe,
+   * bleibt das Blatt stehen (Papier scrollt nicht). Laeuft er darueber hinaus,
+   * wird er einmal auf die Mitte gezogen — ruhiges Blatt, Caret nie am Rand.
    */
   setupCaretSichtbarkeit() {
     this.text?.addEventListener('input', (event) => this.#halteCaretImBlick(event));
@@ -424,10 +426,15 @@ export class UIProtections {
       const kasten = scroller.getBoundingClientRect();
       /* Y-Position im Scrollinhalt — unabhaengig von der aktuellen Scrollage. */
       const imInhalt = rechteck.top - kasten.top + scroller.scrollTop;
-      const unten = scroller.clientHeight - CARET_ABSTAND;
+      const hoehe = scroller.clientHeight;
+      /* Komfortzone (2026-12-02): solange der Caret zwischen 20 % und 80 % der
+         Hoehe steht, bleibt das Blatt stehen — Papier scrollt nicht. Laeuft er
+         darueber hinaus (oder ganz heraus), wird er einmal auf die Mitte
+         gezogen. Die Mitte liegt innerhalb der Zone, deshalb schwingt nichts. */
+      const rand = Math.max(CARET_ABSTAND, hoehe * 0.2);
+      const position = imInhalt - topVorher;
       let ziel = topVorher;
-      if (imInhalt - ziel < CARET_ABSTAND) ziel = imInhalt - CARET_ABSTAND;
-      else if (imInhalt - ziel > unten) ziel = imInhalt - unten;
+      if (position < rand || position > hoehe - rand) ziel = imInhalt - hoehe / 2;
       const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
       ziel = Math.min(Math.max(0, ziel), max);
       if (Math.abs(ziel - scroller.scrollTop) >= 1) scroller.scrollTop = ziel;

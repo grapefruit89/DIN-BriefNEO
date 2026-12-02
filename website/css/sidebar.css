@@ -1817,8 +1817,40 @@ body:has(#toggle-anlagen:is(:hover, :focus-visible), label[for="toggle-anlagen"]
   din-anlagenvermerk,
 body:has(#toggle-fuss:is(:hover, :focus-visible), label[for="toggle-fuss"]:hover)
   din-geschaeftsangaben {
-  outline: 2px dashed var(--accent-color);
-  outline-offset: 2px;
+  /* 1 px statt 2 px gestrichelt: die Marken sind selbst nur 1 px hoch, ein
+     Rahmen mit Strichmuster wirkt dort wie drei blaue Striche (gemeldet
+     2026-12-02). Ruhige Einfassung, kein Muster. */
+  outline: 1px solid color-mix(in oklch, var(--accent-color) 45%, transparent);
+  outline-offset: 1px;
+}
+
+/* Einmaliger Impuls beim Hover auf der Ratschen-Zeile: die Marken sind 1 px
+   hoch und stehen weit weg von der Seitenleiste — ein stiller Rahmen wird
+   gesucht statt gesehen. Der Rahmen springt einmal nach aussen und zieht sich
+   auf den ruhigen Zustand zusammen. Nur fuer die drei Marken: bei Textbloecken
+   (Anlagen, Fuss) reicht der stille Rahmen, dort waere der Impuls Unruhe. */
+@keyframes marken-pling {
+  from {
+    outline-color: var(--accent-color);
+    outline-offset: 5px;
+  }
+
+  to {
+    outline-color: color-mix(in oklch, var(--accent-color) 45%, transparent);
+    outline-offset: 1px;
+  }
+}
+
+body:has(#toggle-falzmarken:is(:hover, :focus-visible), label[for="toggle-falzmarken"]:hover)
+  :is(din-falzmarke-1, din-falzmarke-2, din-lochmarke) {
+  animation: marken-pling 520ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(#toggle-falzmarken:is(:hover, :focus-visible), label[for="toggle-falzmarken"]:hover)
+    :is(din-falzmarke-1, din-falzmarke-2, din-lochmarke) {
+    animation: none;
+  }
 }
 
 

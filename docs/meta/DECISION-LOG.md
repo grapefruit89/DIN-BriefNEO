@@ -4,7 +4,7 @@ title: "Chronologisches Entscheidungs-Log: DECISION-LOG.md"
 type: log
 status: active
 created: '2026-06-26'
-updated: '2026-11-27'
+updated: '2026-12-02'
 tags:
   - obsidian
   - core
@@ -6227,3 +6227,38 @@ Variable Font um: 1 einzige Datei (`inter-variable.woff2`) für alle Gewichte
 - *Die volle Variable ohne `opsz`-Pin ausliefern.* `opsz` 14..32 hätte die
   Metrik vom Browser-Skalierungsverhalten abhängig gemacht und die Datei
   größer gehalten; 18pt ist der dokumentierte Brief-Standard.
+
+---
+
+## 2026-12-02 — Hover auf DIN-Marken: ruhiger Rahmen statt Strichelung, plus einmaliger Impuls
+
+**Nutzer-Befund (wörtlich):** „wenn ich darüber hovere … so dicke blaue
+strichellinien … → nicht schön! bei #toggle-anlagen genau das gleiche"
+
+**Ursache (gemessen):** `website/css/sidebar.css` zeichnete
+`outline: 2px dashed var(--accent-color)` mit `outline-offset: 2px` um Elemente,
+die selbst nur **1 px hoch** sind (`din-falzmarke-1/2`, `din-lochmarke`). Der
+Rahmen war dicker als sein Ziel und bestand aus einem Muster — optisch drei
+blaue Striche statt einer Marke.
+
+**Umsetzung:**
+
+- Rahmen: `1px solid` mit
+  `color-mix(in oklch, var(--accent-color) 45%, transparent)`,
+  `outline-offset: 1px`. Kein Muster. Gilt für alle drei Gruppen
+  (Falz-/Lochmarken, `din-anlagenvermerk`, `din-geschaeftsangaben`).
+- Impuls: `@keyframes marken-pling` (520 ms, `ease-out`, einmal pro
+  Hover-Eintritt) **nur** für die drei Marken. Sie stehen weit weg von der
+  Seitenleiste und sind 1 px hoch; bei den Textblöcken reicht der stille
+  Rahmen, dort wäre der Impuls Unruhe.
+  Der Name ist bewusst **nicht** `din-pling`: das IMR-Gate reserviert `din-`
+  für registrierte Bausteine und hätte einen Keyframe als nicht registrierten
+  Bezeichner abgelehnt (gemessen 2026-12-02, Fitness fiel auf 99 %).
+- `@media (prefers-reduced-motion: reduce)` schaltet den Impuls ab.
+
+**Nicht verwendet:** CSS Custom Highlight `::highlight(*)` (Chrome 158). Die
+Funktion existiert, gestaltet aber **Textbereiche** (`Range` in
+`CSS.highlights`), keine Elementrahmen — für 1-px-Marken untauglich.
+
+**Nachweis:** `node tools/fitness.mjs` = 100 %, `npm test` 431/431,
+Korpus-Gate 7 ok / 0 fail / 4 known.

@@ -41,7 +41,7 @@ import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
-import { ausfuehren, werkzeugListe } from '../website/js/webmcp.js';
+import { werkzeugListe } from '../website/js/webmcp.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -609,6 +609,12 @@ export async function startLive(argumente = process.argv.slice(2)) {
     });
   }
 
+  /** MCP verlangt Inhaltsbloecke; die Seite liefert fachliche Objekte. */
+  function alsMcp(ergebnis) {
+    if (ergebnis && Array.isArray(ergebnis.content)) return ergebnis;
+    return { content: [{ type: 'text', text: JSON.stringify(ergebnis) }] };
+  }
+
   /* Nur die ausgelieferte Seite darf aus einem Browser zugreifen. Agenten mit
      Shell (curl) senden keinen Origin-Header und sind damit kein CSRF-Fall —
      sie brauchen weiterhin den Token. */
@@ -777,7 +783,7 @@ export async function startLive(argumente = process.argv.slice(2)) {
           json(antwort, 405, { ok: false, fehler: `"${name}" schreibt — POST mit JSON-Körper benutzen` }, kopf);
           return;
         }
-        json(antwort, 200, await ausfuehren(name, {}), kopf);
+        json(antwort, 200, await aufrufAnTab(name, {}), kopf);
         return;
       }
       if (anfrage.method !== 'POST') {
@@ -805,7 +811,7 @@ export async function startLive(argumente = process.argv.slice(2)) {
         json(antwort, 400, { ok: false, fehler: 'Körper muss ein JSON-Objekt sein' }, kopf);
         return;
       }
-      json(antwort, 200, await ausfuehren(name, /** @type {Record<string, unknown>} */ (argumente)), kopf);
+      json(antwort, 200, await aufrufAnTab(name, /** @type {Record<string, unknown>} */ (argumente)), kopf);
       return;
     }
 
@@ -872,7 +878,7 @@ export async function startLive(argumente = process.argv.slice(2)) {
     }
     if (method === 'tools/call') {
       const ergebnis = await aufrufAnTab(params?.name, params?.arguments || {});
-      return { jsonrpc: '2.0', id, result: ergebnis };
+      return { jsonrpc: '2.0', id, result: alsMcp(ergebnis) };
     }
     if (method === 'notifications/initialized') return null;
     return { jsonrpc: '2.0', id, error: { code: -32601, message: `Methode ${method} unbekannt` } };

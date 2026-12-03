@@ -500,14 +500,6 @@ fieldset.seitenleiste-field-group > legend {
   margin-bottom: var(--space-xs);
 }
 
-/* Steht der Hinweis am Ende einer Feldgruppe, ist der Abstand darunter
-   verschenkt: die Gruppe trennt ihre Kinder bereits per gap. Die 4 px
-   sind der Spielraum, den das Postvermerk-Feld (Label ueber Auswahl)
-   zusaetzlich in der Hoehe braucht. */
-.seitenleiste-field-group > .seitenleiste-hinweis:last-child {
-  margin-bottom: 0;
-}
-
 /* Font action button — 2-state look (Schriftarten-Manager) */
 #btn-schrift-aktion {
   background: var(--segment-bg);

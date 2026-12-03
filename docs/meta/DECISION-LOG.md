@@ -6589,3 +6589,24 @@ Hoehe: +24 px gegenüber der Zeile. Ausgeglichen durch
 Außenabstand war verschenkt (die Gruppe trennt per `gap`). Spart 4 px.
 
 Budget-Gate: 1280x720 und 1024x700 ok, Inhalt 699 px.
+
+## 2026-12-03 (Nachtrag) — 3 px sind kein Grund für ein gedrungenes Bild
+
+Der vorige Eintrag hat die 24 px des Postvermerk-Felds mit
+`.seitenleiste-hinweis:last-child { margin-bottom: 0 }` ausgeglichen. Das
+war falsch herum gedacht: gespart wurde am sichtbaren Abstand, und die
+Hinweiszeile klebte danach am nächsten Gruppenkopf. Zurückgenommen.
+
+Stattdessen fällt die Zeile weg, die den Platz ohnehin am schlechtesten
+nutzt: der 11-px-Grausatz „20 mm (DIN) · 30 mm (mehr Abstand)" unter dem
+Unterrand-Schalter. Er war der einzige Grund, warum die Leiste unter 700 px
+Höhe überhaupt gedrückt werden musste.
+
+Der Satz ist nicht verloren:
+- als `title` am Schalter („Aus = 20 mm (DIN-5008-Standard). An = 30 mm: …"),
+- als `sr-only`-Absatz weiter das Ziel von `aria-describedby` — jetzt der
+  vollständige Satz statt der Abkürzung, also besser für Screenreader.
+
+Wirkung: Inhalt 682 statt 703 px. Bei 1024x700 wird nichts mehr gedrückt
+(Probe: kein Element entfernt den Überlauf, vorher entfernte jedes einzelne
+3 px). Budget-Gate 1280x720 und 1024x700 ok.

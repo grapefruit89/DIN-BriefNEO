@@ -6692,3 +6692,28 @@ Zurück auf eine Seite: wieder eingepasst, kein Scrollen.
 
 Gates: npm test 436/436, Fitness 100 %, Biome clean, Kontrast exit 0,
 PDF 1 Seite, Sidebar-Budget ok.
+
+## 2026-12-03 (Korrektur) — Blattmasse hängen nie an der Seitenzahl
+
+Der Eintrag von vorhin war falsch gebaut: `passeBlattAn(n)` passte nur bei
+**einer** Seite ein und stellte ab zwei Seiten die gespeicherte Breite
+wieder her. Beim Übergang auf Seite 2 expandierte das Blatt sichtbar
+(706 → 900 px) — zwei Blattgrößen, zwei Wahrheiten. Nutzervorgabe: ein
+DIN-A4-Blatt hat **immer** dieselben Maße; mehr Seiten erzeugen Scrollen,
+keine Größenänderung.
+
+Geändert:
+- `passeBlattAn()` nimmt keine Seitenzahl mehr. Die Breite hängt nur an der
+  Fenstergröße (`min(Wunsch, passendeBreite)`) und wird beim Start und nach
+  jedem Fensterwechsel gesetzt.
+- `multipage-controller.js` ruft die Funktion nicht mehr auf — der Import ist
+  entfernt, damit die Kopplung nicht über einen Umweg zurückkommt.
+- Debug-Panel zeigt die **angewandte** Breite (CSS-Variable) statt der
+  gespeicherten Wunschbreite und schreibt beim ersten Anzeigen nichts fest:
+  Anzeige ist keine Entscheidung.
+
+Gemessen (1920x1080): 1 Seite → 706×998, kein Scroll, mittig (41/41).
+3 Seiten → 706 breit (unverändert), oben bündig, scrollt. Zurück auf 1
+Seite → wieder 706, kein Scroll.
+
+Test: `passeBlattAn.length === 0` und der Controller enthält keinen Aufruf.

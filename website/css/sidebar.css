@@ -166,7 +166,7 @@ aside.seitenleiste,
   display: block;
   margin-block: 2px var(--space-sm);
   color: var(--text-muted);
-  font-size: 0.7rem;
+  font-size: var(--text-ui-xs);
 }
 
 /* „info" als Link erkennbar, aber ein <button>: nur der darf popovertarget. */
@@ -174,9 +174,9 @@ aside.seitenleiste,
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent-color);
+  color: var(--accent-text);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--text-ui-sm);
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
@@ -194,14 +194,14 @@ aside.seitenleiste,
   border-radius: var(--radius-md);
   background: var(--segment-bg);
   color: var(--text-primary);
-  box-shadow: 0 12px 32px var(--farbe-schatten-weich);
-  font-size: 0.85rem;
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-ui-md);
   line-height: 1.5;
 }
 
 .agenten-popover h4 {
   margin: 0 0 var(--space-xs);
-  font-size: 0.95rem;
+  font-size: var(--text-ui-lg);
 }
 
 .agenten-popover p {
@@ -280,7 +280,7 @@ fieldset.seitenleiste-field-group > legend {
 /* Premium Segmented Controls & Buttons */
 .btn {
   font-family: inherit;
-  font-size: 0.875rem;
+  font-size: var(--text-ui-md);
   font-weight: 500;
   min-height: var(--ctl-h-aktion);
   /* line-height gesetzt, weil die Emoji-Glyphen (🖨️, 💾) eine Line-Box von
@@ -296,11 +296,11 @@ fieldset.seitenleiste-field-group > legend {
   align-items: center;
   justify-content: center;
   gap: var(--space-md);
-  transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-              translate 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-              background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-              color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color var(--dur-base) var(--ease-out),
+              translate var(--dur-base) var(--ease-out),
+              background-color var(--dur-base) var(--ease-out),
+              color var(--dur-base) var(--ease-out),
+              box-shadow var(--dur-base) var(--ease-out);
 }
 
 .btn:hover {
@@ -314,7 +314,7 @@ fieldset.seitenleiste-field-group > legend {
   color: var(--text-primary);
   cursor: pointer;
   border-radius: var(--radius-md);
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition: background-color var(--dur-base) var(--ease-standard), color var(--dur-base) var(--ease-standard), border-color var(--dur-base) var(--ease-standard);
 }
 
 .btn-ghost:hover {
@@ -390,7 +390,7 @@ fieldset.seitenleiste-field-group > legend {
   background: var(--segment-active-bg);
   border-radius: var(--radius-md);
   box-shadow: var(--segment-active-shadow);
-  transition: translate 0.28s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.2s ease;
+  transition: translate var(--dur-slow) var(--ease-smooth), opacity var(--dur-base) var(--ease-standard);
   z-index: -1;
   opacity: 1;
 }
@@ -411,12 +411,12 @@ fieldset.seitenleiste-field-group > legend {
      Container ueber die Steuerhoehe hinaus (vorher 38 px statt 32). */
   padding: 0 var(--space-xl);
   font-family: inherit;
-  font-size: 0.75rem;
+  font-size: var(--text-ui-sm);
   font-weight: 600;
   border-radius: var(--radius-sm);
   color: var(--farbe-text-anthrazit); /* WCAG 2.1 AA: Nachgeschaerft von var(--text-muted) fuer > 5:1 Kontrast */
   cursor: pointer;
-  transition: color 0.2s ease;
+  transition: color var(--dur-base) var(--ease-standard);
   text-align: center;
   position: relative;
   z-index: 1;
@@ -436,7 +436,7 @@ fieldset.seitenleiste-field-group > legend {
 /* Tastatur-Fokusindikator (WCAG 2.2 SC 2.4.7). Gilt fuer Form A/B und fuer die
    Ansicht-Radiogruppe, weil beide dieselbe Segment-Optik nutzen. */
 .segmented-control input[type="radio"]:focus-visible + label {
-  outline: 2px solid var(--accent-color);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -466,18 +466,18 @@ fieldset.seitenleiste-field-group > legend {
 /* --- SIDEBAR CUSTOM INPUTS & AUTOCOMPLETE --- */
 .input-field {
   font-family: inherit;
-  font-size: 0.8rem;
+  font-size: var(--text-ui-sm);
   padding: var(--space-lg) var(--space-xl);
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-color);
   background: var(--bg-card);
   color: var(--farbe-text-anthrazit); /* WCAG 2.1 AA: Sattes Anthrazit fuer hohen Kontrast */
-  transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color var(--dur-base) var(--ease-out),
+              box-shadow var(--dur-base) var(--ease-out);
 }
 
 .input-field:focus-visible {
-  outline: 2px solid var(--accent-color);
+  outline: var(--focus-ring);
   outline-offset: 1px;
 }
 
@@ -529,11 +529,11 @@ fieldset.seitenleiste-field-group > legend {
   color: var(--text-primary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  font-size: 0.75rem;
+  font-size: var(--text-ui-sm);
   font-weight: 500;
   cursor: pointer;
   padding: var(--space-md) var(--space-xl);
-  transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast);
 }
 
 #btn-schrift-aktion:hover {
@@ -556,11 +556,11 @@ fieldset.seitenleiste-field-group > legend {
   color: var(--text-primary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  font-size: 0.75rem;
+  font-size: var(--text-ui-sm);
   font-weight: 500;
   cursor: pointer;
   padding: var(--space-md) var(--space-xl);
-  transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast);
 }
 
 #btn-unterschrift-aktion:hover {
@@ -599,8 +599,8 @@ fieldset.seitenleiste-field-group > legend {
   margin-top: 0;
   /* Neben dem Label muss der Link als Link erkennbar sein: Akzentfarbe und
      dieselbe Groesse wie das Label (vorher 0.75rem gegen 0.7rem). */
-  font-size: 0.7rem;
-  color: var(--accent-color);
+  font-size: var(--text-ui-xs);
+  color: var(--accent-text);
 }
 
 .key-zeile .key-hint-link:hover,
@@ -610,7 +610,7 @@ fieldset.seitenleiste-field-group > legend {
 
 .key-hint-link {
   justify-self: start;
-  font-size: 0.75rem;
+  font-size: var(--text-ui-sm);
   color: var(--text-muted);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -618,7 +618,7 @@ fieldset.seitenleiste-field-group > legend {
 }
 .key-hint-link:hover,
 .key-hint-link:focus-visible {
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 
 .input-status-hint {
@@ -630,7 +630,7 @@ fieldset.seitenleiste-field-group > legend {
 }
 .input-status-hint[data-status="valid"] { color: var(--c-success); }
 .input-status-hint[data-status="invalid"] { color: var(--c-danger); }
-.input-status-hint[data-status="pending"] { color: var(--accent-color); }
+.input-status-hint[data-status="pending"] { color: var(--accent-text); }
 .input-status-hint[data-status="error"] { color: var(--c-warning); }
 
 .input-field[data-status="valid"] {
@@ -694,7 +694,7 @@ input[type="checkbox"][switch] {
 .btn-accent {
   background: color-mix(in oklch, var(--accent-color) 12%, var(--bg-card));
   border: 1px solid var(--accent-color);
-  color: var(--accent-color);
+  color: var(--accent-text);
   font-weight: 600;
   gap: var(--space-sm);
   display: flex;
@@ -735,7 +735,7 @@ input[type="checkbox"][switch] {
   color: var(--text-primary);
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, translate 0.1s ease;
+  transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard), translate var(--dur-fast) var(--ease-standard);
 }
 
 .btn-latch:hover {
@@ -749,7 +749,7 @@ input[type="checkbox"][switch] {
 }
 
 .btn-latch-icon {
-  font-size: 1rem;
+  font-size: var(--text-ui-lg);
   line-height: 1;
 }
 
@@ -758,7 +758,7 @@ input[type="checkbox"][switch] {
   height: 8px;
   border-radius: var(--radius-full);
   background: var(--border-color);
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
 }
 
 /* Eingerasteter Zustand (Checked) */
@@ -767,7 +767,7 @@ input[type="checkbox"]:checked + .btn-latch {
   border-color: var(--accent-color);
   color: var(--text-primary);
   font-weight: 600;
-  box-shadow: inset 0 2px 4px oklch(0% 0 0 / 12%);
+  box-shadow: var(--shadow-inset);
   translate: 0 1px;
 }
 
@@ -777,7 +777,7 @@ input[type="checkbox"]:checked + .btn-latch .btn-latch-led {
 }
 
 input[type="checkbox"]:focus-visible + .btn-latch {
-  outline: 2px solid var(--accent-color);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -844,13 +844,13 @@ input[type="checkbox"]:focus-visible + .btn-latch {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   font-family: inherit;
-  font-size: 0.75rem;
+  font-size: var(--text-ui-sm);
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
   box-sizing: border-box;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: background var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
 }
 
 .seitenleiste-select:hover {
@@ -859,7 +859,7 @@ input[type="checkbox"]:focus-visible + .btn-latch {
 }
 
 .seitenleiste-select:focus-visible {
-  outline: 2px solid var(--accent-color);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -927,7 +927,7 @@ input[type="checkbox"]:focus-visible + .btn-latch {
   color: var(--text-muted);
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition: color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard);
   text-decoration: none;
   box-sizing: border-box;
 }
@@ -938,13 +938,37 @@ input[type="checkbox"]:focus-visible + .btn-latch {
 }
 
 .icon-btn:focus-visible {
-  outline: 2px solid var(--accent-color);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
 .icon-btn[aria-pressed="true"] {
   background: var(--segment-bg);
   color: var(--text-primary);
+}
+
+/* Ohne Auswahl in #text sind B/I/❝ deaktiviert (syncFormatState). Sichtbar
+   abschwächen, damit der Klick nicht ins Leere läuft und Hover nichts verspricht. */
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.icon-btn:disabled:hover {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+/* Fokus-Modus sitzt jetzt als Icon im Header: der versteckte Schalter traegt
+   den Zustand, das Label ist der sichtbare Knopf. */
+#toggle-fokus-modus:checked + .icon-btn {
+  color: var(--accent-text);
+  background: var(--segment-bg);
+}
+
+#toggle-fokus-modus:focus-visible + .icon-btn {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
 }
 
 /* Modus-Steuerung: Radiogruppe im Segment-Design (Brief | Einstellungen).
@@ -977,7 +1001,7 @@ input[type="checkbox"]:focus-visible + .btn-latch {
 .btn-danger-subtle {
   align-self: center;
   width: auto;
-  font-size: 0.8rem;
+  font-size: var(--text-ui-sm);
   font-weight: 600;
   color: var(--farbe-gefahr-text);
   padding: var(--space-sm) var(--space-xl);
@@ -1001,7 +1025,7 @@ input[type="checkbox"]:focus-visible + .btn-latch {
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
-  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  transition: color var(--dur-base) var(--ease-standard), background-color var(--dur-base) var(--ease-standard), border-color var(--dur-base) var(--ease-standard);
 }
 .save-status::before {
   content: "";
@@ -1055,7 +1079,7 @@ input[type="checkbox"]:focus-visible + .btn-latch {
   backdrop-filter: var(--glass-blur);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.875rem;
+  font-size: var(--text-ui-md);
   font-weight: 600;
   box-shadow: var(--shadow-lg);
   pointer-events: none;
@@ -1070,10 +1094,10 @@ input[type="checkbox"]:focus-visible + .btn-latch {
   opacity: 0;
   translate: 0 calc(-1 * var(--space-3xl));
   transition: 
-    opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-    translate 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-    display 0.25s cubic-bezier(0.16, 1, 0.3, 1) allow-discrete,
-    overlay 0.25s cubic-bezier(0.16, 1, 0.3, 1) allow-discrete;
+    opacity var(--dur-slow) var(--ease-out),
+    translate var(--dur-slow) var(--ease-out),
+    display var(--dur-slow) var(--ease-out) allow-discrete,
+    overlay var(--dur-slow) var(--ease-out) allow-discrete;
 }
 
 #hinweis-v4:popover-open {
@@ -1117,12 +1141,12 @@ input[type="checkbox"]:focus-visible + .btn-latch {
   background: transparent;
   border: none;
   color: var(--text-muted);
-  font-size: 1.25rem;
+  font-size: var(--text-ui-xl);
   line-height: 1;
   cursor: pointer;
   padding: 0 var(--space-xs);
   border-radius: var(--radius-xs);
-  transition: color 0.2s, background 0.2s;
+  transition: color var(--dur-base), background var(--dur-base);
 }
 
 #hinweis-close:hover {
@@ -1170,9 +1194,9 @@ input[type="checkbox"]:focus-visible + .btn-latch {
   padding: var(--space-xs);
   list-style: none;
   opacity: 0;
-  transition: opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1),
-              display 0.15s allow-discrete,
-              overlay 0.15s allow-discrete;
+  transition: opacity var(--dur-fast) var(--ease-out),
+              display var(--dur-fast) allow-discrete,
+              overlay var(--dur-fast) allow-discrete;
 }
 
 :is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender):popover-open {
@@ -1315,11 +1339,11 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
 
 :is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) li {
   padding: var(--space-sm) var(--space-lg);
-  font-size: 0.8rem;
+  font-size: var(--text-ui-sm);
   color: var(--text-primary);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: background 0.1s ease;
+  transition: background var(--dur-fast) var(--ease-standard);
   line-height: 1.3;
   display: flex;
   align-items: baseline;
@@ -1380,7 +1404,7 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
 :is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .plz-val {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 
 :is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .city-val {
@@ -1389,7 +1413,7 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
 
 :is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .district-val {
   min-width: 0;
-  font-size: 0.72rem;
+  font-size: var(--text-ui-xs);
   color: var(--text-muted);
   font-style: italic;
   opacity: 0.8;
@@ -1470,7 +1494,7 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
 /* Das Badge erscheint über denselben Renderer in beiden Listen; die Farbe
    kommt aus `currentColor` und folgt damit der Typ-Farbe oben. */
 :is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .ac-badge {
-  font-size: 0.65rem;
+  font-size: var(--text-ui-2xs);
   font-weight: 600;
   padding: 1px var(--space-xs);
   border-radius: var(--radius-xs);
@@ -1482,14 +1506,14 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
 }
 
 :is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .city-sub {
-  font-size: 0.75rem;
+  font-size: var(--text-ui-sm);
   color: var(--text-muted);
   margin-inline-start: var(--space-xs);
 }
 
 #plz-suggestions-popover .suggestion-hint {
   padding: var(--space-sm) var(--space-lg);
-  font-size: 0.75rem;
+  font-size: var(--text-ui-sm);
   color: var(--text-muted);
   font-style: italic;
   cursor: default;
@@ -1551,10 +1575,10 @@ aside select {
   margin: auto;
   opacity: 0;
   scale: 0.96;
-  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-              scale 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-              display 0.2s allow-discrete,
-              overlay 0.2s allow-discrete;
+  transition: opacity var(--dur-base) var(--ease-out),
+              scale var(--dur-base) var(--ease-out),
+              display var(--dur-base) allow-discrete,
+              overlay var(--dur-base) allow-discrete;
 }
 .glass-dialog[open] {
   opacity: 1;
@@ -1568,7 +1592,7 @@ aside select {
   opacity: 0;
   background: var(--farbe-schleier);
   backdrop-filter: blur(4px);
-  transition: opacity 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+  transition: opacity var(--dur-base) var(--ease-standard), display var(--dur-base) allow-discrete, overlay var(--dur-base) allow-discrete;
 }
 .glass-dialog[open]::backdrop {
   opacity: 1;
@@ -1582,8 +1606,8 @@ aside select {
   gap: var(--space-lg);
   margin-top: var(--space-2xl);
 }
-#din-info-dialog .din-info-title { margin-top: 0; margin-bottom: var(--space-xl); font-size: 1.1rem; }
-#din-info-dialog .din-info-content { font-size: 0.8rem; line-height: 1.5; color: var(--text-muted); display: flex; flex-direction: column; gap: var(--space-md); }
+#din-info-dialog .din-info-title { margin-top: 0; margin-bottom: var(--space-xl); font-size: var(--text-ui-lg); }
+#din-info-dialog .din-info-content { font-size: var(--text-ui-sm); line-height: 1.5; color: var(--text-muted); display: flex; flex-direction: column; gap: var(--space-md); }
 #din-info-dialog .din-info-content strong { color: var(--text-primary); }
 #din-info-dialog .dialog-actions { margin-top: var(--space-2xl); }
 .btn.danger,
@@ -1616,7 +1640,7 @@ aside select {
 .workbench-title {
   font-size: var(--seitenleiste-titel);
   font-weight: 600;
-  color: var(--accent-color);
+  color: var(--accent-text);
 }
 .workbench-status {
   font-weight: 600;
@@ -1629,7 +1653,7 @@ aside select {
 }
 .workbench-actions .btn {
   flex: 1;
-  font-size: 0.78rem;
+  font-size: var(--text-ui-sm);
   padding: var(--space-xs) var(--space-sm);
 }
 
@@ -1672,7 +1696,7 @@ aside select {
   overflow: hidden !important; /* ZERO-SCROLL: Niemals Scrollbalken im Debug-Panel */
   padding: var(--space-sm) var(--space-md);
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.68rem;
+  font-size: var(--text-ui-xs);
   line-height: 1.35;
   color: var(--text-primary);
   background: var(--bg-seitenleiste-glass);
@@ -1726,7 +1750,7 @@ aside select {
   height: 1.4rem;
   display: inline-grid;
   place-items: center;
-  font-size: 0.85rem;
+  font-size: var(--text-ui-md);
   line-height: 1;
   color: var(--text-primary);
   border: 1px solid var(--border-color);
@@ -1737,7 +1761,7 @@ aside select {
 
 .debug-schliessen:hover,
 .debug-schliessen:focus-visible {
-  color: var(--accent-color);
+  color: var(--accent-text);
   border-color: var(--accent-color);
 }
 
@@ -1765,7 +1789,25 @@ aside select {
 
 .debug-block-kopf .btn {
   padding: 0 var(--space-2xs);
-  font-size: 0.7rem;
+  font-size: var(--text-ui-xs);
+}
+
+/* Der Slider nahm die Browser-Default-Breite (~129 px) in einer 290-px-Spalte
+   ein. Volle Spaltenbreite, damit die Stellschraube bedienbar ist. */
+.debug-nacht input[type="range"] {
+  width: 100%;
+}
+
+.debug-kontrast {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-ui-xs);
+  color: var(--text-muted);
+}
+
+.debug-kontrast[data-ok="false"] {
+  color: var(--c-danger);
+  font-weight: 700;
 }
 
 .debug-knoepfe {
@@ -1778,7 +1820,7 @@ aside select {
 .debug-knoepfe .btn {
   flex: 1 1 auto;
   padding: var(--space-2xs) var(--space-sm);
-  font-size: 0.68rem;
+  font-size: var(--text-ui-xs);
 }
 
 /* Sechs kleine Knoepfe in zwei Reihen: je Feld einer. */
@@ -1929,7 +1971,7 @@ body:has(#toggle-falzmarken:is(:hover, :focus-visible), label[for="toggle-falzma
 }
 
 .kalender-wochentag {
-  font-size: 0.65rem;
+  font-size: var(--text-ui-2xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   text-align: center;
@@ -1965,7 +2007,7 @@ body:has(#toggle-falzmarken:is(:hover, :focus-visible), label[for="toggle-falzma
 
 .kalender-tag[aria-current="date"] {
   background: color-mix(in oklch, var(--accent-color) 30%, transparent);
-  outline: 2px solid var(--accent-color);
+  outline: var(--focus-ring);
   outline-offset: -2px;
   font-weight: 700;
 }

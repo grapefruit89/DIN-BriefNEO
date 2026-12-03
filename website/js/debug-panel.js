@@ -19,7 +19,7 @@
 
 import { ortsVorschlaege, strassenSuchPfad } from './address.js';
 import { AddressIntelligence } from './address-data.js';
-import { BREITE_MAX, BREITE_ORIGINAL, nachtCss, passendeBreite, speichereAnsicht, wendeBlattBreite, wendeNachtpalette } from './ansicht.js';
+import { BREITE_MAX, BREITE_ORIGINAL, nachtCss, nachtKontrastMin, passendeBreite, speichereAnsicht, wendeBlattBreite, wendeNachtpalette } from './ansicht.js';
 import { collectDraft } from './document.js';
 import { aktuelleStunde, formatZahl } from './format.js';
 import { geoCacheGroesse } from './geo-cache.js';
@@ -316,6 +316,7 @@ function initAnsichtRegler() {
   const nacht = /** @type {HTMLInputElement | null} */ (document.getElementById('dbg-nacht'));
   const nachtWert = document.getElementById('dbg-nacht-wert');
   const nachtStatus = document.getElementById('dbg-nacht-status');
+  const nachtKontrast = document.getElementById('dbg-kontrast');
 
   let timerNacht = 0;
   if (nacht && nachtWert) {
@@ -324,6 +325,11 @@ function initAnsichtRegler() {
       wendeNachtpalette(basis);
       speichereAnsicht('nachtHelligkeit', basis);
       nachtWert.textContent = basis.toFixed(2).replace('.', ',');
+      if (nachtKontrast) {
+        const k = nachtKontrastMin(basis);
+        nachtKontrast.textContent = `min ${k.value.toFixed(2).replace('.', ',')} ${k.ok ? '✓' : '✗'}`;
+        nachtKontrast.dataset.ok = String(k.ok);
+      }
       if (nachtStatus) nachtStatus.textContent = 'dauerhaft gespeichert';
       clearTimeout(timerNacht);
       const css = nachtCss(basis);
@@ -334,6 +340,14 @@ function initAnsichtRegler() {
     nacht.addEventListener('input', anwenden);
     nacht.value = String(Math.round((loadJSON(STORAGE_KEYS.settings, DEFAULT_SETTINGS).nachtHelligkeit ?? 0.5) * 100));
     anwenden();
+  }
+
+  const palette = /** @type {HTMLSelectElement | null} */ (document.getElementById('dbg-palette'));
+  if (palette) {
+    palette.addEventListener('change', () => {
+      if (palette.value) document.documentElement.dataset.palette = palette.value;
+      else delete document.documentElement.dataset.palette;
+    });
   }
 
   const minus = document.getElementById('dbg-breite-minus');

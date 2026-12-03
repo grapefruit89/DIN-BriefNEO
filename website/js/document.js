@@ -337,34 +337,47 @@ export function toggleInlineFormat(textEl, tagName) {
   textEl.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
-/** Spiegelt den Formatierungszustand an die drei Sidebar-Buttons. */
+/**
+ * Spiegelt Formatierungszustand und Aktivierbarkeit an die drei
+ * Sidebar-Buttons.
+ *
+ * B/I brauchen eine echte Auswahl: toggleInlineFormat ist bei kollabiertem
+ * Cursor bewusst ein No-Op (siehe dort). ❝ wirkt dagegen auch mit bloßem
+ * Cursor in #text, weil toggleBlockquote dort ein leeres Zitat einsetzt.
+ * Ohne Cursor/Auswahl in #text sind alle drei aus — sonst klickt man ins Leere.
+ */
 export function syncFormatState() {
   const textEl = document.getElementById('text');
   if (!textEl) return;
-  if (document.activeElement !== textEl) return;
-  const bold = document.getElementById('btn-bold');
-  const italic = document.getElementById('btn-italic');
-  const quote = document.getElementById('btn-quote');
+  const bold = /** @type {HTMLButtonElement | null} */ (document.getElementById('btn-bold'));
+  const italic = /** @type {HTMLButtonElement | null} */ (document.getElementById('btn-italic'));
+  const quote = /** @type {HTMLButtonElement | null} */ (document.getElementById('btn-quote'));
   if (!bold || !italic || !quote) return;
 
   const sel = window.getSelection();
-  if (!sel || sel.rangeCount === 0) return;
-  const node = sel.anchorNode;
-  if (!node || !textEl.contains(node)) return;
+  const anchorNode = sel && sel.rangeCount > 0 ? sel.anchorNode : null;
+  const inText = Boolean(anchorNode && textEl.contains(anchorNode));
+  const hasSelection = Boolean(inText && sel && !sel.isCollapsed);
+
+  bold.disabled = !hasSelection;
+  italic.disabled = !hasSelection;
+  quote.disabled = !inText;
 
   /* Keine Zustandsabfrage (A52): der Zustand wird am DOM abgelesen. */
-  const el = node instanceof Element ? node : node.parentElement;
+  const el = inText && anchorNode ? (anchorNode instanceof Element ? anchorNode : anchorNode.parentElement) : null;
   bold.setAttribute('aria-pressed', String(Boolean(el?.closest('b, strong'))));
   italic.setAttribute('aria-pressed', String(Boolean(el?.closest('i, em'))));
   quote.setAttribute('aria-pressed', String(Boolean(el?.closest('blockquote'))));
 }
 
-/** Verdrahtet Fokus- und Selection-Sync. Aufruf aus main.js. */
+/** Verdrahtet Fokus-, Blur- und Selection-Sync. Aufruf aus main.js. */
 export function initFormatSync() {
   const textEl = document.getElementById('text');
   if (!textEl) return;
   textEl.addEventListener('focus', syncFormatState);
+  textEl.addEventListener('blur', syncFormatState);
   document.addEventListener('selectionchange', syncFormatState);
+  syncFormatState();
 }
 
 export class UIProtections {

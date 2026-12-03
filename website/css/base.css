@@ -31,6 +31,25 @@
   border-width: 0;
 }
 
+/* Inline-Sprite-Icons (Lucide-Pfade am Body-Start). 1em, currentColor — sie
+   verhalten sich wie Text; im Icon-Button 20px. */
+.icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.125em;
+}
+
+.icon-btn .icon {
+  width: 20px;
+  height: 20px;
+}
+
 /* --- 1a. BOOT-MASKE (D2): genau EIN Lifecycle-Token ---
  * `data-booting="true"` wird ausschliesslich von JS gesetzt (boot.js im Head).
  * Solange es steht, ist die Shell unsichtbar und es gibt keine Uebergaenge —
@@ -179,26 +198,39 @@ body {
   interpolate-size: allow-keywords;
   view-transition-name: none;
 
+  /* --- PALETTEN-BASIS (Themes ueberschreiben nur diese vier Werte) ---
+     neutral-h/c: UI-Grautoene; accent-h/c: Akzent. c ist ein Multiplikator,
+     1 = heutige Saettigung. Siehe docs/css/ADR-COLOR-ROLES.md. */
+  --palette-neutral-h: 250;
+  --palette-neutral-c: 1;
+  --palette-accent-h: 260;
+  --palette-accent-c: 1;
+
   /* --- TAGMODUS --- */
   /* Schreibtisch 0.96 -> 0.90: das weisse Papier hat sonst keinen Rand.
      Papier bleibt reines Weiss (--c-blatt-day: 100%). */
-  --c-viewport-day: oklch(0.87 0.008 250);
-  --c-seitenleiste-day: oklch(0.965 0.005 250);
+  --c-viewport-day: oklch(0.87 calc(0.008 * var(--palette-neutral-c)) var(--palette-neutral-h));
+  --c-seitenleiste-day: oklch(0.965 calc(0.005 * var(--palette-neutral-c)) var(--palette-neutral-h));
   --c-card-day: oklch(1 0 0);
-  --c-border-day: oklch(0.85 0.008 250);
-  --c-text-day: oklch(0.15 0.02 250);
-  --c-muted-day: oklch(0.45 0.02 250);
-  --c-accent-day: oklch(0.40 0.14 260);
+  --c-border-day: oklch(0.85 calc(0.008 * var(--palette-neutral-c)) var(--palette-neutral-h));
+  --c-text-day: oklch(0.15 calc(0.02 * var(--palette-neutral-c)) var(--palette-neutral-h));
+  --c-muted-day: oklch(0.45 calc(0.02 * var(--palette-neutral-c)) var(--palette-neutral-h));
+  --c-accent-day: oklch(0.40 calc(0.14 * var(--palette-accent-c)) var(--palette-accent-h));
   --c-danger-day: oklch(0.55 0.22 25);
-  --c-segment-day: oklch(0.88 0.008 250);
+  --c-segment-day: oklch(0.88 calc(0.008 * var(--palette-neutral-c)) var(--palette-neutral-h));
   --c-blatt-day: oklch(100% 0 0);
   --c-tinte-day: oklch(0% 0 0);
   --c-schwach-day: oklch(50% 0 0);
 
   /* --- NACHTMODUS (NO-FLIP: dunkle Schrift auf gedimmten Flaechen) ---
-     EINE Stellschraube: --nacht-basis. Alle Tokens leiten sich per calc() ab,
+     EINE Stellschraube: --nacht-basis. Die FLAECHEN leiten sich per calc() ab,
      damit CSS und JS nie auseinanderlaufen. Der Nutzer-Regler (Debug-Panel)
-     schreibt nur diese eine Variable, gespeichert in din_settings. */
+     schreibt nur diese eine Variable, gespeichert in din_settings.
+
+     INVARIANTE: Flaechen-L ist abgeleitet, Text-L ist FIX. Wer ein Text-Token
+     (c-text/c-muted/c-accent-text/c-tinte) an --nacht-basis koppelt, baut die
+     Invertierung ein, die der Nachtmodus bewusst vermeidet. Der Test
+     "Nachtpalette: Text fix" in test/all.js haelt das maschinell fest. */
   --nacht-basis: 0.5;
   /* Blattbreite in CSS-Pixeln: die EINE Stellschraube fuer die Blattgroesse.
      `zoom` rechnet daraus den Faktor (breite / 793.7) — kein zweiter Faktor.
@@ -219,18 +251,23 @@ body {
      Deshalb der Regler im Debug-Panel statt einer Zahl fuer alle. */
   --blatt-breite-px: 900;
   --blatt-mm-px: 793.7;
-  --c-viewport-night: oklch(calc(var(--nacht-basis) - 0.08) 0.004 250);
-  --c-seitenleiste-night: oklch(calc(var(--nacht-basis) + 0.08) 0.004 250);
-  --c-card-night: oklch(calc(var(--nacht-basis) + 0.14) 0.004 250);
-  --c-border-night: oklch(calc(var(--nacht-basis) - 0.06) 0.005 250);
-  --c-text-night: oklch(0.085 0.006 250);
-  --c-muted-night: oklch(0.31 0.02 250);
-  --c-accent-night: oklch(0.33 0.12 260);
+  --c-viewport-night: oklch(calc(var(--nacht-basis) - 0.08) calc(0.004 * var(--palette-neutral-c)) var(--palette-neutral-h));
+  --c-seitenleiste-night: oklch(calc(var(--nacht-basis) + 0.08) calc(0.004 * var(--palette-neutral-c)) var(--palette-neutral-h));
+  --c-card-night: oklch(calc(var(--nacht-basis) + 0.14) calc(0.004 * var(--palette-neutral-c)) var(--palette-neutral-h));
+  --c-border-night: oklch(calc(var(--nacht-basis) - 0.06) calc(0.005 * var(--palette-neutral-c)) var(--palette-neutral-h));
+  --c-text-night: oklch(0.085 calc(0.006 * var(--palette-neutral-c)) var(--palette-neutral-h));
+  /* Muted ist kein "fast schwarz": 0.31 war ein Mittelgrau und lag bei Basis
+     0.50 nur bei 3.07:1. 0.155 haelt auf der Sidebar (0.58) 4.5:1 ein. */
+  --c-muted-night: oklch(0.155 calc(0.02 * var(--palette-neutral-c)) var(--palette-neutral-h));
+  --c-accent-night: oklch(0.33 calc(0.12 * var(--palette-accent-c)) var(--palette-accent-h));
+  /* Akzent als TEXT auf hellen Nachtflaechen braucht einen eigenen, dunkleren
+     Wert: 0.33 ergab auf der Karte nur 3.19:1. Die Flaeche bleibt 0.33. */
+  --c-accent-text-night: oklch(0.15 calc(0.10 * var(--palette-accent-c)) var(--palette-accent-h));
   --c-danger-night: oklch(0.33 0.18 25);
-  --c-segment-night: oklch(calc(var(--nacht-basis) + 0.03) 0.004 250);
-  --c-blatt-night: oklch(calc(var(--nacht-basis) + 0.26) 0.004 250);
-  --c-tinte-night: oklch(0.09 0.004 250);
-  --c-schwach-night: oklch(0.36 0.004 250);
+  --c-segment-night: oklch(calc(var(--nacht-basis) + 0.03) calc(0.004 * var(--palette-neutral-c)) var(--palette-neutral-h));
+  --c-blatt-night: oklch(calc(var(--nacht-basis) + 0.26) calc(0.004 * var(--palette-neutral-c)) var(--palette-neutral-h));
+  --c-tinte-night: oklch(0.09 calc(0.004 * var(--palette-neutral-c)) var(--palette-neutral-h));
+  --c-schwach-night: oklch(0.36 calc(0.004 * var(--palette-neutral-c)) var(--palette-neutral-h));
 
   /* --- DYNAMISCHE TOKEN-AUFLÖSUNG (light-dark) --- */
   --bg-viewport: light-dark(var(--c-viewport-day), var(--c-viewport-night));
@@ -246,6 +283,9 @@ body {
   --blatt-schwach: light-dark(var(--c-schwach-day), var(--c-schwach-night));
 
   --accent-color: light-dark(var(--c-accent-day), var(--c-accent-night));
+  /* Rolle "Akzent als Text" getrennt von "Akzent als Flaeche" — Vorstufe fuer
+     spaetere Farbschemata: Themes ueberschreiben nur die c-*-Tokens. */
+  --accent-text: light-dark(var(--c-accent-day), var(--c-accent-text-night));
   --accent-hover: color-mix(in oklch, var(--accent-color) 90%, oklch(0% 0 0));
   --accent-glow: color-mix(in oklch, var(--accent-color) 15%, transparent);
 
@@ -253,6 +293,19 @@ body {
   --segment-active-bg: light-dark(var(--c-card-day), var(--c-border-night));
   --segment-active-text: var(--text-primary);
   --segment-active-shadow: 0 1px 3px oklch(0 0 0 / 8%);
+
+  /* 12-Stufen-Rollen nach dem Radix-Modell (OKLCH-nativ). Aliase, noch ohne
+     Verbraucher; 11/12 sind --text-muted/--text-primary.
+     Siehe docs/css/ADR-COLOR-ROLES.md. */
+  --surface-app: var(--bg-viewport);          /* 1 */
+  --surface-subtle: var(--bg-seitenleiste);   /* 2 */
+  --surface-component: var(--bg-card);        /* 3 */
+  --surface-hover: var(--segment-bg);         /* 4 */
+  --surface-active: var(--segment-active-bg); /* 5 */
+  --border-subtle: var(--border-color);       /* 6 */
+  --border-strong: var(--accent-color);       /* 7/8 (Fokus) */
+  --accent-solid: var(--accent-color);        /* 9 */
+  --accent-solid-hover: var(--accent-hover);  /* 10 */
 
   --c-primary: var(--accent-color);
   --c-success: light-dark(oklch(0.40 0.14 145), oklch(0.82 0.14 145));
@@ -328,7 +381,13 @@ body {
   --ort-ton-19: oklch(0.56 0.19 113);
   --ort-ton-20: oklch(0.72 0.11 250);
 
+  /* Schatten-Skala (OKLCH, ein Farbton). --shadow-lg bleibt der Referenzwert. */
+  --shadow-xs: 0 1px 2px oklch(0% 0 0 / 8%);
+  --shadow-sm: 0 2px 6px oklch(0% 0 0 / 10%);
+  --shadow-md: 0 6px 16px oklch(0% 0 0 / 12%);
   --shadow-lg: 0 16px 40px oklch(0% 0 0 / 12%);
+  --shadow-xl: 0 24px 64px oklch(0% 0 0 / 18%);
+  --shadow-inset: inset 0 2px 4px oklch(0% 0 0 / 12%);
   --glass-blur: blur(20px);
 
   /* Bedienoberflaeche: Arial-Metrik. Liberation Sans ist die freie, metrisch
@@ -358,7 +417,16 @@ body {
      --seitenleiste-untertitel. Wer eine dritte Groesse braucht: erst pruefen,
      ob es wirklich eine dritte Ebene ist. */
   --seitenleiste-titel: 0.75rem;      /* 12 px  – h3, legend, Status, Speicherhinweis */
-  --seitenleiste-untertitel: 0.7rem;  /* 11,2 px – Feldunterschrift, Hinweise */  /* 2px Basis-Raster: alle Abstände und Radien sind Vielfache */
+  --seitenleiste-untertitel: 0.7rem;  /* 11,2 px – Feldunterschrift, Hinweise */
+
+  /* UI-Typoskala: die zwei Seitenleisten-Groessen sind die Mitte, dazu die
+     Extreme fuer Badges und Dialogtitel. Kein dritter Zwischenwert. */
+  --text-ui-2xs: 0.65rem;                       /* 10,4 px – Badges, Debug-Mikro */
+  --text-ui-xs: var(--seitenleiste-untertitel); /* 11,2 px */
+  --text-ui-sm: var(--seitenleiste-titel);      /* 12 px */
+  --text-ui-md: 0.85rem;                        /* 13,6 px – Buttons, Fliesstext */
+  --text-ui-lg: 1rem;                           /* 16 px – Ueberschriften */
+  --text-ui-xl: 1.25rem;                        /* 20 px – Dialogtitel */
 
   --space-2xs: calc(1 * var(--grid-unit));   /*  2px */
   --space-xs:  calc(2 * var(--grid-unit));   /*  4px */
@@ -381,6 +449,16 @@ body {
      (15/20/30/32/34/36/38/50 px) - siehe DECISION-LOG 2026-11-13. */
   --ctl-h:        calc(16 * var(--grid-unit)); /* 32px: Select, Segmented, Icon-Button, Schalter-Zeile */
   --ctl-h-aktion: calc(20 * var(--grid-unit)); /* 40px: Drucken, Speichern, Oeffnen, Kopieren */
+
+  /* --- 4b. MOTION & FOKUS (eine Sprache fuer alle Controls) --- */
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-slow: 280ms;
+  --dur-slowest: 400ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.25, 1, 0.5, 1);
+  --focus-ring: 2px solid var(--accent-color);
 
   /* --- 5. LAYOUT --- */
   /* 300px bei breitem Fenster, 240px als Untergrenze. Vorher war der Wert
@@ -526,7 +604,6 @@ html:active-view-transition::view-transition-new(brief-viewport) {
 }
 
 #seitenleiste:has(#modus-einstellungen:checked) #zone-dokument,
-#seitenleiste:has(#modus-einstellungen:checked) #zone-werkzeuge,
 #seitenleiste:has(#modus-einstellungen:checked) .seitenleiste-export-group {
   display: none;
 }
@@ -596,3 +673,17 @@ textarea[data-feldtyp]::placeholder {
   border-radius: 0 !important;
 }
 }
+
+/* --- PALETTEN-VORSCHAU (nur Debug-Panel, wird nicht gespeichert) -----------
+   Jede Palette ueberschreibt ausschliesslich die vier Basiswerte. Der
+   Standard (ohne data-palette) bleibt Slate/Blau mit den heutigen Werten.
+   Verbindliche Kontrastpruefung: tools/contrast.mjs (Default + Tag). */
+:root[data-palette="slate-indigo"] { --palette-neutral-h: 250; --palette-neutral-c: 1;   --palette-accent-h: 265; --palette-accent-c: 1; }
+:root[data-palette="slate-teal"]   { --palette-neutral-h: 250; --palette-neutral-c: 1;   --palette-accent-h: 190; --palette-accent-c: 1; }
+:root[data-palette="slate-blue"]   { --palette-neutral-h: 250; --palette-neutral-c: 1;   --palette-accent-h: 250; --palette-accent-c: 1; }
+:root[data-palette="mauve-indigo"] { --palette-neutral-h: 300; --palette-neutral-c: 1.3; --palette-accent-h: 265; --palette-accent-c: 1; }
+:root[data-palette="mauve-teal"]   { --palette-neutral-h: 300; --palette-neutral-c: 1.3; --palette-accent-h: 190; --palette-accent-c: 1; }
+:root[data-palette="mauve-blue"]   { --palette-neutral-h: 300; --palette-neutral-c: 1.3; --palette-accent-h: 250; --palette-accent-c: 1; }
+:root[data-palette="sand-indigo"]  { --palette-neutral-h: 70;  --palette-neutral-c: 1.5; --palette-accent-h: 265; --palette-accent-c: 1; }
+:root[data-palette="sand-teal"]    { --palette-neutral-h: 70;  --palette-neutral-c: 1.5; --palette-accent-h: 190; --palette-accent-c: 1; }
+:root[data-palette="sand-blue"]    { --palette-neutral-h: 70;  --palette-neutral-c: 1.5; --palette-accent-h: 250; --palette-accent-c: 1; }

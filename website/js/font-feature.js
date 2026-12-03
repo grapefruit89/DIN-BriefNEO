@@ -10,7 +10,7 @@
  */
 
 import { deleteBlob, loadBlob, saveBlob } from './binary-storage.js';
-import { Constants, notify, transitionOn } from './core.js';
+import { Constants, notify, setzeIconText, transitionOn } from './core.js';
 import { DEFAULT_SETTINGS, loadJSON, STORAGE_KEYS, saveJSON } from './persistence.js';
 
 /** Typ-Referenz auf den SettingsManager (nur Typ, kein Laufzeit-Import). */
@@ -278,13 +278,13 @@ export class FontFeature {
              index.html lesen. `data-schrift-modus` fuehrte denselben Zustand
              ein zweites Mal (B8-Review 2026-11-12). */
           btn.dataset.fontState = 'loaded';
-          btn.textContent = '🗑️ Eigene Schrift entfernen';
+          setzeIconText(btn, 'i-trash', 'Eigene Schrift entfernen');
         }
       } else {
         this.#applyPresetCss(this.settings.previewFont || 'default');
         if (btn) {
           btn.dataset.fontState = 'empty';
-          btn.textContent = '🔤 Eigene Schriftart laden';
+          setzeIconText(btn, 'i-font', 'Eigene Schriftart laden');
         }
       }
     };

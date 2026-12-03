@@ -285,3 +285,21 @@ export function hidePopoverSafe(el) {
   if (!popover || typeof popover.hidePopover !== 'function') return;
   if (popover.matches(':popover-open')) popover.hidePopover();
 }
+
+/**
+ * Setzt Sprite-Icon + Text in ein Element — ohne innerHTML (HARD BAN A61).
+ * Nutzt das Inline-Sprite aus index.html (`<symbol id="i-…">`).
+ * @param {HTMLElement | null} el
+ * @param {string} iconId
+ * @param {string} label
+ */
+export function setzeIconText(el, iconId, label) {
+  if (!el) return;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', `#${iconId}`);
+  svg.append(use);
+  el.replaceChildren(svg, document.createTextNode(` ${label}`));
+}

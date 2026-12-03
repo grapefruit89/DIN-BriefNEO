@@ -38,6 +38,28 @@
     <script type="module" src="js/main.js?v=live8"></script>
   </head>
   <body>
+    <!-- Inline-Sprite (Lucide-Pfade): currentColor, ein Look, keine Emoji-
+         Abhaengigkeit. Nutzung: <svg class="icon"><use href="#i-print"/></svg> -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+        <symbol id="i-folder" viewBox="0 0 24 24"><path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2"/></symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+        <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></symbol>
+        <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+        <symbol id="i-building" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></symbol>
+        <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></symbol>
+        <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol>
+        <symbol id="i-font" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></symbol>
+        <symbol id="i-bug" viewBox="0 0 24 24"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></symbol>
+        <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></symbol>
+        <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></symbol>
+        <symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
+        <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></symbol>
+      </defs>
+    </svg>
     <a href="#viewport" class="skip-link">Zum Briefkern springen</a>
     <div id="app-shell">
       <div id="probe" aria-hidden="true"></div>
@@ -50,10 +72,17 @@
             </svg>
           </a>
           <seitenleiste-aktionen class="seitenleiste-header-actions">
+            <input type="checkbox" id="toggle-fokus-modus" class="sr-only" data-addon="fokusmodus" aria-label="Fokus-Modus">
+            <label for="toggle-fokus-modus" class="icon-btn" title="Fokus-Modus">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-focus" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path></svg>
+            </label>
             <button type="button" id="btn-theme-toggle" class="icon-btn theme-toggle-btn" aria-label="Darstellung: Automatisch (System)">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon theme-icon-auto lucide lucide-sun-moon" aria-hidden="true"><path d="M12 2v2"></path><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"></path><path d="M16 12a4 4 0 0 0-4-4"></path><path d="m19 5-1.256 1.256"></path><path d="M20 12h2"></path></svg>
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon theme-icon-light lucide lucide-sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon theme-icon-dark lucide lucide-moon-star" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"></path><path d="M20 3v4"></path><path d="M22 5h-4"></path></svg>
+            </button>
+            <button type="button" id="btn-din-info" class="icon-btn" commandfor="din-info-dialog" command="show-modal" title="DIN 5008 Leitfaden" aria-label="DIN 5008 Leitfaden">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-info" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
             </button>
           </seitenleiste-aktionen>
         </seitenleiste-kopf>
@@ -78,8 +107,13 @@
             <span>Musterbrief laden</span>
           </button>
           <seitenleiste-zeile class="seitenleiste-btn-row">
-            <button type="button" id="btn-print" class="btn primary w-full">🖨️ Drucken / PDF</button>
-            <button type="button" id="btn-export-dinletter" class="btn w-full" title="Speichert den Brief als .json-Datei">💾 Speichern</button>
+            <button type="button" id="btn-print" class="btn primary w-full" title="Drucken oder als PDF speichern"><svg class="icon" aria-hidden="true"><use href="#i-print"></use></svg> Drucken</button>
+            <button type="button" id="btn-export-dinletter" class="btn w-full" title="Exportiert den Brief als .json-Datei"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg> Exportieren</button>
+          </seitenleiste-zeile>
+          <seitenleiste-zeile class="seitenleiste-btn-row">
+            <button type="button" id="btn-import-dinletter" class="btn w-full" title="Importiert eine .json-Datei und ersetzt den aktuellen Brief"><svg class="icon" aria-hidden="true"><use href="#i-folder"></use></svg> Öffnen</button>
+            <input type="file" id="dinletter-uploader" accept=".json,application/json" hidden tabindex="-1" aria-label="DIN-Brief JSON-Datei auswählen">
+            <button type="button" id="btn-copy-dinletter" class="btn w-full" title="Kopiert das vollständige Brief-JSON direkt in die Zwischenablage"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg> Kopieren</button>
           </seitenleiste-zeile>
         </seitenleiste-schnellstart>
 
@@ -164,7 +198,7 @@
               <input type="checkbox" id="toggle-falzmarken" class="sr-only" checked>
               <label for="toggle-falzmarken" class="btn-latch">
                 <span class="btn-latch-left">
-                  <span class="btn-latch-icon" aria-hidden="true">✂</span>
+                  <span class="btn-latch-icon" aria-hidden="true"><svg class="icon"><use href="#i-scissors"></use></svg></span>
                   <span class="btn-latch-text">Falz- &amp; Lochmarken</span>
                 </span>
                 <span class="btn-latch-led" aria-hidden="true"></span>
@@ -174,7 +208,7 @@
               <input type="checkbox" id="toggle-anlagen" class="sr-only">
               <label for="toggle-anlagen" class="btn-latch">
                 <span class="btn-latch-left">
-                  <span class="btn-latch-icon" aria-hidden="true">📎</span>
+                  <span class="btn-latch-icon" aria-hidden="true"><svg class="icon"><use href="#i-paperclip"></use></svg></span>
                   <span class="btn-latch-text">Anlagen-Vermerk</span>
                 </span>
                 <span class="btn-latch-led" aria-hidden="true"></span>
@@ -184,7 +218,7 @@
               <input type="checkbox" id="toggle-fuss" class="sr-only">
               <label for="toggle-fuss" class="btn-latch">
                 <span class="btn-latch-left">
-                  <span class="btn-latch-icon" aria-hidden="true">🏢</span>
+                  <span class="btn-latch-icon" aria-hidden="true"><svg class="icon"><use href="#i-building"></use></svg></span>
                   <span class="btn-latch-text">Geschäftszeile (Fußblock)</span>
                 </span>
                 <span class="btn-latch-led" aria-hidden="true"></span>
@@ -203,33 +237,28 @@
               <input type="radio" name="layout-form" id="btn-form-b" value="form-b" class="sr-only" checked>
               <label for="btn-form-b" title="Form B: Tiefer Briefkopf (45mm)">Form B</label>
             </seitenleiste-segmente>
+            <seitenleiste-ratsche class="latch-item" style="margin-block-start: var(--space-xs);">
+              <input type="checkbox" id="btn-rand-u-30" class="sr-only" aria-describedby="unterrand-hinweis">
+              <label for="btn-rand-u-30" class="btn-latch">
+                <span class="btn-latch-left">
+                  <span class="btn-latch-icon" aria-hidden="true"><svg class="icon"><use href="#i-ruler"></use></svg></span>
+                  <span class="btn-latch-text">Unterrand 30 mm</span>
+                </span>
+                <span class="btn-latch-led" aria-hidden="true"></span>
+              </label>
+            </seitenleiste-ratsche>
+            <p class="seitenleiste-hinweis" id="unterrand-hinweis">Aus = 20 mm (DIN-5008-Standard). An = 30 mm, mehr Abstand zum Fußblock (nicht normgerecht, aber zulässig).</p>
           </fieldset>
 
-          <seitenleiste-ratsche class="latch-item" data-addon="fokusmodus" style="margin-block-start: var(--space-xs);">
-            <input type="checkbox" id="toggle-fokus-modus" class="sr-only">
-            <label for="toggle-fokus-modus" class="btn-latch">
-              <span class="btn-latch-left">
-                <span class="btn-latch-icon" aria-hidden="true">🎯</span>
-                <span class="btn-latch-text">Fokus-Modus</span>
-              </span>
-              <span class="btn-latch-led" aria-hidden="true"></span>
-            </label>
-          </seitenleiste-ratsche>
+          <seitenleiste-feld class="seitenleiste-field-group" style="margin-block-start: var(--space-xs);">
+            <span class="seitenleiste-label">Unterschrift / Stempel</span>
+            <button type="button" id="btn-unterschrift-aktion" class="btn w-full" data-state="empty">
+              <svg class="icon" aria-hidden="true"><use href="#i-pen"></use></svg> Unterschrift / Stempel laden
+            </button>
+            <input type="file" id="unterschriftsbild-datei" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden">
+          </seitenleiste-feld>
 
           <hr class="seitenleiste-divider">
-        </section>
-
-        <!-- Zone 2: Dateien. Hies "Daten" und deckte den Inhalt nicht (B75).
-             Seit dem Seitenleisten-Umbau 2026-11-25 enthaelt sie nur noch
-             Oeffnen und Kopieren; der Musterbrief sitzt oben in der
-             Ausgabegruppe, Speichern/Drucken ebenso. -->
-        <section id="zone-werkzeuge" class="seitenleiste-zone">
-          <h2 class="sr-only">Dateien</h2>
-          <seitenleiste-zeile class="seitenleiste-btn-row">
-            <button type="button" id="btn-import-dinletter" class="btn w-full" title="Importiert eine .json-Datei und ersetzt den aktuellen Brief">📤 Öffnen</button>
-            <input type="file" id="dinletter-uploader" accept=".json,application/json" hidden tabindex="-1" aria-label="DIN-Brief JSON-Datei auswählen">
-            <button type="button" id="btn-copy-dinletter" class="btn w-full" title="Kopiert das vollständige Brief-JSON direkt in die Zwischenablage">📋 Kopieren</button>
-          </seitenleiste-zeile>
         </section>
 
         <!-- Zone 3: Grundeinstellungen & Setup -->
@@ -239,6 +268,7 @@
              generic und taucht in der Landmark-Liste nicht auf). -->
         <section id="zone-setup" class="seitenleiste-zone seitenleiste-setup" aria-label="Einstellungen">
           <seitenleiste-inhalt class="seitenleiste-setup-content">
+            <h3 class="seitenleiste-label">Typografie</h3>
             <seitenleiste-feld class="seitenleiste-field-group">
               <label for="select-schriftart" class="seitenleiste-label">Schriftart / Stil</label>
               <select id="select-schriftart" class="seitenleiste-select w-full" aria-label="Schriftart für DIN-Brief wählen">
@@ -247,33 +277,12 @@
                 </optgroup>
               </select>
               <button type="button" id="btn-schrift-aktion" class="btn w-full" data-font-state="empty">
-                🔤 Eigene Schriftart laden
+                <svg class="icon" aria-hidden="true"><use href="#i-font"></use></svg> Eigene Schriftart laden
               </button>
               <input type="file" id="font-uploader" accept=".woff2,.ttf,.otf" class="hidden" aria-label="Schriftart-Datei auswählen">
             </seitenleiste-feld>
 
-            <seitenleiste-feld class="seitenleiste-field-group">
-              <seitenleiste-ratsche class="latch-item">
-                <input type="checkbox" id="btn-rand-u-30" class="sr-only" aria-describedby="unterrand-hinweis">
-                <label for="btn-rand-u-30" class="btn-latch">
-                  <span class="btn-latch-left">
-                    <span class="btn-latch-icon" aria-hidden="true">📏</span>
-                    <span class="btn-latch-text">Unterrand 30 mm</span>
-                  </span>
-                  <span class="btn-latch-led" aria-hidden="true"></span>
-                </label>
-              </seitenleiste-ratsche>
-              <p class="seitenleiste-hinweis" id="unterrand-hinweis">Aus = 20 mm (DIN-5008-Standard). An = 30 mm, mehr Abstand zum Fußblock (nicht normgerecht, aber zulässig).</p>
-            </seitenleiste-feld>
-
-            <seitenleiste-feld class="seitenleiste-field-group">
-              <span class="seitenleiste-label">Unterschrift / Stempel</span>
-              <button type="button" id="btn-unterschrift-aktion" class="btn w-full" data-state="empty">
-                ✒️ Unterschrift / Stempel laden
-              </button>
-              <input type="file" id="unterschriftsbild-datei" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden">
-            </seitenleiste-feld>
-
+            <h3 class="seitenleiste-label">Adressen</h3>
             <seitenleiste-feld class="seitenleiste-field-group">
               <p class="key-zeile">
                 <label for="input-geoapify-key" class="seitenleiste-label">Geoapify API-Key</label>
@@ -294,8 +303,6 @@
               <small id="geoapify-status" class="input-status-hint" role="status"></small>
             </seitenleiste-feld>
 
-            <button type="button" id="btn-din-info" class="btn w-full btn-ghost" commandfor="din-info-dialog" command="show-modal" aria-label="DIN 5008 Hilfe">ℹ️ DIN 5008 Leitfaden</button>
-
             <hr class="seitenleiste-divider">
 
             <seitenleiste-gruppe class="seitenleiste-subgroup">
@@ -304,7 +311,7 @@
                 <input type="checkbox" id="plugin-geschaeftsangaben" class="sr-only" data-addon-toggle="geschaeftsangaben">
                 <label for="plugin-geschaeftsangaben" class="btn-latch">
                   <span class="btn-latch-left">
-                    <span class="btn-latch-icon" aria-hidden="true">🏢</span>
+                    <span class="btn-latch-icon" aria-hidden="true"><svg class="icon"><use href="#i-building"></use></svg></span>
                     <span class="btn-latch-text">Geschäftsangaben (§ 35a)</span>
                   </span>
                   <span class="btn-latch-led" aria-hidden="true"></span>
@@ -314,7 +321,7 @@
                 <input type="checkbox" id="toggle-debug" class="sr-only">
                 <label for="toggle-debug" class="btn-latch">
                   <span class="btn-latch-left">
-                    <span class="btn-latch-icon" aria-hidden="true">🐞</span>
+                    <span class="btn-latch-icon" aria-hidden="true"><svg class="icon"><use href="#i-bug"></use></svg></span>
                     <span class="btn-latch-text">Debug-Panel</span>
                   </span>
                   <span class="btn-latch-led" aria-hidden="true"></span>
@@ -325,12 +332,12 @@
                    stillgelegt (ADR-EINSEITEN-STILLGELEGT). -->
               <seitenleiste-werkbank class="seitenleiste-subgroup workbench-box">
                 <header class="workbench-header">
-                  <strong class="workbench-title">📄 Mehrseiten-Workbench</strong>
+                  <strong class="workbench-title"><svg class="icon" aria-hidden="true"><use href="#i-file-text"></use></svg> Mehrseiten-Workbench</strong>
                   <span id="seiten-status" class="workbench-status">Seite …</span>
                 </header>
                 <seitenleiste-zeile class="workbench-actions">
-                  <button type="button" id="btn-demo-lang" class="btn" data-addon="testbrief" data-addon-action="demo" data-addon-arg="lang" title="Fügt langen 2-3 Seiten Fließtext ein">📝 Langer Text</button>
-                  <button type="button" id="btn-demo-kurz" class="btn" data-addon="testbrief" data-addon-action="demo" data-addon-arg="kurz" title="Setzt auf kurzen 1-Seiten-Text zurück">↩️ 1 Seite</button>
+                  <button type="button" id="btn-demo-lang" class="btn" data-addon="testbrief" data-addon-action="demo" data-addon-arg="lang" title="Fügt langen 2-3 Seiten Fließtext ein"><svg class="icon" aria-hidden="true"><use href="#i-file-text"></use></svg> Langer Text</button>
+                  <button type="button" id="btn-demo-kurz" class="btn" data-addon="testbrief" data-addon-action="demo" data-addon-arg="kurz" title="Setzt auf kurzen 1-Seiten-Text zurück"><svg class="icon" aria-hidden="true"><use href="#i-undo"></use></svg> 1 Seite</button>
                 </seitenleiste-zeile>
               </seitenleiste-werkbank>
             </seitenleiste-gruppe>
@@ -346,7 +353,7 @@
                 <input type="checkbox" id="toggle-agent-kanal" class="sr-only">
                 <label for="toggle-agent-kanal" class="btn-latch">
                   <span class="btn-latch-left">
-                    <span class="btn-latch-icon" aria-hidden="true">🤖</span>
+                    <span class="btn-latch-icon" aria-hidden="true"><svg class="icon"><use href="#i-bot"></use></svg></span>
                     <span class="btn-latch-text">Zugriff erlauben</span>
                   </span>
                   <span class="btn-latch-led" aria-hidden="true"></span>
@@ -354,7 +361,7 @@
               </seitenleiste-ratsche>
               <small id="agenten-kanal-status" class="agenten-kanal-status">aus</small>
               <button type="button" id="btn-agent-konfig" class="btn w-full agenten-kopieren"
-                      title="Verbindungsanleitung für einen Agenten kopieren">📋 Verbindung kopieren</button>
+                      title="Verbindungsanleitung für einen Agenten kopieren"><svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg> Verbindung kopieren</button>
             </seitenleiste-agent>
 
             <!-- Overlay: natives Popover (Top-Layer, Escape/Klick daneben schliesst) -->
@@ -381,15 +388,15 @@
         </section>
 
         <!-- Zone 4: Fester Fußbereich -->
-        <seitenleiste-fuss role="group" id="zone-aktionen" class="seitenleiste-footer" aria-label="Aktionen">
+        <seitenleiste-fuss role="group" id="zone-aktionen" class="seitenleiste-footer" aria-labelledby="zone-aktionen-titel">
           <!-- Name nennt beide Inhalte: der Speicherstatus und das Zuruecksetzen.
                "Aktionen" verschwieg den Status, "Status" das Zuruecksetzen
                (Befund B15/B3). -->
-          <h2 class="sr-only">Status &amp; Zurücksetzen</h2>
+          <h2 id="zone-aktionen-titel" class="sr-only">Status &amp; Zurücksetzen</h2>
           <seitenleiste-status class="save-status-row">
             <span id="save-status" class="save-status saved" title="Alle Änderungen gespeichert">Gespeichert</span>
           </seitenleiste-status>
-          <button type="button" id="btn-reset" class="btn btn-ghost btn-danger-subtle w-full" commandfor="reset-dialog" command="show-modal">🗑️ Brief zurücksetzen</button>
+          <button type="button" id="btn-reset" class="btn btn-ghost btn-danger-subtle w-full" commandfor="reset-dialog" command="show-modal"><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg> Brief zurücksetzen</button>
         </seitenleiste-fuss>
       </aside>
       <main id="viewport">
@@ -554,7 +561,26 @@
           </header>
           <input type="range" id="dbg-nacht" min="38" max="68" step="1" value="50"
                  aria-label="Grundhelligkeit der Nachtpalette">
+          <output id="dbg-kontrast" class="debug-kontrast" aria-live="polite"></output>
           <small id="dbg-nacht-status">Regler bewegen — Wert wird dauerhaft gespeichert.</small>
+        </section>
+        <section class="debug-block debug-palette">
+          <header class="debug-block-kopf">
+            <strong>Palette (Vorschau)</strong>
+          </header>
+          <select id="dbg-palette" class="seitenleiste-select">
+            <option value="">Standard (Slate / Blau)</option>
+            <option value="slate-indigo">Slate / Indigo</option>
+            <option value="slate-teal">Slate / Teal</option>
+            <option value="slate-blue">Slate / Blau</option>
+            <option value="mauve-indigo">Mauve / Indigo</option>
+            <option value="mauve-teal">Mauve / Teal</option>
+            <option value="mauve-blue">Mauve / Blau</option>
+            <option value="sand-indigo">Sand / Indigo</option>
+            <option value="sand-teal">Sand / Teal</option>
+            <option value="sand-blue">Sand / Blau</option>
+          </select>
+          <small>Nur Vorschau — wird nicht gespeichert.</small>
         </section>
         <section class="debug-block debug-zoom">
           <header class="debug-block-kopf">
@@ -594,8 +620,8 @@
           </header>
         </section>
         <menu class="debug-knoepfe">
-          <button type="button" class="btn" id="dbg-copy-json" title="Debug-Werte, Brief-JSON und Fehler als JSON in die Zwischenablage">📋 Zustand (.json)</button>
-          <button type="button" class="btn" id="dbg-copy-log" title="Nur die Fehler und Warnungen in die Zwischenablage">📋 Fehler (.txt)</button>
+          <button type="button" class="btn" id="dbg-copy-json" title="Debug-Werte, Brief-JSON und Fehler als JSON in die Zwischenablage"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg> Zustand (.json)</button>
+          <button type="button" class="btn" id="dbg-copy-log" title="Nur die Fehler und Warnungen in die Zwischenablage"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg> Fehler (.txt)</button>
         </menu>
       </section>
 

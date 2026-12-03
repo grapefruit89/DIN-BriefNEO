@@ -67,6 +67,54 @@ export function wendeNachtpalette(basis) {
   document.documentElement.style.setProperty('--nacht-basis', String(wert));
 }
 
+/**
+ * WCAG-Kontrast der Nachtpalette (kleinster Text-Wert) für das Debug-Badge.
+ * Spiegel der FIXEN Tokens aus website/css/base.css; die verbindliche
+ * CI-Quelle ist tools/contrast.mjs (gleiche Formel, gleiche Paare).
+ * @param {number} basis 0.38–0.68
+ * @returns {{value: number, ok: boolean}}
+ */
+export function nachtKontrastMin(basis) {
+  /** @param {number} x @returns {number} */
+  const clamp = (x) => Math.min(1, Math.max(0, x));
+  /** @param {number} L @param {number} C @param {number} h @returns {number} */
+  const lum = (L, C, h) => {
+    const a = C * Math.cos((h * Math.PI) / 180);
+    const b = C * Math.sin((h * Math.PI) / 180);
+    const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+    const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+    const s_ = L - 0.0894841775 * a - 1.291485548 * b;
+    const l = l_ ** 3;
+    const m = m_ ** 3;
+    const s = s_ ** 3;
+    const R = clamp(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s);
+    const G = clamp(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s);
+    const B = clamp(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s);
+    return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+  };
+  /** @param {number} a @param {number} b @returns {number} */
+  const cr = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  const card = lum(basis + 0.14, 0.004, 250);
+  const side = lum(basis + 0.08, 0.004, 250);
+  const text = lum(0.085, 0.006, 250);
+  const muted = lum(0.155, 0.02, 250);
+  const accentText = lum(0.15, 0.1, 260);
+  const anthracite = lum(0.2, 0.02, 260);
+  const accent = lum(0.33, 0.12, 260);
+  const white = lum(1, 0, 0);
+  const value = Math.min(
+    cr(text, side),
+    cr(text, card),
+    cr(muted, side),
+    cr(muted, card),
+    cr(accentText, side),
+    cr(accentText, card),
+    cr(anthracite, card),
+    cr(white, accent),
+  );
+  return { value: Math.round(value * 100) / 100, ok: value >= 4.5 };
+}
+
 /** Erlaubte Blattbreite in CSS-Pixeln. */
 export const BREITE_MIN = 400;
 /**

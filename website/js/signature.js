@@ -9,7 +9,7 @@
  */
 
 import { deleteBlob, loadBlob, saveBlob } from './binary-storage.js';
-import { Constants, notify } from './core.js';
+import { Constants, notify, setzeIconText } from './core.js';
 
 /** Typ-Referenz auf den SettingsManager (nur Typ, kein Laufzeit-Import). */
 /** @typedef {import('./settings.js').SettingsManager} SettingsManager */
@@ -301,10 +301,10 @@ export class SignatureFeature {
     if (!this.btnAktion) return;
     if (hasImage) {
       this.btnAktion.dataset.state = 'loaded';
-      this.btnAktion.textContent = '🗑️ Unterschrift / Stempel entfernen';
+      setzeIconText(this.btnAktion, 'i-trash', 'Unterschrift / Stempel entfernen');
     } else {
       this.btnAktion.dataset.state = 'empty';
-      this.btnAktion.textContent = '✒️ Unterschrift / Stempel laden';
+      setzeIconText(this.btnAktion, 'i-pen', 'Unterschrift / Stempel laden');
     }
   }
 

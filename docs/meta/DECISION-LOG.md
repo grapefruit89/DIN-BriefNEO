@@ -6610,3 +6610,26 @@ Der Satz ist nicht verloren:
 Wirkung: Inhalt 682 statt 703 px. Bei 1024x700 wird nichts mehr gedrückt
 (Probe: kein Element entfernt den Überlauf, vorher entfernte jedes einzelne
 3 px). Budget-Gate 1280x720 und 1024x700 ok.
+
+## 2026-12-03 — Rückbau: Sperre an B/I/❝ war Feature-Creep
+
+Der Refactor `5cc74e2` hatte den drei Formatknöpfen eine Aktivierbarkeits-
+logik gegeben: `bold.disabled = !hasSelection`, `italic.disabled =
+!hasSelection`, `quote.disabled = !inText`, dazu
+`.icon-btn:disabled { opacity: 0.4 }` in der Leiste. Optisch las sich das
+wie „Textformatierung ist aus" — ein Defekt, den niemand bestellt hat.
+
+Vor `5cc74e2` spiegelte `syncFormatState()` nur `aria-pressed`; die Knöpfe
+waren immer bedienbar, ein Klick ohne Auswahl war ein stilles No-Op.
+
+Zurückgebaut (Stand vor dem Refactor):
+- drei `.disabled`-Zuweisungen und `hasSelection` entfernt,
+- `.icon-btn:disabled` und `:disabled:hover` aus `sidebar.css` entfernt
+  (kamen im selben Commit, waren sonst nirgends in Gebrauch),
+- Test „Format-Buttons sind ohne Auswahl in #text deaktiviert" entfernt
+  (er prüfte die entfernte Zusicherung; 433 statt 434 Tests),
+- Funktionskommentar korrigiert: die Funktion zeigt an, sie sperrt nicht.
+
+Nachweis (1280x720, frische Seite, Fokus BODY): B/I/❝ `disabled=false`,
+`opacity 1` — Klick auf B ohne Auswahl bleibt wie früher wirkungslos,
+sieht aber nicht mehr kaputt aus.

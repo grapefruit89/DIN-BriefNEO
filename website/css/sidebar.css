@@ -929,18 +929,6 @@ input[type="checkbox"]:focus-visible + .btn-latch {
   color: var(--text-primary);
 }
 
-/* Ohne Auswahl in #text sind B/I/❝ deaktiviert (syncFormatState). Sichtbar
-   abschwächen, damit der Klick nicht ins Leere läuft und Hover nichts verspricht. */
-.icon-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.icon-btn:disabled:hover {
-  background: transparent;
-  color: var(--text-muted);
-}
-
 /* Fokus-Modus sitzt jetzt als Icon im Header: der versteckte Schalter traegt
    den Zustand, das Label ist der sichtbare Knopf. */
 #toggle-fokus-modus:checked + .icon-btn {

@@ -338,13 +338,12 @@ export function toggleInlineFormat(textEl, tagName) {
 }
 
 /**
- * Spiegelt Formatierungszustand und Aktivierbarkeit an die drei
- * Sidebar-Buttons.
+ * Spiegelt den Formatierungszustand an die drei Sidebar-Buttons.
  *
- * B/I brauchen eine echte Auswahl: toggleInlineFormat ist bei kollabiertem
- * Cursor bewusst ein No-Op (siehe dort). ❝ wirkt dagegen auch mit bloßem
- * Cursor in #text, weil toggleBlockquote dort ein leeres Zitat einsetzt.
- * Ohne Cursor/Auswahl in #text sind alle drei aus — sonst klickt man ins Leere.
+ * Nur Anzeige: welcher Stil an der Cursorposition schon gesetzt ist. Die
+ * Knoepfe bleiben immer bedienbar. Eine Sperre (`disabled`, bis etwas
+ * markiert ist) stand hier vom 2026-12-03 bis zum selben Tag und ist wieder
+ * raus — sie hat die Leiste blass aussehen lassen wie ein Defekt.
  */
 export function syncFormatState() {
   const textEl = document.getElementById('text');
@@ -357,11 +356,6 @@ export function syncFormatState() {
   const sel = window.getSelection();
   const anchorNode = sel && sel.rangeCount > 0 ? sel.anchorNode : null;
   const inText = Boolean(anchorNode && textEl.contains(anchorNode));
-  const hasSelection = Boolean(inText && sel && !sel.isCollapsed);
-
-  bold.disabled = !hasSelection;
-  italic.disabled = !hasSelection;
-  quote.disabled = !inText;
 
   /* Keine Zustandsabfrage (A52): der Zustand wird am DOM abgelesen. */
   const el = inText && anchorNode ? (anchorNode instanceof Element ? anchorNode : anchorNode.parentElement) : null;

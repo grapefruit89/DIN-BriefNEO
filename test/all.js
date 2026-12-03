@@ -459,34 +459,6 @@ describe('Textformatierung — Toolbar', () => {
     }
   });
 
-  it('Format-Buttons sind ohne Auswahl in #text deaktiviert', () => {
-    const t = bauen();
-    try {
-      t.el.innerHTML = 'Hallo Welt';
-      t.el.focus();
-      const sel = /** @type {Selection} */ (getSelection());
-      sel.removeAllRanges();
-      const range = document.createRange();
-      range.setStart(textNode(t.el), 0);
-      range.collapse(true);
-      sel.addRange(range);
-
-      syncFormatState();
-      const bold = /** @type {HTMLButtonElement} */ (document.getElementById('btn-bold'));
-      const italic = /** @type {HTMLButtonElement} */ (document.getElementById('btn-italic'));
-      assertEqual(bold.disabled, true, 'B ohne Auswahl deaktiviert');
-      assertEqual(italic.disabled, true, 'I ohne Auswahl deaktiviert');
-
-      auswahl(t.el, 0, 5);
-      syncFormatState();
-      assertEqual(bold.disabled, false, 'B mit Auswahl aktiv');
-      const quote = /** @type {HTMLButtonElement} */ (document.getElementById('btn-quote'));
-      assertEqual(quote.disabled, false, 'Zitat mit Cursor in #text aktiv');
-    } finally {
-      aufraeumen(t);
-    }
-  });
-
   it('Regression: Ctrl+B wird von der Tastenlogik nicht blockiert', () => {
     const t = bauen();
     const uip = new UIProtections();

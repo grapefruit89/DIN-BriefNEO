@@ -61,6 +61,7 @@ docs/
 - **[[din-5008-css-architektur]]** — DIN-5008-Layout und Druckvorstufe.
 - **[[ADR-MESS-SCHLEIFE]]** — Mess-Schleifen-Architektur.
 - **[[B59-LAYER-PLAN]]** — B59-Layout-Layering.
+- **[[ADR-COLOR-ROLES]]** — 12-Stufen-Farbrollen (Radix-Modell), OKLCH-nativ.
 - **[[no-scroll-techniques]]** — Zero-Scroll-Garantie: TextFit-Squeezing und A4-Viewport-Anpassung.
 
 ---
@@ -104,6 +105,7 @@ docs/
 - **[[DECISION-LOG]]** — Lebende Entscheidungs- und Begründungschronik (append-only).
 - **[[Feature-Matrix]]** — Übersicht aller Features mit Reifegrad und Status.
 - **[[AUFGABEN-WEGWEISER]]** — Orientierungshilfe für Entwicklungsaufgaben.
+- **[[SCRATCHPAD]]** — bewusst zurückgestellte, noch nicht entschiedene Punkte (kein Backlog).
 - **`docs/meta/schema-v6.json`** — Frontmatter-Schema V6 (Pflichtfelder, Typen).
 - **[[tooling-overview]]** — Bestandsaufnahme aller Hilfswerkzeuge in `tools/`.
 - **[[TEMPLATES]]** — Vorlagen für neue Architektur-Entscheidungen und Guides.

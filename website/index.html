@@ -33,7 +33,7 @@
     <!-- Font-Preload: die Schrift muss im ~100-ms-Fenster von font-display
          `optional` ankommen, sonst bleibt dieser Aufruf beim Fallback. -->
     <link rel="preload" href="fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/base.css?v=live8">
+    <link rel="stylesheet" href="css/base.css?v=live9">
     <link rel="stylesheet" href="css/sidebar.css?v=live25">
     <link rel="stylesheet" href="css/sheet-common.css?v=common2">
     <link rel="stylesheet" href="css/sheet-multipage.css?v=multi2">
@@ -43,7 +43,7 @@
   <body>
     <!-- Inline-Sprite (Lucide-Pfade): currentColor, ein Look, keine Emoji-
          Abhaengigkeit. Nutzung: <svg class="icon"><use href="#i-print"/></svg> -->
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <svg class="icon-sprite" width="0" height="0" aria-hidden="true" focusable="false">
       <defs>
         <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
         <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
@@ -137,13 +137,11 @@
           <ul id="anrede-vorschlaege" popover="auto" class="anschrift-vorschlaege-liste nicht-drucken" role="listbox" aria-label="Anrede-Varianten"></ul>
           <ul id="gruss-vorschlaege" popover="auto" class="anschrift-vorschlaege-liste nicht-drucken" role="listbox" aria-label="Grußformeln"></ul>
 
-          <hr class="seitenleiste-divider">
-
           <!-- 2. Briefelemente -->
           <seitenleiste-gruppe class="seitenleiste-subgroup">
-            <seitenleiste-feld class="seitenleiste-field-group">
-              <label id="label-postvermerk" for="seitenleiste-postvermerk-select" class="seitenleiste-label">Postvermerk</label>
-              <select id="seitenleiste-postvermerk-select" class="seitenleiste-select" aria-labelledby="label-postvermerk">
+            <details class="seitenleiste-details">
+              <summary class="seitenleiste-label">Postvermerk</summary>
+              <select id="seitenleiste-postvermerk-select" class="seitenleiste-select" aria-label="Postvermerk">
                 <option value="">— kein —</option>
                 <optgroup label="Versandarten">
                   <option value="Einschreiben">Einschreiben</option>
@@ -162,10 +160,8 @@
                   <option value="Bei Umzug mit neuer Anschrift zurück">Bei Umzug mit neuer Anschrift zurück</option>
                 </optgroup>
               </select>
-            </seitenleiste-feld>
+            </details>
           </seitenleiste-gruppe>
-
-          <hr class="seitenleiste-divider">
 
           <!-- 3. Textformatierung -->
           <seitenleiste-gruppe class="seitenleiste-subgroup">
@@ -189,8 +185,6 @@
               </seitenleiste-zeile>
             </seitenleiste-feld>
           </seitenleiste-gruppe>
-
-          <hr class="seitenleiste-divider">
 
           <!-- 4. Zusatzblöcke: haptische Rast-Schalter statt nackter Checkboxen.
                Ein fieldset spart die früheren switch-row-Divs und gruppiert die
@@ -240,7 +234,7 @@
               <input type="radio" name="layout-form" id="btn-form-b" value="form-b" class="sr-only" checked>
               <label for="btn-form-b" title="Form B: Tiefer Briefkopf (45mm)">Form B</label>
             </seitenleiste-segmente>
-            <seitenleiste-ratsche class="latch-item" style="margin-block-start: var(--space-xs);">
+            <seitenleiste-ratsche class="latch-item">
               <input type="checkbox" id="btn-rand-u-30" class="sr-only" aria-describedby="unterrand-hinweis">
               <label for="btn-rand-u-30" class="btn-latch">
                 <span class="btn-latch-left">
@@ -253,7 +247,7 @@
             <p class="seitenleiste-hinweis" id="unterrand-hinweis">Aus = 20 mm (DIN-5008-Standard). An = 30 mm, mehr Abstand zum Fußblock (nicht normgerecht, aber zulässig).</p>
           </fieldset>
 
-          <seitenleiste-feld class="seitenleiste-field-group" style="margin-block-start: var(--space-xs);">
+          <seitenleiste-feld class="seitenleiste-field-group">
             <span class="seitenleiste-label">Unterschrift / Stempel</span>
             <button type="button" id="btn-unterschrift-aktion" class="btn w-full" data-state="empty">
               <svg class="icon" aria-hidden="true"><use href="#i-pen"></use></svg> Unterschrift / Stempel laden
@@ -261,7 +255,6 @@
             <input type="file" id="unterschriftsbild-datei" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden">
           </seitenleiste-feld>
 
-          <hr class="seitenleiste-divider">
         </section>
 
         <!-- Zone 3: Grundeinstellungen & Setup -->
@@ -306,11 +299,9 @@
               <small id="geoapify-status" class="input-status-hint" role="status"></small>
             </seitenleiste-feld>
 
-            <hr class="seitenleiste-divider">
-
             <seitenleiste-gruppe class="seitenleiste-subgroup">
               <h3 class="seitenleiste-label">Erweiterungen (Plugins)</h3>
-              <seitenleiste-ratsche class="latch-item" style="margin-block-end: var(--space-xs);">
+              <seitenleiste-ratsche class="latch-item">
                 <input type="checkbox" id="plugin-geschaeftsangaben" class="sr-only" data-addon-toggle="geschaeftsangaben">
                 <label for="plugin-geschaeftsangaben" class="btn-latch">
                   <span class="btn-latch-left">
@@ -320,7 +311,7 @@
                   <span class="btn-latch-led" aria-hidden="true"></span>
                 </label>
               </seitenleiste-ratsche>
-              <seitenleiste-ratsche class="latch-item" style="margin-block-end: var(--space-xs);">
+              <seitenleiste-ratsche class="latch-item">
                 <input type="checkbox" id="toggle-debug" class="sr-only">
                 <label for="toggle-debug" class="btn-latch">
                   <span class="btn-latch-left">
@@ -344,7 +335,6 @@
                 </seitenleiste-zeile>
               </seitenleiste-werkbank>
             </seitenleiste-gruppe>
-            <hr class="seitenleiste-divider">
 
             <seitenleiste-agent class="seitenleiste-subgroup agenten-block">
               <header class="agenten-kopf">
@@ -352,7 +342,7 @@
                 <button type="button" class="agenten-info" popovertarget="agenten-info"
                         aria-label="Wie ein Agent den Brief schreiben kann?">info</button>
               </header>
-              <seitenleiste-ratsche class="latch-item" style="margin-block-end: var(--space-xs);">
+              <seitenleiste-ratsche class="latch-item">
                 <input type="checkbox" id="toggle-agent-kanal" class="sr-only">
                 <label for="toggle-agent-kanal" class="btn-latch">
                   <span class="btn-latch-left">
@@ -546,7 +536,6 @@
         <form method="dialog"><button class="btn primary">Verstanden</button></form>
       </div>
     </dialog>
-
 
     <!-- Debug-Panel: statisches Markup, per CSS am Schalter sichtbar (kein
          Ein-/Ausblenden in JS). Die Werte schreibt debug-panel.js; das × ist

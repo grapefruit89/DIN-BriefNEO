@@ -199,6 +199,18 @@ body {
   transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Das SVG-Sprite steht als 0x0-Element im Body. Inline-Styles sind hier tot
+   (CSP `style-src 'self'`), deshalb als Regel: sonst bleibt es `display:
+   inline` und erzeugt eine Textzeile (18 px) über der App — gemessen
+   2026-12-03, kostete genau die 18 px, um die der Fuss unten abgeschnitten
+   war. */
+.icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
 /* --- 2. DESIGN TOKENS (OKLCH & NO-FLIP) --- */
 :root {
   color-scheme: light dark;

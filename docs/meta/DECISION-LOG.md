@@ -6472,3 +6472,33 @@ zurückgebaut. Details und Zahlen: `docs/meta/SCRATCHPAD.md`.
 
 **Gates:** `npm test` 433/433, Fitness 100 %, Biome clean, Kontrast exit 0,
 PDF 1 Seite.
+
+## 2026-12-03 — Seitenleiste scrollt nie (Budget + Gate)
+
+Invariante des Nutzers: „die Leiste scrollt nie." Sie war verletzt: der Inhalt
+war 791 px hoch, bei 1366x768 fehlten 23 px, bei 1024x700 91 px.
+
+Umbau (nur Weißraum, kein Bedienelement entfernt):
+- 6 Divider raus — die Gruppen tragen Überschrift und Abstand.
+- Postvermerk in `<details>`: zugeklappt eine Zeile statt 56 px.
+- Gaps bei <= 940 px Fensterhöhe: Leiste 4 -> 2, Zone 6 -> 2 (jetzt 6),
+  Untergruppe 8 -> 6 px.
+- `overflow-y: auto` -> `hidden`; `scrollbar-gutter` entfällt.
+
+Gemessen: Inhalt 791 -> 687 px. 1280x720 und 1024x700 passen, 1366x768 hat
+Luft. Unter 660 px Fensterhöhe gilt bewusst wieder Scrollen — dort würde
+weitere Kürzung Bedienelemente entfernen; abgeschnittene Knöpfe wären
+schlechter als ein Balken.
+
+Nebenbefund (eigener Fehler, behoben): das SVG-Sprite trug
+`style="position:absolute"`. Die CSP (`style-src 'self'`) blockt
+Inline-Styles, das Sprite blieb `display:inline` und erzeugte eine 18-px-
+Textzeile über der App. Dadurch lag der Fuss unten 18 px außerhalb des
+Viewports. Alle 6 Inline-Styles in `index.html` waren wirkungslos; sie sind
+jetzt durch eine Regel (`.icon-sprite`) bzw. entfernt.
+
+Gate: `tools/seitenleisten-budget.mjs` (1280x720, 1024x700, Exit 1 bei
+Überlauf), `npm run check:sidebar`, CI-Step und pre-commit Stufe 6.
+
+**Gates:** npm test 433/433, Fitness 100 %, Biome clean, Kontrast exit 0,
+PDF 1 Seite unverändert.

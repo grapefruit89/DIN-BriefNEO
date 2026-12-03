@@ -80,16 +80,13 @@ aside.seitenleiste,
   padding: clamp(var(--space-md), 1.2vw, var(--space-2xl));
   gap: var(--space-md);
   min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-color) transparent;
-  /* Der schmale Balken nimmt keinen Platz weg, springt aber beim Erscheinen.
-     `stable` haelt die Spalte frei, damit die Leiste beim Scrollen nicht
-     seitlich huepft. */
-  scrollbar-gutter: stable;
+  /* Invariante: die Leiste scrollt nie. Der Inhalt ist auf 720 px Fenster-
+     höhe budgetiert (Divider raus, Postvermerk eingeklappt, Gaps 2 px);
+     mit `hidden` ist Scrollen strukturell unmöglich statt nur
+     unwahrscheinlich. Gate: tools/seitenleisten-budget.mjs. */
+  overflow: hidden;
   z-index: 10;
-  touch-action: pan-y;           /* Erlaubt vertikales Scrollen, blockiert Pinch-Zoom-Gesten auf der Leiste */
+  touch-action: pan-y;           /* Erlaubt vertikales Scroll-Geste auf Touch, blockiert Pinch-Zoom */
   overscroll-behavior: contain;  /* Verhindert Scroll-Chaining zum Hauptdokument */
   flex-shrink: 0;                /* Verhindert horizontales Zusammendrücken */
   user-select: none;             /* Verhindert versehentliches Markieren von UI-Labels */
@@ -114,14 +111,25 @@ aside.seitenleiste,
    Bedienelement (gemessen 2026-11-15: 940 -> 900 bei 1280x900). */
 @media (max-height: 940px) {
   #seitenleiste {
-    gap: var(--space-xs);
-    padding: var(--space-sm);
+    gap: var(--space-2xs);
+    padding: var(--space-2xs);
   }
-  .seitenleiste-zone {
-    gap: var(--space-xs);
+  /* Höhere Spezifität nötig: `.seitenleiste-zone` steht weiter unten in der
+     Datei und würde eine gleich spezifische Regel hier überschreiben. */
+  #seitenleiste .seitenleiste-zone {
+    gap: var(--space-sm);
   }
 }
 
+
+/* Unterhalb des Budgets gibt es keine ehrliche Kürzung mehr: weiter sparen
+   würde Bedienelemente entfernen. Dann lieber scrollen als abschneiden —
+   die Invariante gilt für den unterstützten Bereich (>= 700 px Höhe). */
+@media (max-height: 660px) {
+  #seitenleiste {
+    overflow-y: auto;
+  }
+}
 
 .seitenleiste-zone {
   display: flex;
@@ -138,10 +146,46 @@ aside.seitenleiste,
   gap: var(--space-md);
 }
 
-.seitenleiste-divider {
-  border: 0;
-  border-top: 1px solid var(--border-color);
-  margin: 0;
+/* Steht NACH der Grundregel: gleich spezifisch, spätere Quelle gewinnt.
+   Betrifft nur Weißraum zwischen den Kindern, keine Bedienelemente. */
+@media (max-height: 940px) {
+  .seitenleiste-subgroup {
+    gap: var(--space-sm);
+  }
+}
+
+/* Postvermerk liegt eingeklappt: zwölf Optionen, die die meisten Briefe nicht
+   brauchen. Zugeklappt kostet er eine Zeile statt 56 px — Teil des
+   Seitenleisten-Budgets 720 px (gemessen 2026-12-03). */
+.seitenleiste-details {
+  display: block;
+}
+
+.seitenleiste-details > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.seitenleiste-details > summary::marker {
+  content: "";
+}
+
+.seitenleiste-details > summary::after {
+  content: "▾";
+  margin-inline-start: auto;
+  font-size: var(--text-ui-2xs);
+  opacity: 0.7;
+}
+
+.seitenleiste-details[open] > summary::after {
+  content: "▴";
+}
+
+.seitenleiste-details > select {
+  margin-block-start: var(--space-2xs);
 }
 
 /* Agenten-Block: enger als die Standard-Untergruppe (8px), zwei Zeilen. */

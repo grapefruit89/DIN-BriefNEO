@@ -168,7 +168,7 @@ export async function measurePrint({ url = 'http://127.0.0.1:8088/index.html', b
   }
   if (!port) {
     browser.kill('SIGKILL');
-    rmSync(profil, { recursive: true, force: true });
+    try { rmSync(profil, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* Cleanup-Race: Temp-Profil darf liegen bleiben */ }
     throw new Error('Browser hat keinen Debug-Port geöffnet');
   }
 
@@ -182,7 +182,7 @@ export async function measurePrint({ url = 'http://127.0.0.1:8088/index.html', b
   }
   if (!ziel) {
     browser.kill('SIGKILL');
-    rmSync(profil, { recursive: true, force: true });
+    try { rmSync(profil, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* Cleanup-Race: Temp-Profil darf liegen bleiben */ }
     throw new Error('kein Tab gefunden');
   }
 
@@ -216,7 +216,7 @@ export async function measurePrint({ url = 'http://127.0.0.1:8088/index.html', b
   const wert = r.result?.result?.value;
   ws.close();
   browser.kill('SIGKILL');
-  rmSync(profil, { recursive: true, force: true });
+  try { rmSync(profil, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* Cleanup-Race: Temp-Profil darf liegen bleiben */ }
   return wert;
 }
 
@@ -344,7 +344,7 @@ export async function measurePdf(argv = process.argv.slice(2)) {
 
   if (!port) {
     browser.kill('SIGKILL');
-    rmSync(profil, { recursive: true, force: true });
+    try { rmSync(profil, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* Cleanup-Race: Temp-Profil darf liegen bleiben */ }
     process.exitCode = 3;
     return 3;
   }
@@ -360,7 +360,7 @@ export async function measurePdf(argv = process.argv.slice(2)) {
 
   if (!ziel) {
     browser.kill('SIGKILL');
-    rmSync(profil, { recursive: true, force: true });
+    try { rmSync(profil, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* Cleanup-Race: Temp-Profil darf liegen bleiben */ }
     process.exitCode = 3;
     return 3;
   }
@@ -402,7 +402,7 @@ export async function measurePdf(argv = process.argv.slice(2)) {
     });
     ws.close();
     browser.kill('SIGKILL');
-    rmSync(profil, { recursive: true, force: true });
+    try { rmSync(profil, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* Cleanup-Race: Temp-Profil darf liegen bleiben */ }
     const daten = JSON.parse(res.result?.result?.value || '{}');
     if (alsJson) console.log(JSON.stringify(daten));
     else console.log(daten);
@@ -422,7 +422,7 @@ export async function measurePdf(argv = process.argv.slice(2)) {
 
   ws.close();
   browser.kill('SIGKILL');
-  rmSync(profil, { recursive: true, force: true });
+  try { rmSync(profil, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* Cleanup-Race: Temp-Profil darf liegen bleiben */ }
 
   if (!pdfRes.result?.data) {
     process.exitCode = 3;

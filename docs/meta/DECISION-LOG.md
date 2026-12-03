@@ -6633,3 +6633,25 @@ Zurückgebaut (Stand vor dem Refactor):
 Nachweis (1280x720, frische Seite, Fokus BODY): B/I/❝ `disabled=false`,
 `opacity 1` — Klick auf B ohne Auswahl bleibt wie früher wirkungslos,
 sieht aber nicht mehr kaputt aus.
+
+## 2026-12-03 (Review) — drei Befunde aus dem Tagesdiff, alle behoben
+
+**1. Agent konnte den Fußblock nicht einschalten** (seit 2026-11-24, `8bdcbbc`).
+`webmcp.js` suchte `toggle-plugin-geschaeftsangaben`; im Markup heißt der
+Schalter `plugin-geschaeftsangaben`. Der `else`-Zweig schrieb
+`data-plugin-geschaeft` ans `<html>` — gelesen wird
+`data-plugin-geschaeftsangaben` (boot.js, CSS). Gemessen: Fußblock-Höhe 0 px
+bei `toggle-fuss` allein, 64 px erst nach dem echten Schalter. ID korrigiert,
+Ersatz-Attribut entfernt, Regressionstest ergänzt.
+
+**2. Zonen-Zusicherung war gelockert** (`12d584c`). `>= 3` wurde `>= 2`,
+damit der Wegfall der Zone „Dateien" nicht auffällt. Jetzt exakt: zwei
+`section.seitenleiste-zone` (`zone-dokument`, `zone-setup`), und
+`#zone-aktionen` muss `seitenleiste-fuss` sein (Fussgruppe, keine Zone).
+
+**3. Tote Klasse am Hinweis-Schließer.** `class="btn-icon"` — es gibt nur
+`.icon-btn`, gestylt wird der Knopf ohnehin über `#hinweis-close`. Klasse
+entfernt (seit 2026-09 ohne Wirkung).
+
+Gates: npm test 434/434, Fitness 100 %, Biome clean, Kontrast exit 0,
+Sidebar-Budget ok, Rauchlauf ohne Konsolen- und Netzfehler.

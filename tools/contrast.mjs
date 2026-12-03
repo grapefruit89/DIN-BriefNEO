@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+/**
+ * tools/contrast.mjs — WCAG-Kontrast-Gate (zero dependency).
+ *
+ * Rechnet die echten Farb-Tokens aus website/css/base.css nach (OKLCH ->
+ * linear sRGB -> relative Luminanz) und prueft die Text/Hintergrund-Paare.
+ *
+ * Politik:
+ *   - Tagmodus und Nacht-Default (--nacht-basis 0.50) MUESSEN AA erfuellen.
+ *   - Der Override-Bereich 0.38–0.68 wird immer ausgegeben, ist aber nur mit
+ *     --all ein Fehler (der Nutzer darf bewusst dunkler dimmen).
+ *
+ * Aufruf:
+ *   node tools/contrast.mjs            # Gate (Default + Tag), Tabelle
+ *   node tools/contrast.mjs --all      # jeder Basiswert muss AA erfuellen
+ *   node tools/contrast.mjs --min 7    # AAA statt AA
+ *   node tools/contrast.mjs --quiet    # nur Fehler
+ */
+
+const MIN = (() => {
+  const i = process.argv.indexOf('--min');
+  const v = i >= 0 ? Number(process.argv[i + 1]) : 4.5;
+  return Number.isFinite(v) && v > 0 ? v : 4.5;
+})();
+const ALL = process.argv.includes('--all');
+const QUIET = process.argv.includes('--quiet');
+
+const clamp = (x) => Math.min(1, Math.max(0, x));
+
+/** OKLCH -> relative Luminanz Y (WCAG). */
+function luminance(L, C, h) {
+  const a = C * Math.cos((h * Math.PI) / 180);
+  const b = C * Math.sin((h * Math.PI) / 180);
+  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = L - 0.0894841775 * a - 1.291485548 * b;
+  const l = l_ ** 3;
+  const m = m_ ** 3;
+  const s = s_ ** 3;
+  const R = clamp(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s);
+  const G = clamp(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s);
+  const B = clamp(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s);
+  return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+}
+
+function ratio(a, b) {
+  const hi = Math.max(a, b);
+  const lo = Math.min(a, b);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/* Tokenspiegel von website/css/base.css. Wer dort eine Farbe aendert, zieht
+   hier nach — der Test "Nachtpalette: Text fix" haelt die Rollen fest. */
+const DAY = {
+  card: [1, 0, 0],
+  sidebar: [0.965, 0.005, 250],
+  text: [0.15, 0.02, 250],
+  muted: [0.45, 0.02, 250],
+  accent: [0.4, 0.14, 260],
+  anthracite: [0.2, 0.02, 260],
+  white: [1, 0, 0],
+  sheet: [1, 0, 0],
+  tinte: [0, 0, 0],
+  schwach: [0.5, 0, 0],
+};
+
+function night(basis) {
+  return {
+    card: [basis + 0.14, 0.004, 250],
+    sidebar: [basis + 0.08, 0.004, 250],
+    text: [0.085, 0.006, 250],
+    muted: [0.155, 0.02, 250],
+    accentText: [0.15, 0.1, 260],
+    accent: [0.33, 0.12, 260],
+    anthracite: [0.2, 0.02, 260],
+    white: [1, 0, 0],
+    sheet: [basis + 0.26, 0.004, 250],
+    tinte: [0.09, 0.004, 250],
+    schwach: [0.36, 0.004, 250],
+  };
+}
+
+/** @param {Record<string, number[]>} t @param {boolean} isNight */
+function pairs(t, isNight) {
+  const accentText = isNight ? t.accentText : t.accent;
+  return [
+    ['text / Sidebar', t.text, t.sidebar],
+    ['text / Karte', t.text, t.card],
+    ['muted / Sidebar', t.muted, t.sidebar],
+    ['muted / Karte', t.muted, t.card],
+    ['Akzent-Text / Sidebar', accentText, t.sidebar],
+    ['Akzent-Text / Karte', accentText, t.card],
+    ['.btn (Anthrazit / Karte)', t.anthracite, t.card],
+    ['Primaer (Weiss / Akzent)', t.white, t.accent],
+    ['Blatt-Text / Blatt', t.tinte, t.sheet],
+    ['Blatt-schwach / Blatt', t.schwach, t.sheet],
+  ];
+}
+
+/** @param {Record<string, number[]>} t @param {boolean} isNight @param {string} label */
+function check(t, isNight, label) {
+  const rows = pairs(t, isNight).map(([name, fg, bg]) => {
+    const v = ratio(luminance(...fg), luminance(...bg));
+    return { name, v, ok: v >= MIN };
+  });
+  return { label, rows, ok: rows.every((r) => r.ok) };
+}
+
+function print(result) {
+  if (!QUIET) {
+    console.log(`\n${result.label}`);
+    for (const r of result.rows) {
+      console.log(`  ${r.ok ? 'OK  ' : 'FAIL'} ${r.v.toFixed(2).padStart(6)}  ${r.name}`);
+    }
+  }
+  for (const r of result.rows) {
+    if (!r.ok) console.error(`✗ ${result.label}: ${r.name} = ${r.v.toFixed(2)} (< ${MIN})`);
+  }
+}
+
+const day = check(DAY, false, 'Tag');
+print(day);
+
+const defaultNight = check(night(0.5), true, 'Nacht @ 0.50 (Default)');
+print(defaultNight);
+
+if (!QUIET) {
+  console.log('\nOverride-Bereich 0.38–0.68 (informativ, Fehler nur mit --all):');
+  for (let i = 38; i <= 68; i += 2) {
+    const b = i / 100;
+    const r = check(night(b), true, `Nacht @ ${b.toFixed(2)}`);
+    const worst = r.rows.reduce((m, x) => (x.v < m.v ? x : m), r.rows[0]);
+    console.log(`  ${b.toFixed(2)}  min ${worst.v.toFixed(2).padStart(6)} ${worst.ok ? 'OK  ' : 'FAIL'}  (${worst.name})`);
+  }
+}
+
+let failed = !day.ok || !defaultNight.ok;
+if (ALL) {
+  for (let i = 38; i <= 68; i += 1) {
+    if (!check(night(i / 100), true, `Nacht @ ${(i / 100).toFixed(2)}`).ok) failed = true;
+  }
+}
+
+if (failed) {
+  console.error(`\n✗ Kontrast-Gate fehlgeschlagen (Minimum ${MIN}).`);
+  process.exit(1);
+}
+if (!QUIET) console.log(`\n✓ Kontrast-Gate bestanden (Minimum ${MIN}).`);

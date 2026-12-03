@@ -459,6 +459,34 @@ describe('Textformatierung — Toolbar', () => {
     }
   });
 
+  it('Format-Buttons sind ohne Auswahl in #text deaktiviert', () => {
+    const t = bauen();
+    try {
+      t.el.innerHTML = 'Hallo Welt';
+      t.el.focus();
+      const sel = /** @type {Selection} */ (getSelection());
+      sel.removeAllRanges();
+      const range = document.createRange();
+      range.setStart(textNode(t.el), 0);
+      range.collapse(true);
+      sel.addRange(range);
+
+      syncFormatState();
+      const bold = /** @type {HTMLButtonElement} */ (document.getElementById('btn-bold'));
+      const italic = /** @type {HTMLButtonElement} */ (document.getElementById('btn-italic'));
+      assertEqual(bold.disabled, true, 'B ohne Auswahl deaktiviert');
+      assertEqual(italic.disabled, true, 'I ohne Auswahl deaktiviert');
+
+      auswahl(t.el, 0, 5);
+      syncFormatState();
+      assertEqual(bold.disabled, false, 'B mit Auswahl aktiv');
+      const quote = /** @type {HTMLButtonElement} */ (document.getElementById('btn-quote'));
+      assertEqual(quote.disabled, false, 'Zitat mit Cursor in #text aktiv');
+    } finally {
+      aufraeumen(t);
+    }
+  });
+
   it('Regression: Ctrl+B wird von der Tastenlogik nicht blockiert', () => {
     const t = bauen();
     const uip = new UIProtections();
@@ -5780,7 +5808,7 @@ describe('Einstellungs-Modus ist strukturell geschlossen (Befund B14)', () => {
     const leiste = doc.getElementById('seitenleiste');
     assert(leiste, 'Seitenleiste im Markup');
     if (!leiste) return;
-    assert(leiste.querySelectorAll('section.seitenleiste-zone').length >= 3, 'mindestens drei Zonen');
+    assert(leiste.querySelectorAll('section.seitenleiste-zone').length >= 2, 'mindestens zwei Zonen');
     assert(leiste.querySelector('#zone-dokument #btn-form-a'), 'Form A liegt in zone-dokument');
     assert(leiste.querySelector('#zone-dokument #toggle-falzmarken'), 'Falzmarken liegen in zone-dokument');
   });
@@ -5836,7 +5864,7 @@ describe('Seitenleiste hat eine Ueberschriften-Hierarchie (Befund B14)', () => {
     if (!aside) return;
 
     const zonen = [...aside.querySelectorAll('.seitenleiste-zone')];
-    assert(zonen.length >= 3, 'Zonen vorhanden');
+    assert(zonen.length >= 2, 'Zonen vorhanden');
     for (const zone of zonen) {
       const name =
         (zone.getAttribute('aria-label') || '').trim() ||
@@ -5856,9 +5884,9 @@ describe('Seitenleiste hat eine Ueberschriften-Hierarchie (Befund B14)', () => {
     );
 
     const h3 = [...aside.querySelectorAll('h3')];
-    /* Drei Gruppentitel: „Erweiterungen (Plugins)", „Agenten (MCP)" und der
-       Mehrseiten-Workbench-Titel. Kein Label-Ersatz, echte Ueberschriften. */
-    assertEqual(h3.length, 3, 'h3 fuer die Gruppentitel, die keine Labels sind');
+    /* Fuenf Gruppentitel: Typografie, Adressen, Erweiterungen (Plugins),
+       Agent verbinden und Textformatierung. Kein Label-Ersatz. */
+    assertEqual(h3.length, 5, 'h3 fuer die Gruppentitel, die keine Labels sind');
     assert(h3.every((h) => !h.hasAttribute('for')), 'h3 ist kein Label-Ersatz');
     assertEqual([...aside.querySelectorAll('h2, h3')][0]?.tagName, 'H2', 'beginnt mit h2');
   });
@@ -5975,7 +6003,6 @@ describe('Strukturvertrag liegt nicht in der Design-Schicht (Befund B15)', () =>
     const VERTRAG = [
       '#seitenleiste:not(:has(#modus-einstellungen:checked)) #zone-setup',
       '#seitenleiste:has(#modus-einstellungen:checked) #zone-dokument',
-      '#seitenleiste:has(#modus-einstellungen:checked) #zone-werkzeuge',
       '#seitenleiste:has(#modus-einstellungen:checked) .seitenleiste-export-group',
       '#seitenleiste:has(#modus-einstellungen:checked) #zone-aktionen #btn-reset'
     ];
@@ -6026,16 +6053,20 @@ describe('Jedes Fokusziel hat eine benannte Gruppe (B75)', () => {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     assertEqual(doc.querySelector('.seitenleiste-header-row')?.getAttribute('aria-label'), 'Allgemein', 'Kopfzeile');
     assertEqual(doc.querySelector('.seitenleiste-export-group')?.getAttribute('aria-label'), 'Schnellstart und Ausgabe', 'Drucken/Speichern');
-    assertEqual(doc.querySelector('#zone-aktionen')?.getAttribute('aria-label'), 'Aktionen', 'Fusszeile');
+    const fuss = doc.querySelector('#zone-aktionen');
+    assertEqual(fuss?.getAttribute('aria-labelledby'), 'zone-aktionen-titel', 'Fusszeile via Ueberschrift benannt');
+    assert(!fuss?.hasAttribute('aria-label'), 'kein zweiter Name per aria-label');
   });
 
-  it('die Zone heisst nicht mehr "Daten" (deckte den Inhalt nicht)', async () => {
+  it('die Ausgabe ist eine Gruppe, keine separate Dateien-Zone', async () => {
     const html = await (await fetch('/website/index.html')).text();
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    const h2 = doc.querySelector('#zone-werkzeuge h2');
-    assert(h2, 'Zonen-Ueberschrift vorhanden');
-    assert(!/^Daten$/.test(h2?.textContent?.trim() || ''), 'Name "Daten" ist ersetzt');
-    assertEqual(h2?.textContent?.trim(), 'Dateien', 'neuer Name');
+    assert(!doc.querySelector('#zone-werkzeuge'), 'keine separate Dateien-Zone mehr');
+    const group = doc.querySelector('.seitenleiste-export-group');
+    assert(group, 'Ausgabegruppe vorhanden');
+    for (const id of ['btn-print', 'btn-export-dinletter', 'btn-import-dinletter', 'btn-copy-dinletter']) {
+      assert(group?.querySelector(`#${id}`), `${id} liegt in der Ausgabegruppe`);
+    }
   });
 });
 
@@ -6401,6 +6432,32 @@ describe('B52 Addon-Plugin-Vertrag (Poka-Yoke)', () => {
                          typeof mod.starteTestbrief === 'function' ||
                          typeof mod.saveToHistory === 'function';
       assert(hatVertrag, `Addon "${id}" erfüllt Addon-Vertrag`);
+    }
+  });
+});
+
+describe('Nachtpalette: Text fix, Flaechen abgeleitet (kein Invertieren)', () => {
+  /** @param {string} css @param {string} name */
+  const token = (css, name) => {
+    const m = css.match(new RegExp(`--${name}\\s*:\\s*([^;]+);`));
+    return m ? m[1] : '';
+  };
+
+  it('Text-Tokens haengen nicht an --nacht-basis', async () => {
+    const css = await (await fetch('/website/css/base.css')).text();
+    for (const name of ['c-text-night', 'c-muted-night', 'c-accent-text-night', 'c-tinte-night']) {
+      const val = token(css, name);
+      assert(val.length > 0, `${name} existiert`);
+      assert(!/nacht-basis/.test(val), `${name} bleibt fix (kein calc auf --nacht-basis)`);
+    }
+  });
+
+  it('Flaechen-Tokens leiten aus --nacht-basis ab', async () => {
+    const css = await (await fetch('/website/css/base.css')).text();
+    for (const name of ['c-card-night', 'c-seitenleiste-night', 'c-viewport-night', 'c-border-night']) {
+      const val = token(css, name);
+      assert(val.length > 0, `${name} existiert`);
+      assert(/nacht-basis/.test(val), `${name} leitet aus --nacht-basis ab`);
     }
   });
 });

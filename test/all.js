@@ -6518,6 +6518,28 @@ describe('Ein Blatt ist ganz sichtbar, ab zwei Blaettern darf gescrollt werden (
   });
 });
 
+describe('Nutzer-Gesetze (G4, G5): nichts abschalten, was niemand bestellt hat', () => {
+  it('G4: Formatknoepfe sind immer bedienbar (keine disabled-Logik)', async () => {
+    /* Der Refactor 5cc74e2 hatte B/I/❝ gesperrt, bis Text markiert ist. Sah
+       aus wie „Textformatierung ist aus". Nutzer: Feature-Creep. */
+    const doc = await (await fetch('/website/js/document.js')).text();
+    assert(!/\.disabled\s*=/.test(doc), 'syncFormatState setzt kein disabled');
+    const css = await (await fetch('/website/css/sidebar.css')).text();
+    assert(!/\.icon-btn:disabled/.test(css), 'kein Ausgrauen der Icon-Knoepfe');
+  });
+
+  it('G5: Postvermerk ist ein natives Auswahlfeld, kein Accordion', async () => {
+    const html = await (await fetch('/website/index.html')).text();
+    assert(/<select id="seitenleiste-postvermerk-select"/.test(html), 'natives select vorhanden');
+    assert(/for="seitenleiste-postvermerk-select"/.test(html), 'Label gehoert zum Feld');
+    assert(!/class="seitenleiste-details"/.test(html), 'kein <details> um den Postvermerk');
+    const optionen = html.split('id="seitenleiste-postvermerk-select"')[1] || '';
+    assert(/<option value="">[^<]*kein[^<]*<\/option>/.test(optionen), 'Default ist „kein Postvermerk"');
+    const css = await (await fetch('/website/css/sidebar.css')).text();
+    assert(!/seitenleiste-details/.test(css), 'keine Accordion-Regeln mehr');
+  });
+});
+
 run().then((ok) => {
   /** @type {any} */ (window).__TESTS_PASSED = ok;
   console.log(ok ? '✓ Alle Tests bestanden' : '✗ FEHLER: Tests fehlgeschlagen');

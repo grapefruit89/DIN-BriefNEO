@@ -6496,21 +6496,25 @@ describe('Ein Blatt ist ganz sichtbar, ab zwei Blaettern darf gescrollt werden (
     assertEqual(breiteFuerFlaeche(0, 0), 400, 'leere Flaeche bleibt bei der Mindestbreite');
   });
 
-  it('Blattbreite haengt an der Fenstergroesse, nie an der Seitenzahl', async () => {
-    /* Nutzervorgabe 2026-12-03: „ein DIN-A4-Blatt hat immer dieselben Masse".
-       Ein Parameter `seiten` darf hier nicht zurueckkehren — genau er hat das
-       Blatt beim Uebergang auf Seite 2 expandieren lassen (706 -> 900 px). */
-    const { passeBlattAn } = await import('../website/js/ansicht.js');
-    assertEqual(passeBlattAn.length, 0, 'passeBlattAn nimmt keine Seitenzahl entgegen');
-    const src = await (await fetch('/website/js/multipage-controller.js')).text();
-    assert(!/passeBlattAn\s*\(/.test(src), 'Controller setzt die Blattbreite nicht');
+  it('Blattgroesse ist fest 900 px — kein Einpassen, kein Deckeln (Gesetz)', async () => {
+    /* Nutzervorgabe 2026-12-03, woertlich: „Dass das auf 900 Pixel
+       festgenagelt sein sollte, komme, was wolle, das war Gesetz."
+       Ein DIN-A4-Blatt hat immer dieselben Masse. Automatisches Einpassen
+       (passeBlattAn/initBlattEinpassung) ist untersagt. */
+    const m = await import('../website/js/ansicht.js');
+    assertEqual(m.BREITE_ORIGINAL, 900, 'Blattbreite ist 900 px');
+    const src = await (await fetch('/website/js/ansicht.js')).text();
+    assert(!/export function (passeBlattAn|initBlattEinpassung)/.test(src), 'keine Einpass-Automatik');
+    assert(!/Math\.min\([^)]*passendeBreite/.test(src), 'keine Deckelung der Blattbreite');
+    const ctrl = await (await fetch('/website/js/multipage-controller.js')).text();
+    assert(!/blattBreite|wendeBlattBreite|passeBlattAn/.test(ctrl), 'Seitenzahl aendert die Blattgroesse nicht');
   });
 
   it('Layout sichert Zentrierung ohne Abschneiden und keinen Blatt-Unterrand', async () => {
     const css = await (await fetch('/website/css/sheet-multipage.css')).text();
     assert(/align-items:\s*safe center\s*!important/.test(css), 'safe center: mittig, aber nie oben abgeschnitten');
     assert(!/margin:\s*0 auto 40px/.test(css), 'kein Blatt-Unterrand, der als Ueberlauf zaehlt');
-    assert(!/padding:\s*40px 20px 80px/.test(css), 'Polster oben und unten gleich, sonst sitzt das Blatt zu hoch');
+    assert(!/padding:\s*40px 20px/.test(css), 'kein Polster oben/unten: jedes kostet Platz, den das 900er-Blatt braucht');
   });
 });
 

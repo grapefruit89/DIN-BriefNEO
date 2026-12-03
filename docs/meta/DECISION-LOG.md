@@ -6717,3 +6717,28 @@ Gemessen (1920x1080): 1 Seite → 706×998, kein Scroll, mittig (41/41).
 Seite → wieder 706, kein Scroll.
 
 Test: `passeBlattAn.length === 0` und der Controller enthält keinen Aufruf.
+
+## 2026-12-03 (Gesetz) — Blattgröße ist 900 px. Punkt.
+
+Nutzervorgabe, wörtlich: „Dass das auf 900 Pixel festgenagelt sein sollte,
+komme, was wolle, das war Gesetz, da solltest du nichts dran ändern."
+
+Damit ist die vorige Fassung (`passeBlattAn`, `initBlattEinpassung`,
+Deckelung auf die Fenstergröße) zurückgebaut. Das Blatt wird beim Start auf
+den gespeicherten Wert gesetzt (Standard 900) und danach von nichts mehr
+angefasst: nicht von der Seitenzahl, nicht von der Fenstergröße.
+
+Was bleibt, ist die einzige erlaubte Folge: passt das Blatt nicht, scrollt
+der Arbeitsbereich, und `align-items: safe center` sorgt dafür, dass dabei
+nichts oben abgeschnitten wird.
+
+`#viewport` hat oben/unten kein Polster mehr (0/20 statt 40/20). Das ist
+**nicht** das Blatt — nur der leere Rand drumherum. Bei 1288 px Fensterhöhe
+(1273 px Blatt) passt eine Seite dadurch ohne Scrollen; auf 1080 px Höhe
+bleibt Scrollen zwangsläufig, weil ein 900-px-A4-Blatt 1273 px hoch ist.
+
+Gemessen (1920x1080): 1 Seite = 900 breit, 3 Seiten = 900 breit,
+zurück auf 1 Seite = 900 breit. Keine Größenänderung, nie.
+
+Test hält das Gesetz: `BREITE_ORIGINAL === 900`, keine Funktion namens
+passeBlattAn/initBlattEinpassung, Controller fasst die Blattbreite nicht an.

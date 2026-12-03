@@ -357,20 +357,8 @@ function initAnsichtRegler() {
   const wert = document.getElementById('dbg-breite-wert');
   if (!minus || !plus || !wert) return;
 
-  /* Anzeigen, was TATSAECHLICH auf dem Schirm steht — nicht, was gespeichert
-     ist. Das Blatt wird beim Start auf die Fenstergroesse gedeckelt
-     (`passeBlattAn`), sonst zeigte der Regler 900 px, waehrend das Blatt
-     853 px breit ist: zwei Wahrheiten in der Anzeige. */
   const gelesen = loadJSON(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
-  const angewendet = Number.parseFloat(
-    getComputedStyle(document.documentElement).getPropertyValue('--blatt-breite-px')
-  );
-  let breite =
-    Number.isFinite(angewendet) && angewendet > 0
-      ? Math.round(angewendet)
-      : typeof gelesen.blattBreitePx === 'number'
-        ? gelesen.blattBreitePx
-        : BREITE_ORIGINAL;
+  let breite = typeof gelesen.blattBreitePx === 'number' ? gelesen.blattBreitePx : BREITE_ORIGINAL;
   /** @type {'px' | 'prozent'} */
   let einheit = gelesen.zoomEinheit === 'prozent' ? 'prozent' : 'px';
 

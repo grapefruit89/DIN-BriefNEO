@@ -120,9 +120,12 @@ din-blatt {
 #viewport {
   overflow-y: auto !important;
   display: block !important;
-  /* Oben und unten gleich (2026-12-03): bei 40/80 sass ein einzelnes Blatt
-     sichtbar 20 px zu hoch, obwohl es rechnerisch mittig war. */
-  padding: 40px 20px !important;
+  /* Kein Rahmen oben/unten (2026-12-03): das Blatt ist auf 900 px festgenagelt
+     und damit 1273 px hoch. Jedes Polster oben/unten kostet genau die Pixel,
+     die eine einzelne Seite zum Scrollen bringen. Das Blatt selbst bleibt
+     unberuehrt — es wird nichts skaliert, nur der leere Rand ist weg.
+     Seitlich bleibt 20 px fuer die Zentrierung. */
+  padding: 0 20px !important;
 }
 
 #brief-ansicht {

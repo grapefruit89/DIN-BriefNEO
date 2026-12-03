@@ -6,6 +6,7 @@
     "din": "node tools/din.mjs",
     "test": "node tools/runtime.mjs test && node test/corpus/run.js",
     "check": "biome check website/",
+    "check:contrast": "node tools/contrast.mjs",
     "check:antipatterns": "node tools/fitness.mjs --only-rules",
     "check:browser-feature": "node tools/content.mjs feature",
     "check:fitness": "node tools/fitness.mjs -q",

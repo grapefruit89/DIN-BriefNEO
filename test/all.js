@@ -6496,6 +6496,16 @@ describe('Ein Blatt ist ganz sichtbar, ab zwei Blaettern darf gescrollt werden (
     assertEqual(breiteFuerFlaeche(0, 0), 400, 'leere Flaeche bleibt bei der Mindestbreite');
   });
 
+  it('Blattbreite haengt an der Fenstergroesse, nie an der Seitenzahl', async () => {
+    /* Nutzervorgabe 2026-12-03: „ein DIN-A4-Blatt hat immer dieselben Masse".
+       Ein Parameter `seiten` darf hier nicht zurueckkehren — genau er hat das
+       Blatt beim Uebergang auf Seite 2 expandieren lassen (706 -> 900 px). */
+    const { passeBlattAn } = await import('../website/js/ansicht.js');
+    assertEqual(passeBlattAn.length, 0, 'passeBlattAn nimmt keine Seitenzahl entgegen');
+    const src = await (await fetch('/website/js/multipage-controller.js')).text();
+    assert(!/passeBlattAn\s*\(/.test(src), 'Controller setzt die Blattbreite nicht');
+  });
+
   it('Layout sichert Zentrierung ohne Abschneiden und keinen Blatt-Unterrand', async () => {
     const css = await (await fetch('/website/css/sheet-multipage.css')).text();
     assert(/align-items:\s*safe center\s*!important/.test(css), 'safe center: mittig, aber nie oben abgeschnitten');

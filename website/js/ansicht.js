@@ -187,31 +187,39 @@ export function passendeBreite(rand = 0) {
 }
 
 /**
- * Ein einzelnes Blatt soll vollstaendig sichtbar sein — mittig, ohne Scrollen.
+ * Setzt die Blattbreite **einmal pro Fenstergroesse** — unabhaengig davon,
+ * wie viele Seiten der Brief hat.
  *
- * Ab zwei Blaettern ist Scrollen erwuenscht, dann gilt wieder die gespeicherte
- * Breite (Zoom des Nutzers). Die Deckelung greift nur nach unten: wer kleiner
- * gestellt hat, behaelt seine Groesse. Der Zoom ist reine Anzeige — er aendert
- * weder den Brief noch die Seitenzahl.
- * @param {number} seiten
+ * Das ist die harte Regel (2026-12-03, Nutzervorgabe): ein DIN-A4-Blatt hat
+ * immer dieselben Masse. Es gibt keine zweite Blattgroesse fuer „mehrseitig".
+ * Deshalb haengt die Breite hier NICHT an der Seitenzahl — frueher stand hier
+ * `passeBlattAn(seiten)`, und beim Uebergang auf Seite 2 expandierte das Blatt
+ * sichtbar (gemessen: 706 -> 900 px). Scrollen ist die einzige Folge
+ * zusaetzlicher Seiten, nie eine Groessenaenderung.
+ *
+ * Die Deckelung greift nur nach unten: wer im Debug-Panel kleiner gestellt
+ * hat, behaelt seine Groesse. Der Zoom ist reine Anzeige — er aendert weder
+ * den Brief noch die Seitenzahl.
  * @returns {number} angewandte Breite in px
  */
-export function passeBlattAn(seiten) {
+export function passeBlattAn() {
   const gespeichert = loadJSON(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
   const wunsch =
     typeof gespeichert.blattBreitePx === 'number' ? gespeichert.blattBreitePx : BREITE_ORIGINAL;
-  if (Number(seiten) > 1) return wendeBlattBreite(wunsch);
   return wendeBlattBreite(Math.min(wunsch, passendeBreite(2)));
 }
 
-/** Haelt ein einzelnes Blatt auch nach einem Fenstergroessen-Wechsel passend. */
+/**
+ * Setzt die Blattbreite sofort und nach jedem Fensterwechsel neu.
+ *
+ * Nur die Fenstergroesse aendert die Blattgroesse, nie die Seitenzahl.
+ */
 export function initBlattEinpassung() {
+  passeBlattAn();
   let timer = 0;
   window.addEventListener('resize', () => {
     window.clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      passeBlattAn(Number(document.body.dataset.seiten) || 1);
-    }, 150);
+    timer = window.setTimeout(passeBlattAn, 150);
   });
 }
 

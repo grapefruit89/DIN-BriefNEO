@@ -50,14 +50,14 @@ einen zweiten Transport über derselben Werkzeugliste:
 | Transport | Zielgruppe | Wie |
 |---|---|---|
 | WebMCP (`document.modelContext`) | Agenten im Browser | Seite besuchen, Werkzeuge werden beim Laden registriert |
-| MCP über stdio (`tools/mcp-live.mjs`) | Agenten in der Kommandozeile | die Seite meldet sich an einem lokalen Kanal; kein Debug-Port |
+| MCP über stdio (`tools/runtime.mjs live`) | Agenten in der Kommandozeile | die Seite meldet sich an einem lokalen Kanal; kein Debug-Port |
 
 ## 2. Die Werkzeuge
 
 > **In der App:** Einstellungen → *Agent verbinden* — drei Zeilen: Schalter,
 > Status, Kopierknopf. Der Schalter „Zugriff erlauben" entscheidet, ob Agenten den Brief
-> schreiben dürfen. Der Knopf „Verbindung kopieren" kopiert die fertige `mcp.servers`-Konfiguration
-> mit dem aktuellen Token.
+> schreiben dürfen. Der Knopf „Verbindung kopieren" kopiert eine Schritt-für-Schritt-
+> Anleitung mit kopierfertigen `curl`-Zeilen — ohne Token, ohne MCP, ohne Debug-Port.
 
 `website/js/webmcp.js` definiert 15 Werkzeuge; sie sind gleichzeitig
 `window.dinBriefAgent.werkzeuge()`:

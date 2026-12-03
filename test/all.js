@@ -459,6 +459,89 @@ describe('Textformatierung — Toolbar', () => {
     }
   });
 
+  it('Zitat mehrfach druecken schaltet um statt leere Zitate zu stapeln', () => {
+    /* Befund 2026-12-04: nach dem ersten Klick kollabierte die Auswahl
+       (Range wurde durch replaceChild bzw. normalize() zerstoert), und jeder
+       weitere Klick setzte einen leeren <blockquote><br>. Ergebnis war eine
+       Kette leerer Zitate und ein wachsender Text. */
+    const t = bauen();
+    try {
+      const p = document.createElement('p');
+      p.textContent = 'Erster Absatz mit Text.';
+      t.el.appendChild(p);
+      t.el.focus();
+      const absatzText = /** @type {Text} */ (p.firstChild);
+      const range = document.createRange();
+      range.setStart(absatzText, 0);
+      range.setEnd(absatzText, 12);
+      const sel = /** @type {Selection} */ (getSelection());
+      sel.removeAllRanges();
+      sel.addRange(range);
+
+      const zitate = () => [...t.el.querySelectorAll('blockquote')];
+      const leer = () => zitate().filter((b) => !b.textContent.trim()).length;
+
+      toggleBlockquote(t.el);
+      assertEqual(zitate().length, 1, 'erster Klick zitiert');
+      assertEqual(leer(), 0, 'kein leeres Zitat');
+      assertEqual(t.el.textContent.includes('Erster Absat'), true, 'Text bleibt');
+
+      for (const runde of [2, 3, 4, 5, 6]) {
+        toggleBlockquote(t.el);
+        const sollAn = runde % 2 === 1;
+        assertEqual(zitate().length, sollAn ? 1 : 0, `Runde ${runde}: Zitat ${sollAn ? 'an' : 'aus'}`);
+        assertEqual(leer(), 0, `Runde ${runde}: kein leeres Zitat`);
+        assertEqual(
+          t.el.textContent.replace(/\s+/g, ' ').trim(),
+          'Erster Absatz mit Text.',
+          `Runde ${runde}: kein Textverlust`
+        );
+      }
+    } finally {
+      aufraeumen(t);
+    }
+  });
+
+  it('markierter Text zitiert die ganzen Absaetze, nicht die Zeichen', () => {
+    /* Nutzervorgabe 2026-12-04: „die ganze Zeile in Blockquote setzen".
+       Zeichengenau zerschneidet Absaetze (ungueltiges <p><blockquote>) und
+       erzeugt beim Neuladen leere <p>-Reste. */
+    const t = bauen();
+    try {
+      for (const text of ['Erster Absatz mit Text.', 'Zweiter Absatz mit mehr Text.', 'Dritter Absatz.']) {
+        const p = document.createElement('p');
+        p.textContent = text;
+        t.el.appendChild(p);
+      }
+      const vorher = t.el.innerHTML;
+      const ps = t.el.querySelectorAll('p');
+      t.el.focus();
+      const range = document.createRange();
+      range.setStart(/** @type {Text} */ (ps[0].firstChild), 7);
+      range.setEnd(/** @type {Text} */ (ps[1].firstChild), 6);
+      const sel = /** @type {Selection} */ (getSelection());
+      sel.removeAllRanges();
+      sel.addRange(range);
+
+      toggleBlockquote(t.el);
+      const zitat = t.el.querySelector('blockquote');
+      assert(zitat, 'Zitat vorhanden');
+      assertEqual(zitat?.querySelectorAll('p').length, 2, 'beide beruehrten Absaetze im Zitat');
+      assertEqual(
+        zitat?.querySelectorAll('p')[0]?.textContent,
+        'Erster Absatz mit Text.',
+        'erster Absatz vollstaendig, nicht abgeschnitten'
+      );
+      assertEqual(t.el.querySelectorAll('p').length, 3, 'dritter Absatz bleibt draussen');
+      assertEqual(zitat?.parentElement?.id, 'text', 'Zitat steht auf Leisten-Ebene, nicht in einem Absatz');
+
+      toggleBlockquote(t.el);
+      assertEqual(t.el.innerHTML, vorher, 'Rueckbau stellt die Struktur exakt wieder her');
+    } finally {
+      aufraeumen(t);
+    }
+  });
+
   it('Regression: Ctrl+B wird von der Tastenlogik nicht blockiert', () => {
     const t = bauen();
     const uip = new UIProtections();

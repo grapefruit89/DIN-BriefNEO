@@ -16,15 +16,10 @@ summary: "Verbindliche Agenten-Leitplanken, Verfassungs-Invarianten und Kern-Wor
 
 ## 0. Unantastbare Nutzer-Gesetze (nur mit wörtlichem Auftrag)
 
-Diese Sätze hat der Nutzer als **Gesetz** gesetzt. Sie sind keine Vorschläge,
-keine Abwägung und nicht durch „bessere" Ideen ersetzbar. Es gilt:
-
-- **Nicht anfassen, nicht umdeuten.** Auch nicht „nur kurz zum Testen".
-- Eine Änderung ist nur zulässig, wenn der Nutzer sie im selben Turn
-  **wörtlich** verlangt (z. B. „ändere G1"). Ohne diesen Satz: Finger weg.
-- Wer eine dieser Regeln verletzt, hat einen Fehler gemacht — nicht eine
-  Verbesserung. Zurückbauen, nicht verteidigen.
-
+**Gesetz, nicht Vorschlag** — nicht anfassen, nicht umdeuten, auch nicht „nur
+kurz zum Testen". Änderung nur, wenn der Nutzer sie im selben Turn **wörtlich**
+verlangt (z. B. „ändere G1"). Wer eines verletzt, hat einen Fehler gemacht:
+zurückbauen, nicht verteidigen.
 | ID | Gesetz | Maschinell durchgesetzt durch |
 | :-- | :--- | :--- |
 | G1 | Das DIN-A4-Blatt ist **900 px** breit. Immer. Kein Einpassen, kein Skalieren, nicht abhängig von Fenstergröße, Zoom oder Seitenzahl. Passt es nicht, kommt Scrollen dazu. | `test/all.js` → „Blattgroesse ist fest 900 px — kein Einpassen, kein Deckeln (Gesetz)" |
@@ -32,6 +27,13 @@ keine Abwägung und nicht durch „bessere" Ideen ersetzbar. Es gilt:
 | G3 | Nachtflächen bleiben bei `--nacht-basis: 0.50`; Kontrast wird über Text-Tokens gelöst, **nie** durch `filter: invert()`. | `tools/contrast.mjs` + `test/all.js` → „Nachtpalette" |
 | G4 | Keine Abschalt- oder Sperrlogik an Bedienelementen, die niemand bestellt hat (B/I/❝ waren `disabled`, bis der Nutzer es zurückbaute). | `test/all.js` → „Nutzer-Gesetze" |
 | G5 | Der Postvermerk ist ein **natives `<select>` mit Label** — kein Accordion, kein `<details>`, kein JavaScript. | `test/all.js` → „Nutzer-Gesetze" |
+| G6 | **Kein Feature-Creep.** Nichts ergänzen, abschalten, ausgrauen oder sperren, was nicht wörtlich bestellt ist. Gilt auch für „offensichtlich sinnvolle" Extras. (G4 ist ein Fall davon.) | `test/all.js` → „Nutzer-Gesetze" (G4) + Review-Pflicht |
+| G7 | Gescrollt wird **nur** bei einem mehrseitigen Blatt oder wenn der Nutzer selbst vergrößert (Mausrad, Strg+Plus, Debug-Regler). Ein einseitiges Blatt in Standardgröße scrollt nicht. | `tools/blatt-scroll.mjs` (CI) |
+| G8 | Der kopierte Verbindungstext muss für einen Agenten **ohne** Inspector, CDP und MCP direkt ausführbar sein (curl-Zeilen, zwei Schritte). | manuell geprüft (Messung am laufenden Kanal 8765) |
+
+G1 vs. G7: ein 900-px-Blatt ist 1273 px hoch — auf einem 1080er-Monitor scrollt
+es zwangsläufig. Physik, keine Automatik, und **kein** Grund, das Blatt zu
+verkleinern (G1 gilt).
 
 Neue Gesetze kommen nur durch den Nutzer dazu: Satz zitieren, ID vergeben,
 Probe in `test/all.js` ergänzen, hier eintragen.

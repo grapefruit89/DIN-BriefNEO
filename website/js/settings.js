@@ -9,7 +9,7 @@
  */
 
 import { toggleAddon } from './addons.js';
-import { initBlattEinpassung, wendeGespeicherteAnsicht } from './ansicht.js';
+import { wendeGespeicherteAnsicht } from './ansicht.js';
 import { Events, eventBus, transitionOn } from './core.js';
 import { aufKanalStatus, kanalOffen, kanalStarten, kanalStoppen, kanalVerbunden, verbindungsText } from './live-bridge.js';
 import { DEFAULT_SETTINGS, istAn, loadJSON, STORAGE_KEYS, saveJSON } from './persistence.js';
@@ -67,8 +67,6 @@ export class SettingsManager {
     this.applySettings();
     /* Zoom und Nachtpalette gelten sofort — auch ohne offenes Debug-Panel. */
     wendeGespeicherteAnsicht();
-    /* Ein einzelnes Blatt bleibt auch nach einem Fensterwechsel passend. */
-    initBlattEinpassung();
     this.attachListeners();
     this.isReady = true;
   }

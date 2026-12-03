@@ -187,45 +187,16 @@ export function passendeBreite(rand = 0) {
 }
 
 /**
- * Setzt die Blattbreite **einmal pro Fenstergroesse** — unabhaengig davon,
- * wie viele Seiten der Brief hat.
- *
- * Das ist die harte Regel (2026-12-03, Nutzervorgabe): ein DIN-A4-Blatt hat
- * immer dieselben Masse. Es gibt keine zweite Blattgroesse fuer „mehrseitig".
- * Deshalb haengt die Breite hier NICHT an der Seitenzahl — frueher stand hier
- * `passeBlattAn(seiten)`, und beim Uebergang auf Seite 2 expandierte das Blatt
- * sichtbar (gemessen: 706 -> 900 px). Scrollen ist die einzige Folge
- * zusaetzlicher Seiten, nie eine Groessenaenderung.
- *
- * Die Deckelung greift nur nach unten: wer im Debug-Panel kleiner gestellt
- * hat, behaelt seine Groesse. Der Zoom ist reine Anzeige — er aendert weder
- * den Brief noch die Seitenzahl.
- * @returns {number} angewandte Breite in px
- */
-export function passeBlattAn() {
-  const gespeichert = loadJSON(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
-  const wunsch =
-    typeof gespeichert.blattBreitePx === 'number' ? gespeichert.blattBreitePx : BREITE_ORIGINAL;
-  return wendeBlattBreite(Math.min(wunsch, passendeBreite(2)));
-}
-
-/**
- * Setzt die Blattbreite sofort und nach jedem Fensterwechsel neu.
- *
- * Nur die Fenstergroesse aendert die Blattgroesse, nie die Seitenzahl.
- */
-export function initBlattEinpassung() {
-  passeBlattAn();
-  let timer = 0;
-  window.addEventListener('resize', () => {
-    window.clearTimeout(timer);
-    timer = window.setTimeout(passeBlattAn, 150);
-  });
-}
-
-/**
  * Liest die gespeicherten Anzeige-Werte und wendet sie an. Wird beim Start
  * gerufen — unabhängig davon, ob das Debug-Panel offen ist.
+ *
+ * GESETZ (Nutzer, 2026-12-03): ein DIN-A4-Blatt hat immer dieselben Masse,
+ * 900 px breit — unabhaengig von Fenstergroesse, Seitenzahl und allem anderen.
+ * Kein Einpassen, kein Deckeln, kein Skalieren beim Start. Passt es nicht ins
+ * Fenster, kommt Scrollen dazu; das ist die einzige erlaubte Folge.
+ * Hier standen am 2026-12-03 kurzzeitig `passeBlattAn(seiten)` und
+ * `initBlattEinpassung()` — beide wieder entfernt (Blatt expandierte beim
+ * Uebergang auf Seite 2 von 706 auf 900 px).
  * @returns {void}
  */
 export function wendeGespeicherteAnsicht() {

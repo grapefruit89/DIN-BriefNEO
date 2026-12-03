@@ -6564,3 +6564,28 @@ geöffnet): **0 von 26 Rect-Positionen ändern sich**, `scrollHeight` bleibt 720
 Budget-Gate: 1280x720 und 1024x700 ok.
 
 **Gates:** npm test 434/434, Fitness 100 %, Biome clean, Kontrast exit 0.
+
+## 2026-12-03 — Postvermerk: Label über Feld (nicht daneben)
+
+Der Ein-Zeilen-Versuch (Label links, Auswahl rechts) war falsch: bei 300 px
+Leistenbreite blieb für das `<select>` zu wenig Platz, der gewählte Wert
+wurde abgeschnitten. Rückbau auf das Muster, das die Schriftart-Auswahl in
+den Einstellungen schon nutzt:
+
+```
+POSTVERMERK
+[ — kein —                         ▾ ]
+```
+
+- `.seitenleiste-field-group.seitenleiste-reihe` und die beiden
+  `> .seitenleiste-label` / `> .seitenleiste-select`-Regeln entfernt —
+  die Feldgruppe stapelt wieder wie alle anderen (Label 247 px,
+  Feld 247 px, 10 px dazwischen).
+- „— kein —" bleibt Default und blendet nichts ein.
+
+Hoehe: +24 px gegenüber der Zeile. Ausgeglichen durch
+`.seitenleiste-field-group > .seitenleiste-hinweis:last-child
+{ margin-bottom: 0 }` — der Unterrand-Hinweis steht am Gruppenende, sein
+Außenabstand war verschenkt (die Gruppe trennt per `gap`). Spart 4 px.
+
+Budget-Gate: 1280x720 und 1024x700 ok, Inhalt 699 px.

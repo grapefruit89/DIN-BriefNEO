@@ -778,5 +778,12 @@ din-anlagen-angabe {
       font-style: italic;
     }
 
+  /* Ein Zitat enthaelt ganze Absaetze (<blockquote><p>…</p></blockquote>).
+     Innen gilt der Absatzabstand des Blattes nicht: die Zeilen eines Zitats
+     stehen enger, der Abstand nach aussen kommt vom Zitat selbst. */
+  #text blockquote > p {
+      margin-block: 0;
+    }
+
 
 }

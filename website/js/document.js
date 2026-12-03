@@ -224,10 +224,34 @@ const FIELD_MAX_LENGTHS = Object.freeze(/** @type {Record<string, number>} */ ({
   'fuss-anschrift': 60
 }));
 
+/* Blockelemente, die im Brief als eigene Zeile stehen. Alles andere gilt als
+   inline und darf in einem Absatz bleiben. */
+const BLOCK_ELEMENTE = new Set([
+  'P', 'DIV', 'BLOCKQUOTE', 'UL', 'OL', 'LI', 'TABLE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'PRE', 'HR',
+]);
+
+/**
+ * @param {Node | null} knoten
+ * @returns {boolean} true fuer Text und Inline-Elemente (b, i, span, …)
+ */
+function istInline(knoten) {
+  if (!knoten) return false;
+  if (knoten.nodeType === Node.TEXT_NODE) return true;
+  if (knoten.nodeType !== Node.ELEMENT_NODE) return false;
+  return !BLOCK_ELEMENTE.has(/** @type {Element} */ (knoten).nodeName);
+}
+
 /**
  * Rich-Text-Light: Schaltet Zitat (<blockquote>) im Text per W3C Range API um.
  * Öffentlich, weil die Sidebar-Toolbar denselben Weg nutzt wie Ctrl+Q —
  * die native formatBlock-Variante ist per A52 gesperrt und erzeugt zudem <p>.
+ *
+ * Regel (Nutzer, 2026-12-04): zitiert wird die **ganze Zeile**, also jeder
+ * Absatz, den die Auswahl berührt — nicht die markierten Zeichen. Zeichen-
+ * genau zu zitieren zerschneidet Absätze: <p><blockquote>…</blockquote>rest</p>
+ * ist ungültiges HTML, der Parser repariert es beim Laden zu leeren <p>-Resten,
+ * und bei mehrfachem Drücken stapelten sich leere Zitate. Mit ganzen Absätzen
+ * ist der Umbau umkehrbar: <p> rein, <p> raus, gleiche Struktur.
  * @param {HTMLElement} textEl
  */
 export function toggleBlockquote(textEl) {
@@ -238,41 +262,131 @@ export function toggleBlockquote(textEl) {
   const bq = elem ? elem.closest('blockquote') : null;
 
   if (bq && textEl.contains(bq)) {
-    const parent = bq.parentNode;
-    if (parent) {
-      const fragment = document.createDocumentFragment();
-      while (bq.firstChild) {
-        fragment.appendChild(bq.firstChild);
-      }
-      parent.replaceChild(fragment, bq);
-    }
-  } else {
-    if (selection.rangeCount === 0) return;
-    const range = selection.getRangeAt(0);
-    const newBq = document.createElement('blockquote');
+    rueckbauZitat(textEl, bq, selection);
+    return;
+  }
 
-    if (!selection.isCollapsed) {
-      try {
-        newBq.appendChild(range.extractContents());
-        range.insertNode(newBq);
-        selection.selectAllChildren(newBq);
-      } catch (err) {
-        console.warn('[RichTextLight] Blockquote wrap failed:', err);
-      }
-    } else {
-      const br = document.createElement('br');
-      newBq.appendChild(br);
-      range.insertNode(newBq);
-      const newRange = document.createRange();
-      newRange.setStart(newBq, 0);
-      newRange.collapse(true);
-      selection.removeAllRanges();
-      selection.addRange(newRange);
+  if (selection.rangeCount === 0) return;
+  const range = selection.getRangeAt(0);
+
+  /* Die berührten Absätze sammeln: vom Block des Auswahlanfangs bis zum Block
+     des Auswahlendes, auf der Ebene der direkten Kinder von #text. */
+  const anfang = kindBeiStart(range, textEl) ?? kindBeiEnde(range, textEl);
+  const endeBlock = kindBeiEnde(range, textEl) ?? anfang;
+
+  if (anfang && endeBlock && anfang.parentNode === textEl) {
+    const bloecke = [];
+    /** @type {Node | null} */
+    let knoten = anfang;
+    while (knoten) {
+      bloecke.push(knoten);
+      if (knoten === endeBlock) break;
+      knoten = knoten.nextSibling;
+    }
+    const zitat = document.createElement('blockquote');
+    textEl.insertBefore(zitat, anfang);
+    for (const block of bloecke) zitat.appendChild(block);
+    const neueRange = document.createRange();
+    neueRange.selectNodeContents(zitat);
+    selection.removeAllRanges();
+    selection.addRange(neueRange);
+  } else {
+    /* Kein Absatz im Spiel (Cursor direkt auf Leisten-Ebene): ein leeres
+       Zitat an der Cursorposition, wie bisher. */
+    const zitat = document.createElement('blockquote');
+    zitat.appendChild(document.createElement('br'));
+    range.insertNode(zitat);
+    const neueRange = document.createRange();
+    neueRange.selectNodeContents(zitat);
+    selection.removeAllRanges();
+    selection.addRange(neueRange);
+  }
+
+  textEl.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+/**
+ * Hebt ein Zitat auf: die Absätze wandern zurück auf Leisten-Ebene, die
+ * Auswahl bleibt auf ihnen stehen — damit der nächste Klick wieder zitiert
+ * und nicht ein leeres Zitat anhängt.
+ * @param {HTMLElement} textEl
+ * @param {Element} bq
+ * @param {Selection} selection
+ */
+function rueckbauZitat(textEl, bq, selection) {
+  const parent = bq.parentNode;
+  if (!parent) return;
+  const erster = bq.firstChild;
+  const letzter = bq.lastChild;
+
+  while (bq.firstChild) parent.insertBefore(bq.firstChild, bq);
+  bq.remove();
+
+  /* Reste früherer zeichengenauer Zitate: nackter Text auf Leisten-Ebene
+     bekommt seinen Absatz zurück. Blöcke (ein <p> pro zitierter Zeile)
+     bleiben, wie sie sind. */
+  if (parent === textEl && istInline(erster)) {
+    const lauf = [];
+    let knoten = erster;
+    while (knoten && istInline(knoten)) {
+      lauf.push(knoten);
+      knoten = knoten.nextSibling;
+    }
+    if (lauf.length > 0) {
+      const absatz = document.createElement('p');
+      parent.insertBefore(absatz, lauf[0]);
+      for (const k of lauf) absatz.appendChild(k);
     }
   }
 
-  textEl.normalize();
+  /* Range erst NACH dem Verschieben: jedes replaceChild/remove zieht Ranges,
+     die vorher auf die Kinder zeigten, auf den Entfernungspunkt zusammen. */
+  if (erster && letzter && erster.parentNode && letzter.parentNode) {
+    const zurueck = document.createRange();
+    zurueck.setStartBefore(erster);
+    zurueck.setEndAfter(letzter);
+    selection.removeAllRanges();
+    selection.addRange(zurueck);
+  }
   textEl.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+/**
+ * Das direkte Kind von `textEl`, in dem der Knoten steckt (Absatz, Zitat, …).
+ * @param {Node} knoten
+ * @param {HTMLElement} textEl
+ * @returns {Node | null}
+ */
+function blockEbene(knoten, textEl) {
+  if (knoten === textEl) return null;
+  let el = knoten.nodeType === Node.ELEMENT_NODE ? /** @type {Element} */ (knoten) : knoten.parentElement;
+  while (el && el.parentNode !== textEl) el = el.parentElement;
+  return el && el.parentNode === textEl ? el : null;
+}
+
+/**
+ * Das Kind von textEl, an dem die Auswahl beginnt. Der Rand einer Range kann
+ * auf textEl selbst liegen (`setStartBefore(absatz)`); dann steht der Knoten
+ * hinter dem Offset.
+ * @param {Range} range
+ * @param {HTMLElement} textEl
+ * @returns {Node | null}
+ */
+function kindBeiStart(range, textEl) {
+  if (range.startContainer === textEl) return textEl.childNodes[range.startOffset] || null;
+  return blockEbene(range.startContainer, textEl);
+}
+
+/**
+ * Das Kind von textEl, an dem die Auswahl endet. Bei einer Grenze auf textEl
+ * ist das der Knoten VOR dem Offset.
+ * @param {Range} range
+ * @param {HTMLElement} textEl
+ * @returns {Node | null}
+ */
+function kindBeiEnde(range, textEl) {
+  if (range.endContainer === textEl) return textEl.childNodes[range.endOffset - 1] || null;
+  return blockEbene(range.endContainer, textEl);
 }
 
 /**

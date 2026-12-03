@@ -6742,3 +6742,33 @@ zurück auf 1 Seite = 900 breit. Keine Größenänderung, nie.
 
 Test hält das Gesetz: `BREITE_ORIGINAL === 900`, keine Funktion namens
 passeBlattAn/initBlattEinpassung, Controller fasst die Blattbreite nicht an.
+
+## 2026-12-04 — Zitat arbeitet auf ganzen Absätzen
+
+Nutzervorgabe: „einfach so, dass man Text markiert und dann die ganze Zeile
+in Blockquote gesetzt wird … sonst geht das nicht sauber."
+
+Vorher wurde die Auswahl zeichengenau umschlossen. Das zerschneidet jeden
+Absatz: `<p><blockquote>…</blockquote>rest</p>` ist ungültiges HTML, der
+Parser repariert es beim Laden zu `<p></p>`-Resten, und weil die Auswahl
+dabei kollabierte, setzte jeder weitere Klick einen leeren
+`<blockquote><br>` — bei mehrfachem Drücken wuchs eine Kette leerer Zitate.
+
+Jetzt:
+- Zitiert werden die **ganzen Absätze**, die die Auswahl berührt:
+  `<blockquote><p>…</p><p>…</p></blockquote>`. Kein Zerschneiden, keine
+  leeren Absätze, Struktur unverändert über Reload.
+- Rückbau schiebt die Absätze zurück und lässt die Auswahl stehen
+  (`replaceChild`/`remove` ziehen Ranges vorher auf den Entfernungspunkt
+  zusammen — deshalb Range erst NACH dem Verschieben aufspannen).
+- Kein `normalize()` mehr in diesem Pfad: es verschmilzt die Textknoten, auf
+  denen die Range sitzt, und kollabiert die Auswahl.
+- `#text blockquote > p { margin-block: 0 }`: die Zeilen eines Zitats stehen
+  enger als Blattabsätze.
+
+Nachweis: Fuzz über 12 zufällige Auswahlen × 5 Klicks = 60 Klicks, mit echten
+Maus-Events — Text unverändert, kein leeres Zitat, kein leerer Absatz,
+höchstens ein Zitat. Zwei Absätze markiert: beide vollständig im Zitat,
+dritter Absatz bleibt draußen; der zweite Klick stellt die Struktur exakt
+wieder her. Tests: „Zitat mehrfach druecken …" und „markierter Text zitiert die
+ganzen Absaetze".

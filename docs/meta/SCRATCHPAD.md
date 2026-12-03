@@ -97,6 +97,66 @@ Eingefrorene Kopie, Cache-Bypass, je 3 Läufe; Median:
 Absolutzahlen nicht reproduzierbar; Slow 4G und Fast 3G fallen in dieser Chrome-160/CDP-Kombination
 zusammen (Preset-Artefakt, ~570 ms Fixkosten pro Request). Rohdaten: `/tmp/opencode/fcp-results.md` (flüchtig).
 
+## Fremdmessung aus `abcus ai.txt` (2026-12-03, **nicht nachgemessen**)
+
+Quelle: Bericht eines Abacus-AI-Agenten, der im Repo-Root landete und am
+2026-12-03 nach Prüfung gelöscht wurde. Messumgebung dort: **Chrome 150
+(Electron/AbacusAIDesktop) über CDP**, Cache aus, CPU-/Netz-Drosselung.
+Status: **`unverified`** — hier nicht reproduziert. Die eigene Messung oben
+(Chrome 160) bestätigt die *Richtung*, nicht die Absolutwerte.
+
+### 1. FOUC-Ursache ist `font-display: swap` (`website/css/base.css:172`)
+
+| Profil | FCP | Font-Ende | Delta | FOUT |
+|---|---:|---:|---:|:---:|
+| 1× CPU, kein Netz | 156 ms | 140 ms | −16 | nein |
+| 6× CPU, kein Netz | 476 ms | 253 ms | −223 | nein |
+| Slow 4G | 1504 ms | 1626 ms | **+122** | **ja** |
+| 6× CPU + Slow 4G | 1772 ms | 1823 ms | +51 | **ja** |
+| 6× CPU + Fast 3G | 5496 ms | 6924 ms | **+1428** | **ja** |
+
+CLS in allen Läufen **0**: `font-size-adjust: 0.535` auf `din-blatt`, Metrik-
+differenz Inter↔Fallback nur **−0,87 %** (−5,1 px auf 582 px). Es springt
+nichts, nur die Glyphenform tauscht.
+
+**Konsequenz:** `font-display: optional` + Font-Preload ist hier gefahrlos —
+erster Aufruf bleibt notfalls Fallback, danach kommt die Schrift aus dem Cache.
+Der FOUT verschwindet konstruktiv statt kosmetisch. (Offener Punkt oben.)
+
+### 2. Negativ-Ergebnis: `modulepreload` macht es schlechter
+
+19× `modulepreload` → FCP-Median **184 ms** gegenüber **160 ms** unverändert
+(Bereich 176–252 ms). Ursache: die Preloads konkurrieren mit den vier
+render-blockierenden CSS-Dateien um dieselben Verbindungen, und CSS gate-t den FCP.
+
+Font-Preload allein: FCP neutral, Schrift ~11 ms früher (110 statt 121 ms).
+
+**Konsequenz: nicht einbauen.** Kein Backlog-Eintrag, nur dieser Vermerk.
+
+### 3. Modul-Wasserfall und Kandidaten für dynamische Importe
+
+Zeitachse (dort gemessen): `main.js` 40 ms → 18 statische Importe 144 ms →
+Welle 3 153–162 ms → `multipage-controller.js` 172 ms. 104 ms Lücke.
+Hier verifiziert: `website/js/main.js` hat tatsächlich **19** statische Importe.
+
+Kandidaten für `import()` bei Bedarf: `webmcp.js` **44 KB**, `address.js`
+**66 KB**, `persistence.js` **34 KB** — alle drei werden beim Start geladen,
+obwohl sie erst bei Interaktion gebraucht werden.
+
+Startlast dort: 39 Requests / 802 KB. Größte Posten: `sidebar.css` 66 KB,
+`address.js` 66 KB, `orte.json.gz` 82 KB, `grosskunden.json.gz` 53 KB,
+`address-data.js` 45 KB, `webmcp.js` 44 KB.
+
+### 4. Boot-Maske: leeres Blatt bis zum FCP
+
+| Profil | first-paint | FCP | leeres Blatt |
+|---|---:|---:|---:|
+| Slow 4G | 1260 ms | 1504 ms | 244 ms |
+| Fast 3G | 4432 ms | 5496 ms | 1064 ms |
+
+Bewusste Entscheidung („Blatt liegt auf dem Tisch"), kein Defekt. Nur als
+Größenordnung notiert, damit niemand es später für einen Fehler hält.
+
 ## Wo To-do-Listen & Roadmaps liegen (Stand 2026-12-03)
 
 **Kanonisch / aktiv (`docs/meta/`):**

@@ -4,7 +4,7 @@ title: "Chronologisches Entscheidungs-Log: DECISION-LOG.md"
 type: log
 status: active
 created: '2026-06-26'
-updated: '2026-12-02'
+updated: '2026-12-03'
 tags:
   - obsidian
   - core
@@ -6446,3 +6446,15 @@ verifiziert: `btn-agent-konfig`, `verbindungsText` und `main.js?v=live8` sind
 ausgeliefert.
 
 **Gates:** Fitness 100 %, `npm test` 430/430, Korpus 7 ok / 0 fail.
+
+## 2026-12-03 — Farb-Rollen nach dem Radix-Modell (OKLCH-nativ)
+
+Quelle: Radix Colors (MIT, https://www.radix-ui.com/colors), übernommen nur das
+12-Stufen-Rollenmodell. Keine Hex-/P3-Werte, kein npm-Paket, keine `.dark`-Klasse.
+Vier Basisvariablen (`--palette-neutral-h/-c`, `--palette-accent-h/-c`) treiben die
+bestehenden `--c-*`-Tokens; `light-dark()` bleibt. Rollen-Aliase (`--surface-*`,
+`--border-*`, `--accent-solid*`) liegen ohne Verbraucher in `base.css`.
+Paletten-Vorschau im Debug-Panel (`#dbg-palette`), nicht persistiert.
+Details: `docs/css/ADR-COLOR-ROLES.md`.
+
+**Gates:** Fitness 100 %, `npm test` 433/433, Kontrast-Gate exit 0, PDF 1 Seite.

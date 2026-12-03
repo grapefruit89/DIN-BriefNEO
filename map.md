@@ -43,6 +43,7 @@ summary: "Kanonische LLM-Map, Verzeichnis-Inventar und Task-to-File-Matrix für 
 | **Agenten, WebMCP, MCP-Bridge** | `website/js/webmcp.js`, `tools/runtime.mjs`, `docs/js/AGENTEN-WEBMCP.md` | `--filter="dinBriefAgent\|WebMCP"` |
 | **Schriften & Subsetting** | `website/js/font-feature.js`, `tools/fonts/subset_fonts.py` | `--filter=FontFeature` |
 | **Seitenleiste, Dialoge, Theme** | `website/index.html`, `website/css/sidebar.css`, `website/js/settings.js` | `--filter=SettingsManager` |
+| **Farbrollen, Paletten, Themes** | `docs/css/ADR-COLOR-ROLES.md`, `website/css/base.css` | `node tools/contrast.mjs` |
 | **Boot, FOUC, Reihenfolge** | `website/js/boot.js`, `website/js/boot-state.js`, `website/js/main.js` | `--filter="Zero Scrollbars"` |
 | **Druck- & Layout-Messungen** | `tools/measure.mjs` | `node tools/measure.mjs pdf` |
 | **Testbrief-Generator & Figuren** | `website/addons/testbrief/testbrief.js`, `figuren.json` | `node tools/measure.mjs brief` |

@@ -3025,6 +3025,27 @@ describe('window.dinApi: Brief-Schnittstelle für Agenten (2026-11-22)', () => {
     assert(String(falsch.fehler).includes('hilfe'), 'Fehler verweist auf hilfe()');
   });
 
+  it('B98: ein zu langer Wert wird nicht geschrieben', () => {
+    initApi();
+    const api = /** @type {any} */ (window).dinApi;
+    if (!api) return;
+    const el = /** @type {HTMLInputElement} */ (document.getElementById('betreff'));
+    assert(el, 'betreff existiert');
+    /* Die Testseite traegt keine maxlength-Attribute: Grenze hier setzen. */
+    const alt = el.getAttribute('maxlength');
+    el.maxLength = 10;
+    try {
+      api.setzen('betreff', 'kurz');
+      const ergebnis = api.setzen('betreff', 'x'.repeat(13));
+      assertEqual(ergebnis.ok, false, 'zu langer Wert wird abgelehnt');
+      assert(String(ergebnis.fehler).includes('10'), 'Fehler nennt die Grenze');
+      assertEqual(el.value, 'kurz', 'Feld bleibt unveraendert');
+    } finally {
+      if (alt === null) el.removeAttribute('maxlength');
+      else el.setAttribute('maxlength', alt);
+    }
+  });
+
   it('schreibt Datum in Langform und lehnt Unsinn ab', () => {
     initApi();
     const api = /** @type {any} */ (window).dinApi;

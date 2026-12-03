@@ -169,7 +169,14 @@ html, body {
        url("../fonts/inter-variable.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
-  font-display: swap;
+  /* `optional` statt `swap` (2026-12-03 gemessen): bei `swap` springt die
+     Textbreite nach dem ersten Bild um 46 px auf 654 px Zeilenbreite, sobald
+     Inter auf langsamer Leitung nachkommt (FOUT, gemessen bei 1,6 Mbit/s).
+     Mit `optional` gibt Chrome der Schrift ~100 ms; kommt sie nicht, bleibt es
+     fuer diesen Aufruf beim Fallback. Weil `font-size-adjust: 0.535` die
+     Metriken fast deckt (-0,87 %), ist der Fallback optisch praktisch gleich —
+     und ab dem zweiten Aufruf kommt Inter aus dem Cache. */
+  font-display: optional;
 }
 
 /* Die drei aktiven Gewichte der Variablen (Nutzerentscheidung 2026-11-27):

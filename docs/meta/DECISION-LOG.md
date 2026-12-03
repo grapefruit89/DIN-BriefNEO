@@ -6520,3 +6520,16 @@ Test: `test/all.js` setzt die Grenze im Testdom explizit auf 10 und prüft, dass
 13 Zeichen abgelehnt werden und das Feld unverändert bleibt.
 
 **Gates:** npm test 434/434, Fitness 100 %, Biome clean, Kontrast exit 0.
+
+## 2026-12-03 — B31 vs A41: queryLocalFonts bleibt verworfen
+
+Der Backlog führte `window.queryLocalFonts()` als Feature (B31), der
+Antipattern-Katalog als **verworfen** (A41). Beide Dokumente waren aktiv.
+
+Entscheidung: **A41 gilt.** B31 enthält nur noch `EyeDropper` und
+`showPicker`; der LocalFonts-Teil ist gestrichen, mit Querverweis auf A41 und
+die Wiederaufnahme-Regel. Grund: die Grundlage hat sich nicht geändert —
+Permission-Prompt und Umbau des minimalistischen Font-Managers bestehen
+weiter. Kein Code betroffen.
+
+**Gates:** Fitness 100 %, Biome clean.

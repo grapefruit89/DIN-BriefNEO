@@ -60,7 +60,7 @@ denselben IDs, damit Verweise (z. B. `B7`) weiter auflösen.
 |---|---|:---:|:---:|
 | **B25** | Vorkonfigurierte Brief-Vorlagen (JSON-Muster) | M | ⭐⭐⭐ |
 | **B26** | Optionale DIN-5008-Validatoren (Anschrift-Zeilenlimit & IBAN) | S | ⭐⭐ |
-| **B31** | Native Browser-APIs: LocalFonts API (Systemschriften), EyeDropper & showPicker | S | ⭐⭐ |
+| **B31** | Native Browser-APIs: EyeDropper & showPicker | S | ⭐⭐ |
 | **B32** | Brief-Verlauf und zwei Adressbücher (Addon `verlauf`) | S | ⭐⭐⭐⭐ |
 | **B33** | DIN-5008-Telefonnummer-Formatierer (Expliziter Button) | S | ⭐⭐⭐ |
 | **B38** | Chromium klemmt Rahmenbreiten unter 1px auf 1px | N | ⭐ |
@@ -299,12 +299,18 @@ angefasst, solange irgendetwas anderes offen ist.
 - **BIC formal prüfen** ist ein Regex (`^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$`), 0 Byte Daten — passt dazu, gleicher Aufwand.
 - **Bankname zu BIC** ist ein eigenes Vorhaben und steht als B91 im Abschnitt „Neue Features" — eine Datenquelle ist ein Pflegeversprechen, keine Zeile Code.
 
-### B31 · Native Browser-APIs: LocalFonts API (Systemschriften), EyeDropper & showPicker · **S** · ⭐⭐
+### B31 · Native Browser-APIs: EyeDropper & showPicker · **S** · ⭐⭐
 **Kontext:** Konsolidiert aus `CHROME_METRICS_HIDDEN_GEMS.md` (Chromium Web Features UseCounter Telemetrie).
+**Nicht enthalten — bewusst:** `window.queryLocalFonts()`. Die API wurde am
+2026-12-03 aus B31 gestrichen, weil der Antipattern-Katalog sie als **A41
+(verworfen)** führt und B31/A41 sich gegenseitig widersprachen. Die Grundlage
+hat sich nicht geändert (Permission-Prompt, Umbau des minimalistischen
+Font-Managers), also bleibt A41. Wer sie doch will, prüft **A41** nach der
+Wiederaufnahme-Regel — nicht B31 wieder öffnen.
+
 **Ziel:** Direkte Integration moderner, nativer Browser-APIs:
-1. `window.queryLocalFonts()`: Ermöglicht dem Schriftarten-Manager direkten Zugriff auf alle installierten lokalen Systemschriften (Aptos, Calibri, Arial, DIN Next etc.) ohne Datei-Upload und ohne Base64-Speicherbedarf.
-2. `EyeDropper` API: Native Bildschirm-Pipette für die Farbauswahl des Briefkopfes (z. B. Abstimmung auf ein eingefügtes Firmenlogo).
-3. `input.showPicker()`: Programmatisches Öffnen des nativen OS-Kalenders bei Klick auf Datumsfelder.
+1. `EyeDropper` API: Native Bildschirm-Pipette für die Farbauswahl des Briefkopfes (z. B. Abstimmung auf ein eingefügtes Firmenlogo).
+2. `input.showPicker()`: Programmatisches Öffnen des nativen OS-Kalenders bei Klick auf Datumsfelder.
 
 ---
 

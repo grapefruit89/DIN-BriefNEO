@@ -6533,3 +6533,34 @@ Permission-Prompt und Umbau des minimalistischen Font-Managers bestehen
 weiter. Kein Code betroffen.
 
 **Gates:** Fitness 100 %, Biome clean.
+
+## 2026-12-03 — Seitenleiste „geklebt": Effekt ja, Verschiebung nein
+
+Vorgabe: Icons und Buttons verhalten sich, als wären sie mit Pattex auf den
+Bildschirm geklebt. Animation darf sein — Schatten, Markierung, Einrasten —
+aber nichts darf sich verschieben, und es darf nie scrollen.
+
+Entfernt (erzeugte Bewegung):
+- `.btn:hover` hatte `translate: 0 -1px` (Hüpfen beim Überfahren) — weg.
+- Der eingerastete Latch sprang um `translate: 0 1px` — weg.
+- `translate` steht nicht mehr in den Transitions dieser beiden.
+
+Ersetzt (layout-neutral):
+- `.btn:active` und `.btn-latch:active`: Innen-Schatten plus leichte
+  Akzent-Tönung. `box-shadow` bewegt nichts.
+- Eingerasteter Latch: behält Akzentrahmen, LED und Innen-Schatten.
+
+Geometrie fixiert:
+- Die Media-Queries `max-height: 1000px/940px` sind entfernt. Die Leiste hat
+  jetzt **einen** Satz Abstände für alle Fensterhöhen; nur unter 660 px gilt
+  wieder Scrollen (Fallback).
+
+Postvermerk überlagert:
+- `<details open>` legt das Auswahlfeld absolut über die folgenden Elemente,
+  statt die Leiste um 32 px wachsen zu lassen. Öffnen verschiebt damit nichts.
+
+Nachweis (1280x720, 26 Bedienelemente, ein Latch geschaltet und Postvermerk
+geöffnet): **0 von 26 Rect-Positionen ändern sich**, `scrollHeight` bleibt 720.
+Budget-Gate: 1280x720 und 1024x700 ok.
+
+**Gates:** npm test 434/434, Fitness 100 %, Biome clean, Kontrast exit 0.

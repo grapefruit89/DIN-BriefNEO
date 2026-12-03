@@ -34,7 +34,7 @@
          `optional` ankommen, sonst bleibt dieser Aufruf beim Fallback. -->
     <link rel="preload" href="fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/base.css?v=live9">
-    <link rel="stylesheet" href="css/sidebar.css?v=live27">
+    <link rel="stylesheet" href="css/sidebar.css?v=live28">
     <link rel="stylesheet" href="css/sheet-common.css?v=common2">
     <link rel="stylesheet" href="css/sheet-multipage.css?v=multi2">
     <script src="js/boot.js?v=boot2"></script>
@@ -139,9 +139,9 @@
 
           <!-- 2. Briefelemente -->
           <seitenleiste-gruppe class="seitenleiste-subgroup">
-            <details class="seitenleiste-details">
-              <summary class="seitenleiste-label">Postvermerk</summary>
-              <select id="seitenleiste-postvermerk-select" class="seitenleiste-select" aria-label="Postvermerk">
+            <seitenleiste-feld class="seitenleiste-field-group seitenleiste-reihe">
+              <label id="label-postvermerk" for="seitenleiste-postvermerk-select" class="seitenleiste-label">Postvermerk</label>
+              <select id="seitenleiste-postvermerk-select" class="seitenleiste-select" aria-labelledby="label-postvermerk">
                 <option value="">— kein —</option>
                 <optgroup label="Versandarten">
                   <option value="Einschreiben">Einschreiben</option>
@@ -160,7 +160,7 @@
                   <option value="Bei Umzug mit neuer Anschrift zurück">Bei Umzug mit neuer Anschrift zurück</option>
                 </optgroup>
               </select>
-            </details>
+            </seitenleiste-feld>
           </seitenleiste-gruppe>
 
           <!-- 3. Textformatierung -->
@@ -244,7 +244,7 @@
                 <span class="btn-latch-led" aria-hidden="true"></span>
               </label>
             </seitenleiste-ratsche>
-            <p class="seitenleiste-hinweis" id="unterrand-hinweis">Aus = 20 mm (DIN-5008-Standard). An = 30 mm, mehr Abstand zum Fußblock (nicht normgerecht, aber zulässig).</p>
+            <p class="seitenleiste-hinweis" id="unterrand-hinweis" title="Aus = 20 mm (DIN-5008-Standard). An = 30 mm: mehr Abstand zum Fußblock, nicht normgerecht, aber zulässig.">20 mm (DIN) · 30 mm (mehr Abstand)</p>
           </fieldset>
 
           <seitenleiste-feld class="seitenleiste-field-group">

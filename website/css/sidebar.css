@@ -115,50 +115,21 @@ aside.seitenleiste,
   gap: var(--space-sm);
 }
 
-/* Postvermerk liegt eingeklappt: zwölf Optionen, die die meisten Briefe nicht
-   brauchen. Zugeklappt kostet er eine Zeile statt 56 px — Teil des
-   Seitenleisten-Budgets 720 px (gemessen 2026-12-03). */
-.seitenleiste-details {
-  display: block;
-  position: relative;
-}
-
-.seitenleiste-details > summary {
-  cursor: pointer;
-  list-style: none;
-  display: flex;
+/* Postvermerk: eine Zeile, Label links, Auswahl rechts. Nativ (select),
+   ein Klick, kein Accordion. */
+.seitenleiste-field-group.seitenleiste-reihe {
+  flex-direction: row;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
 }
 
-.seitenleiste-details > summary::marker {
-  content: "";
+.seitenleiste-reihe > .seitenleiste-label {
+  flex: 0 0 auto;
 }
 
-.seitenleiste-details > summary::after {
-  content: "▾";
-  margin-inline-start: auto;
-  font-size: var(--text-ui-2xs);
-  opacity: 0.7;
-}
-
-.seitenleiste-details[open] > summary::after {
-  content: "▴";
-}
-
-/* Das Auswahlfeld legt sich ÜBER die folgenden Bedienelemente, statt die
-   Leiste wachsen zu lassen („Pattex": Öffnen verschiebt nichts und erzeugt
-   keinen Scroll). Schließen: nochmal auf die Überschrift. */
-.seitenleiste-details > select {
-  margin-block-start: var(--space-2xs);
-}
-
-.seitenleiste-details[open] > select {
-  position: absolute;
-  inset-inline: 0;
-  z-index: 30;
-  background: var(--bg-card);
-  box-shadow: var(--shadow-md);
+.seitenleiste-reihe > .seitenleiste-select {
+  flex: 1 1 auto;
+  min-inline-size: 0;
 }
 
 /* Agenten-Block: enger als die Standard-Untergruppe (8px), zwei Zeilen. */

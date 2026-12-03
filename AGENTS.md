@@ -14,6 +14,30 @@ summary: "Verbindliche Agenten-Leitplanken, Verfassungs-Invarianten und Kern-Wor
 
 ---
 
+## 0. Unantastbare Nutzer-Gesetze (nur mit wörtlichem Auftrag)
+
+Diese Sätze hat der Nutzer als **Gesetz** gesetzt. Sie sind keine Vorschläge,
+keine Abwägung und nicht durch „bessere" Ideen ersetzbar. Es gilt:
+
+- **Nicht anfassen, nicht umdeuten.** Auch nicht „nur kurz zum Testen".
+- Eine Änderung ist nur zulässig, wenn der Nutzer sie im selben Turn
+  **wörtlich** verlangt (z. B. „ändere G1"). Ohne diesen Satz: Finger weg.
+- Wer eine dieser Regeln verletzt, hat einen Fehler gemacht — nicht eine
+  Verbesserung. Zurückbauen, nicht verteidigen.
+
+| ID | Gesetz | Maschinell durchgesetzt durch |
+| :-- | :--- | :--- |
+| G1 | Das DIN-A4-Blatt ist **900 px** breit. Immer. Kein Einpassen, kein Skalieren, nicht abhängig von Fenstergröße, Zoom oder Seitenzahl. Passt es nicht, kommt Scrollen dazu. | `test/all.js` → „Blattgroesse ist fest 900 px — kein Einpassen, kein Deckeln (Gesetz)" |
+| G2 | Die Seitenleiste scrollt **nie**, ist ~300 px breit, und Icons/Buttons verschieben sich nicht („Pattex": Effekt erlaubt, Layoutsprung nicht). | `tools/seitenleisten-budget.mjs` (CI + pre-commit Stufe 6) |
+| G3 | Nachtflächen bleiben bei `--nacht-basis: 0.50`; Kontrast wird über Text-Tokens gelöst, **nie** durch `filter: invert()`. | `tools/contrast.mjs` + `test/all.js` → „Nachtpalette" |
+| G4 | Keine Abschalt- oder Sperrlogik an Bedienelementen, die niemand bestellt hat (B/I/❝ waren `disabled`, bis der Nutzer es zurückbaute). | `test/all.js` → „Nutzer-Gesetze" |
+| G5 | Der Postvermerk ist ein **natives `<select>` mit Label** — kein Accordion, kein `<details>`, kein JavaScript. | `test/all.js` → „Nutzer-Gesetze" |
+
+Neue Gesetze kommen nur durch den Nutzer dazu: Satz zitieren, ID vergeben,
+Probe in `test/all.js` ergänzen, hier eintragen.
+
+---
+
 ## 1. Absolute Sicherheits- & Verfassungs-Invarianten
 
 1. **Höchste Autorität:** [`docs/norm/Immutable-Law-Catalog.md`](docs/norm/Immutable-Law-Catalog.md) steht über allem. Bei Konflikten gilt immer der Law Catalog.

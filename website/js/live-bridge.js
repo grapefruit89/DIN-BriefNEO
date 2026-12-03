@@ -44,10 +44,13 @@ export function livePort(hash = typeof location === 'undefined' ? '' : location.
 }
 
 /**
- * Der Text, den „Verbindung kopieren“ in die Zwischenablage legt: alles, was
- * ein fremder Agent braucht, um sich zu verbinden — ohne Token, ohne
- * Installationsschritt. Bewusst als Fließtext und nicht als JSON: ein Agent,
- * der nur einen Link bekommt, soll damit arbeiten können.
+ * Der Text, den „Verbindung kopieren" in die Zwischenablage legt.
+ *
+ * Zielgruppe ist ein Agent, der dieses Projekt NICHT kennt und keinen
+ * Inspector, kein CDP und kein MCP-Werkzeug hat. Deshalb: erst prüfen, dann
+ * handeln, mit kopierfertigen curl-Zeilen. Die frühere mcp.servers-Konfiguration
+ * ist raus (2026-12-03): ein Agent ohne Shell braucht sie, ein Agent mit Shell
+ * wird davon nur verwirrt. Der Dienst läuft auch ohne MCP (`--dienst`).
  * @param {number} [port]
  * @returns {string}
  */
@@ -55,21 +58,38 @@ export function verbindungsText(port = BRIDGE_PORT) {
   const basis = `http://127.0.0.1:${port}`;
   return [
     'DIN-BriefNEO: der Brief liegt im offenen Browser-Tab.',
+    'Es gibt keine Datei: was du schreibst, erscheint sofort beim Menschen.',
+    `Alles läuft über ${basis} — kein Token, kein Debug-Port, kein CDP.`,
     '',
-    `Kanal: ${basis}   (kein Token, kein Debug-Port)`,
-    '  GET  /api                  → {tab, werkzeuge[]}',
-    '  GET  /api/brief_hilfe      → Feldkatalog mit Pflichtfeldern und Grenzen',
-    '  GET  /api/brief_lesen      → aktueller Brief',
-    '  GET  /api/brief_seiten     → Seitenzahl und Umbruch',
-    '  GET  /api/brief_pruefen    → Befunde statt Daumen hoch',
-    '  POST /api/brief_schreiben  → ganzer Brief als JSON',
-    '  POST /api/brief_setzen     → {"feld":"betreff","wert":"..."}',
+    'SCHRITT 1 — steht der Kanal?',
+    `  curl -s ${basis}/api`,
+    '  "tab": true    → verbunden, weiter mit Schritt 2.',
+    '  keine Antwort  → Dienst starten:',
+    `      node <PFAD>/tools/runtime.mjs live --dienst --port=${port}`,
+    '  "tab": false   → der Mensch muss in der Seitenleiste unter',
+    '      "Agent verbinden" den Schalter "Zugriff erlauben" einschalten.',
     '',
-    'Meldet ein Aufruf "Kein Browser-Tab verbunden": der Nutzer muss den Zugriff',
-    'in der Seitenleiste einschalten ("Zugriff erlauben").',
+    'SCHRITT 2 — arbeiten (JSON, nur 127.0.0.1)',
+    `  curl -s  ${basis}/api/brief_hilfe`,
+    '      IMMER ZUERST: Feld-IDs, Pflichtfelder, Grenzen, Schalter.',
+    `  curl -s  ${basis}/api/brief_lesen`,
+    '      Aktueller Brief als JSON.',
+    `  curl -s  ${basis}/api/brief_pruefen`,
+    '      Offene Befunde: was fehlt, was ist zu lang.',
+    `  curl -s  ${basis}/api/brief_seiten`,
+    '      Seitenzahl und Umbruch.',
+    `  curl -sX POST ${basis}/api/brief_setzen \\`,
+    "       -H 'Content-Type: application/json' \\",
+    '       -d \'{"feld":"betreff","wert":"Ihr Text"}\'',
+    `  curl -sX POST ${basis}/api/brief_schreiben \\`,
+    "       -H 'Content-Type: application/json' \\",
+    '       -d \'{"empfaenger":{"name":"…","strasse":"…","ort":"…"},"betreff":"…","text":"…"}\'',
     '',
-    'MCP-Client? Einmalig eintragen, dann dieselben Werkzeuge:',
-    `{"mcp":{"servers":{"briefneo":{"type":"local","command":["node","<PFAD>/tools/runtime.mjs","live","--port=${port}"]}}}}`,
+    'Ein einzelnes Feld ist brief_setzen, ein ganzer Brief brief_schreiben.',
+    'Feld-IDs nie raten — brief_hilfe liefert sie.',
+    '',
+    'Kommt "Kein Browser-Tab verbunden", ist Schritt 1 unvollständig.',
+    'Der Tab muss offen bleiben: der Brief lebt dort, nicht auf der Platte.',
   ].join('\n');
 }
 

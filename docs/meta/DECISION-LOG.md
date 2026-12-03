@@ -6458,3 +6458,17 @@ Paletten-Vorschau im Debug-Panel (`#dbg-palette`), nicht persistiert.
 Details: `docs/css/ADR-COLOR-ROLES.md`.
 
 **Gates:** Fitness 100 %, `npm test` 433/433, Kontrast-Gate exit 0, PDF 1 Seite.
+
+## 2026-12-03 — FOUT behoben, dynamische Importe verworfen
+
+`font-display: swap` → `optional` plus Preload für `inter-variable.woff2`.
+Gemessen mit Textbreiten-Sonde: vorher sprang die Zeile nach dem ersten Paint
+um 46 px (654 → 608), nachher 0. Mit Preload kommt die Schrift vor dem ersten
+Bild an (192 ms bei FCP 224 ms), Inter bleibt also sichtbar.
+Dynamische Importe für `webmcp.js` wurden gebaut und gemessen: FCP und DCL
+bewegen sich nicht über die Streuung (DCL 4154 statt 4147 ms auf Slow 4G).
+Der Bremsklotz ist `address-data.js`, nicht die Agenten-Schicht — daher
+zurückgebaut. Details und Zahlen: `docs/meta/SCRATCHPAD.md`.
+
+**Gates:** `npm test` 433/433, Fitness 100 %, Biome clean, Kontrast exit 0,
+PDF 1 Seite.

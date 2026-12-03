@@ -63,8 +63,8 @@ Sidebar-IA:
 - [x] Icon-Sprache vereinheitlichen — Lucide-SVG-Sprite (16 Icons), Emoji raus.
 - [ ] Leerzustand im Blatt mit Hinweis + Musterbrief-Knopf.
 - [ ] Shortcuts sichtbar machen (heute nur `title`/`aria-label`).
-- [ ] `font-display: optional` + Font-Preload (Tradeoff: 1. Aufruf auf langsamer Leitung bleibt Fallback).
-- [ ] Dynamische Imports für `webmcp.js` / Adressdienste.
+- [x] `font-display: optional` + Font-Preload — gemessen, siehe unten.
+- [x] Dynamische Imports für `webmcp.js` — gemessen, **kein Gewinn**, verworfen.
 - [ ] View Transitions für Form-A/B-Wechsel und Theme-Toggle.
 - [ ] Postvermerk in `<details>` oder unter die Brief-Optionen.
 
@@ -156,6 +156,55 @@ Startlast dort: 39 Requests / 802 KB. Größte Posten: `sidebar.css` 66 KB,
 
 Bewusste Entscheidung („Blatt liegt auf dem Tisch"), kein Defekt. Nur als
 Größenordnung notiert, damit niemand es später für einen Fehler hält.
+
+## 2026-12-03 — FOUC-Fix umgesetzt, dynamische Importe verworfen
+
+Messstrecke: frisches Chrome-Profil je Lauf (Cache leer), CDP-Bypass,
+Chrome 160 unstable headless, 5 Läufe je Variante, Median + Bereich.
+`fast` = ungedrosselt, `slow` = Slow 4G (1,6/0,75 Mbit, 150 ms RTT) + 4× CPU.
+
+### 1. FOUC: Ursache bestätigt und behoben
+
+Textbreiten-Sonde (16 px, `Test-Inter` → sonst `system-ui`), Breite nach dem
+ersten Paint gegen Breite nach 2 s:
+
+| Zustand | Breite Start | Breite Ende | Delta |
+|---|---:|---:|---:|
+| `font-display: swap` | 654,33 px | 608,09 px | **−46,24 px** |
+| `font-display: optional` + Preload | 608,09 px | 608,09 px | **0** |
+
+Mit Preload kommt die Schrift **vor** dem ersten Bild: `inter-variable.woff2`
+34 KB, 192–196 ms, FCP 224 ms (fast). Der späte Tausch entfällt, Inter bleibt.
+Nebenbefund: der Fallback ist **nicht** metrisch identisch — die Sonde misst
+7,5 % Breitenunterschied (der Review nannte −0,87 %; das gilt allenfalls für
+x-Höhe über `font-size-adjust: 0.535`, nicht für die Vorschubbreiten).
+Auf sehr langsamen Leitungen bleibt der erste Aufruf deshalb im Fallback.
+
+### 2. Dynamische Importe: gemessen, kein Gewinn, zurückgebaut
+
+Umbau (testweise): `webmcp.js` nicht mehr statisch in `main.js`, sondern per
+`import()` — einmal im Idle, einmal erst nach `load`.
+
+| Variante | FCP fast | FCP slow | DCL slow |
+|---|---:|---:|---:|
+| Baseline | 272 ms | 1712 ms | 4147 ms |
+| `import()` im Idle | 228 ms | 1720 ms | 4154 ms |
+| `import()` nach `load` | 280 ms | 1728 ms | 4154 ms |
+
+Alles innerhalb der Streuung (FCP-Spanne 208–304 ms). Ursache laut
+Ressourcen-Zeiten: `webmcp.js` ist **nicht** der Bremsklotz, sondern
+`address-data.js` (44 KB) — der DCL hängt daran, nicht an den 43 KB der
+Agenten-Werkzeuge. `requestIdleCallback` feuert zudem schon während des
+Netz-Wartens, ist also kein Deferral. **Entscheidung: bleibt wie es ist.**
+Der Umbau kostete drei Dateien (main/settings/webmcp) plus Re-Render-Signal —
+für null messbaren Gewinn.
+
+### 3. Ungültige Messung (verworfen)
+
+Die Idee, die zwei Module per `Network.setBlockedURLs` zu blockieren, ist
+**kein** brauchbares A/B: `main.js` importiert sie statisch, das Blockieren
+tötet den ganzen Modul-Graphen (13 statt 34 Requests, DCL 1723 statt 4147 ms).
+Die Zahl beschreibt „Seite ohne App", nicht „App ohne Agenten-Module".
 
 ## Wo To-do-Listen & Roadmaps liegen (Stand 2026-12-03)
 

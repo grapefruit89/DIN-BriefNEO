@@ -77,8 +77,9 @@ aside.seitenleiste,
      #zone-dokument. Die Optik der Bloecke selbst bleibt unveraendert. */
   /* Aussenabstand wandert mit: 16px bei breitem Fenster, 8px bei schmalem.
      Sonst fressen 32px Polster bei 240px Leistenbreite 13 % der Flaeche. */
-  padding: clamp(var(--space-md), 1.2vw, var(--space-2xl));
-  gap: var(--space-md);
+  /* Klebt: Polster und Abstaende sind fest, nicht fensterhoehenabhaengig. */
+  padding: var(--space-xs);
+  gap: var(--space-2xs);
   min-height: 0;
   /* Invariante: die Leiste scrollt nie. Der Inhalt ist auf 720 px Fenster-
      höhe budgetiert (Divider raus, Postvermerk eingeklappt, Gaps 2 px);
@@ -92,36 +93,6 @@ aside.seitenleiste,
   user-select: none;             /* Verhindert versehentliches Markieren von UI-Labels */
 }
 
-/* Enge Fenster: die Leiste ist 300px breit und hat ~990px Inhalt. Bei 900px
-   Fensterhoehe scrollt sie um ~90px. Hier wird nur der Weissraum kleiner
-   (Gap und Polster), nicht die Bedienelemente — gemessen 2026-11-15:
-   991 -> 943px bei 1280x900, der Fuss bleibt sticky erreichbar. */
-@media (max-height: 1000px) {
-  #seitenleiste {
-    gap: var(--space-sm);
-    padding: var(--space-md);
-  }
-  .seitenleiste-zone {
-    gap: var(--space-sm);
-  }
-}
-
-/* Noch enger (<= 940px Hoehe): eine Stufe weiter, damit bei 900px Fenster
-   kein Scrollbalken mehr noetig ist. Betroffen ist nur Weissraum, kein
-   Bedienelement (gemessen 2026-11-15: 940 -> 900 bei 1280x900). */
-@media (max-height: 940px) {
-  #seitenleiste {
-    gap: var(--space-2xs);
-    padding: var(--space-2xs);
-  }
-  /* Höhere Spezifität nötig: `.seitenleiste-zone` steht weiter unten in der
-     Datei und würde eine gleich spezifische Regel hier überschreiben. */
-  #seitenleiste .seitenleiste-zone {
-    gap: var(--space-sm);
-  }
-}
-
-
 /* Unterhalb des Budgets gibt es keine ehrliche Kürzung mehr: weiter sparen
    würde Bedienelemente entfernen. Dann lieber scrollen als abschneiden —
    die Invariante gilt für den unterstützten Bereich (>= 700 px Höhe). */
@@ -134,24 +105,14 @@ aside.seitenleiste,
 .seitenleiste-zone {
   display: flex;
   flex-direction: column;
-  /* B74: 8px (vorher 12px) - in #zone-dokument liegen elf Kinder, das sind
-     44px. Die Untergruppen behalten ihren eigenen Rhythmus. */
-  gap: var(--space-md);
+  /* Klebt: ein Wert fuer alle Fensterhoehen (Budget-Gate: 700 px). */
+  gap: var(--space-xs);
 }
 
 .seitenleiste-subgroup {
   display: flex;
   flex-direction: column;
-  /* B74: 8px (vorher 10px). Vier Untergruppen mit je drei bis fuenf Kindern. */
-  gap: var(--space-md);
-}
-
-/* Steht NACH der Grundregel: gleich spezifisch, spätere Quelle gewinnt.
-   Betrifft nur Weißraum zwischen den Kindern, keine Bedienelemente. */
-@media (max-height: 940px) {
-  .seitenleiste-subgroup {
-    gap: var(--space-sm);
-  }
+  gap: var(--space-sm);
 }
 
 /* Postvermerk liegt eingeklappt: zwölf Optionen, die die meisten Briefe nicht
@@ -159,6 +120,7 @@ aside.seitenleiste,
    Seitenleisten-Budgets 720 px (gemessen 2026-12-03). */
 .seitenleiste-details {
   display: block;
+  position: relative;
 }
 
 .seitenleiste-details > summary {
@@ -184,8 +146,19 @@ aside.seitenleiste,
   content: "▴";
 }
 
+/* Das Auswahlfeld legt sich ÜBER die folgenden Bedienelemente, statt die
+   Leiste wachsen zu lassen („Pattex": Öffnen verschiebt nichts und erzeugt
+   keinen Scroll). Schließen: nochmal auf die Überschrift. */
 .seitenleiste-details > select {
   margin-block-start: var(--space-2xs);
+}
+
+.seitenleiste-details[open] > select {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 30;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-md);
 }
 
 /* Agenten-Block: enger als die Standard-Untergruppe (8px), zwei Zeilen. */
@@ -341,15 +314,21 @@ fieldset.seitenleiste-field-group > legend {
   justify-content: center;
   gap: var(--space-md);
   transition: border-color var(--dur-base) var(--ease-out),
-              translate var(--dur-base) var(--ease-out),
               background-color var(--dur-base) var(--ease-out),
               color var(--dur-base) var(--ease-out),
               box-shadow var(--dur-base) var(--ease-out);
 }
 
 .btn:hover {
+  /* Klebt: nur Farbe, keine Bewegung. */
   border-color: var(--accent-color);
-  translate: 0 -1px;
+}
+
+/* Gedrückt sieht man am Innen-Schatten. box-shadow ist layout-neutral —
+   anders als translate, das den Knopf verschiebt. */
+.btn:active {
+  box-shadow: var(--shadow-inset);
+  background: color-mix(in oklch, var(--accent-color) 10%, var(--bg-card));
 }
 
 .btn-ghost {
@@ -779,11 +758,17 @@ input[type="checkbox"][switch] {
   color: var(--text-primary);
   cursor: pointer;
   user-select: none;
-  transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard), translate var(--dur-fast) var(--ease-standard);
+  transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
 }
 
 .btn-latch:hover {
   border-color: var(--accent-color);
+}
+
+/* Gedrückt: Innen-Schatten statt Verschiebung. Der eingerastete Zustand
+   (unten) behält seinen eigenen Inset-Schatten — beides ist layout-neutral. */
+.btn-latch:active {
+  box-shadow: var(--shadow-inset);
 }
 
 .btn-latch-left {
@@ -812,7 +797,6 @@ input[type="checkbox"]:checked + .btn-latch {
   color: var(--text-primary);
   font-weight: 600;
   box-shadow: var(--shadow-inset);
-  translate: 0 1px;
 }
 
 input[type="checkbox"]:checked + .btn-latch .btn-latch-led {

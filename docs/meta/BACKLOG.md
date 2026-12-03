@@ -77,7 +77,6 @@ denselben IDs, damit Verweise (z. B. `B7`) weiter auflösen.
 | **B95** | Batch 07 auswerten: PDF-Export (Bibliothek oder Browser?) | S | ⭐⭐ |
 | **B96** | Phase-5-Lücke schließen: `boot-state.js` als Modul | S | ⭐⭐ |
 | **B97** | WebMCP-Bootstrap entfernen, Werkzeug-Registry behalten | S | ⭐⭐ |
-| **B98** | Live-Werkzeuge prüfen `maxlength` nicht | S | ⭐⭐⭐ |
 | **B99** | Tote Pfad-Verweise nach der Modul-Fusion | S | ⭐⭐ |
 ## 🏗️ Architektur & Technik
 
@@ -137,44 +136,6 @@ Importe sind:
 
 **Abnahme:** `npm test` grün · `node tools/fitness.mjs` 100 % · Live-Kanal
 verbindet und `brief_pruefen` liefert ein Ergebnis.
-
-### B98 · Live-Werkzeuge prüfen `maxlength` nicht · **S** · ⭐⭐⭐
-**Befund (2026-12-02):** `brief_schreiben` und `brief_setzen` schreiben den Wert
-direkt ins Element. `maxlength` ist eine **Benutzereingabe**-Schranke und greift
-bei programmatischem Setzen nicht. Ergebnis nach einem regulären Aufruf, gemessen
-über `brief_exportieren` gegen `website/index.html`:
-
-| Feld | Länge | max | Faktor |
-|---|---:|---:|---:|
-| `betreff` | 153 | 140 | 1,09 |
-| `empfaenger-name` | 82 | 45 | 1,82 |
-| `vermerke` | 83 | 80 | 1,04 |
-
-**Symptom beim Nutzer:** Das Betreff-Feld scrollt horizontal — der Inhalt ist
-länger, als die Zeile fassen kann. Kein CSS-Fehler, sondern ein ungeprüfter
-Schreibvorgang.
-
-**Der eigentliche Skandal:** `brief_pruefen` hat für genau diesen Brief
-„0 Fehler, 0 Warnungen, 0 Hinweise" gemeldet — bei drei überschrittenen Feldern.
-Das Prüfwerkzeug, das dafür da ist, sieht `maxlength` überhaupt nicht an. Ein
-Agent kann sich also auf „ok" verlassen und liegt trotzdem falsch.
-
-**Auftrag:** Vor dem Schreiben die Grenze des Zielfelds aus dem DOM lesen
-(`maxlength`) und überschrittene Werte **ablehnen** (mit Feld, Länge, Grenze in
-der Fehlermeldung) statt sie stillschweigend zu setzen. Kürzen nur als zweite
-Option und dann mit ausdrücklichem Hinweis in der Antwort. Dieselbe Prüfung in
-`brief_pruefen` als `stufe: 'fehler'` ergänzen.
-
-**Warum keine Typen:** TypeScript prüft zur Übersetzungszeit, kennt kein DOM und
-kann `string` nicht auf „≤ 140 Zeichen" beschränken. Die Grenze steht bereits im
-HTML (`maxlength`) und ist dort die einzige Wahrheitsquelle — sie muss am
-Schreibpfad **zur Laufzeit** durchgesetzt werden, nicht in einem zweiten
-Zahlenkatalog, der auseinanderläuft.
-
-**Abnahme:** `brief_setzen` mit 200 Zeichen auf `betreff` liefert `ok:false`
-samt Grund, das Feld bleibt unverändert · `brief_pruefen` meldet eine
-Überschreitung als Fehler · ein regulärer `brief_schreiben`-Aufruf erzeugt in
-keinem Feld eine Überschreitung · `npm test` grün · `fitness` 100 %.
 
 ### B99 · Tote Pfad-Verweise nach der Modul-Fusion · **S** · ⭐⭐
 **Befund (2026-12-02):** `f136506` hat 40 Kleinstdateien in 5 Module

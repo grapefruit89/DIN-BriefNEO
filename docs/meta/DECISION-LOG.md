@@ -6502,3 +6502,21 @@ Gate: `tools/seitenleisten-budget.mjs` (1280x720, 1024x700, Exit 1 bei
 
 **Gates:** npm test 433/433, Fitness 100 %, Biome clean, Kontrast exit 0,
 PDF 1 Seite unverändert.
+
+## 2026-12-03 — B98: Feldgrenzen gelten auch für programmatische Schreiber
+
+`maxlength` ist eine Benutzereingabe-Schranke. Ein Agent schrieb daran vorbei:
+`brief_schreiben` setzte 153 Zeichen in einen 140er-Betreff, `brief_pruefen`
+meldete dazu „0 Fehler". Die Grenze wird jetzt an der Naht durchgesetzt
+(`api.js`, `grenze()`), nicht in einem zweiten Zahlenkatalog:
+
+- `setzen()` lehnt einen zu langen Wert ab: `ok:false` mit Feld, Länge, Grenze,
+  das Feld bleibt unverändert.
+- `adresse()` meldet überschrittene Felder in der Fehlermeldung, schreibt die
+  passenden übrigen Felder und setzt `ok:false`.
+- `brief_pruefen` meldet Überschreitungen als `stufe:'fehler'` (war schon da).
+
+Test: `test/all.js` setzt die Grenze im Testdom explizit auf 10 und prüft, dass
+13 Zeichen abgelehnt werden und das Feld unverändert bleibt.
+
+**Gates:** npm test 434/434, Fitness 100 %, Biome clean, Kontrast exit 0.

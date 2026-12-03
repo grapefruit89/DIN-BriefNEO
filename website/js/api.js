@@ -62,7 +62,7 @@ export const API_SCHALTER = ['toggle-anlagen', 'toggle-fuss', 'toggle-falzmarken
 
 /**
  * @typedef {{ ok: true } & Record<string, unknown>} ApiOk
- * @typedef {{ ok: false, fehler: string }} ApiFehler
+ * @typedef {{ ok: false, fehler: string, feld?: string, max?: number, laenge?: number, rolle?: string, gesetzt?: Record<string, string> }} ApiFehler
  */
 
 /**
@@ -112,6 +112,24 @@ function schreibe(id, wert) {
   eventBus.publish(Events.DOCUMENT_CHANGED, { origin: 'logic', feld: id });
   eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: true });
   return text;
+}
+
+/**
+ * Prüft einen Text gegen die echte Feldgrenze (B98).
+ *
+ * `maxlength` greift nur bei Tastatureingaben. Ein Agent schreibt
+ * programmatisch daran vorbei, bekommt „0 Fehler" und der Druck schneidet den
+ * Rest wortlos ab. Deshalb prüft die Naht selbst.
+ * @param {string} id
+ * @param {string} text
+ * @returns {{ max: number, laenge: number } | null}
+ */
+function grenze(id, text) {
+  const el = element(id);
+  if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return null;
+  if (el.maxLength <= 0) return null;
+  if (text.length <= el.maxLength) return null;
+  return { max: el.maxLength, laenge: text.length };
 }
 
 /**
@@ -201,6 +219,16 @@ export function initApi() {
       }
       const el = element(id);
       if (!el) return { ok: false, fehler: `Feld "${id}" nicht im Dokument` };
+      const lang = grenze(id, alsPlaintext(wert));
+      if (lang) {
+        return {
+          ok: false,
+          fehler: `„${id}" ist ${lang.laenge} Zeichen lang, erlaubt sind ${lang.max}. Wert nicht geschrieben.`,
+          feld: id,
+          max: lang.max,
+          laenge: lang.laenge
+        };
+      }
       const geschrieben = schreibe(id, wert);
       return { ok: true, id, wert: geschrieben };
     },
@@ -243,6 +271,8 @@ export function initApi() {
       }
       /** @type {Record<string, string>} */
       const gesetzt = {};
+      /** @type {string[]} */
+      const fehler = [];
       const paare = [
         ['firma', `${rolle}-firma`],
         ['name', `${rolle}-name`],
@@ -253,10 +283,23 @@ export function initApi() {
         const wert = String(daten[/** @type {keyof typeof daten} */ (schluessel)] ?? '').trim();
         if (!wert) continue;
         if (!element(feldId)) continue;
+        const lang = grenze(feldId, wert);
+        if (lang) {
+          fehler.push(`„${feldId}" ist ${lang.laenge} Zeichen lang, erlaubt sind ${lang.max}. Wert nicht geschrieben.`);
+          continue;
+        }
         gesetzt[feldId] = schreibe(feldId, wert);
       }
       if (Object.keys(gesetzt).length === 0) {
-        return { ok: false, fehler: 'keine verwertbaren Angaben (firma, name, strasse, ort)' };
+        return {
+          ok: false,
+          fehler: fehler.length ? fehler.join(' ') : 'keine verwertbaren Angaben (firma, name, strasse, ort)'
+        };
+      }
+      /* Teilweise geschrieben: die passenden Felder stehen, der Ueberlauf wird
+         gemeldet statt still gekuerzt (B98). */
+      if (fehler.length) {
+        return { ok: false, rolle, gesetzt, fehler: fehler.join(' ') };
       }
       return { ok: true, rolle, gesetzt };
     },

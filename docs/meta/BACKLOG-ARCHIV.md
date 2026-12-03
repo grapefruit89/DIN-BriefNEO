@@ -107,3 +107,4 @@ Lebende Liste: [[BACKLOG]]. Nummern und Vergaberegeln: [[ID-REGISTER]].
 | B89 | Chrome-157–160-Behauptungen prüfen, bevor sie ins Design gehen | erledigt | 2026-11-15 | Historie |
 | B90 | `data-generated` ist tot, `--rand-u` könnte CSS lesen | erledigt | 2026-11-15 | Historie |
 | B92 | Kaskade: die vier Restfälle aus dem Review | erledigt | 2026-11-15 | `9204041` |
+| B98 | Live-Werkzeuge prüfen `maxlength` nicht | erledigt | 2026-12-03 | DECISION-LOG |

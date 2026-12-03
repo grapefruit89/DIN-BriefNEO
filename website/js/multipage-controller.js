@@ -1,3 +1,4 @@
+import { passeBlattAn } from './ansicht.js';
 import { Field } from './field.js';
 
 // @ts-check
@@ -78,6 +79,10 @@ export function mountMultipage() {
 
     Field.setValue(status, `Seite 1 von ${n}`);
     document.body.dataset.seiten = String(n);
+    /* Ein Blatt heisst: ganz sichtbar, mittig, ohne Scrollen. Ab zwei
+       Blaettern gilt wieder die gespeicherte Breite (Scrollen erwuenscht).
+       Muss nach der Messung laufen, weil n erst hier bekannt ist. */
+    passeBlattAn(n);
     const vp = document.getElementById('viewport');
     if (vp) vp.dataset.seiten = String(n);
 

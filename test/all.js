@@ -6483,6 +6483,27 @@ describe('Nachtpalette: Text fix, Flaechen abgeleitet (kein Invertieren)', () =>
   });
 });
 
+describe('Ein Blatt ist ganz sichtbar, ab zwei Blaettern darf gescrollt werden (2026-12-03)', () => {
+  /* Vorgabe: „Ich hasse scrollen." Bei genau einer Seite muss das Blatt
+     vollstaendig und mittig im Arbeitsbereich liegen; erst wenn der Brief
+     mehrseitig wird, ist Scrollen erwuenscht. */
+  it('Breite richtet sich nach der engeren Kante (A4-Verhaeltnis 297/210)', async () => {
+    const { breiteFuerFlaeche } = await import('../website/js/ansicht.js');
+    assertEqual(breiteFuerFlaeche(1000, 800), 566, 'Hoehe ist die Engstelle');
+    assertEqual(breiteFuerFlaeche(400, 2000), 400, 'Breite ist die Engstelle');
+    assertEqual(breiteFuerFlaeche(2000, 2000), 1414, 'bei Quadrat entscheidet die Hoehe');
+    assertEqual(breiteFuerFlaeche(100, 100), 400, 'nie unter die Mindestbreite');
+    assertEqual(breiteFuerFlaeche(0, 0), 400, 'leere Flaeche bleibt bei der Mindestbreite');
+  });
+
+  it('Layout sichert Zentrierung ohne Abschneiden und keinen Blatt-Unterrand', async () => {
+    const css = await (await fetch('/website/css/sheet-multipage.css')).text();
+    assert(/align-items:\s*safe center\s*!important/.test(css), 'safe center: mittig, aber nie oben abgeschnitten');
+    assert(!/margin:\s*0 auto 40px/.test(css), 'kein Blatt-Unterrand, der als Ueberlauf zaehlt');
+    assert(!/padding:\s*40px 20px 80px/.test(css), 'Polster oben und unten gleich, sonst sitzt das Blatt zu hoch');
+  });
+});
+
 run().then((ok) => {
   /** @type {any} */ (window).__TESTS_PASSED = ok;
   console.log(ok ? '✓ Alle Tests bestanden' : '✗ FEHLER: Tests fehlgeschlagen');

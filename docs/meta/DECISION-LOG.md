@@ -6655,3 +6655,40 @@ entfernt (seit 2026-09 ohne Wirkung).
 
 Gates: npm test 434/434, Fitness 100 %, Biome clean, Kontrast exit 0,
 Sidebar-Budget ok, Rauchlauf ohne Konsolen- und Netzfehler.
+
+## 2026-12-03 — Ein Blatt ganz sichtbar, Scrollen erst ab zwei
+
+Vorgabe: „Ich hasse scrollen." Bei genau einer Seite muss das Blatt
+vollständig und mittig im Arbeitsbereich liegen; gescrollt wird erst, wenn
+der Brief mehrseitig ist.
+
+Der Eintrag vom 2026-12-02 („EIN Layout für alle Seitenzahlen") hatte das
+Blatt bewusst oben festgenagelt, weil der Umschalter nach der Messung das
+Blatt springen ließ (2514 → 2660 px bei 122 ms). Der Grund für den Sprung
+war aber nicht die Zentrierung, sondern der **Moduswechsel** (Polster 10 →
+40, Zentrierung → Block). Beides ist entfallen:
+
+- Ausrichtung: `align-items: safe center` — eine Regel für immer. Passt das
+  Blatt, sitzt es mittig; wird es höher als der Arbeitsbereich, fällt die
+  Ausrichtung automatisch auf „oben" zurück, damit der Blattkopf erreichbar
+  bleibt. Kein Zustandswechsel, kein Sprung.
+- Einpassen: `passeBlattAn(n)` setzt bei **einer** Seite die Breite so, dass
+  Breite *und* Höhe passen (`passendeBreite`, jetzt mit echtem Polster
+  statt pauschal 40 px). Ab zwei Seiten gilt wieder die gespeicherte
+  Breite. Der Zoom ist reine Anzeige — Seitenzahl und Brief ändern sich
+  nicht. Rechnung als `breiteFuerFlaeche` ausgelagert, damit sie ohne
+  Browser testbar ist.
+
+Zwei Kleinigkeiten mussten mit:
+- `din-blatt` hatte `margin-bottom: 40px` — der Rand zählte als Überlauf und
+  erzwang eine Scrollleiste, obwohl das Blatt passte (992 statt 960 px
+  Inhalt). Rand raus, Abstand kommt aus dem Polster.
+- `#viewport` hatte Polster 40/80 — optisch saß das Blatt 20 px zu hoch.
+  Jetzt 40/40.
+
+Gemessen (1920x1080): Blatt 706×998, 41 px oben und unten, `scrollHeight`
+= `clientHeight`. Langtext (3 Seiten): Breite 900, oben bündig, scrollt.
+Zurück auf eine Seite: wieder eingepasst, kein Scrollen.
+
+Gates: npm test 436/436, Fitness 100 %, Biome clean, Kontrast exit 0,
+PDF 1 Seite, Sidebar-Budget ok.

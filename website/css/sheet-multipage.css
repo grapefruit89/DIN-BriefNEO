@@ -120,16 +120,20 @@ din-blatt {
 #viewport {
   overflow-y: auto !important;
   display: block !important;
-  padding: 40px 20px 80px !important;
+  /* Oben und unten gleich (2026-12-03): bei 40/80 sass ein einzelnes Blatt
+     sichtbar 20 px zu hoch, obwohl es rechnerisch mittig war. */
+  padding: 40px 20px !important;
 }
 
 #brief-ansicht {
   display: flex !important;
   justify-content: center !important;
-  /* Oben ausrichten statt zentrieren: die Zentrierung verschiebt das Blatt,
-     sobald es hoeher wird. `min-height: 100%` haelt den Container trotzdem
-     voll hoch, ohne oben abzuschneiden (gemessen 2026-11-24). */
-  align-items: flex-start !important;
+  /* `safe center` (2026-12-03): passt das Blatt, sitzt es mittig; wird es
+     hoeher als der Arbeitsbereich, faellt die Ausrichtung automatisch auf
+     oben zurueck — sonst waere der Blattkopf unerreichbar. Damit gibt es
+     EINEN Zustand fuer alle Seitenzahlen (kein Umschalten nach der Messung,
+     kein Sprung), und trotzdem keine abgeschnittene Seite. */
+  align-items: safe center !important;
   min-height: 100% !important;
   height: auto !important;
   width: 100% !important;
@@ -143,7 +147,11 @@ din-blatt {
     position: relative;
     width: 210mm;
     max-width: 210mm;
-    margin: 0 auto 40px;
+    /* Kein Unterrand mehr (2026-12-03): bei genau einem Blatt zaehlte der
+       40-px-Rand als Ueberlauf und erzwang eine Scrollleiste, obwohl das
+       Blatt passte (gemessen: 992 statt 960 px Inhalt). Der Abstand zum
+       Fensterrand kommt jetzt aus dem Polster von #viewport. */
+    margin: 0 auto;
     background: transparent;
     box-shadow: none;
     border-radius: 0;

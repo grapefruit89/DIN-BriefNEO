@@ -151,23 +151,68 @@ export function wendeBlattBreite(px) {
 const A4_HOEHE_FAKTOR = 297 / 210;
 
 /**
- * Groesste Blattbreite, die **komplett** in den Viewport passt.
+ * Groesste Breite, die in eine Flaeche passt — bei A4-Seitenverhaeltnis.
  *
- * Das Blatt ist A4, die Hoehe waechst also mit der Breite: bei 900 px Breite
- * sind es 1272 px Hoehe. Auf einem Full-HD-Monitor (1080 px hoch) passt das
- * nie — hier wird die Breite so weit reduziert, dass Breite *und* Hoehe
- * hineinpassen. Nur eine Anzeige-Hilfe, keine Aenderung am Brief.
- * @param {number} [rand] Abstand zum Rand in px
+ * Die Hoehe waechst mit der Breite (Faktor 297/210), deshalb ist die Hoehe
+ * meist die Engstelle: 900 px Breite sind 1273 px Hoehe und passen auf keinem
+ * 1080er-Monitor. Reine Rechnung, ohne DOM — dadurch testbar.
+ * @param {number} platzBreite
+ * @param {number} platzHoehe
  * @returns {number} passende Breite in px
  */
-export function passendeBreite(rand = 40) {
+export function breiteFuerFlaeche(platzBreite, platzHoehe) {
+  const nachHoehe = Math.max(0, platzHoehe) / A4_HOEHE_FAKTOR;
+  return Math.max(BREITE_MIN, Math.round(Math.min(Math.max(0, platzBreite), nachHoehe)));
+}
+
+/**
+ * Groesste Blattbreite, die **komplett** in den Arbeitsbereich passt.
+ *
+ * `clientHeight`/`clientWidth` enthalten den Innenabstand von `#viewport`
+ * (40/20/80 px). Frueher wurde pauschal 40 px abgezogen — das Blatt ragte
+ * dadurch um den Rest des Polsters heraus. Jetzt wird das echte Polster
+ * gelesen. Nur eine Anzeige-Hilfe, keine Aenderung am Brief.
+ * @param {number} [rand] zusaetzlicher Sicherheitsabstand in px
+ * @returns {number} passende Breite in px
+ */
+export function passendeBreite(rand = 0) {
   const vp = document.getElementById('viewport');
-  if (!vp) return 900;
-  const platzBreite = vp.clientWidth - rand;
-  const platzHoehe = vp.clientHeight - rand;
-  const nachBreite = platzBreite;
-  const nachHoehe = platzHoehe / A4_HOEHE_FAKTOR;
-  return Math.max(BREITE_MIN, Math.round(Math.min(nachBreite, nachHoehe)));
+  if (!vp) return BREITE_ORIGINAL;
+  const cs = getComputedStyle(vp);
+  /** @param {string} name @returns {number} */
+  const polster = (name) => Number.parseFloat(cs.getPropertyValue(name)) || 0;
+  const platzBreite = vp.clientWidth - polster('padding-left') - polster('padding-right') - rand;
+  const platzHoehe = vp.clientHeight - polster('padding-top') - polster('padding-bottom') - rand;
+  return breiteFuerFlaeche(platzBreite, platzHoehe);
+}
+
+/**
+ * Ein einzelnes Blatt soll vollstaendig sichtbar sein — mittig, ohne Scrollen.
+ *
+ * Ab zwei Blaettern ist Scrollen erwuenscht, dann gilt wieder die gespeicherte
+ * Breite (Zoom des Nutzers). Die Deckelung greift nur nach unten: wer kleiner
+ * gestellt hat, behaelt seine Groesse. Der Zoom ist reine Anzeige — er aendert
+ * weder den Brief noch die Seitenzahl.
+ * @param {number} seiten
+ * @returns {number} angewandte Breite in px
+ */
+export function passeBlattAn(seiten) {
+  const gespeichert = loadJSON(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
+  const wunsch =
+    typeof gespeichert.blattBreitePx === 'number' ? gespeichert.blattBreitePx : BREITE_ORIGINAL;
+  if (Number(seiten) > 1) return wendeBlattBreite(wunsch);
+  return wendeBlattBreite(Math.min(wunsch, passendeBreite(2)));
+}
+
+/** Haelt ein einzelnes Blatt auch nach einem Fenstergroessen-Wechsel passend. */
+export function initBlattEinpassung() {
+  let timer = 0;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      passeBlattAn(Number(document.body.dataset.seiten) || 1);
+    }, 150);
+  });
 }
 
 /**

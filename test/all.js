@@ -525,6 +525,23 @@ describe('Geschäftsangaben (Addon, § 35a GmbHG)', () => {
     const commonCss = await (await fetch('/website/css/sheet-common.css')).text();
     assert(commonCss.includes('data-plugin-geschaeftsangaben="false"'), 'Fußzeile bleibt bei deaktiviertem Addon auf Blatt ausgeblendet');
   });
+
+  it('API-Aktivierung benutzt die echte Schalter-ID, nicht eine erfundene', async () => {
+    /* Befund 2026-12-03: webmcp.js suchte `toggle-plugin-geschaeftsangaben`
+       (gibt es nicht) und schrieb als Ersatz `data-plugin-geschaeft` ans
+       <html>, das niemand liest. Ein Agent setzte damit Angaben, der
+       Fußblock blieb aber unsichtbar (gemessen: 0 px). */
+    const html = await (await fetch('/website/index.html')).text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const schalter = doc.getElementById('plugin-geschaeftsangaben');
+    assert(schalter, 'Schalter plugin-geschaeftsangaben existiert');
+    assertEqual(schalter?.getAttribute('data-addon-toggle'), 'geschaeftsangaben', 'haengt am Addon-Dispatcher');
+
+    const src = await (await fetch('/website/js/webmcp.js')).text();
+    assert(src.includes("getElementById('plugin-geschaeftsangaben')"), 'webmcp greift dieselbe ID');
+    assert(!src.includes('toggle-plugin-geschaeftsangaben'), 'keine erfundene ID mehr');
+    assert(!src.includes('dataset.pluginGeschaeft'), 'kein wirkungsloses Ersatz-Attribut mehr');
+  });
 });
 
 describe('Datum überlebt den Reload (F5, Batch 05)', () => {
@@ -5801,7 +5818,16 @@ describe('Einstellungs-Modus ist strukturell geschlossen (Befund B14)', () => {
     const leiste = doc.getElementById('seitenleiste');
     assert(leiste, 'Seitenleiste im Markup');
     if (!leiste) return;
-    assert(leiste.querySelectorAll('section.seitenleiste-zone').length >= 2, 'mindestens zwei Zonen');
+    /* Exakt statt Mindestzahl (2026-12-03): die Lockerung auf `>= 2` waere
+       mit dem Wegfall einer Zone einverstanden gewesen. Es gibt genau zwei
+       Zonen; die Ausgabe ist eine Fussgruppe, keine dritte Zone. */
+    const zonenIds = [...leiste.querySelectorAll('section.seitenleiste-zone')].map((z) => z.id).sort();
+    assertEqual(zonenIds.join(','), 'zone-dokument,zone-setup', 'genau zwei Zonen: Brief und Einstellungen');
+    assertEqual(
+      leiste.querySelector('#zone-aktionen')?.tagName.toLowerCase(),
+      'seitenleiste-fuss',
+      'Ausgabe ist die Fussgruppe, keine eigene Zone'
+    );
     assert(leiste.querySelector('#zone-dokument #btn-form-a'), 'Form A liegt in zone-dokument');
     assert(leiste.querySelector('#zone-dokument #toggle-falzmarken'), 'Falzmarken liegen in zone-dokument');
   });
@@ -5857,7 +5883,9 @@ describe('Seitenleiste hat eine Ueberschriften-Hierarchie (Befund B14)', () => {
     if (!aside) return;
 
     const zonen = [...aside.querySelectorAll('.seitenleiste-zone')];
-    assert(zonen.length >= 2, 'Zonen vorhanden');
+    /* Zwei Zonen seit 2026-12-03: die frueher eigene Zone „Dateien" ist in
+       die Ausgabegruppe (seitenleiste-fuss) aufgegangen. */
+    assert(zonen.length >= 2, 'Zonen vorhanden (Brief, Einstellungen)');
     for (const zone of zonen) {
       const name =
         (zone.getAttribute('aria-label') || '').trim() ||

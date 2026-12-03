@@ -715,14 +715,17 @@ export const WERKZEUGE = [
         notiere(api.setzen(feld, zuSchreiben), feld, gesetzt, fehler);
       }
       if (gesetzt.length === 0) return { ok: false, fehler: 'keine verwertbaren Angaben' };
-      // Sicherstellen, dass das Addon „Geschäftsangaben (§ 35a)" aktiv und sichtbar ist
+      // Addon „Geschäftsangaben (§ 35a)" einschalten. Der Schalter traegt
+      // `data-addon-toggle`; addons.js haengt an dessen change-Event. Ein
+      // eigenes Datenattribut am <html> half nicht: gelesen wird
+      // `data-plugin-geschaeftsangaben` (boot.js und CSS), nicht
+      // `data-plugin-geschaeft`. Die ID stand hier bis 2026-12-03 mit
+      // Praefix „toggle-", den es im Markup nie gab.
       const elPlugin =
-        typeof document === 'undefined' ? null : document.getElementById('toggle-plugin-geschaeftsangaben');
+        typeof document === 'undefined' ? null : document.getElementById('plugin-geschaeftsangaben');
       if (elPlugin instanceof HTMLInputElement && !elPlugin.checked) {
         elPlugin.checked = true;
         elPlugin.dispatchEvent(new Event('change', { bubbles: true }));
-      } else if (typeof document !== 'undefined') {
-        document.documentElement.dataset.pluginGeschaeft = 'true';
       }
       notiere(api.setzen('toggle-fuss', true), 'toggle-fuss', gesetzt, fehler);
       return { ok: fehler.length === 0, gesetzt, fehler };

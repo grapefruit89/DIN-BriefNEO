@@ -47,7 +47,7 @@ jobs:
       - name: Kontrast-Gate (WCAG AA, Tag + Nacht-Default)
         run: node tools/contrast.mjs
 
-      - name: Sidebar-Budget (scrollt nie: 1280x720 + 1024x700)
+      - name: Sidebar-Budget (scrollt nie, 1280x720 + 1024x700)
         run: node tools/seitenleisten-budget.mjs
 
       - name: Biome (Lint, Version aus biome.json $schema)

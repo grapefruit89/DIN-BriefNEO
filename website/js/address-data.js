@@ -553,8 +553,12 @@ export class AddressIntelligence {
                (B8-Review 2026-11-12). Der Build (build_plz_data.mjs) sortiert
                bereits; ein Test wacht zusaetzlich darueber. */
             console.error('[AddressIntelligence] plzList war nicht aufsteigend sortiert - sortiere nach.');
-            AddressIntelligence.plzList = [...AddressIntelligence.plzList]
-              .sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+            /* toSorted() statt Kopie + sort() (modern-web-guidance,
+               legacy-scan 2026-12-04): gleiches Ergebnis, eine Kopie weniger
+               im Code. Chrome 110+, Node 20+ — beides vorhanden. */
+            AddressIntelligence.plzList = AddressIntelligence.plzList.toSorted((a, b) =>
+              a.localeCompare(b, 'de', { numeric: true })
+            );
           }
         }
 

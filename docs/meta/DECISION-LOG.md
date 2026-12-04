@@ -6772,3 +6772,20 @@ höchstens ein Zitat. Zwei Absätze markiert: beide vollständig im Zitat,
 dritter Absatz bleibt draußen; der zweite Klick stellt die Struktur exakt
 wieder her. Tests: „Zitat mehrfach druecken …" und „markierter Text zitiert die
 ganzen Absaetze".
+
+## 2026-12-04 — legacy-scan: ein Treffer, ein Fehlalarm
+
+`modern-web-guidance` auf 2026_11_26 aktualisiert (179 → 215 Guides) und
+`legacy-scan website/` laufen lassen: zwei Funde.
+
+**Übernommen** (`js/address-data.js:556`): `[...plzList].sort(...)` →
+`plzList.toSorted(...)`. Die Datei benutzt `toSorted()` bereits an acht
+anderen Stellen — hier war es nur übersehen. Gleiches Verhalten, eine Kopie
+weniger.
+
+**Verworfen** (`css/sidebar.css:340`): `sibling-index()` statt der vier
+`nth-of-type(...):checked`-Regeln. Der Wert (`--active-idx`) wird vom
+**Elternteil** gebraucht (`::before` ist die laufende Pille), `sibling-index()`
+liefert nur die Position des Elements selbst. Zusätzlich liest der
+Form-Schalter bewusst `data-layout` statt `:checked` (FOUC-Fix 2026-11-14) —
+ein Umbau hätte einen gemessenen Fix geöffnet, ohne Gewinn.

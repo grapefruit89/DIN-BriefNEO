@@ -52,6 +52,35 @@
 
 ---
 
+## 🧭 Gestaltungsprinzipien
+
+Zwei Sätze, an denen jede UI-Änderung gemessen wird. Beide stammen aus
+Anthropics `frontend-design`-Skill — hier sind sie keine Stilfrage, sondern
+Prüfregel.
+
+> **„Motion that answers a person's action is welcome when it shows what
+> changed."**
+
+Bewegung ist eine Antwort, keine Dekoration. Auf einen Klick darf etwas
+antworten: Farbe, Rahmen, Innen-Schatten, LED. Was dabei **nie** passieren
+darf, ist eine Positionsänderung — kein Hüpfen beim Überfahren, kein Sprung
+beim Einrasten, kein Scrollen als Nebenwirkung. Im Projekt heißt das
+„Pattex" und ist als **G2** maschinell geprüft
+([`tools/seitenleisten-budget.mjs`](tools/seitenleisten-budget.mjs)).
+
+> **„Structural devices encode information rather than decorate it."**
+
+Trennlinien, Rahmen, Nummern und Etiketten sind nur berechtigt, wenn sie
+etwas aussagen. Die sechs Divider der Seitenleiste sind deshalb am
+2026-12-03 entfallen: die Überschrift trug die Trennung bereits, der Strich
+war Verzierung. Umgekehrt bleibt der Akzentrahmen am eingerasteten Schalter —
+er sagt „dieser Zustand ist an".
+
+Prüffrage vor jedem Umbau: **Was sagt dieses Element?** Lässt es sich
+streichen, ohne dass Information verloren geht, gehört es gestrichen.
+
+---
+
 ## 🅰️ Typografie
 
 Der Brief braucht keine Systemschrift, um richtig auszusehen — er bringt seine eigene mit.

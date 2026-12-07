@@ -140,6 +140,15 @@ aside.seitenleiste,
   font-size: var(--text-ui-xs);
 }
 
+/* Erklärung für Chromes Local-Network-Access-Frage (2026-12-07). Nur sichtbar,
+   solange die Berechtigung nicht erteilt ist; Text kommt aus settings.js. */
+.agenten-netz-hinweis {
+  margin: 0 0 var(--space-sm);
+  color: var(--text-muted);
+  font-size: var(--text-ui-2xs);
+  line-height: 1.35;
+}
+
 /* „info" als Link erkennbar, aber ein <button>: nur der darf popovertarget. */
 .agenten-info {
   padding: 0;

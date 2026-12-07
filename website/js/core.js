@@ -272,7 +272,7 @@ export function transitionOn(target, fn) {
  */
 export function showPopoverSafe(el) {
   const popover = /** @type {HTMLElement & { showPopover: () => void } | null} */ (el ?? null);
-  if (!popover || typeof popover.showPopover !== 'function') return;
+  if (!popover) return;
   if (!popover.matches(':popover-open')) popover.showPopover();
 }
 
@@ -282,7 +282,7 @@ export function showPopoverSafe(el) {
  */
 export function hidePopoverSafe(el) {
   const popover = /** @type {HTMLElement & { hidePopover: () => void } | null} */ (el ?? null);
-  if (!popover || typeof popover.hidePopover !== 'function') return;
+  if (!popover) return;
   if (popover.matches(':popover-open')) popover.hidePopover();
 }
 

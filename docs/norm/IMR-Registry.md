@@ -1075,7 +1075,6 @@ Normative maschinenlesbare Fassung für Geometrie, verbotene Aliase und Komposit
       "--guide-opacity"
     ],
     "exceptions": [
-      "sheet.css",
       "sidebar.css",
       "32-toast.js"
     ],

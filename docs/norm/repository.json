@@ -21,12 +21,6 @@
       "desc": "Gemeinsame Blatt-Regeln beider Ansichten (Typografie, Inline-Formate, Signatur)"
     },
     {
-      "file": "css/sheet.css",
-      "adr": "ADR-CSS",
-      "guide": "din-5008-css-architektur",
-      "desc": "DIN-A4-Geometrie (Einzelseite), Faltmarken, Zero-Scroll"
-    },
-    {
       "file": "css/sheet-multipage.css",
       "adr": "ADR-CSS",
       "guide": "din-5008-css-architektur",

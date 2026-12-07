@@ -238,7 +238,7 @@ function initApp() {
     /* Idempotentes Netz: boot-state.js hat die Maske bereits entfernt. Steht
        sie hier noch (Seeder ausgefallen), wird sie jetzt freigegeben. Der
        1800-ms-Timer in boot.js ist die letzte Rueckfallebene. */
-    if (typeof performance !== 'undefined' && performance.mark) performance.mark('ready');
+    performance.mark('ready');
     document.documentElement.removeAttribute('data-booting');
   });
 }

@@ -32,11 +32,11 @@ const KANAL = 'briefneo-tabs';
 export function initTabLock() {
   const dialog = /** @type {HTMLDialogElement | null} */ (document.getElementById('tab-sperre'));
   const knopf = /** @type {HTMLButtonElement | null} */ (document.getElementById('tab-uebernehmen'));
-  if (!(dialog instanceof HTMLDialogElement) || typeof navigator === 'undefined' || !('locks' in navigator)) {
+  if (!(dialog instanceof HTMLDialogElement) || !navigator.locks) {
     return;
   }
 
-  const kanal = typeof BroadcastChannel === 'function' ? new BroadcastChannel(KANAL) : null;
+  const kanal = new BroadcastChannel(KANAL);
   /** @type {null | (() => void)} */
   let freigeben = null;
   /** @type {ReturnType<typeof setTimeout> | null} */
@@ -81,10 +81,10 @@ export function initTabLock() {
 
   halte();
 
-  kanal?.addEventListener('message', (ereignis) => {
+  kanal.addEventListener('message', (ereignis) => {
     const daten = /** @type {{ typ?: string }} */ (ereignis.data || {});
     if (daten.typ === 'anfrage' && freigeben) freigeben();
   });
 
-  knopf?.addEventListener('click', () => kanal?.postMessage({ typ: 'anfrage' }));
+  knopf?.addEventListener('click', () => kanal.postMessage({ typ: 'anfrage' }));
 }

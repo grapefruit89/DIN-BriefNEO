@@ -43,7 +43,7 @@ Code; dann diesen Wegweiser korrigieren.
 | Paste, Caret, Zeilenlimit, `contenteditable` | `website/js/document.js`, `website/css/sheet-common.css` | `--filter=DraftManager` | beide |
 | Adress-Autocomplete, PLZ, Großkunden | `website/js/address.js`, `website/js/address-data.js` | `--filter="PLZ|Address"` | beide |
 | Persistenz, Export/Import, Undo | `website/js/persistence.js`, `website/js/draft-manager.js`, `website/js/binary-storage.js` | `--filter="DraftManager|Import/Export|51-storage"` | beide |
-| Form A/B, Mehrseiten, Umbruch | `website/css/sheet.css`, `website/css/sheet-multipage.css`, `website/js/multipage-controller.js`, `website/js/settings.js` | `--filter="Layout|Scrollbars"` (nur indirekt) | beide |
+| Form A/B, Mehrseiten, Umbruch | `website/css/sheet-common.css`, `website/css/sheet-multipage.css`, `website/js/multipage-controller.js`, `website/js/settings.js` | `--filter="Layout|Scrollbars"` (nur indirekt) | beide |
 | Druck-/Layout-Bug (visuell) | `docs/css/ADR-MESS-SCHLEIFE.md`, `website/css/sheet-multipage.css`, `tools/measure.mjs` | `--filter=Druck`, `node tools/measure.mjs pdf --saetze 42` | test-runner |
 | Prompt für eine Aufgabe schreiben | `docs/meta/PERFEKTER-PROMPT.md` (Pflichtfelder, Anti-Patterns) | — | — |
 | Anrede, Grußformel, Stil | `website/js/salutation.js` | `--filter=Salutation` | test-runner |
@@ -203,7 +203,7 @@ Antipattern:      48 Regeln (4 base + 7 web + 37 project), Ratsche aktiv
 Fitness:          100.0 % (clean)
 Figurenkatalog:   297 Figuren, 729 Hooks, Tupel-Schema 2.1
 Schriften:        Aptos, Inter 18pt (regular/bold), Michelangelus als WOFF2 gebündelt
-Stillgelegt:      Einzelseiten-Modus — website/css/sheet.css ungenutzt
+Stillgelegt:      Einzelseiten-Modus — sheet.css entfernt
                   (ADR-EINSEITEN-STILLGELEGT)
 ```
 

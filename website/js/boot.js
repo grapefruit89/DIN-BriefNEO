@@ -69,8 +69,7 @@ try {
   root.setAttribute('data-plugin-geschaeftsangaben', pluginGeschaeftAktiv ? 'true' : 'false');
   /* Der Einzelseiten-Modus ist stillgelegt ([[ADR-EINSEITEN-STILLGELEGT]]):
    * das Attribut bleibt fuer CSS/Tests gesetzt, ist aber immer 'true', und
-   * es gibt keinen Stylesheet-Tausch mehr. `sheet.css` bleibt ungenutzt
-   * liegen (nichts geloescht). */
+   * es gibt keinen Stylesheet-Tausch mehr (sheet.css wurde entfernt). */
   root.setAttribute('data-plugin-multipage', 'true');
 
   /* Anzeige-Werte gehoeren in den Boot: `zoom` und die Nachtpalette kommen aus

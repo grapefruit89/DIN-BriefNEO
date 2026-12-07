@@ -17,7 +17,7 @@ import { applyDraftValues, clearBootFingerprint, publishBootFingerprint, readBoo
 import { Field } from '../website/js/field.js';
 import { DraftManager } from '../website/js/draft-manager.js';
 import { FONT_PRESETS, FontFeature } from '../website/js/font-feature.js';
-import { applyMicroTypography, formatDatum, formatGeldbetrag, formatIban, formatPostfach, formatTelefonnummer, formatUhrzeit, formatZahl } from '../website/js/format.js';
+import { applyMicroTypography, formatDatum, formatIban, formatTelefonnummer, formatZahl } from '../website/js/format.js';
 // @ts-ignore
 import { applyImportedData, buildDINLetterJSON, initImportExport, buildDinLetterPayload, DEFAULT_SETTINGS, DINLETTER_FORMAT, DOCUMENT_SCHEMA_V5, isPrintTitleActive, istAn, load, loadJSON, MetadataService, parseDinLetterPayload, registerDraftCollector, remove, STORAGE_KEYS, save, saveJSON } from '../website/js/persistence.js?v=test3';
 import { applyPatch, bindIds, createState, letterState, replace, resetState, setMeta, setWert, snapshot, toWire, unsetMeta } from '../website/js/state.js';
@@ -2057,20 +2057,13 @@ describe('Rücksendeangabe — Text-Breite', () => {
    *
    * Die Testseite laedt nur base.css und sidebar.css (Minimal-Fixtures), das
    * Element existiert dort nicht — deshalb Vertragstest auf beide Blaetter. */
-  it('beide Pfade begrenzen den Text auf 80mm, die Box bleibt 85mm', async () => {
-    /** @param {string} datei @returns {Promise<string>} */
-    const regel = async (datei) => {
-      const src = await (await fetch(datei)).text();
-      return (src.match(/#rucksendeangabe\s*\{([^}]*)\}/) || [])[1] ?? '';
-    };
+  it('begrenzt den Text auf 80mm, die Box bleibt 85mm', async () => {
     /* Seit dem Zonenmodell (2026-11-12) sitzt die 80-mm-Grenze am Container:
        #anschriftfeld traegt padding-right: 5mm, die Zeilen sind 100% breit. */
     const frame = (await (await fetch('/website/css/sheet-multipage.css')).text()).replace(/\/\*[\s\S]*?\*\//g, '');
     const container = (frame.match(/#anschriftfeld\s*\{([^}]*)\}/) || [])[1] ?? '';
     assert(container.includes('padding-right: 5mm'), 'Container: padding-right 5mm');
     assert(container.includes('box-sizing: border-box'), 'Container: box-sizing border-box');
-    const alt = await regel('/website/css/sheet.css');
-    assert(alt.includes('padding-right: 5mm'), 'sheet.css (stilgelegt): padding-right 5mm');
     // Geometrie: linke Kante 25mm + Textbreite 80mm = Zeilenende 105mm
     assertEqual(25 + 80, 105, 'Tab. A.1: Zeilenende 105mm');
   });
@@ -2097,7 +2090,7 @@ describe('din-geschaeftsangaben — kein toter data-bottom', () => {
 describe('#kern — kein toter data-bottom', () => {
   /* Gemessen (2026-11-11): #kern ist im Mehrseiten-Modus `position: relative`
    * (sheet-multipage.css), dort wirkt `bottom` nicht. data-bottom="30" wurde
-   * nur vom stillgelegten Einzelseiten-Pfad (sheet.css) gelesen und war damit
+   * nur vom frueheren Einzelseiten-Pfad gelesen und war damit
    * toter Code. Die wirksame Unterkante ist padding-bottom: 20mm (7c524cc).
    *
    * Die Testseite hat kein #kern-Fixture — deshalb Quelltext-Vertrag. */
@@ -2397,16 +2390,15 @@ describe('Datum — letztes Leitwort im Infoblock (DIN 19.5)', () => {
    * 190mm, Projekt-Konvention). Seit dem Umzug ist es Flex-Kind von
    * #infoblock: keine eigene Y, keine eigene x/w, linksbuendig wie die
    * uebrigen Leitwoerter. Gemessen (2026-11-11, PDF): y 77,03mm. */
-  it('hat keine eigene Positionierung mehr (beide Blaetter)', async () => {
-    for (const datei of ['/website/css/sheet.css', '/website/css/sheet-multipage.css']) {
-      const roh = await (await fetch(datei)).text();
-      const css = roh.replace(/\/\*[\s\S]*?\*\//g, '');
-      const block = (css.match(/#datum\s*\{([^}]*)\}/) || [])[1] ?? '';
-      assert(block !== '', `${datei}: Regel #datum gefunden`);
-      assert(block.includes('position: absolute') === false, `${datei}: kein position: absolute`);
-      assert(block.includes('--datum-y') === false, `${datei}: keine eigene Y mehr`);
-      assert(block.includes('text-align: right') === false, `${datei}: nicht mehr rechtsbuendig`);
-    }
+  it('hat keine eigene Positionierung mehr', async () => {
+    const datei = '/website/css/sheet-multipage.css';
+    const roh = await (await fetch(datei)).text();
+    const css = roh.replace(/\/\*[\s\S]*?\*\//g, '');
+    const block = (css.match(/#datum\s*\{([^}]*)\}/) || [])[1] ?? '';
+    assert(block !== '', `${datei}: Regel #datum gefunden`);
+    assert(block.includes('position: absolute') === false, `${datei}: kein position: absolute`);
+    assert(block.includes('--datum-y') === false, `${datei}: keine eigene Y mehr`);
+    assert(block.includes('text-align: right') === false, `${datei}: nicht mehr rechtsbuendig`);
   });
 });
 
@@ -4775,27 +4767,6 @@ describe('formatDatum (DIN 5008 § 11.4)', () => {
   });
 });
 
-describe('formatUhrzeit (DIN 5008 § 11.5)', () => {
-  it('gliedert einstellige Stunden zweistellig mit Doppelpunkt', () => {
-    assertEqual(formatUhrzeit('5:30'), '05:30');
-    assertEqual(formatUhrzeit('05:30'), '05:30');
-    assertEqual(formatUhrzeit('17:00'), '17:00');
-  });
-
-  it('unterstützt Suffix und Sekunden', () => {
-    assertEqual(formatUhrzeit('5:30', { suffix: 'Uhr' }), '05:30 Uhr');
-    assertEqual(formatUhrzeit('5:30 Uhr'), '05:30 Uhr');
-    assertEqual(formatUhrzeit('14:30:45', { seconds: true, suffix: 'Uhr' }), '14:30:45 Uhr');
-  });
-
-  it('erhaelt den DIN-Grenzfall 24:00 und weist 24:30 ab', () => {
-    assertEqual(formatUhrzeit('24:00'), '24:00');
-    assertEqual(formatUhrzeit('24:30'), '24:30');
-    assertEqual(formatUhrzeit('25:00'), '25:00');
-    assertEqual(formatUhrzeit('keine Uhrzeit'), 'keine Uhrzeit');
-  });
-});
-
 describe('formatIban (DIN 5008 § 11.3.1)', () => {
   it('gliedert kompakte IBANs in 4er-Gruppen von links', () => {
     assertEqual(formatIban('de89370400440532013000'), 'DE89 3704 0044 0532 0130 00');
@@ -4813,47 +4784,6 @@ describe('formatIban (DIN 5008 § 11.3.1)', () => {
     assertEqual(formatIban('DE1'), 'DE1');
     assertEqual(formatIban(''), '');
     assertEqual(formatIban(null), '');
-  });
-});
-
-describe('formatPostfach (DIN 5008 § 11.3.4)', () => {
-  it('gliedert 4-stellige und ungerade Postfachnummern von rechts in 2er-Gruppen', () => {
-    assertEqual(formatPostfach('1234'), '12 34');
-    assertEqual(formatPostfach('12345'), '1 23 45');
-    assertEqual(formatPostfach('123456'), '12 34 56');
-    assertEqual(formatPostfach('Postfach 12345'), 'Postfach 1 23 45');
-  });
-
-  it('ist idempotent', () => {
-    assertEqual(formatPostfach('12 34'), '12 34');
-    assertEqual(formatPostfach('1 23 45'), '1 23 45');
-  });
-
-  it('laesst Nummern unter 3 Ziffern oder Nicht-Ziffern unveraendert', () => {
-    assertEqual(formatPostfach('12'), '12');
-    assertEqual(formatPostfach('1'), '1');
-    assertEqual(formatPostfach('abc'), 'abc');
-    assertEqual(formatPostfach(''), '');
-  });
-});
-
-describe('formatGeldbetrag (DIN 5008 § 6.6 / § 11.2)', () => {
-  it('formatiert Zahlen und Betragsstrings mit Tausenderpunkt und Symbol', () => {
-    assertEqual(formatGeldbetrag(1234.5), '1.234,50\u00A0€');
-    assertEqual(formatGeldbetrag('1234,50'), '1.234,50\u00A0€');
-    assertEqual(formatGeldbetrag('1.234,50'), '1.234,50\u00A0€');
-    assertEqual(formatGeldbetrag(50), '50,00\u00A0€');
-  });
-
-  it('unterstuetzt ISO-Waehrungscode', () => {
-    assertEqual(formatGeldbetrag(1234.5, 'EUR', { useIsoCode: true }), '1.234,50\u00A0EUR');
-    assertEqual(formatGeldbetrag(100, 'USD', { useIsoCode: true }), '100,00\u00A0USD');
-  });
-
-  it('behandelt ungueltige Werte defensiv', () => {
-    assertEqual(formatGeldbetrag('kein betrag'), 'kein betrag');
-    assertEqual(formatGeldbetrag(''), '');
-    assertEqual(formatGeldbetrag(null), '');
   });
 });
 

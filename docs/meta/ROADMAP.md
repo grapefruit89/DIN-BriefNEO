@@ -21,7 +21,7 @@ doc_links:
 code_links:
   - website/index.html
   - website/js/address.js
-  - website/css/sheet.css
+  - website/css/sheet-multipage.css
 depends_on:
 ---
 # Roadmap — echte Zukunft des Produkts

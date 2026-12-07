@@ -33,13 +33,13 @@
  * gesetzt, ohne `input`-Events - kein Schreibpfad, keine zweite Restore-Logik.
  */
 
-import { writeField } from './draft-model.js';
+import { EDITABLE_FIELD_SELECTOR, istAn, writeField } from './draft-model.js';
 
 try {
     /* Messmarke INNERHALB des try: stand sie davor, war sie die einzige
        Zeile, die ohne Fehlerpfad werfen konnte (T2, gemessen 2026-11-14) —
        der catch unten deckt jetzt auch sie ab. */
-    if (typeof performance !== 'undefined' && performance.mark) performance.mark('seeder-start');
+    performance.mark('seeder-start');
     /** @param {string} key @returns {Record<string, unknown>} */
     const lies = (key) => {
       try {
@@ -50,12 +50,6 @@ try {
         return {};
       }
     };
-
-    /* Gleiche Regel wie persistence.js#istAn (klassisches Skript, kein
-       Import). Vorher stand hier `!== false` neben `asBool` in boot.js und
-       `Boolean()` in settings.js - drei Antworten auf dieselbe Frage (B65). */
-    /** @param {unknown} v */
-    const istAn = (v) => v !== false && v !== 'false';
 
     const settings = lies('din_settings');
     const draft = lies('din_draft_current');
@@ -127,20 +121,15 @@ try {
        SIND — nicht in jedes Element, dessen `id` zufaellig als Schluessel im
        Entwurf steht. Vorher genuegte `getElementById(id)`: ein manipulierter
        oder veralteter Entwurf konnte jeden Wert in ein beliebiges Control
-       schreiben. Der Selektor ist derselbe wie EDITABLE_FIELD_SELECTOR in
-       document.js; weil diese Datei ein klassisches Skript ist und nicht
-       importieren kann, steht er hier lokal. `test/all.js`
-       ("Draft-Feld-Selektor") haelt beide Fassungen deckungsgleich.
+       schreiben. Der Selektor kommt direkt aus `draft-model.js` (SSoT).
 
        Kein zweiter Sanitizer: was hier ankommt, ist bereits gesaeubert —
        collectDraft (document.js) ruft sanitizeRichText vor dem Speichern auf.
        Dieser Block materialisiert nur, was so gespeichert wurde. */
-    const FELD_SELECTOR =
-      '[contenteditable]:not([data-feldtyp="systemwert"]), textarea[data-feldtyp], input[data-atom], select[data-speichern]';
     for (const [id, wert] of Object.entries(draft)) {
       if (id.endsWith('__quelle') || typeof wert !== 'string') continue;
       const el = document.getElementById(id);
-      if (!el?.matches(FELD_SELECTOR)) continue;
+      if (!el?.matches(EDITABLE_FIELD_SELECTOR)) continue;
       /* Ein Schreibpfad für Seeder und Restore (B96): writeField kennt die
          `<li>`-Migration fuer #anlagen-angabe, die Feldtypen und die
          Rich-Text-Sanitierung. Der Vermerk wird — wie im Restore — getrimmt
@@ -181,7 +170,7 @@ try {
        das D2 ersetzt. */
     /* Messmarke fuer tools/paint-probe.mjs: `applied` ist der Zeitpunkt, an
        dem der Wert-Writer fertig ist (= TTC). Kostet nichts, laeuft einmal. */
-    if (typeof performance !== 'undefined' && performance.mark) performance.mark('applied');
+    performance.mark('applied');
     document.documentElement.removeAttribute('data-booting');
 } catch (e) {
   /* Kein Blocker: main.js stellt denselben Zustand gleich noch einmal her.

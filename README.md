@@ -118,21 +118,20 @@ Eigene Schriftdateien (`.woff2`, `.ttf`, `.otf`) können über „Eigene Schrift
 
 ## 🤖 Agenten
 
-Der Brief lässt sich von einem Agenten schreiben — im Browser und in der
-Kommandozeile. Eine Fähigkeitsschicht (`window.dinApi`), zwei Transporte:
+Der Brief lässt sich von einem externen Agenten schreiben. Eine
+Fähigkeitsschicht (`window.dinApi`), eine Registry (`website/js/werkzeuge.js`),
+**ein** Transport:
 
-- **WebMCP** ([Entwurf](https://developer.chrome.com/docs/ai/webmcp)): Chrome
-  149+ hinter `chrome://flags/#enable-webmcp-testing` oder per Origin Trial. Die
-  Seite registriert zehn Werkzeuge (`brief_schreiben`, `brief_lesen`, …), sobald
-  `document.modelContext` vorhanden ist. Fehlt die API, passiert nichts.
-- **MCP** (stdio, zero-dependency): `tools/mcp-live.mjs` — kein Debug-Port, die
-  Seite meldet sich selbst am lokalen Kanal. Reicht genau die Werkzeuge der
-  Seite durch, keine eigenen dazu.
-- **Konsole/CDP**: `window.dinApi` und `window.dinBriefAgent` stehen nach dem
-  Boot bereit, ohne Flag.
+- **Live-Kanal** (zero-dependency): `node tools/runtime.mjs live` öffnet einen
+  Dienst auf `127.0.0.1`. In der App unter *Einstellungen → Agent verbinden*
+  „Zugriff erlauben" einschalten, „Verbindung kopieren" drücken — der Agent
+  arbeitet mit `curl` gegen `/api`, ohne Token, ohne Debug-Port.
+- **Konsole**: `window.dinApi` steht nach dem Boot bereit, ohne Flag.
+
+Ein browser-eingebauter Agent (WebMCP) ist bewusst **nicht** angebunden.
 
 Details, MCP-Konfiguration und Grenzen:
-[`docs/js/AGENTEN-WEBMCP.md`](docs/js/AGENTEN-WEBMCP.md).
+[`docs/js/AGENTEN-KANAL.md`](docs/js/AGENTEN-KANAL.md).
 
 ---
 
@@ -152,7 +151,7 @@ Wegen nativer ES-Module und CORS-Regeln muss die App über einen statischen HTTP
 
 Die App ist anschließend unter `http://127.0.0.1:8088/index.html` erreichbar.
 
-**Wichtig:** `tools/dev.sh` liefert `website/` als Wurzel aus und beendet vorher deterministisch alte Dev-Server (`serve.mjs`, `static-server.mjs`, `mcp-live.mjs`, `python http.server` auf 8088) sowie Debug-Browser der eigenen Profile. Die Dev-Extras `/__fonts` (lokale Schriften) und `/__geokey` (Geoapify-Key aus `~/.secrets/`) bleiben verfügbar, weil `tools/static-server.mjs` das Repo-Wurzelverzeichnis selbst kennt. Der Arbeits-Browser (`~/.config/net.imput.helium`, CDP 9223) wird nie angefasst.
+**Wichtig:** `tools/dev.sh` liefert `website/` als Wurzel aus und beendet vorher deterministisch alte Dev-Server (`serve.mjs`, `static-server.mjs`, `python http.server` auf 8088) sowie Debug-Browser der eigenen Profile. Die Dev-Extras `/__fonts` (lokale Schriften) und `/__geokey` (Geoapify-Key aus `~/.secrets/`) bleiben verfügbar, weil `tools/static-server.mjs` das Repo-Wurzelverzeichnis selbst kennt. Der Arbeits-Browser (`~/.config/net.imput.helium`, CDP 9223) wird nie angefasst.
 
 ### 2. Lokale Quality Gates
 

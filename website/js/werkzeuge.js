@@ -2,24 +2,22 @@
 // @adr [[ADR-JS]]
 
 /**
- * @file webmcp.js — Agenten-Werkzeuge: WebMCP (W3C-Entwurf) und der
- * transportfreie Vertrag `window.dinBriefAgent`.
+ * @file werkzeuge.js — Agenten-Werkzeuge: Registry, Ausführung, Liste.
  *
  * Warum es das gibt: `api.js` kann den Brief schreiben, aber ein Agent muss
- * erst wissen, dass es diese Fähigkeiten gibt. WebMCP lässt die Seite ihre
- * Werkzeuge selbst deklarieren (Name, Beschreibung, JSON-Schema) — der Agent
- * ruft sie auf, statt das DOM zu erraten. Fehlt `document.modelContext`
- * (Chrome ohne Origin-Trial/Flag, Firefox, Safari), bleibt genau eine Wirkung
- * übrig: `window.dinBriefAgent` als derselbe Vertrag, den die CLI-Bridge
- * (`tools/mcp-live.mjs`) über den lokalen Kanal aufruft.
+ * erst wissen, dass es diese Fähigkeiten gibt. Diese Datei hält beides —
+ * die Registry (Name, Beschreibung, JSON-Schema) und die Ausführung.
+ *
+ * **Einziger Transport:** der Live-Kanal über 127.0.0.1
+ * (`website/js/live-bridge.js` + `tools/runtime.mjs live`). Der WebMCP-Pfad
+ * (Registrierung bei `document.modelContext`) und der globale Vertrag
+ * `window.dinBriefAgent` sind am 2026-12-07 ersatzlos entfallen — ein
+ * browser-eingebauter Agent ist nicht vorgesehen (Nutzerentscheidung).
  *
  * Invarianten:
  * 1. Kein Netz, keine Abhängigkeit, kein DOM-Wissen — jede Ausführung läuft
  *    über `window.dinApi` (API_FELDER/API_SCHALTER aus api.js).
- * 2. Feature-Detect statt Polyfill: ohne `modelContext` wird nichts
- *    registriert, nichts geschrieben, nichts nachgeladen.
- * 3. Eine Quelle für beide Transporte: Werkzeugliste und -logik leben hier,
- *    WebMCP und MCP-Server sind nur Hüllen.
+ * 2. Eine Quelle für den Kanal: Werkzeugliste und -logik leben hier.
  */
 
 /** @typedef {Record<string, unknown>} WerkzeugArgumente */
@@ -1044,52 +1042,4 @@ export function werkzeugListe() {
       untrustedContentHint: false
     }
   }));
-}
-
-/* -------------------------------------------------------------- WebMCP-Boot */
-
-/**
- * Stellt `window.dinBriefAgent` bereit und registriert die Werkzeuge bei
- * WebMCP, falls der Browser es anbietet. Ohne `document.modelContext` ist der
- * einzige Effekt das globale Objekt für die CLI-Bridge.
- * @returns {Promise<{ ok: boolean, registriert: number, webmcp: boolean, fehler: string[] }>}
- */
-export async function initWebMCP() {
-  /** @type {any} */
-  const vertrag = {
-    version: '1.0',
-    werkzeuge: werkzeugListe,
-    run: (/** @type {string} */ name, /** @type {WerkzeugArgumente} */ argumente = {}) =>
-      ausfuehren(name, argumente),
-    hilfe: () => ({ ok: true, werkzeuge: werkzeugListe(), hinweis: 'run(name, argumente) führt aus.' })
-  };
-  /** @type {any} */ (window).dinBriefAgent = vertrag;
-
-  const context = document.modelContext;
-  if (!context || typeof context.registerTool !== 'function') {
-    return { ok: true, registriert: 0, webmcp: false, fehler: [] };
-  }
-
-  let registriert = 0;
-  /** @type {string[]} */
-  const fehler = [];
-  for (const werkzeug of WERKZEUGE) {
-    try {
-      await context.registerTool({
-        name: werkzeug.name,
-        description: werkzeug.description,
-        inputSchema: werkzeug.inputSchema,
-        annotations: {
-          readOnlyHint: werkzeug.nurLesen,
-          consequentialHint: false,
-          untrustedContentHint: false
-        },
-        execute: async (/** @type {WerkzeugArgumente} */ argumente) => ausfuehren(werkzeug.name, argumente)
-      });
-      registriert += 1;
-    } catch (problem) {
-      fehler.push(`${werkzeug.name}: ${problem instanceof Error ? problem.message : String(problem)}`);
-    }
-  }
-  return { ok: fehler.length === 0, registriert, webmcp: true, fehler };
 }

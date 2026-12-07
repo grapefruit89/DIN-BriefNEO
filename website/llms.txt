@@ -47,8 +47,8 @@ bei fast leeren Seiten), `brief_layout_setzen` (Form A/B — Faustregel: ab zwei
 Seiten Form A, bei einer Seite Form B), `brief_ort_pruefen`,
 `brief_strasse_suchen` (nur mit Key), `brief_pruefen` (Befunde statt Daumen
 hoch), `brief_schreiben` (kompletter Brief in einem Aufruf), `brief_exportieren`.
-Aufruf über `window.dinBriefAgent.run(name, argumente)` oder
-`window.dinBriefAgent.werkzeuge()`.
+Aufruf ausschließlich über den Live-Kanal (Abschnitt unten): `GET /api`
+liefert die Werkzeugliste, `POST /api/<name>` führt aus.
 
 ## Live-Kanal für Agenten in der Kommandozeile
 
@@ -78,10 +78,6 @@ oder der Kanal ist ausgeschaltet.
 Feldgrenzen (`maxlength`) gelten auch für programmatisches Schreiben: Ein zu
 langer Wert wird mit `ok:false` und der erlaubten Länge abgelehnt, statt still
 abgeschnitten zu werden.
-
-- WebMCP: Bietet der Browser `document.modelContext` an (Chrome 149+ mit
-  Origin Trial oder Flag `#enable-webmcp-testing`), sind dieselben Werkzeuge
-  dort registriert. Nicht mehr der empfohlene Weg — der Live-Kanal ist es.
 
 Drucken, Datei-Uploads (Unterschrift, Schrift) und Dialoge sind bewusst nicht
 Teil der API — sie brauchen eine Nutzergeste.

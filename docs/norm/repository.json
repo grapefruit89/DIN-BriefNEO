@@ -116,13 +116,13 @@
       "file": "js/webapi.d.ts",
       "adr": "",
       "guide": "",
-      "desc": "TypeScript-Ambient-Types (ariaNotify, CloseWatcher, WebMCP)"
+      "desc": "TypeScript-Ambient-Types (ariaNotify, CloseWatcher)"
     },
     {
-      "file": "js/webmcp.js",
+      "file": "js/werkzeuge.js",
       "adr": "ADR-JS",
       "guide": "",
-      "desc": "Agenten-Werkzeuge: WebMCP-Registrierung + window.dinBriefAgent (Vertrag für die MCP-Brücke)"
+      "desc": "Agenten-Werkzeuge: Registry, Ausführung und Liste für den Live-Kanal"
     },
     {
       "file": "js/live-bridge.js",
@@ -137,12 +137,6 @@
       "adr": "ADR-JS",
       "guide": "testbrief-generator",
       "desc": "Testbrief-Plugin (Generator, Adress- & Ankerleiter; Figurendaten in figuren.json)"
-    },
-    {
-      "file": "addons/webmcp-bridge.js",
-      "adr": "ADR-JS",
-      "guide": "",
-      "desc": "Überholt: geparkter WebSocket-Polyfill, ersetzt durch js/webmcp.js"
     }
   ],
   "data": [

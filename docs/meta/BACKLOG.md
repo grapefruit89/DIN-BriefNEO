@@ -88,31 +88,6 @@ Reveal und immer publiziertem Fingerprint). Das löst die Ursache statt des
 Symptoms, ist aber ein Umbau des Boot-Pfads (2–3 h). Bleibt offen, wenn B
 nicht reicht.
 
-### B97 · WebMCP-Bootstrap entfernen, Werkzeug-Registry behalten · **S** · ⭐⭐
-**Befund (2026-12-02):** Der gewünschte Weg zum Agenten ist ausschließlich der
-Live-Kanal — die Seite wählt sich bei `127.0.0.1` ein, der Agent spricht per stdio
-mit `tools/runtime.mjs live`. Der Browser-Agenten-Pfad (`initWebMCP()`,
-`document.modelContext`) wird nicht mehr gebraucht.
-
-**Aber:** `website/js/webmcp.js` ist **nicht** nur dieser Bootstrap. Aus derselben
-Datei kommen `WERKZEUGE` (Registry), `ausfuehren()` und `werkzeugListe()`. Die
-Importe sind:
-
-- `website/js/live-bridge.js:26` → `ausfuehren` (jeder Werkzeugaufruf der Brücke)
-- `tools/runtime.mjs:44` → `werkzeugListe` (`tools/list` des Agenten)
-- `website/js/main.js:23` → `initWebMCP` — **nur dieser eine** ist der WebMCP-Pfad
-
-**Auftrag:**
-1. `initWebMCP` und den zugehörigen `bootStep` in `main.js` entfernen.
-2. `website/js/webmcp.js` → `website/js/werkzeuge.js` (Registry + `ausfuehren` +
-   `werkzeugListe` bleiben vollständig erhalten).
-3. Importe und `map.md` nachziehen.
-4. **Nicht löschen:** ohne Registry hat weder die Live-Brücke noch
-   `tools/runtime.mjs live` Werkzeuge — der Kanal wäre leer.
-
-**Abnahme:** `npm test` grün · `node tools/fitness.mjs` 100 % · Live-Kanal
-verbindet und `brief_pruefen` liefert ein Ergebnis.
-
 ### B99 · Tote Pfad-Verweise nach der Modul-Fusion · **S** · ⭐⭐
 **Befund (2026-12-02):** `f136506` hat 40 Kleinstdateien in 5 Module
 verschmolzen — die Verweise in Doku und Site blieben stehen:

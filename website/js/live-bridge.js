@@ -24,7 +24,7 @@
 
 import { showToast } from './core.js';
 import { DEFAULT_SETTINGS, loadJSON, STORAGE_KEYS } from './persistence.js';
-import { ausfuehren } from './webmcp.js';
+import { ausfuehren } from './werkzeuge.js';
 
 /** Vorgabe-Port; die CSP erlaubt jeden Port auf 127.0.0.1. */
 export const BRIDGE_PORT = 8765;

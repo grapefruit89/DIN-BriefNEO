@@ -54,7 +54,7 @@ Code; dann diesen Wegweiser korrigieren.
 | Neue Figur oder Hook | `website/addons/testbrief/figuren.json` | `node tools/measure.mjs brief` | Messgate |
 | Seitenleiste, Dialoge, Theme | `website/index.html`, `website/css/sidebar.css`, `website/js/settings.js` | `--filter=SettingsManager` | test-runner |
 | Addons, Plugins, Erweiterungen | `website/js/addons.js`, `website/addons/` | `--filter="Addon"` | test-runner |
-| Agenten, WebMCP, MCP-Bridge | `website/js/webmcp.js`, `website/js/api.js`, `tools/runtime.mjs`, `docs/js/AGENTEN-WEBMCP.md` | `--filter="dinBriefAgent\|WebMCP"`, `node tools/runtime.mjs live --check` | beide |
+| Agenten, Werkzeug-Registry, Live-Kanal | `website/js/werkzeuge.js`, `website/js/api.js`, `tools/runtime.mjs`, `docs/js/AGENTEN-KANAL.md` | `--filter="Werkzeug\|Agenten-Kanal"`, `node tools/runtime.mjs live --check` | beide |
 | Boot, FOUC, Reihenfolge | `website/js/boot.js`, `website/js/boot-state.js`, `website/js/main.js` | `--filter="Zero Scrollbars"` (lädt die App) | beide |
 | Dev-Server + Debug-Browser | `tools/dev.sh` (= `din-dev`) | `din-dev --status`, Tabs via CDP `:9222` | — |
 | Messen am Bildschirm (ohne Bild) | `tools/measure.mjs` | `node tools/measure.mjs sheet` | — |
@@ -128,7 +128,7 @@ website/js/debug-panel.js       Selbstauskunft (Schalter „Debug-Panel“ in de
 website/js/ansicht.js           Benutzer-Anzeige: Blatt-Zoom, Nachtpalette (gespeichert in din_settings)
 website/js/geo-cache.js         Ringspeicher (1 MB, LFU) — Review: docs/meta/REVIEW-anrede-dropdown.md
 website/js/api.js             window.dinApi: Brief-Schnittstelle für Agenten (lesen/setzen/anrede/adresse/datum/export)
-website/js/webmcp.js          Agenten-Werkzeuge: WebMCP-Registrierung + window.dinBriefAgent (Vertrag für tools/runtime.mjs live)
+website/js/werkzeuge.js       Agenten-Werkzeuge: Registry, Ausführung, Liste für den Live-Kanal
 website/js/live-bridge.js     Agenten-Kanal ohne Debug-Port: Seite wählt sich per #agent=<token> bei tools/runtime.mjs live ein (SSE)
 website/js/date-picker.js      Kalender-Popover für #datum (Temporal, deutsche Langform, Monatsansicht, Heute)
 website/js/log.js               Ringpuffer der letzten 50 Fehler/Warnungen (Debug-Panel)

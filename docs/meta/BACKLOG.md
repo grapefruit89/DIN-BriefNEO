@@ -54,15 +54,6 @@ denselben IDs, damit Verweise (z. B. `B7`) weiter auflösen.
 
 Schulden, Gates, Messbarkeit. Diese Punkte ändern, **wie** die App gebaut ist.
 
-### B80 · Export als `.md` · **S** · ⭐⭐
-**Herkunft:** `docs/90-archive/todo-2026-11/14-format-grundbausteine-review.md` (Punkt 15), am 2026-11-14 geprüft: weiterhin offen.
-**Problem:** Es gibt genau zwei Ausgabeformen — Druck/PDF und `.json`. Wer den Brief in einem Mailprogramm oder einer Textdatei braucht, muss den Text von Hand markieren.
-**Nutzerentscheidung 2026-12-07: Markdown ja, `.txt` nein.** `.txt` bringt
-gegenüber Druck/PDF keinen eigenen Wert (derselbe reine Text, ohne Struktur).
-**Lösung:** Ein Knopf `.md` im Ausgabe-Block — Überschriften und Absätze aus
-dem Rich-Text. Download über `Blob` + `URL.createObjectURL`, kein neuer
-Zustand. `.txt` und `.docx` bleiben zurückgestellt.
-
 ### B81 · Multi-Tab: das Restrisiko benennen oder abschaffen · **S** · ⭐
 **Stand 2026-11-15 (Code gelesen, `draft-manager.js`):** Es gibt eine Regel,
 keine halbe Lösung:

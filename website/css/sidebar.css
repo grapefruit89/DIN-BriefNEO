@@ -223,6 +223,14 @@ fieldset.seitenleiste-field-group > legend {
   gap: var(--space-md);
 }
 
+/* Kompakte Zweitaktion in einer eigenen Zeile (Markdown-Export, B80):
+   28 px statt 40, damit die Leiste bei 1024x700 ohne Scrollen passt (G2). */
+.btn.btn-kompakt {
+  min-height: 28px;
+  padding-block: 0;
+  font-size: var(--text-ui-xs);
+}
+
 .seitenleiste-setup {
   display: flex;
   flex-direction: column;

@@ -122,3 +122,4 @@ Lebende Liste: [[BACKLOG]]. Nummern und Vergaberegeln: [[ID-REGISTER]].
 | B85 | Anschriftfeld-Geometrie: DIN Tab. B.1 oder bewusste Abweichung | erledigt | 2026-12-07 | Option A (Status quo): IMR-Registry §2a misst ±0,00 bis +0,50 mm nach `9716cff`/`6fd0d2f` |
 | B99 | Tote Pfad-Verweise nach der Modul-Fusion | erledigt | 2026-12-07 | `fitness.mjs repo-map` prueft jetzt `tools/*` in llms.txt, index.html, STRUCTURE und docs/js/*; 12 Verweise korrigiert |
 | B96 | Phase-5-Luecke schliessen: boot-state.js als Modul | erledigt | 2026-12-07 | Modul + `writeField` aus draft-model.js; kein Sprung mehr bei `legacy-liste` (Messung im DECISION-LOG) |
+| B80 | Export als `.md` | erledigt | 2026-12-07 | Knopf `#btn-export-md` + `export-markdown.js` (Blob-Download, Rich-Text -> Markdown); Download-Ereignis geprueft |

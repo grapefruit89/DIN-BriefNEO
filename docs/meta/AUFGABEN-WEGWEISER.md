@@ -130,7 +130,8 @@ website/js/geo-cache.js         Ringspeicher (1 MB, LFU) — Review: docs/meta/R
 website/js/api.js             window.dinApi: Brief-Schnittstelle für Agenten (lesen/setzen/anrede/adresse/datum/export)
 website/js/werkzeuge.js       Agenten-Werkzeuge: Registry, Ausführung, Liste für den Live-Kanal
 website/js/live-bridge.js     Agenten-Kanal ohne Debug-Port: Seite wählt sich per #agent=<token> bei tools/runtime.mjs live ein (SSE)
-website/js/date-picker.js      Kalender-Popover für #datum (Temporal, deutsche Langform, Monatsansicht, Heute)
+website/js/date-picker.js      Datumsfeld: nativer Chrome-Dialog über showPicker(); Feld bleibt deutsches Langformat
+website/js/export-markdown.js   Brief als Markdown-Datei (.md): reine Umwandlung + Blob-Download
 website/js/log.js               Ringpuffer der letzten 50 Fehler/Warnungen (Debug-Panel)
 website/js/format.js             Reine DIN-5008-Formatter + Mikro-Typografie
 website/js/signature.js          Unterschrift-Upload, Kompression, Drag/Rotate

@@ -8,6 +8,7 @@ import { AddressData as AddressDataDirect, AddressIntelligence as AddressIntelli
 import { deleteBlob, loadBlob, saveBlob } from '../website/js/binary-storage.js';
 import { Constants, createEventBus, Events, eventBus, initToastSystem } from '../website/js/core.js';
 import { leseDatum, monatsName } from '../website/js/date-picker.js';
+import { briefAlsMarkdown, markdownDateiname, richTextAlsMarkdown } from '../website/js/export-markdown.js';
 import { initApi } from '../website/js/api.js';
 import { ausfuehren, WERKZEUGE, werkzeugListe } from '../website/js/werkzeuge.js';
 import { initLiveBridge, livePort, verbindungsText } from '../website/js/live-bridge.js';
@@ -3234,6 +3235,44 @@ describe('Init degradiert statt abzubrechen (Invariante 2026-11-22)', () => {
   });
 });
 
+
+describe('Markdown-Export (B80, 2026-12-07)', () => {
+  it('wandelt Rich-Text in Markdown (fett, Zitat, Liste)', () => {
+    const md = richTextAlsMarkdown(
+      '<p>Hallo <b>Welt</b>.</p><blockquote><p>Zitat</p></blockquote><ul><li>Eins</li><li>Zwei</li></ul>'
+    );
+    assertEqual(md, 'Hallo **Welt**.\n\n> Zitat\n\n- Eins\n- Zwei');
+  });
+
+  it('baut den ganzen Brief: Ueberschrift, Empfaenger, Anlagen', () => {
+    const md = briefAlsMarkdown({
+      betreff: 'Testbetreff',
+      'empfaenger-name': 'Max Mustermann',
+      'empfaenger-ort': '12345 Musterstadt',
+      datum: '7. Dezember 2026',
+      anrede: 'Sehr geehrter Herr Mustermann,',
+      text: '<p>Ein Absatz.</p>',
+      grussformel: 'Mit freundlichen Grüßen',
+      'absender-name': 'Erika Mustermann',
+      'anlagen-angabe': 'Anlage 1\nAnlage 2'
+    });
+    assert(md.startsWith('# Testbetreff'), 'Ueberschrift aus dem Betreff');
+    assert(md.includes('Max Mustermann'), 'Empfaenger');
+    assert(md.includes('7. Dezember 2026'), 'Datum');
+    assert(md.includes('- Anlage 1') && md.includes('- Anlage 2'), 'Anlagen als Liste');
+    assert(md.endsWith('\n'), 'Datei endet mit Zeilenumbruch');
+  });
+
+  it('leitet den Dateinamen aus dem Datum ab', () => {
+    assertEqual(markdownDateiname('7. Dezember 2026'), 'brief-2026-12-07.md');
+    assertEqual(markdownDateiname(''), 'brief.md', 'ohne Datum neutraler Name');
+  });
+
+  it('laesst leere Felder weg, statt leere Ueberschriften zu schreiben', () => {
+    const md = briefAlsMarkdown({ betreff: '', text: '' });
+    assertEqual(md, '# Brief\n');
+  });
+});
 
 describe('Popover-Anker (Ratsche gegen CSS-Kollateralschaden, 2026-11-22)', () => {
   /* Beim Purge der Anschrift-Suche sind die Anker-Regeln von Anrede, Gruß und

@@ -55,7 +55,7 @@ Probe in `test/all.js` ergänzen, hier eintragen.
 | Aufgabe | Kanonischer Befehl | Funktion |
 | :--- | :--- | :--- |
 | **Lokale Vorschau** | `./tools/dev.sh` (`din-dev`) | Server Port 8088 (no-cache) + Debug-Browser (CDP `:9222`); beendet alte Instanzen deterministisch |
-| **Unit- & Korpus-Tests** | `npm test` | Führt Chromium Unit-Tests & Korpus-Gate (76/80) aus |
+| **Unit- & Korpus-Tests** | `npm test` | Führt Chromium Unit-Tests & Korpus-Gate (431 Tests · Korpus 7 ok / 4 known) aus |
 | **Fitness-Gate & SSoT** | `node tools/fitness.mjs` | Reality Reconciliation, Fitness-Score muss 100% sein |
 | **Wegweiser-Gate** | `node tools/fitness.mjs repo-map` | Prüft Pfad-Existenz und Vollständigkeit der JS-Module |
 

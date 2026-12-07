@@ -163,49 +163,6 @@ der zweite.
 
 Produktideen mit Auftrag. Sie ändern, **was** die App kann — nicht, wie sie gebaut ist.
 
-### B33 · Telefonnummern im DIN-5008-Normformat · **S** · ⭐⭐⭐
-**Kontext:** DIN 5008 Kap. 20.6 (funktionsbezogene Gliederung von Rufnummern).
-**Nutzerentscheidung 2026-12-07: kein eigener Button — das muss automatisch
-gehen.** Stand heute:
-
-- Die Formatierung läuft bereits automatisch beim Verlassen des Feldes
-  (`main.js` → `formatTelefonnummer`, seit 2026-11-12 korrekt auf `#absender-tel`).
-- `#absender-tel` ist das **einzige** Telefonfeld im Brief (Zeile 443).
-- **Was fehlt:** das Normformat. Gemessen am 2026-12-07:
-
-| Eingabe | heute | soll (DIN) |
-|---|---|---|
-| `02241 1234567` | `02241 1234567` | `+49 2241 1234567` |
-| `0170 1234567` | `0170 1234567` | `+49 170 1234567` |
-| `0049 30 123456` | `+49 30 123456` | unverändert (schon richtig) |
-| `abc` | `abc` | unverändert, kein Fehler |
-
-**Auftrag:** Nationale Vorwahl `0…` → `+49 …` (Mobilfunk: `0170` → `+49 170`),
-übrige Regeln bleiben. Unzerlegbares bleibt unangetastet — keine Warnung, kein
-Toast, kein Cursor-Sprung. Kein Button, kein `oninput`.
-
-**Abnahme:** die vier Zeilen oben stimmen · `npm test` grün.
-
-## 🧩 Addons
-
-Zurzeit kein offener Addon-Punkt. Die Ideen dazu stehen unter **Geparkt — kein Auftrag**; sie werden erst wieder Aufgaben, wenn du sie bestellst.
-
-## 📚 Entscheidungen & Doku
-
-Offene Entscheidungen und Dokumentationslücken. Brauchen eine Antwort, keinen Code.
-
-### B85 · Anschriftfeld-Geometrie: DIN Tab. B.1 oder bewusste Abweichung? · **M** · ⭐⭐⭐
-**Herkunft:** `docs/90-archive/todo-2026-11/README.md` (Punkt 49), unverändert offen.
-**Problem:** Die Rücksendezeile steht 5,7–6,8 mm und die Empfängeranschrift 12,1 mm zu hoch (gemessen 2026-11-11). `data-anschriftfeld-y` trifft die DIN-Rücksendezeile auf 0,1–0,2 mm, wird aber als Beginn der Adresszone gelesen; `#vermerke` reserviert die 17,7-mm-Zone nicht (`display: none`). Optionen A/B/C stehen in `docs/10-architecture/IMR-Registry.md` §2a.
-**Warum offen:** Jede normkonforme Variante verschiebt alle PDF-Referenzen und braucht eine neue Referenzmessung. Das ist eine Nutzerentscheidung, keine Codefrage.
-
-## 🧊 Eingefroren — erst nach Stabilisierung (Feature-Stopp)
-
-**Regel: keine neuen Produkt-Features, solange offene Bugfix- und Technik-Punkte
-nicht abgeschlossen sind.** Die Einträge hier sind Konzepte, keine Aufgaben. Sie
-werden erst wieder bearbeitet, wenn dieser Abschnitt leer ist *und* du den
-einzelnen Punkt ausdrücklich bestellst (G6: kein Feature-Creep).
-
 ### B25 · Vorkonfigurierte Brief-Vorlagen (JSON-Muster) · **M** · ⭐⭐⭐
 **Kontext:** Übernommen aus GitHub-Issue #13. Ein leerer Briefeditor ist für Erstnutzer eine Hürde.
 **Ziel:** Vorkonfigurierte Vorlagen / Musterbriefe für typische Alltagsfälle bereitstellen:

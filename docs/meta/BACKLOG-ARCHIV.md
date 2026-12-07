@@ -110,4 +110,6 @@ Lebende Liste: [[BACKLOG]]. Nummern und Vergaberegeln: [[ID-REGISTER]].
 | B98 | Live-Werkzeuge prüfen `maxlength` nicht | erledigt | 2026-12-03 | DECISION-LOG |
 | B38 | Chromium klemmt Rahmenbreiten unter 1px auf 1px | abgelehnt | 2026-12-07 | Befund: kein CSS-Weg (Gerätepixel-Rundung), Git-Historie |
 | B93 | `targetLock` viermal geleert — Redundanz nicht bewiesen | zurückgezogen | 2026-11-15 | Batch-05-Review: aus Reihenfolge geschlossen, nicht gemessen |
+| B58 | Gzip/Minify als Abschluss-Option | abgelehnt | 2026-12-07 | Nutzer: bricht den schnellen Dev-Workflow; Projekt ist nicht abgeschlossen |
+| B95 | Batch 07 auswerten: PDF-Export (Bibliothek oder Browser?) | abgelehnt | 2026-12-07 | Nutzer: Export bleibt im Browser, ein Umbau wäre massiv |
 | B59 | Kaskade über `@layer` statt `!important` | abgelehnt | 2026-11-20 | eingefroren per `ADR-KISS-MINIMAL-JS`, Plan: [[B59-LAYER-PLAN]] |

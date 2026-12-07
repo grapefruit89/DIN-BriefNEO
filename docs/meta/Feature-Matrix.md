@@ -72,7 +72,7 @@ sections: [statusvokabular, 1-brief-und-din-grundfunktionen, 2-eingabe-anrede-un
 | Ort → PLZ-Vorschläge | **aktiv** | Lokale Rückwärtssuche im Empfänger-Ortsfeld |
 | Großempfänger-Erkennung | **aktiv** | Lokale Großempfänger-Daten; Straßenzeile wird bei passenden PLZ fachlich berücksichtigt |
 | Ziel-Lock für Straßenrecherche | **aktiv** | PLZ/Ort-Kontext beeinflusst optionale Geoapify-Suche |
-| Lokales Adressbuch | **geparkt** | Datenschicht liegt fertig in `website/addons/verlauf/` (Absender/Empfänger), ist aber bewusst nicht geladen; UI und Speicherzeitpunkt offen — siehe B32 |
+| Lokales Adressbuch | **eingefroren** | Datenschicht liegt in `parked/addon-verlauf/` (Absender/Empfänger), bewusst außerhalb von `website/`; UI und Speicherzeitpunkt offen — siehe B32 |
 | Optionale Straßen-/Hausnummernsuche | **aktiv · optional** | Geoapify nur mit Nutzer-Key und Netzverbindung; lokale Funktionen bleiben unabhängig |
 | API-Timeouts und Request-Abbruch | **aktiv** | `AbortSignal.timeout()` in `website/js/address.js` |
 | Tastaturbedienung der Vorschläge | **aktiv** | Pfeiltasten, Enter, Escape und ARIA-Listbox-Semantik |
@@ -88,7 +88,7 @@ sections: [statusvokabular, 1-brief-und-din-grundfunktionen, 2-eingabe-anrede-un
 | JSON- und Legacy-Import | **aktiv** | Import akzeptiert `.json`; Inhalte werden vor dem Restore bereinigt |
 | Clipboard-Impressum-Parser | **verworfen** | Am 2026-11-22 mit der Anschrift-Suche entfernt (Commit `164568b`): „wir suchen nicht in einer potentiellen Zwischenablage" |
 | Mehrere Clipboard-Kandidaten | **verworfen** | Fiel mit dem Parser weg |
-| Briefarchiv mit mehreren Profilen | **geparkt** | Datenschicht als Addon `verlauf` vorhanden; nicht geladen — siehe B32 |
+| Briefarchiv mit mehreren Profilen | **eingefroren** | Datenschicht als `parked/addon-verlauf/` vorhanden; nicht im Produkt — siehe B32 |
 
 ## 5. Darstellung und Plattform
 

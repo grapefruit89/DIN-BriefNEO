@@ -203,10 +203,6 @@ aside.seitenleiste,
   font-weight: 700;
 }
 
-.agenten-fuss {
-  color: var(--text-muted);
-}
-
 .seitenleiste-field-group {
   display: flex;
   flex-direction: column;
@@ -484,22 +480,6 @@ fieldset.seitenleiste-field-group > legend {
   width: 100%;
 }
 
-/* --- SIDEBAR UTILITIES --- */
-.seitenleiste-options-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
-
-/* Hinweistext unter einem Feld — kein Label, deshalb kein Label-Stil. */
-.seitenleiste-hinweis {
-  font-size: var(--seitenleiste-untertitel);
-  color: var(--text-muted);
-  font-weight: 400;
-  display: block;
-  margin-bottom: var(--space-xs);
-}
-
 /* Font action button — 2-state look (Schriftarten-Manager) */
 #btn-schrift-aktion {
   background: var(--segment-bg);
@@ -564,11 +544,6 @@ fieldset.seitenleiste-field-group > legend {
   align-items: baseline;
   gap: var(--space-2xs);
   margin: 0 0 var(--space-xs);
-}
-
-.key-zeile .seitenleiste-hinweis {
-  display: inline;
-  margin-bottom: 0;
 }
 
 .key-zeile .key-hint-link {
@@ -640,22 +615,6 @@ fieldset.seitenleiste-field-group > legend {
  * 1. Dies durch JS-Klassen-Toggles (.is-active) oder Radio-Button-Workarounds zu ersetzen!
  * 2. Unnötige Wrapper-Divs oder Polyfill-Bibliotheken hinzuzufügen.
  * ========================================================================================= */
-.seitenleiste-switch-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: var(--ctl-h);
-  padding: 0;
-  margin-bottom: var(--space-md);
-}
-.seitenleiste-switch-row .seitenleiste-label {
-  margin: 0;
-  cursor: pointer;
-}
-
-.seitenleiste-switch-row:has(input:disabled) {
-  opacity: 0.5;
-}
 input[type="checkbox"][switch] {
   appearance: auto;
   cursor: pointer;
@@ -1461,20 +1420,6 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
 :is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="19"] { --ort-ton: var(--ort-ton-19); }
 :is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="20"] { --ort-ton: var(--ort-ton-20); }
 
-/* Das Badge erscheint über denselben Renderer in beiden Listen; die Farbe
-   kommt aus `currentColor` und folgt damit der Typ-Farbe oben. */
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .ac-badge {
-  font-size: var(--text-ui-2xs);
-  font-weight: 600;
-  padding: 1px var(--space-xs);
-  border-radius: var(--radius-xs);
-  border: 1px solid currentColor;
-  margin-inline: var(--space-xs);
-  display: inline-block;
-  line-height: 1;
-  vertical-align: middle;
-}
-
 :is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .city-sub {
   font-size: var(--text-ui-sm);
   color: var(--text-muted);
@@ -1791,12 +1736,6 @@ aside select {
   flex: 1 1 auto;
   padding: var(--space-2xs) var(--space-sm);
   font-size: var(--text-ui-xs);
-}
-
-/* Sechs kleine Knoepfe in zwei Reihen: je Feld einer. */
-.debug-knoepfe-liste {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .debug-tabelle dt { color: var(--text-muted); white-space: nowrap; }

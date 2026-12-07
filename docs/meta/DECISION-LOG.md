@@ -7028,3 +7028,24 @@ Trenner bleibt unformatiert (A18)").
 Nebenbei korrigiert: `node tools/din.mjs` nannte „430 Fälle" (jetzt 431),
 `AGENTS.md` §2 nannte „Korpus-Gate (76/80)" (jetzt: 431 Tests · Korpus
 7 ok / 4 known).
+
+## 2026-12-07 — Repo-Map prüft tote Werkzeug-Verweise (B99)
+
+`tools/fitness.mjs` → `checkRepoMap` prüft jetzt zusätzlich: Jeder in
+`website/llms.txt`, `website/index.html`, `docs/STRUCTURE.md` und
+`docs/js/*.md` genannte Pfad `tools/….(mjs|js|sh|py)` muss existieren. Historie
+(`DECISION-LOG`, `docs/archive`) bleibt ausgenommen — dort steht, was war.
+
+Zwölf Verweise waren tot und sind korrigiert: `tools/imr.js` → `laws.mjs`,
+`tools/build_db.js` / `tools/reconciliation.js` / `tools/fitness/build_db.js` →
+`tools/fitness.mjs`, `tools/test-runner.mjs` → `tools/runtime.mjs test`,
+`tools/mcp-live.mjs` → `tools/runtime.mjs live`, `tools/antipatterns/project.js`
+→ `project.json`, `tools/testbrief-messung.mjs` → `tools/measure.mjs brief`,
+`tools/build_single_file.js` (Skript existiert nicht mehr, ADR-Text angepasst).
+
+Dabei fiel auf, dass `docs/STRUCTURE.md` aus `tools/fitness.mjs` und
+`repository.json` erzeugt wird — die alten Namen standen also im Generator, nicht
+nur im Ergebnis. Beides korrigiert, STRUCTURE neu erzeugt.
+
+Wirkungsnachweis: eine Zeile mit `tools/gibt-es-nicht.mjs` in STRUCTURE lässt
+das Gate mit „TOTER TOOL-VERWEIS" scheitern; nach dem Entfernen ist es grün.

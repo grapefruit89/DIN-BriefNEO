@@ -120,3 +120,4 @@ Lebende Liste: [[BACKLOG]]. Nummern und Vergaberegeln: [[ID-REGISTER]].
 | B31 | Datumsfeld: nativer Kalender statt 330 Zeilen JavaScript | erledigt | 2026-12-07 | Chromes `showPicker()` (Messung im DECISION-LOG); `date-picker.js` 330 → 136 Zeilen |
 | B33 | Telefonnummern im DIN-5008-Normformat | erledigt | 2026-12-07 | Formatierung laeuft schon bei `blur`; Messung im DECISION-LOG (2 von 3 Eingabeformen, Rest A18) |
 | B85 | Anschriftfeld-Geometrie: DIN Tab. B.1 oder bewusste Abweichung | erledigt | 2026-12-07 | Option A (Status quo): IMR-Registry §2a misst ±0,00 bis +0,50 mm nach `9716cff`/`6fd0d2f` |
+| B99 | Tote Pfad-Verweise nach der Modul-Fusion | erledigt | 2026-12-07 | `fitness.mjs repo-map` prueft jetzt `tools/*` in llms.txt, index.html, STRUCTURE und docs/js/*; 12 Verweise korrigiert |

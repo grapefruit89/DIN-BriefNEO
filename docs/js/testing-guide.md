@@ -34,7 +34,7 @@ DIN-BriefNEO setzt auf ein kompromissloses, zweistufiges Testkonzept: Eine headl
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                      Säule 1: Unit-Testsuite                            │
 │  test/all.js (183 Tests) in test/index.html                            │
-│  ➔ Headless Chromium 150+ via tools/test-runner.mjs (CDP Protocol)      │
+│  ➔ Headless Chromium 150+ via tools/runtime.mjs test (CDP Protocol)      │
 │  ➔ Befehl: npm test                                                     │
 └─────────────────────────────────────────────────────────────────────────┘
                                      │
@@ -66,14 +66,14 @@ Die Unit-Testsuite validiert alle Module unter realen Browserbedingungen gegen d
 npm test
 
 # Gezielte Testgruppen filtern (Regex)
-node tools/test-runner.mjs --filter="Salutation"
-node tools/test-runner.mjs --filter="B54|B55"
+node tools/runtime.mjs test --filter="Salutation"
+node tools/runtime.mjs test --filter="B54|B55"
 
 # CI-Modus (überspringen, falls kein Browser installiert ist)
-node tools/test-runner.mjs --allow-missing-browser
+node tools/runtime.mjs test --allow-missing-browser
 
 # Maschinenlesbare JSON-Ausgabe
-node tools/test-runner.mjs --json
+node tools/runtime.mjs test --json
 ```
 
 ---

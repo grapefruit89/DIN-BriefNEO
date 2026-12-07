@@ -84,30 +84,6 @@ Reveal und immer publiziertem Fingerprint). Das löst die Ursache statt des
 Symptoms, ist aber ein Umbau des Boot-Pfads (2–3 h). Bleibt offen, wenn B
 nicht reicht.
 
-### B99 · Tote Pfad-Verweise nach der Modul-Fusion · **S** · ⭐⭐
-**Befund (2026-12-02):** `f136506` hat 40 Kleinstdateien in 5 Module
-verschmolzen — die Verweise in Doku und Site blieben stehen:
-
-| Toter Pfad | Fundstellen |
-|---|---|
-| `tools/mcp-live.mjs` | **erledigt 2026-12-07:** Doku auf `tools/runtime.mjs live` umgestellt und umbenannt (`AGENTEN-KANAL.md`) |
-| `tools/backlog-sync.mjs` | `docs/meta/ID-REGISTER.md:68` — nennt es als Erzeuger; die Funktion lebt in `tools/content.mjs backlog` |
-
-**Ironie mit Beleg:** `tools/CONSOLIDATION-BLUEPRINT.md:76` warnt vor genau
-diesem Fall — „`tools/mcp-live.mjs` als String; ein Umzug bricht die
-Nutzer-Konfiguration still." Der Umzug ist passiert, der Bruch auch: der
-Live-Kanal antwortete ab 2026-11-27 mit 404, weil `tools/runtime.mjs` `/live`
-statt `/events` bediente.
-
-**Auftrag:** Alle Verweise auf existierende Pfade umstellen. Historische
-Erwähnungen im `DECISION-LOG` bleiben stehen — das ist Historie, kein
-Wegweiser. `fitness.mjs repo-map` um eine Prüfung erweitern, dass in
-`website/*.txt`, `website/index.html`, `docs/js/` und `docs/STRUCTURE.md`
-genannte `tools/*.mjs` tatsächlich existieren.
-
-**Abnahme:** `node tools/fitness.mjs repo-map` meldet 0 tote Verweise ·
-`fitness` 100 %.
-
 ### B80 · Export als `.md` · **S** · ⭐⭐
 **Herkunft:** `docs/90-archive/todo-2026-11/14-format-grundbausteine-review.md` (Punkt 15), am 2026-11-14 geprüft: weiterhin offen.
 **Problem:** Es gibt genau zwei Ausgabeformen — Druck/PDF und `.json`. Wer den Brief in einem Mailprogramm oder einer Textdatei braucht, muss den Text von Hand markieren.

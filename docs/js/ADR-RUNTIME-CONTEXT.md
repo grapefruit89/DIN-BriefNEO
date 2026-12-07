@@ -117,13 +117,14 @@ Doku und Normen weiter widersprüchlich lassen.
   `45-address-intelligence.js` entfernt; `file:`-Guard in `05-gzip.js` entfernt;
   Kommentare in `51-storage.js` berichtigt.
 
-**Einhaltung:** Fitness Gate (`tools/reconciliation.js`, Link- und Taxonomie-Checks) sowie
+**Einhaltung:** Fitness Gate (`tools/fitness.mjs`, Link- und Taxonomie-Checks) sowie
 `tsc --noEmit`. Neue `file://`-Zusagen fallen beim Review gegen diese ADR auf.
 
 **Offene Punkte:**
 
-- **Single-File-Distribution** als optionales Release-Artefakt (`tools/build_single_file.js`,
-  ca. 381 KB) ist **nicht** Teil dieser Entscheidung und bleibt offen. Falls verfolgt, gilt:
+- **Single-File-Distribution** als optionales Release-Artefakt ist **nicht** Teil
+  dieser Entscheidung und bleibt offen. Das frühere Skript
+  (früheres Skript `build_single_file.js`) existiert nicht mehr. Falls verfolgt, gilt:
   modulare Quelle bleibt führend, das Artefakt wird erzeugt — und es wäre wegen des
   `localStorage`-Namespace-Problems ausdrücklich **kein** empfohlener Betriebsmodus für echte
   Briefdaten.

@@ -128,7 +128,7 @@
       "file": "js/live-bridge.js",
       "adr": "ADR-JS",
       "guide": "",
-      "desc": "Agenten-Kanal ohne Debug-Port: Seite wählt sich per #agent=<token> bei tools/mcp-live.mjs ein (SSE)"
+      "desc": "Agenten-Kanal ohne Debug-Port: die Seite meldet sich bei tools/runtime.mjs live (SSE)"
     }
   ],
   "addons": [

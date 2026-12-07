@@ -181,3 +181,5 @@ Einstellungen, Standard aus): `pruefeIban` (Mod-97), `formatiereIban`,
 **Daten** für BLZ → BIC/Bankname (Bundesbank-CSV, extrahiert 80–120 KB) und die
 Entscheidung, ob ein solches Pflegeversprechen ins Produkt gehört. Solange sie
 fehlt, prüft das Addon die Form, nicht die Existenz der Bank.
+
+<!-- CI-Probe: Doku-only Aenderung, wird nach dem Test entfernt. -->

@@ -7,6 +7,8 @@ on:
       - 'website/**'
       - 'tools/**'
       - 'test/**'
+      - 'docs/**'
+      - 'AGENTS.md'
       - 'package.json'
       - '.github/workflows/fitness.yml'
   pull_request:
@@ -14,6 +16,8 @@ on:
       - 'website/**'
       - 'tools/**'
       - 'test/**'
+      - 'docs/**'
+      - 'AGENTS.md'
       - 'package.json'
       - '.github/workflows/fitness.yml'
   workflow_dispatch:

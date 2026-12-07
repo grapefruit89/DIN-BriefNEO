@@ -6920,3 +6920,41 @@ nach dem Löschen sind beide grün.
 
 Gates: npm test 434/434, Fitness 100 % (41/41 Gesetze), Biome clean,
 Kontrast 0, Blatt ok, Sidebar ok, Doku-Landkarte ok, No-Fly ok.
+
+## 2026-12-07 — Backlog entrümpelt, Tool-Inventur auf Ist-Stand
+
+Der Backlog hatte 14 offene Punkte, davon vier ohne Auftrag. Nach Nutzerauftrag:
+
+- **B40 → gegenstandslos.** Der Eintrag wollte vier vorbestehende Testfehler
+  dokumentieren; die vier Testnamen stehen nicht mehr in `test/`, die Suite ist
+  434/434 grün. Es gibt nichts zu dokumentieren.
+- **B76 → abgelehnt.** „PDF-Export als Addon, alternativ `pdf-lib` per CDN"
+  widerspricht der B95-Entscheidung (Export bleibt im Browser); CDN und
+  Bibliotheken verbieten T2/A66.
+- **B94 → gegenstandslos.** Der Eintrag diente nur der Vorbereitung von B59,
+  und B59 ist eingefroren (`ADR-KISS-MINIMAL-JS`).
+- **B25, B26, B32, B91** stehen jetzt unter **„Geparkt — kein Auftrag"**: Ideen,
+  keine Aufgaben. G6 verbietet, sie ohne Bestellung anzufassen.
+- **B80-Titel** auf „Export als `.md`" gekürzt (der Text sagte das längst, der
+  Titel widersprach). **B99** nennt jetzt die tatsächliche Fundstelle
+  (`ID-REGISTER.md:68`) statt einer verschobenen Zeile.
+- Nebenbefund behoben: die Überschrift „Entscheidungen & Doku" klebte am Satzende
+  von B91 (`.…Bank.## 📚 …`) und war damit keine Überschrift — B94 und B85
+  standen optisch im Addon-Abschnitt. Jetzt korrekt getrennt.
+
+Offen bleiben **11 Punkte**: B96, B99, B80, B81, B31, B33, B85 (Auftrag oder
+Entscheidung) sowie die vier geparkten Ideen.
+
+`docs/meta/tooling-overview.md` war auf einem Stand von vor der Modul-Fusion und
+nannte sechs Dateien, die es nicht gibt (`build_db.js`, `reconciliation.js`,
+`test-runner.mjs`, `build_plz_data.mjs`, `debug-session.mjs`, `check-feature.js`,
+`adr-check.js`). Neu geschrieben: fünf Deep Modules, alle zehn Gates mit Befehl
+und Zweck, 434 Tests, Korpus-Zahlen, Aufruf über `tools/din.mjs`.
+
+Dabei fiel auf: `tools/din.mjs` meldete fünf Gates als „nicht katalogisiert"
+(`blatt-scroll`, `contrast`, `docs-index`, `no-fly`, `seitenleisten-budget`).
+Sie sind jetzt im Katalog und erscheinen als eigene Gruppe `GATES` in
+`node tools/din.mjs tools`.
+
+Gates: npm test 434/434, Korpus 7 ok, Fitness 100 % (41/41), Biome clean,
+Kontrast 0, Blatt ok, Sidebar ok, Doku-Landkarte 68/68, No-Fly ok.

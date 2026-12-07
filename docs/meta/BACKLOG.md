@@ -22,10 +22,11 @@ code_links:
   - tools/laws.mjs
 depends_on:
 sections:
-  - uebersicht
   - architektur-technik
   - neue-features
   - addons
+  - entscheidungen-doku
+  - geparkt
 ---
 # Backlog — offene Aufgaben (To-do)
 
@@ -38,8 +39,8 @@ Abgeleitet aus den historischen Audits vom 2026-10-02 (archiviert).
 Nicht normativ — die **Regeln** stehen in [[AGENTS]] §5, die **Begründungen** im
 [[DECISION-LOG]]. Dieses Dokument hält nur, *was noch zu tun ist*.
 
-**Aufteilung:** eine Tabelle oben als Index, darunter drei Abteilungen —
-**Architektur & Technik**, **Neue Features**, **Entscheidungen & Doku**.
+**Aufteilung:** vier Abteilungen — **Architektur & Technik**, **Neue Features**,
+**Addons**, **Entscheidungen & Doku** — plus **Geparkt** für Ideen ohne Auftrag.
 
 **Aufwand:** S ≤ 1 Sitzung · M = 1–2 Sitzungen · L = Full Mode mit `specs/` + ADR · N = nur Entscheidung/Doku
 **ROI:** Nutzen pro Aufwand — ⭐⭐⭐ hoch, ⭐ niedrig
@@ -48,11 +49,6 @@ Nicht normativ — die **Regeln** stehen in [[AGENTS]] §5, die **Begründungen*
 
 **Erledigte und abgelehnte Einträge** stehen in [[BACKLOG-ARCHIV]] — mit
 denselben IDs, damit Verweise (z. B. `B7`) weiter auflösen.
-
-Die frühere Übersichtstabelle ist am 2026-12-07 entfallen: sie doppelte die
-Kopfzeilen der Einträge (Aufwand und Nutzen stehen dort ohnehin), war auf
-„21 offene Punkte" stehengeblieben, während 20 existierten, und ihr
-angeblicher Erzeuger `tools/backlog-sync.mjs` existiert nicht (siehe B99).
 
 ## 🏗️ Architektur & Technik
 
@@ -95,7 +91,7 @@ verschmolzen — die Verweise in Doku und Site blieben stehen:
 | Toter Pfad | Fundstellen |
 |---|---|
 | `tools/mcp-live.mjs` | **erledigt 2026-12-07:** Doku auf `tools/runtime.mjs live` umgestellt und umbenannt (`AGENTEN-KANAL.md`) |
-| `tools/backlog-sync.mjs` | `docs/meta/BACKLOG.md:49`, `docs/meta/ID-REGISTER.md:68` |
+| `tools/backlog-sync.mjs` | `docs/meta/ID-REGISTER.md:68` — nennt es als Erzeuger; die Funktion lebt in `tools/content.mjs backlog` |
 
 **Ironie mit Beleg:** `tools/CONSOLIDATION-BLUEPRINT.md:76` warnt vor genau
 diesem Fall — „`tools/mcp-live.mjs` als String; ein Umzug bricht die
@@ -112,21 +108,7 @@ genannte `tools/*.mjs` tatsächlich existieren.
 **Abnahme:** `node tools/fitness.mjs repo-map` meldet 0 tote Verweise ·
 `fitness` 100 %.
 
-### B40 · Vier vorbestehende Testfehler dokumentieren · **M** · ⭐⭐
-Gemessen am 2026-11-05 (Commit `aa4a39b`, reproduziert in eigenem Worktree):
-**122 Tests bestanden, 4 fehlgeschlagen** — vorbestehend, nicht durch die Persistenz-
-oder Dead-Code-Commits verursacht. Stand 2026-11-06 (`c0bbbaf`): **133 Tests, 129
-bestanden**, dieselben vier rot.
-
-- „ignoriert Metadaten-Zeilen wie Telefon, Fax und Register" — Adress-Parser
-- „entfaltet einzeilige kommagetrennte Adressen (TC-05)" — Adress-Parser
-- „toleriert eingeschobene Ortsteile zwischen Straße und PLZ" — Adress-Parser
-- „erfüllt alle UI-Refactor Anforderungen (keine per-step Buttons, Confirm bei …)" — UI-Policy
-
-Zu entscheiden: fixen oder als akzeptiert markieren. Betrifft Adress-Parser und
-UI-Policy, nicht den Kern. Siehe [[ARCHITECTURE-MAP]] und `befundpruefung-2026-11-05` (archiviert).
-
-### B80 · Export als `.txt` und `.md` · **S** · ⭐⭐
+### B80 · Export als `.md` · **S** · ⭐⭐
 **Herkunft:** `docs/90-archive/todo-2026-11/14-format-grundbausteine-review.md` (Punkt 15), am 2026-11-14 geprüft: weiterhin offen.
 **Problem:** Es gibt genau zwei Ausgabeformen — Druck/PDF und `.json`. Wer den Brief in einem Mailprogramm oder einer Textdatei braucht, muss den Text von Hand markieren.
 **Nutzerentscheidung 2026-12-07: Markdown ja, `.txt` nein.** `.txt` bringt
@@ -179,33 +161,7 @@ der zweite.
 
 ## ✨ Neue Features
 
-Produktideen. Sie ändern, **was** die App kann — nicht, wie sie gebaut ist.
-Reihenfolge ist Absicht: erst die Struktur, dann die Features.
-
-### B25 · Vorkonfigurierte Brief-Vorlagen (JSON-Muster) · **M** · ⭐⭐⭐
-**Kontext:** Übernommen aus GitHub-Issue #13. Ein leerer Briefeditor ist für Erstnutzer eine Hürde.
-**Ziel:** Vorkonfigurierte Vorlagen / Musterbriefe für typische Alltagsfälle bereitstellen:
-- Privatbrief (Standard)
-- Kündigung (Vertrag / Wohnung)
-- Mahnung / Fristsetzung
-- Formloser Antrag (Behörde)
-**Umsetzung:** Vorlagen als leichtgewichtige, validierte `.dinletter` JSON-Payloads (Schema v2) vorhalten, die per UI-Auswahl direkt in den Editor geladen werden können.
-
-### B26 · Optionale DIN-5008-Validatoren (Anschrift-Zeilenlimit & IBAN) · **S** · ⭐⭐
-**Kontext:** Übernommen aus GitHub-Issue #4.
-**Ziel:** Zwei zusätzliche defensive Norm- und Syntaxprüfungen:
-1. **6-Zeilen-Limit im Anschriftfeld:** DIN 5008 Kap. 19.4.3 begrenzt den Inhalt des Anschriftfeldes auf maximal 6 Zeilen (Zusatz- und Vermerkzone 3 Zeilen + Anschriftzone 6 Zeilen = 9 Zeilen Gesamtraum). Eine optische Warnung (z. B. via Pseudo-Element oder sanftem Toast), wenn der Text 6 Zeilen übersteigt.
-2. **IBAN-Prüfziffer (Modulo-97):** Reine Syntax- und Prüfziffern-Validierung für im Brieftext oder Fußbereich erkannte IBANs nach ISO 7064 (Modulo-97-10) zur Vermeidung von Zahlendrehern.
-
-**Priorität: ZZZ — zuletzt.** Bewusst geparkt: reine Komfort-Validierung
-(Zeilenlimit-Anzeige, IBAN-Modulo-97), kein Schaden belegt. Wird nicht
-angefasst, solange irgendetwas anderes offen ist.
-
-**Ergänzung 2026-11-15 (GitHub #21):** Der Vorschlag dort trennt drei Dinge sauber, und nur die zwei kleinen gehören hierher:
-- **Formatieren** ist reine Algorithmik und existiert (`formatIban` in `format.js`) — nichts zu tun.
-- **IBAN prüfen** ist Modulo-97 über BigInt, ein paar Zeilen — das ist der Kern dieses Eintrags.
-- **BIC formal prüfen** ist ein Regex (`^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$`), 0 Byte Daten — passt dazu, gleicher Aufwand.
-- **Bankname zu BIC** ist ein eigenes Vorhaben und steht als B91 im Abschnitt „Neue Features" — eine Datenquelle ist ein Pflegeversprechen, keine Zeile Code.
+Produktideen mit Auftrag. Sie ändern, **was** die App kann — nicht, wie sie gebaut ist.
 
 ### B31 · Datumsfeld: nativer Kalender statt 330 Zeilen JavaScript? · **S** · ⭐⭐
 **EyeDropper ist tot (Nutzerentscheidung 2026-12-07):** Das Projekt arbeitet
@@ -259,9 +215,45 @@ Toast, kein Cursor-Sprung. Kein Button, kein `oninput`.
 
 ## 🧩 Addons
 
-Eigene Erweiterungen nach dem Muster `website/addons/`: per `import()` beim
-Klick geladen, **nie** im Boot-Pfad. Ein Addon darf den Kern nicht voraussetzen
-und muss ohne es laufen (0 Byte, wenn niemand es öffnet).
+Zurzeit kein offener Addon-Punkt. Die Ideen dazu stehen unter **Geparkt — kein Auftrag**; sie werden erst wieder Aufgaben, wenn du sie bestellst.
+
+## 📚 Entscheidungen & Doku
+
+Offene Entscheidungen und Dokumentationslücken. Brauchen eine Antwort, keinen Code.
+
+### B85 · Anschriftfeld-Geometrie: DIN Tab. B.1 oder bewusste Abweichung? · **M** · ⭐⭐⭐
+**Herkunft:** `docs/90-archive/todo-2026-11/README.md` (Punkt 49), unverändert offen.
+**Problem:** Die Rücksendezeile steht 5,7–6,8 mm und die Empfängeranschrift 12,1 mm zu hoch (gemessen 2026-11-11). `data-anschriftfeld-y` trifft die DIN-Rücksendezeile auf 0,1–0,2 mm, wird aber als Beginn der Adresszone gelesen; `#vermerke` reserviert die 17,7-mm-Zone nicht (`display: none`). Optionen A/B/C stehen in `docs/10-architecture/IMR-Registry.md` §2a.
+**Warum offen:** Jede normkonforme Variante verschiebt alle PDF-Referenzen und braucht eine neue Referenzmessung. Das ist eine Nutzerentscheidung, keine Codefrage.
+
+## 🅿️ Geparkt — kein Auftrag
+
+Ideen ohne Bestellung. Sie stehen hier, damit sie nicht verloren gehen und nicht mit offener Arbeit verwechselt werden. **Keine davon wird angefasst, solange du sie nicht ausdrücklich bestellst** (G6: kein Feature-Creep).
+
+### B25 · Vorkonfigurierte Brief-Vorlagen (JSON-Muster) · **M** · ⭐⭐⭐
+**Kontext:** Übernommen aus GitHub-Issue #13. Ein leerer Briefeditor ist für Erstnutzer eine Hürde.
+**Ziel:** Vorkonfigurierte Vorlagen / Musterbriefe für typische Alltagsfälle bereitstellen:
+- Privatbrief (Standard)
+- Kündigung (Vertrag / Wohnung)
+- Mahnung / Fristsetzung
+- Formloser Antrag (Behörde)
+**Umsetzung:** Vorlagen als leichtgewichtige, validierte `.dinletter` JSON-Payloads (Schema v2) vorhalten, die per UI-Auswahl direkt in den Editor geladen werden können.
+
+### B26 · Optionale DIN-5008-Validatoren (Anschrift-Zeilenlimit & IBAN) · **S** · ⭐⭐
+**Kontext:** Übernommen aus GitHub-Issue #4.
+**Ziel:** Zwei zusätzliche defensive Norm- und Syntaxprüfungen:
+1. **6-Zeilen-Limit im Anschriftfeld:** DIN 5008 Kap. 19.4.3 begrenzt den Inhalt des Anschriftfeldes auf maximal 6 Zeilen (Zusatz- und Vermerkzone 3 Zeilen + Anschriftzone 6 Zeilen = 9 Zeilen Gesamtraum). Eine optische Warnung (z. B. via Pseudo-Element oder sanftem Toast), wenn der Text 6 Zeilen übersteigt.
+2. **IBAN-Prüfziffer (Modulo-97):** Reine Syntax- und Prüfziffern-Validierung für im Brieftext oder Fußbereich erkannte IBANs nach ISO 7064 (Modulo-97-10) zur Vermeidung von Zahlendrehern.
+
+**Priorität: ZZZ — zuletzt.** Bewusst geparkt: reine Komfort-Validierung
+(Zeilenlimit-Anzeige, IBAN-Modulo-97), kein Schaden belegt. Wird nicht
+angefasst, solange irgendetwas anderes offen ist.
+
+**Ergänzung 2026-11-15 (GitHub #21):** Der Vorschlag dort trennt drei Dinge sauber, und nur die zwei kleinen gehören hierher:
+- **Formatieren** ist reine Algorithmik und existiert (`formatIban` in `format.js`) — nichts zu tun.
+- **IBAN prüfen** ist Modulo-97 über BigInt, ein paar Zeilen — das ist der Kern dieses Eintrags.
+- **BIC formal prüfen** ist ein Regex (`^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$`), 0 Byte Daten — passt dazu, gleicher Aufwand.
+- **Bankname zu BIC** ist ein eigenes Vorhaben und steht als B91 im Abschnitt „Neue Features" — eine Datenquelle ist ein Pflegeversprechen, keine Zeile Code.
 
 ### B32 · Brief-Verlauf und zwei Adressbücher (Addon `verlauf`) · **S** · ⭐⭐⭐⭐
 **GitHub-Issue:** [#28](https://github.com/grapefruit89/DIN-BriefNEO/issues/28)
@@ -304,12 +296,6 @@ Druck/Export, sonst zehn Fassungen desselben Briefes), ob „Zurücksetzen" den
 Verlauf mitlöscht, und ob der Empfänger automatisch ins Buch wandert (Empfehlung:
 nur auf Klick). Die UI fehlt bewusst — dieses Addon ist die Datenschicht.
 
-### B76 · PDF-Export als Addon · **M** · ⭐⭐
-Der DeepSeek-Mitschnitt (2026-11-14) schlägt `window.print()` plus Metadaten
-vor, alternativ `pdf-lib` per CDN. Entscheidung: eigener Addon-Pfad unter
-`website/addons/`, geladen per `import()` beim Klick, **nicht** im Boot-Pfad
-(Muster: `testbrief.js`). Voraussetzung ist der Plugin-Punkt aus B52.
-
 ### B91 · BIC → Bankname als Erweiterung (Addon) · **M** · ⭐⭐
 **Herkunft:** GitHub #21. Material für eine Erweiterung, nicht für den Kern.
 
@@ -341,21 +327,4 @@ Einstellungen, Standard aus): `pruefeIban` (Mod-97), `formatiereIban`,
 **Offen bleibt genau der Punkt, der diesen Backlog-Eintrag ausmacht:** die
 **Daten** für BLZ → BIC/Bankname (Bundesbank-CSV, extrahiert 80–120 KB) und die
 Entscheidung, ob ein solches Pflegeversprechen ins Produkt gehört. Solange sie
-fehlt, prüft das Addon die Form, nicht die Existenz der Bank.## 📚 Entscheidungen & Doku
-
-Offene Entscheidungen und Dokumentationslücken. Brauchen eine Antwort, keinen Code.
-
-### B94 · Batch 06 auswerten: Layer-Kaskade · **S** · ⭐⭐
-**Herkunft:** `batch/06-layer-kaskade/` (gebaut 2026-11-15, 48 KiB, `merge.txt` versandfertig).
-**Frage der Scheibe:** In welcher Reihenfolge müssen die `@layer` liegen, damit die
-Druck-`!important` in `sheet-multipage.css` fallen können — und was hält sie heute?
-**Warum offen:** Der Review ist nie angefordert worden (kein Issue nach #20). Ohne die
-Antwort beginnt B59 auf Vermutungen; die Vorprobe hat gezeigt, dass ein Etappen-Umbau
-genau hier scheitert (`#kern`, 2.871.046 Pixel Unterschied, siehe [[B59-LAYER-PLAN]]).
-**Nächster Schritt:** `merge.txt` verschicken, Antwort als Issue auswerten, Befunde in
-[[BACKLOG]] und [[DECISION-LOG]] einsortieren.
-
-### B85 · Anschriftfeld-Geometrie: DIN Tab. B.1 oder bewusste Abweichung? · **M** · ⭐⭐⭐
-**Herkunft:** `docs/90-archive/todo-2026-11/README.md` (Punkt 49), unverändert offen.
-**Problem:** Die Rücksendezeile steht 5,7–6,8 mm und die Empfängeranschrift 12,1 mm zu hoch (gemessen 2026-11-11). `data-anschriftfeld-y` trifft die DIN-Rücksendezeile auf 0,1–0,2 mm, wird aber als Beginn der Adresszone gelesen; `#vermerke` reserviert die 17,7-mm-Zone nicht (`display: none`). Optionen A/B/C stehen in `docs/10-architecture/IMR-Registry.md` §2a.
-**Warum offen:** Jede normkonforme Variante verschiebt alle PDF-Referenzen und braucht eine neue Referenzmessung. Das ist eine Nutzerentscheidung, keine Codefrage.
+fehlt, prüft das Addon die Form, nicht die Existenz der Bank.

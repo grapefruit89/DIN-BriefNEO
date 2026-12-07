@@ -198,7 +198,7 @@ schlägt fehl, sobald eine Datei fehlt.
 - [[SCRATCHPAD]] — Scratchpad — 'sollten wir reinschauen', noch nicht entschieden
 - [[SEMANTIC-ANCHORS]] — SEMANTIC-ANCHORS: Projektbegriffe und ihre etablierten Namen
 - [[TEMPLATES]] — Vorlagen für Dokumente (ADR & Guide)
-- [[TEST-DOSSIER]] — Test-Dossier: was die 430 Fälle abdecken
+- [[TEST-DOSSIER]] — Test-Dossier: was die 434 Fälle abdecken
 - [[salutation-review-todo]] — To-do & Review-Auftrag: Salutation-Engine Grenzfälle (4/80 Korpus-Fälle)
 - [[tooling-overview]] — Tool-Inventur — tools/
 

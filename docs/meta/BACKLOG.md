@@ -26,7 +26,7 @@ sections:
   - neue-features
   - addons
   - entscheidungen-doku
-  - geparkt
+  - eingefroren
 ---
 # Backlog — offene Aufgaben (To-do)
 
@@ -40,7 +40,7 @@ Nicht normativ — die **Regeln** stehen in [[AGENTS]] §5, die **Begründungen*
 [[DECISION-LOG]]. Dieses Dokument hält nur, *was noch zu tun ist*.
 
 **Aufteilung:** vier Abteilungen — **Architektur & Technik**, **Neue Features**,
-**Addons**, **Entscheidungen & Doku** — plus **Geparkt** für Ideen ohne Auftrag.
+**Addons**, **Entscheidungen & Doku** — plus **Eingefroren** für den Feature-Stopp.
 
 **Aufwand:** S ≤ 1 Sitzung · M = 1–2 Sitzungen · L = Full Mode mit `specs/` + ADR · N = nur Entscheidung/Doku
 **ROI:** Nutzen pro Aufwand — ⭐⭐⭐ hoch, ⭐ niedrig
@@ -226,9 +226,12 @@ Offene Entscheidungen und Dokumentationslücken. Brauchen eine Antwort, keinen C
 **Problem:** Die Rücksendezeile steht 5,7–6,8 mm und die Empfängeranschrift 12,1 mm zu hoch (gemessen 2026-11-11). `data-anschriftfeld-y` trifft die DIN-Rücksendezeile auf 0,1–0,2 mm, wird aber als Beginn der Adresszone gelesen; `#vermerke` reserviert die 17,7-mm-Zone nicht (`display: none`). Optionen A/B/C stehen in `docs/10-architecture/IMR-Registry.md` §2a.
 **Warum offen:** Jede normkonforme Variante verschiebt alle PDF-Referenzen und braucht eine neue Referenzmessung. Das ist eine Nutzerentscheidung, keine Codefrage.
 
-## 🅿️ Geparkt — kein Auftrag
+## 🧊 Eingefroren — erst nach Stabilisierung (Feature-Stopp)
 
-Ideen ohne Bestellung. Sie stehen hier, damit sie nicht verloren gehen und nicht mit offener Arbeit verwechselt werden. **Keine davon wird angefasst, solange du sie nicht ausdrücklich bestellst** (G6: kein Feature-Creep).
+**Regel: keine neuen Produkt-Features, solange offene Bugfix- und Technik-Punkte
+nicht abgeschlossen sind.** Die Einträge hier sind Konzepte, keine Aufgaben. Sie
+werden erst wieder bearbeitet, wenn dieser Abschnitt leer ist *und* du den
+einzelnen Punkt ausdrücklich bestellst (G6: kein Feature-Creep).
 
 ### B25 · Vorkonfigurierte Brief-Vorlagen (JSON-Muster) · **M** · ⭐⭐⭐
 **Kontext:** Übernommen aus GitHub-Issue #13. Ein leerer Briefeditor ist für Erstnutzer eine Hürde.

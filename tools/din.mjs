@@ -296,7 +296,7 @@ function hilfe(bereich) {
     '  din                        dieser Hilfe-Baum',
     '  din dev                    Server 8088 + Browser CDP 9222',
     '  din dev live               MCP-Live-Kanal im Vordergrund',
-    '  din test                   Unit-Tests (430 Fälle)',
+    '  din test                   Unit-Tests (431 Fälle)',
     '  din fitness                Fitness-Gate, muss 100.0 % sein',
     '  din fitness --only-rules   nur Antipattern-Regeln (Pre-Commit)',
     '  din measure pdf --saetze 42 --json',

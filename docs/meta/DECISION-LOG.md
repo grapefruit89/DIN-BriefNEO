@@ -6996,3 +6996,35 @@ Tests. Geblieben sind `leseDatum` (Feldtext → ISO, für den Startmonat) und
 native Input `#datum-nativ` ist unsichtbar, druckt nicht und nimmt keine Klicks.
 
 Tests: 434 → 431 (drei Tests für entfernten Code), alle grün.
+
+## 2026-12-07 — B33 und B85 geschlossen (Messung statt Vermutung)
+
+**B85 = Option A (Status quo).** Die IMR-Registry §2a belegt für Form B
+(2026-11-11, `9716cff` + `6fd0d2f`): Rücksendeangabe 59,27 mm gegen 59,2 mm
+(+0,07), Empfängeranschrift 63,50 mm gegen 63,5 mm (±0,00), Informationsblock
+51,30 mm gegen 50,8 mm (+0,50). Die im Backlog genannten 5,7–6,8 mm bzw.
+12,1 mm haben keine Quelle mehr; die Varianten „Zone weglassen" und
+„Weißraum gestalten" sind dort ausdrücklich als erledigt geführt. B85 ist damit
+keine offene Normfrage mehr.
+
+**B33 erledigt — mit einer bewussten Grenze.** Gemessen am 2026-12-07 im
+laufenden Browser (`formatTelefonnummer` aus `website/js/format.js`):
+
+| Eingabe | Ausgabe | Urteil |
+|---|---|---|
+| `02241/12345-67` | `02241 12345-67` | DIN-Format (Vorwahl, Rufnummer, Durchwahl) |
+| `02241 1234567` | `02241 1234567` | bereits korrekt, unverändert |
+| `022411234567` | `022411234567` | **bleibt unformatiert**: 12 Ziffern ohne Trenner sind nicht eindeutig (5-stellige Vorwahl + Durchwahl). A18 verbietet Raten |
+| `0170/1234567` | `0170 1234567` | Mobilfunk korrekt |
+| `0049 30 123456` | `+49 30 123456` | internationale Eingabe bleibt international, wird nicht „eingedeutscht" |
+| `abc` | `abc` | unangetastet, kein Fehler |
+
+Kein `+49` wird aus einer nationalen Nummer erzeugt (Nutzerentscheidung
+2026-12-07: strikt deutsche Nummern). Die Formatierung läuft automatisch bei
+`blur` an `#absender-tel` (`main.js`), ohne Button. Die Grenze bei
+`022411234567` steht als Testfall in `test/all.js` („Unbekannte Vorwahl ohne
+Trenner bleibt unformatiert (A18)").
+
+Nebenbei korrigiert: `node tools/din.mjs` nannte „430 Fälle" (jetzt 431),
+`AGENTS.md` §2 nannte „Korpus-Gate (76/80)" (jetzt: 431 Tests · Korpus
+7 ok / 4 known).

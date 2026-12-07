@@ -4,17 +4,17 @@
 /**
  * @file live-bridge.js — die Seite wählt sich bei einem lokalen Agenten ein.
  *
- * Warum es das gibt: WebMCP wirkt nur mit einem Agenten im Browser. Ein Agent
- * in der Kommandozeile braucht einen Transport — und zwar einen ohne
- * Debug-Port: **die Seite ruft an.** Sie öffnet einen Server-Sent-Events-Kanal
+ * Warum es das gibt: Ein Agent in der Kommandozeile sieht die Seite nicht und
+ * braucht einen Transport — und zwar einen ohne Debug-Port: **die Seite ruft
+ * an.** Sie öffnet einen Server-Sent-Events-Kanal
  * zu `http://127.0.0.1:8765`, empfängt Werkzeugaufrufe und antwortet per
  * `fetch`. Der Agent spricht mit `tools/runtime.mjs`, nicht mit dem Browser.
  *
  * Invarianten:
  * 1. **Ohne eingeschalteten Kanal passiert nichts.** Kein Timer, kein Netz —
  *    die veröffentlichte Seite verhält sich für Besucher exakt wie vorher.
- * 2. Ausgeführt wird über `ausfuehren()` aus webmcp.js: dieselbe Werkzeugliste,
- *    dieselbe Logik wie WebMCP.
+ * 2. Ausgeführt wird über `ausfuehren()` aus werkzeuge.js: die einzige
+ *    Werkzeug-Registry des Projekts.
  * 3. Kein Schreibzugriff auf Dateien, kein Upload, keine Dialoge — nur das,
  *    was auch `dinApi` kann.
  * 4. **Kein Token.** Der Dienst hört nur auf 127.0.0.1 und lässt ausschließlich

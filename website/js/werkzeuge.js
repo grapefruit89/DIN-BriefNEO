@@ -9,10 +9,8 @@
  * die Registry (Name, Beschreibung, JSON-Schema) und die Ausführung.
  *
  * **Einziger Transport:** der Live-Kanal über 127.0.0.1
- * (`website/js/live-bridge.js` + `tools/runtime.mjs live`). Der WebMCP-Pfad
- * (Registrierung bei `document.modelContext`) und der globale Vertrag
- * `window.dinBriefAgent` sind am 2026-12-07 ersatzlos entfallen — ein
- * browser-eingebauter Agent ist nicht vorgesehen (Nutzerentscheidung).
+ * (`website/js/live-bridge.js` + `tools/runtime.mjs live`). Es gibt keinen
+ * zweiten Weg in den Brief (G9, AGENTS.md §0).
  *
  * Invarianten:
  * 1. Kein Netz, keine Abhängigkeit, kein DOM-Wissen — jede Ausführung läuft

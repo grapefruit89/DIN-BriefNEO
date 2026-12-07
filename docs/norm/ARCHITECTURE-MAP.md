@@ -45,7 +45,6 @@ Wann wird eine Datei geladen? Wer hängt von wem ab? In welcher Reihenfolge wirk
 | `website/js/boot.js` | Theme- und Layout-Flags | **blockierend, vor First Paint** | klassisches Script, kein Modul: Module sind deferred und kämen zu spät. Liest `din_settings` **einmal** und setzt `data-theme`, `data-layout`, `data-marks`, `data-plugin-testbrief` sowie `data-anlagen`/`data-fuss` aus dem Entwurf. Die Checkboxen zieht `SettingsManager.applySettings()` nach |
 | `website/js/main.js` | App-Start (Orchestrator) | Modul, deferred | verdrahtet alle Kernmodule; enthält keine Fachlogik |
 | `website/addons/testbrief/testbrief.js` | Testbrief-Plugin | **dynamisch** per `import()`, nur bei Klick auf `#btn-testbrief` | Figurendaten liegen im Plugin-Ordner; ohne das Plugin bleibt der Button wirkungslos, die App startet normal |
-| `website/addons/webmcp-bridge.js` | WebMCP-Bridge | **gar nicht** | derzeit nicht eingebunden, in [[STRUCTURE]] entsprechend markiert |
 
 > **Dateiliste & Rollen:** `docs/10-architecture/repository.json` ist die
 > Single Source of Truth für die Tabelle „Produktionscode" in [[STRUCTURE]].
@@ -128,7 +127,6 @@ ES-Module laden nicht über `file://`. **Nicht** mit `node test/all.js` aufrufen
 2. **Kernmodule sind immer geladen.** Änderungen an `core.js`, `persistence.js`,
    `document.js`, `draft-manager.js`, `settings.js`, `signature.js`, `salutation.js`, `address.js`, `main.js` wirken sofort.
 3. **Add-ons nur auf Trigger.** `testbrief.js` wird dynamisch geladen (nur bei Klick);
-   `webmcp-bridge.js` wird gar nicht geladen. Vor Änderungen den Trigger-Pfad in `main.js` prüfen.
 4. **Debug-Module sind nur mit `?debug=` aktiv** — aber Test-API. Nicht löschen, weil sie
    ohne Query-Parameter ungenutzt aussehen.
 5. **CSS in Ladereihenfolge** (`base → sidebar → sheet-common → sheet`). `sheet` und

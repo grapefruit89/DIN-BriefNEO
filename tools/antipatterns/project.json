@@ -790,6 +790,24 @@
       ],
       "replacement": "DIN-5008-Flatterrand nutzen: text-align: left; hyphens: manual; text-wrap: wrap;",
       "exemptions": []
+    },
+    {
+      "id": "P47",
+      "catalog_ref": [
+        "A69"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "Browser-eingebauter Agenten-Transport (WebMCP) ist Catalog HARD BAN A69 und am 2026-12-07 ersatzlos entfernt. Einziger Transport ist der Live-Kanal. Vollstaendige No-Fly-Liste: node tools/no-fly.mjs --list.",
+      "pattern": "[Ww]eb[Mm][Cc][Pp]|dinBriefAgent|modelContext",
+      "file_patterns": [
+        "*.js",
+        "*.html"
+      ],
+      "replacement": "Live-Kanal nutzen: website/js/werkzeuge.js + website/js/live-bridge.js + tools/runtime.mjs live.",
+      "exemptions": []
     }
   ]
 }

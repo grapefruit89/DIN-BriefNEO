@@ -45,15 +45,3 @@ declare namespace Intl {
     format(date?: Date | number | Temporal.PlainDate): string;
   }
 }
-
-/**
- * WebMCP (W3C-Entwurf, Chrome 149+ hinter Origin-Trial/Flag): die Seite
- * deklariert Werkzeuge, ein Agent ruft sie auf, statt das DOM zu raten.
- * Nur Typen — der Feature-Detect bleibt in webmcp.js.
- */
-interface WebMCPAnnotations {
-  readOnlyHint?: boolean;
-  consequentialHint?: boolean;
-  untrustedContentHint?: boolean;
-  debugging?: boolean;
-}

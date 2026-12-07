@@ -6883,3 +6883,40 @@ Nachgezogen: `map.md`, `AUFGABEN-WEGWEISER.md`, `docs/norm/repository.json`,
 
 Gates: npm test 434/434, Fitness 100 %, Biome clean, Kontrast 0,
 Blatt-Gate ok, Sidebar-Budget ok, Doku-Landkarte ok.
+
+## 2026-12-07 — WebMCP auf die No-Fly-Liste (G9 / A69)
+
+Nutzervorgabe: „setze webmcp bitte auf die no fly liste also auf die blackliste
+an funktionen die wir nie wieder drüber reden werden".
+
+Der erste Purge hatte nur den Code entfernt; in Doku, Kommentaren und Listen
+standen noch sieben Fundstellen. Eine Blacklist, die niemand prüft, ist ein
+Wunsch. Deshalb drei Ebenen, alle maschinell:
+
+1. **Gesetz G9** in `AGENTS.md` §0: WebMCP, `document.modelContext`,
+   `window.dinBriefAgent` und jeder browser-eingebaute Agenten-Transport sind
+   verboten — es gibt genau einen Weg in den Brief, den Live-Kanal.
+2. **Katalog A69** (`HARD BAN`) mit Sonde **P47** in
+   `tools/antipatterns/project.json`; damit greift die bestehende
+   Law-Coverage-Prüfung (41/41) und der Antipattern-Scanner.
+3. **`tools/no-fly.mjs`** — die Liste selbst, als Gate: sie sucht die Namen im
+   ganzen Repo (ausgenommen Historie: `docs/archive/`, `.trash/`,
+   `test/traces/`, `DECISION-LOG.md`, `BACKLOG-ARCHIV.md`). Erlaubt sind nur die
+   Dateien, die den Namen für tot erklären oder seine Entfernung belegen.
+   `node tools/no-fly.mjs --list` gibt die Liste aus.
+
+Verdrahtet in `package.json` (`check:no-fly`), CI (`fitness.yml`) und
+pre-commit (Stufe 7).
+
+Restliche Fundstellen bereinigt: `live-bridge.js` (Kommentar nannte noch
+`webmcp.js` und „dieselbe Logik wie WebMCP"), `settings.js` (Abschnittstitel),
+`BACKLOG.md` (B99-Zeile zum gelöschten Dokument), `CONSOLIDATION-BLUEPRINT.md`
+(stale Import-Zeile). `TEST-DOSSIER.md` neu erzeugt (434 Fälle).
+`ID-REGISTER.md` auf A1–A69 / P1–P47 nachgezogen.
+
+Wirkungsnachweis: eine Testdatei mit `document.modelContext` lässt
+`npm run check:antipatterns` (P47) und `node tools/no-fly.mjs` fehlschlagen;
+nach dem Löschen sind beide grün.
+
+Gates: npm test 434/434, Fitness 100 % (41/41 Gesetze), Biome clean,
+Kontrast 0, Blatt ok, Sidebar ok, Doku-Landkarte ok, No-Fly ok.

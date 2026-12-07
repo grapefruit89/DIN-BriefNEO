@@ -12,6 +12,7 @@
     "check:docs-map": "node tools/docs-index.mjs --check",
     "docs:map": "node tools/docs-index.mjs --write",
     "check:antipatterns": "node tools/fitness.mjs --only-rules",
+    "check:no-fly": "node tools/no-fly.mjs",
     "check:browser-feature": "node tools/content.mjs feature",
     "check:fitness": "node tools/fitness.mjs -q",
     "docs:index": "node tools/fitness.mjs -q",

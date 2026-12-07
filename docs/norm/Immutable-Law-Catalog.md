@@ -186,6 +186,12 @@ Soweit nicht anders markiert: HARD BAN.
 | A67 | HARD BAN | CommonJS- und Bundler-Artefakte im Browser-Code: `require(`, `module.exports`, `process.env`, `__dirname` | native ES-Module (`import`/`export`) | Der Browser lädt Module direkt; ein Bundler wäre eine zweite Baustelle. Typischer Modell-Reflex: „baue eine Build-Pipeline“. |
 | A68 | HARD BAN | `alert()`, `confirm()`, `prompt()` als Bedienoberfläche | eigenes `<dialog>` (`.glass-dialog`) oder Popover + Toast | Blockiert den Main-Thread, ist nicht stylebar, liegt außerhalb des Top-Layers und ist auf Mobilteilen unzuverlässig. Typischer Modell-Reflex: „nimm `confirm()` für die Rückfrage“. |
 
+### Agenten & Transporte
+
+| # | Stufe | ANTIPATTERN | Ersatz | Grund |
+| :--- | :--- | :--- | :--- | :--- |
+| A69 | HARD BAN | WebMCP und jeder andere **browser-eingebaute** Agenten-Transport: `document.modelContext`, `registerTool()`, `window.dinBriefAgent`, `addons/webmcp-bridge.js` | genau **ein** Transport — der Live-Kanal (`website/js/live-bridge.js` + `tools/runtime.mjs live`) auf Basis von `website/js/werkzeuge.js` | Am 2026-12-07 ersatzlos entfernt (Nutzer: „das kann ausnahmslos weg"). Ein zweiter Weg in den Brief ist eine zweite Wahrheit, die niemand mehr pflegt. No-Fly-Liste: `tools/no-fly.mjs` (Gesetz G9). |
+
 ### UI-Zustand & Semantik
 
 | # | Stufe | ANTIPATTERN | Ersatz | Grund |

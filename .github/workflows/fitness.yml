@@ -56,6 +56,9 @@ jobs:
       - name: Doku-Landkarte (jede aktive Datei von docs/index.md erreichbar)
         run: node tools/docs-index.mjs --check
 
+      - name: No-Fly-Liste G9/A69 (entfernte Pfade bleiben entfernt)
+        run: node tools/no-fly.mjs
+
       - name: Biome (Lint, Version aus biome.json $schema)
         run: npx --yes @biomejs/biome@2.6.3 check website/
 

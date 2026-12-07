@@ -33,10 +33,6 @@ sections:
 > ist **ausschließlich** der Live-Kanal: die Seite meldet sich bei
 > `127.0.0.1` — kein Debug-Port, kein Token, kein Server im Netz.
 
-Ein Browser-eingebauter Agent ist **nicht** vorgesehen. Der frühere WebMCP-Pfad
-(Registrierung bei `document.modelContext`) und der globale Vertrag
-`window.dinBriefAgent` sind am 2026-12-07 ersatzlos entfernt worden.
-
 ## Die Werkzeuge
 
 > **In der App:** Einstellungen → *Agent verbinden*. Drei Zeilen: Schalter,

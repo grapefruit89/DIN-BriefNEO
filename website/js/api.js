@@ -76,7 +76,7 @@ function element(id) {
 /**
  * Agenten schreiben reinen Text. Fett, Kursiv, Durchgestrichen, Zitate und
  * `span.brief-kommentar` entstehen ausschliesslich von Hand im Editor; ein
- * HTML-String von aussen (WebMCP, Live-Bridge, Konsole) wird deshalb vor dem
+ * HTML-String von aussen (Live-Bridge, Konsole) wird deshalb vor dem
  * Schreiben auf Text reduziert. Der JSON-Import und der Draft-Restore laufen
  * **nicht** hier durch — dort haelt `sanitizeRichText` die Format-Allowlist.
  * @param {unknown} wert

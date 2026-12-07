@@ -30,10 +30,10 @@ zurückbauen, nicht verteidigen.
 | G6 | **Kein Feature-Creep.** Nichts ergänzen, abschalten, ausgrauen oder sperren, was nicht wörtlich bestellt ist. Gilt auch für „offensichtlich sinnvolle" Extras. (G4 ist ein Fall davon.) | `test/all.js` → „Nutzer-Gesetze" (G4) + Review-Pflicht |
 | G7 | Gescrollt wird **nur** bei einem mehrseitigen Blatt oder wenn der Nutzer selbst vergrößert (Mausrad, Strg+Plus, Debug-Regler). Ein einseitiges Blatt in Standardgröße scrollt nicht. | `tools/blatt-scroll.mjs` (CI) |
 | G8 | Der kopierte Verbindungstext muss für einen Agenten **ohne** Inspector, CDP und MCP direkt ausführbar sein (curl-Zeilen, zwei Schritte). | manuell geprüft (Messung am laufenden Kanal 8765) |
+| G9 | **No-Fly: WebMCP.** `document.modelContext`, `window.dinBriefAgent` und jeder browser-eingebaute Agenten-Transport sind verboten — es gibt genau **einen** Weg in den Brief, den Live-Kanal. Nicht vorschlagen, nicht einbauen, nicht erwähnen. | `tools/no-fly.mjs` (CI + pre-commit) + `tools/antipatterns/project.json` → P47 (Katalog A69) |
 
-G1 vs. G7: ein 900-px-Blatt ist 1273 px hoch — auf einem 1080er-Monitor scrollt
-es zwangsläufig. Physik, keine Automatik, und **kein** Grund, das Blatt zu
-verkleinern (G1 gilt).
+G1 vs. G7: ein 900-px-Blatt ist 1273 px hoch und scrollt auf einem 1080er-Monitor
+zwangsläufig. Physik, kein Grund, das Blatt zu verkleinern (G1 gilt).
 
 Neue Gesetze kommen nur durch den Nutzer dazu: Satz zitieren, ID vergeben,
 Probe in `test/all.js` ergänzen, hier eintragen.

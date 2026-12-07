@@ -18,7 +18,7 @@ doc_links:
   - [[ROADMAP]]
 code_links:
   - website/js/document.js
-  - website/css/sheet.css
+  - website/css/sheet-multipage.css
   - tools/laws.mjs
 depends_on:
 sections:

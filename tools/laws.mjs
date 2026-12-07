@@ -382,7 +382,7 @@ function checkImr(targetDir) {
 
   // 2b) CSS darf die Geometrie nicht zurueck an HTML-Attribute binden.
   const attrGeometrie = /attr\(\s*data-(?:width-mm|height-mm|lochmarke-y|(?:briefkopf|anschriftfeld|infoblock|kern)-y-[ab]|falzmarke-[12]-y-[ab])/;
-  for (const f of ['website/css/sheet-common.css', 'website/css/sheet.css', 'website/css/sheet-multipage.css']) {
+  for (const f of ['website/css/sheet-common.css', 'website/css/sheet-multipage.css']) {
     const src = fs.readFileSync(path.join(targetDir, f), 'utf-8');
     if (attrGeometrie.test(src)) add(f, 'attr(data-…)-Geometrie verboten — Tokens aus base.css lesen');
   }
@@ -434,7 +434,7 @@ const structuralLaws = (() => {
  *   - A58: keine Radio-Segmented-Controls für Theme-Wahl (zyklischer Toggle Pflicht)
  *   - A24: keine CSS-Token ohne Definition in :root oder ohne Fallback
  *   - A59: keine Theme-Variablen (--text-primary, --bg-surface etc.) auf dem DIN-A4-Blatt
- *          (sheet.css, sheet-common.css, sheet-multipage.css; #viewport ausgenommen,
+ *          (sheet-common.css, sheet-multipage.css; #viewport ausgenommen,
  *          weil das der Schreibtisch ist und kein A4-Blatt)
  *   - DIN-Strukturgesetze: zwingende Custom Elements und Kern-Atome in website/index.html,
  *          dazu ein Div-Budget (gesamt und auf <din-blatt>), damit semantisches HTML
@@ -644,7 +644,7 @@ function checkStructuralLaws(repoRoot) {
     //    Gilt fuer alle Blatt-Stylesheets; #viewport wird maskiert (Schreibtisch,
     //    kein Papier). Kommentare zaehlen nicht als Verwendung.
     const themeVarRe = /var\(\s*--(text-primary|text-muted|text-secondary|bg-surface|bg-viewport|bg-card|bg-seitenleiste|border-color)\b/g;
-    for (const name of ['sheet.css', 'sheet-common.css', 'sheet-multipage.css']) {
+    for (const name of ['sheet-common.css', 'sheet-multipage.css']) {
       const sheetFile = path.join(cssDir, name);
       if (!fs.existsSync(sheetFile)) continue;
       const sheetLines = maskViewportBlocks(maskCssComments(fs.readFileSync(sheetFile, 'utf8'))).split('\n');
@@ -655,7 +655,7 @@ function checkStructuralLaws(repoRoot) {
       });
     }
     // 4. DIN 5008 § 19.9 & Schreibstabilität: Flatterrand-Pflicht (text-align: left) für #text
-    for (const name of ['sheet.css', 'sheet-multipage.css']) {
+    for (const name of ['sheet-multipage.css']) {
       const sheetFile = path.join(cssDir, name);
       if (!fs.existsSync(sheetFile)) continue;
       const content = fs.readFileSync(sheetFile, 'utf8');

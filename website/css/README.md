@@ -1,7 +1,7 @@
 # DIN-BriefNEO — CSS-Architektur & Stylesheet-Landkarte (`website/css/`)
 
-> **Stand:** 09. November 2026  
-> **Umfang:** 5 Dateien, 2.881 Zeilen CSS (394 Regeln)  
+> **Stand:** 07. Dezember 2026  
+> **Umfang:** 4 aktive Stylesheets (`base.css`, `sidebar.css`, `sheet-common.css`, `sheet-multipage.css`)  
 > **Plattform:** Reines natives Chromium 150+ Baseline (CSS `@function`, CSS Multi-column L2, Container Queries, OKLCH, native Popovers)
 
 ---
@@ -12,7 +12,6 @@
 |---|:---:|:---:|:---:|---|---|
 | [`base.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/base.css) | 449 | 44 | 16,3 KB | Reset, Tokens, Mathematik | Design-Tokens (OKLCH), Typografie-Stacks, relative `@function` (`--mm-rel-x`, `--mm-rel-y`, `--pt-rel`), App-Shell-Grid & gemeinsame Print-Resets |
 | [`sheet-common.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/sheet-common.css) | 771 | 68 | 24,1 KB | DIN-5008-Geometrie (Gemeinsam) | Token-Mapping (`din-blatt { --briefkopf-y: --mm-y(var(--geometrie-…)) }`), Falz- & Lochmarken, Anschriftfeld, Infoblock, Hilfslinien, Unterschrift |
-| [`sheet.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/sheet.css) | 354 | 33 | 12,4 KB | Einseiten-Layout (Screen/Print) | Viewport-Container, Einseiten-Briefkern, Skalierungs-Container, Paged Media `@page` & Einzelseiten-Druck |
 | [`sheet-multipage.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/sheet-multipage.css) | 541 | 61 | 14,3 KB | Mehrseiten-Layout (Screen/Print) | Absolute `@function` (`--mm-abs-x`, `--mm-abs-y`, `--pt-abs`), CSS Multicol Level 2 Spaltenfluss, Paged Media `@page` & dynamische Folgeköpfe |
 | [`sidebar.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/sidebar.css) | 1.260 | 187 | 33,7 KB | App-Shell & UI-Komponenten | Werkzeugleiste, Form A/B Umschalter, Drag&Drop, Toasts (`#hinweis-v4`), Popovers, Adress-Vorschläge, Badges |
 
@@ -40,7 +39,7 @@ Die Stylesheets werden bewusst und ausschließlich über statische `<link rel="s
 1. **`base.css`**: Legt die CSS Custom Properties auf `:root` fest und deklariert die standardisierten mathematischen CSS Functions (`@function`).
 2. **`sidebar.css`**: Definiert alle isolierten Bedienelemente außerhalb des Briefblatts. Beeinflusst das Blatt nicht (0 Custom-Property-Kollisionen).
 3. **`sheet-common.css`**: Etabliert das Custom Element `<din-blatt>` als `container-type: inline-size` und berechnet DIN-Felder deterministisch via `attr(data-* type(<number>))` und `cqw`/`cqh`.
-4. **`sheet.css` bzw. `sheet-multipage.css`**: Das spezialisierte Layout-Sheet vervollständigt den Kaskaden-Baum für den Inhaltskern (`#kern`, `#text`).
+4. **`sheet-multipage.css`**: Das spezialisierte Mehrseiten-Layout-Sheet vervollständigt den Kaskaden-Baum für den Inhaltskern (`#kern`, `#text`).
 
 ---
 
@@ -59,7 +58,7 @@ Die Stylesheets werden bewusst und ausschließlich über statische `<link rel="s
                     │
 ┌───────────────────▼────────────────────────────────────────────────────┐
 │ Layer 2: DIN-5008-Layout- & Blatt-Layer                                │
-│   sheet-common.css · sheet.css · sheet-multipage.css                   │
+│   sheet-common.css · sheet-multipage.css                               │
 │   (Form A/B Geometrie, Faltmarken, Paged Media @page, Print-Resets)    │
 └───────────────────┬────────────────────────────────────────────────────┘
                     │
@@ -81,7 +80,7 @@ Die Stylesheets werden bewusst und ausschließlich über statische `<link rel="s
 ### 4.1 Zirkuläre Importe & Lade-Konflikte
 - **`@import`-Audit:** **0 Vorkommen.** Keine einzige Datei nutzt `@import`. Dadurch entfallen Netzwerkkaskaden und Latenzen auf dem Critical Rendering Path (FCP) vollständig.
 - **Kein Sheet-Austausch mehr:** `sheet-multipage.css` ist fest verlinkt und damit render-blockierend — es gibt keinen Pfad mehr, auf dem ein zweites Layout nach dem ersten Paint nachrücken könnte.
-  - Der Einzelseiten-Modus (`sheet.css`) ist stillgelegt, die Datei bleibt ungenutzt liegen: siehe [ADR-EINSEITEN-STILLGELEGT](file:///home/moritz/repos/DIN-BriefNEO/docs/10-architecture/ADR-EINSEITEN-STILLGELEGT.md).
+  - Der frühere Einzelseiten-Modus (`sheet.css`) ist stillgelegt und entfernt: siehe [ADR-EINSEITEN-STILLGELEGT](file:///home/moritz/repos/DIN-BriefNEO/docs/norm/ADR-EINSEITEN-STILLGELEGT.md).
   - Ein `link.href`-Tausch ist **nicht** render-blockierend; genau daran hing der gemessene FOUC (38 ms nackter Dokumentfluss, danach Blattlayout).
 
 ### 4.2 Custom Properties Single Source of Truth (SSoT)
@@ -106,7 +105,7 @@ Die Stylesheets werden bewusst und ausschließlich über statische `<link rel="s
 ### 4.4 Print- vs. Screen-Isolierung
 - **Druck-Resets:**
   - [`base.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/base.css) setzt im `@media print`-Block `color-scheme: light !important`, schaltet alle interaktiven Outlines ab und erzwingt `print-color-adjust: exact`.
-  - [`sheet.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/sheet.css) und [`sheet-multipage.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/sheet-multipage.css) unterdrücken garantiert alle Bildschirmelemente:
+  - [`sheet-multipage.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/sheet-multipage.css) unterdrückt garantiert alle Bildschirmelemente:
     ```css
     aside, .nicht-drucken, [popover], #hinweis-v4, #font-uploader,
     .unterschriftsbild-griff, .unterschriftsbild-drehgriff,

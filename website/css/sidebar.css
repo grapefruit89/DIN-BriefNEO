@@ -1117,14 +1117,14 @@ input[type="checkbox"]:focus-visible + .btn-latch {
 #hinweis-v4[data-type="warning"] { border-left: var(--space-xs) solid var(--c-warning); }
 #hinweis-v4[data-type="kurz"]    { border-left: var(--space-xs) solid var(--c-primary); }
 
-/* @review 2026-11-22 PFLICHTLISTE: Jedes neue Vorschlags-Popover MUSS in die
-   folgenden :is()-Sammelselektoren (Position, Glas-Look, Zeilen, Hover).
-   Fehlt es dort, greifen die UA-Popover-Defaults (position: fixed, inset: 0,
+/* @review 2026-11-22 PFLICHTLISTE: Jedes neue Vorschlags-Popover MUSS die
+   Klasse `.vorschlag-liste` tragen (Position, Glas-Look, Zeilen, Hover).
+   Fehlt sie, greifen die UA-Popover-Defaults (position: fixed, inset: 0,
    margin: auto) und die Liste sitzt zentriert im Fenster statt am Feld —
    genau so bei #gruss-vorschlaege passiert (gemessen 114..279 mm). */
 
 /* C7: Gemeinsamer Glas-Look und Transition beider Vorschlagslisten */
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) {
+.vorschlag-liste {
   position: absolute;
   /* UA-Popover setzt inset: 0 und margin: auto; mit gesetztem left/top wird
      das Element dann im Restraum zentriert und landet neben dem Feld
@@ -1145,13 +1145,13 @@ input[type="checkbox"]:focus-visible + .btn-latch {
               overlay var(--dur-fast) allow-discrete;
 }
 
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege):popover-open {
+.vorschlag-liste:popover-open {
   display: block;
   opacity: 1;
 }
 
 @starting-style {
-  :is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege):popover-open {
+  .vorschlag-liste:popover-open {
     opacity: 0;
   }
 }
@@ -1283,7 +1283,7 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
   right: anchor(right);
 }
 
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) li {
+.vorschlag-liste li {
   padding: var(--space-sm) var(--space-lg);
   font-size: var(--text-ui-sm);
   color: var(--text-primary);
@@ -1306,7 +1306,7 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
    (#plz-suggestions-popover und die uebrigen Feld-Popover). */
 /* Lange Namen (Behörden) enden mit "…" statt hart abgeschnitten zu werden;
    der volle Text steht im Tooltip der Zeile. */
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-main {
+.vorschlag-liste .suggestion-main {
   display: flex;
   align-items: baseline;
   gap: var(--space-xs);
@@ -1319,7 +1319,7 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
 /* Der Name gibt nach, nicht der Zusatz: lange Behörden-/Firmennamen enden mit
    "…" (voller Text im Tooltip) statt hart abgeschnitten zu werden.
    Postbank-Fall: "Deutsche Postbank AG Niederlassung Hamburg (Giro)". */
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .city-val {
+.vorschlag-liste .city-val {
   min-width: 0;
   flex: 0 1 auto;
   overflow: hidden;
@@ -1328,7 +1328,7 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
 }
 /* Auch der Zusatz (Stadt/Ortsteil) darf mit "…" enden; sonst schneidet die
    Zeile hart ab ("Hamburg, Freie und Hansestadt"). */
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .city-sub {
+.vorschlag-liste .city-sub {
   min-width: 0;
   flex: 0 1 auto;
   overflow: hidden;
@@ -1336,7 +1336,7 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
   white-space: nowrap;
 }
 
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-main {
+.vorschlag-liste .suggestion-main {
   display: flex;
   gap: var(--space-sm);
   align-items: baseline;
@@ -1347,17 +1347,17 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
   overflow: hidden;
 }
 
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .plz-val {
+.vorschlag-liste .plz-val {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--accent-text);
 }
 
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .city-val {
+.vorschlag-liste .city-val {
   font-weight: 500;
 }
 
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .district-val {
+.vorschlag-liste .district-val {
   min-width: 0;
   font-size: var(--text-ui-xs);
   color: var(--text-muted);
@@ -1371,29 +1371,29 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
 
 /* Farbcodierung und Badges für universelles Autocomplete */
 /* Typ-Kennzeichnung ohne Badge: Schrift und Balken tragen die Farbe.
-   Das :is() hebt die Spezifität über `#liste li { color: … }`. */
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-typ="city"] { color: var(--text-primary); }
+   `.vorschlag-liste .suggestion-item[data-typ=…]` schlägt `.vorschlag-liste li`. */
+.vorschlag-liste .suggestion-item[data-typ="city"] { color: var(--text-primary); }
 /* Strassen-Vorschlaege: neutraler Balken. Vorher trugen sie die Standardfarbe
    (blau) und sahen aus wie Firmen (gemeldet 2026-11-22). */
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-typ="adresse"] {
+.vorschlag-liste .suggestion-item[data-typ="adresse"] {
   --ort-ton: var(--liste-strasse);
   color: var(--text-primary);
 }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-typ="firma"] {
+.vorschlag-liste .suggestion-item[data-typ="firma"] {
   --ort-ton: oklch(0.56 0.17 255);
   color: var(--liste-firma);
 }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-typ="behoerde"] {
+.vorschlag-liste .suggestion-item[data-typ="behoerde"] {
   /* Behörden: Anthrazit. Kein Ortston liegt so dunkel und unbunt -
      dadurch mit keiner Ortsfarbe verwechselbar. */
   --ort-ton: oklch(0.34 0.01 260);
   color: var(--liste-behoerde);
 }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-typ="gericht"] {
+.vorschlag-liste .suggestion-item[data-typ="gericht"] {
   --ort-ton: oklch(0.34 0.01 260);
   color: var(--liste-behoerde);
 }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-typ="institution"] {
+.vorschlag-liste .suggestion-item[data-typ="institution"] {
   --ort-ton: oklch(0.56 0.17 255);
   color: var(--liste-firma);
 }
@@ -1405,7 +1405,7 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
 /* Balken statt Klammer: `border-left` laeuft ueber die volle Zeilenhoehe und
    folgt keiner Rundung. Radius nur rechts, damit links eine gerade Kante steht
    (vorher: inset-box-shadow + border-radius => kleiner Bogen je Zeile). */
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item {
+.vorschlag-liste .suggestion-item {
   --ort-ton: oklch(0.62 0.17 250);
   border-left: 3px solid var(--ort-ton);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
@@ -1415,29 +1415,29 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
 /* Zwoelf Toene im Goldwinkel-Abstand (137,5 Grad): benachbarte Eintraege liegen
    weit auseinander, gleiche Stadt behaelt ihren Ton (Vergabe in address.js). */
 /* 0 = kein Ort (Großempfänger/Behörde): neutraler Balken, ruhige Zeile. */
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="0"] { --ort-ton: var(--ort-ton-0); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="1"] { --ort-ton: var(--ort-ton-1); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="2"] { --ort-ton: var(--ort-ton-2); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="3"] { --ort-ton: var(--ort-ton-3); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="4"] { --ort-ton: var(--ort-ton-4); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="5"] { --ort-ton: var(--ort-ton-5); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="6"] { --ort-ton: var(--ort-ton-6); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="7"] { --ort-ton: var(--ort-ton-7); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="8"] { --ort-ton: var(--ort-ton-8); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="9"] { --ort-ton: var(--ort-ton-9); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="10"] { --ort-ton: var(--ort-ton-10); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="11"] { --ort-ton: var(--ort-ton-11); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="12"] { --ort-ton: var(--ort-ton-12); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="13"] { --ort-ton: var(--ort-ton-13); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="14"] { --ort-ton: var(--ort-ton-14); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="15"] { --ort-ton: var(--ort-ton-15); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="16"] { --ort-ton: var(--ort-ton-16); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="17"] { --ort-ton: var(--ort-ton-17); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="18"] { --ort-ton: var(--ort-ton-18); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="19"] { --ort-ton: var(--ort-ton-19); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="20"] { --ort-ton: var(--ort-ton-20); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="0"] { --ort-ton: var(--ort-ton-0); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="1"] { --ort-ton: var(--ort-ton-1); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="2"] { --ort-ton: var(--ort-ton-2); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="3"] { --ort-ton: var(--ort-ton-3); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="4"] { --ort-ton: var(--ort-ton-4); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="5"] { --ort-ton: var(--ort-ton-5); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="6"] { --ort-ton: var(--ort-ton-6); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="7"] { --ort-ton: var(--ort-ton-7); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="8"] { --ort-ton: var(--ort-ton-8); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="9"] { --ort-ton: var(--ort-ton-9); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="10"] { --ort-ton: var(--ort-ton-10); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="11"] { --ort-ton: var(--ort-ton-11); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="12"] { --ort-ton: var(--ort-ton-12); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="13"] { --ort-ton: var(--ort-ton-13); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="14"] { --ort-ton: var(--ort-ton-14); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="15"] { --ort-ton: var(--ort-ton-15); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="16"] { --ort-ton: var(--ort-ton-16); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="17"] { --ort-ton: var(--ort-ton-17); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="18"] { --ort-ton: var(--ort-ton-18); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="19"] { --ort-ton: var(--ort-ton-19); }
+.vorschlag-liste .suggestion-item[data-ort-farbe="20"] { --ort-ton: var(--ort-ton-20); }
 
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .city-sub {
+.vorschlag-liste .city-sub {
   font-size: var(--text-ui-sm);
   color: var(--text-muted);
   margin-inline-start: var(--space-xs);

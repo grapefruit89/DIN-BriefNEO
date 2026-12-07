@@ -187,60 +187,6 @@ function bauePlainDate(jahr, monat, tag) {
 }
 
 /**
- * Formatiert eine Uhrzeit nach DIN 5008 § 11.5.
- * Normgerecht zweistellig mit Doppelpunkt gegliedert (z. B. "05:30", "05:30 Uhr").
- * Der End-of-Day-Grenzfall "24:00" bleibt als legitime DIN-Angabe erhalten.
- * @param {string | any} input
- * @param {{ suffix?: string, seconds?: boolean }} [opts]
- * @returns {string}
- */
-export function formatUhrzeit(input, opts = {}) {
-  const { suffix = '', seconds = false } = opts;
-  if (!input && input !== 0) return String(input ?? '');
-
-  let h = 0;
-  let m = 0;
-  /** @type {number | null} */
-  let s = null;
-  let parsedSuffix = suffix;
-
-  /* Kein Date: Uhrzeiten kommen als String ("08:05", "14:30:45 Uhr"). */
-  if (typeof input === 'string') {
-    const trimmed = input.trim();
-    const match = trimmed.match(/^(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?(?:\s*(uhr))?$/i);
-    if (!match) return input;
-
-    h = Number.parseInt(match[1], 10);
-    m = Number.parseInt(match[2], 10);
-    s = match[3] !== undefined ? Number.parseInt(match[3], 10) : null;
-    if (match[4] && !suffix) {
-      parsedSuffix = 'Uhr';
-    }
-  } else {
-    return String(input);
-  }
-
-  // 24:00 Grenzfall: nur 24:00(:00) ist zulässig, 24:30 ist ungültig
-  if (h === 24) {
-    if (m !== 0 || (s !== null && s !== 0)) return typeof input === 'string' ? input : String(input);
-  } else if (h < 0 || h > 23) {
-    return typeof input === 'string' ? input : String(input);
-  }
-
-  if (m < 0 || m > 59) return typeof input === 'string' ? input : String(input);
-  if (s !== null && (s < 0 || s > 59)) return typeof input === 'string' ? input : String(input);
-
-  let formatted = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-  if (seconds) {
-    formatted += `:${String(s ?? 0).padStart(2, '0')}`;
-  }
-  if (parsedSuffix) {
-    formatted += ` ${parsedSuffix.trim()}`;
-  }
-  return formatted;
-}
-
-/**
  * Formatiert eine IBAN nach DIN 5008 § 11.3.1 in 4er-Gruppen von links.
  * @param {string | any} input
  * @returns {string}
@@ -252,73 +198,6 @@ export function formatIban(input) {
     return input;
   }
   return cleaned.replace(/(.{4})(?=.)/g, '$1 ');
-}
-
-/**
- * Formatiert eine Postfachnummer nach DIN 5008 § 11.3.4 von rechts in 2er-Gruppen.
- * @param {string | number | any} input
- * @returns {string}
- */
-export function formatPostfach(input) {
-  if (input === null || input === undefined) return String(input ?? '');
-  const s = String(input).trim();
-  const prefixMatch = s.match(/^(postfach\s+)/i);
-  const prefix = prefixMatch ? prefixMatch[1] : '';
-  const numPart = prefixMatch ? s.slice(prefix.length) : s;
-  const digits = numPart.replace(/\s+/g, '');
-
-  if (!/^\d{3,}$/.test(digits)) {
-    return typeof input === 'string' ? input : String(input);
-  }
-
-  const groups = [];
-  for (let i = digits.length; i > 0; i -= 2) {
-    groups.unshift(digits.slice(Math.max(0, i - 2), i));
-  }
-  return `${prefix}${groups.join(' ')}`;
-}
-
-/**
- * Formatiert einen Geldbetrag nach DIN 5008 § 6.6 / § 11.2 mit Tausender-Punkt
- * und geschütztem Leerzeichen vor dem Währungssymbol bzw. ISO-Code.
- * @param {number | string | any} input
- * @param {string} [waehrung='EUR']
- * @param {{ useIsoCode?: boolean, minimumFractionDigits?: number, maximumFractionDigits?: number }} [opts]
- * @returns {string}
- */
-export function formatGeldbetrag(input, waehrung = 'EUR', opts = {}) {
-  const { useIsoCode = false, minimumFractionDigits = 2, maximumFractionDigits = 2 } = opts;
-  if (input === null || input === undefined || input === '') return String(input ?? '');
-
-  let num;
-  if (typeof input === 'number') {
-    num = input;
-  } else if (typeof input === 'string') {
-    const cleaned = input.trim().replace(/\s+/g, '');
-    if (/^-?\d{1,3}(?:\.\d{3})*,\d+$/.test(cleaned)) {
-      num = Number.parseFloat(cleaned.replace(/\./g, '').replace(',', '.'));
-    } else if (/^-?\d+,\d+$/.test(cleaned)) {
-      num = Number.parseFloat(cleaned.replace(',', '.'));
-    } else if (/^-?\d+(?:\.\d+)?$/.test(cleaned)) {
-      num = Number.parseFloat(cleaned);
-    } else {
-      return input;
-    }
-  } else {
-    return String(input);
-  }
-
-  if (Number.isNaN(num)) return typeof input === 'string' ? input : String(input);
-
-  const nf = new Intl.NumberFormat('de-DE', {
-    style: 'currency',
-    currency: waehrung,
-    currencyDisplay: useIsoCode ? 'code' : 'symbol',
-    minimumFractionDigits,
-    maximumFractionDigits
-  });
-
-  return nf.format(num);
 }
 
 /* =========================================================================================

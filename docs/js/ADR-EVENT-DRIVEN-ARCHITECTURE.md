@@ -246,5 +246,5 @@ export function createEventBus(target = new EventTarget()) {
 ## 9. Verifikation & Traceability
 
 - Unit-Tests für EventBus und Topic-Verträge in `test/all.js`.
-- Fitness Gate Prüfung via `node tools/build_db.js` (Evolutionary Fitness 100%).
+- Fitness Gate Prüfung via `node tools/fitness.mjs` (Evolutionary Fitness 100%).
 - Traceability-Verknüpfungen zu `core.js`, `document.js` und `main.js`.

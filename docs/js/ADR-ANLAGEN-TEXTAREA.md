@@ -35,7 +35,7 @@ Angenommen (2026-11-10). Ersetzt die bisherige contenteditable-Liste.
 ## Kontext
 
 Die IMR-Registry führt `din-anlagen-angabe` als Komponente mit einer ID und
-`contenteditable` (DIN 5008, Abschnitt 20.15.2). `tools/imr.js` erzwingt generisch:
+`contenteditable` (DIN 5008, Abschnitt 20.15.2). `tools/laws.mjs` erzwingt generisch:
 
 - **IMR-4**: Ein Atom mit `export: true` und `id` braucht ein `contenteditable`
   mit dieser ID.

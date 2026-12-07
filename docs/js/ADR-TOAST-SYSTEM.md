@@ -74,7 +74,7 @@ Der vollständige Kommunikationsvertrag ist in [[ADR-EVENT-DRIVEN-ARCHITECTURE]]
 - JavaScript steuert ausschließlich `show/hidePopover()` — keine manuellen Drag-Schleifen oder Positionsmessungen (Catalog A56).
 - Laufzeit: `2000ms + 30ms × Zeichenanzahl`, max. `5000ms`.
 - Alle alten `onToast`-Callbacks wurden restlos entfernt.
-- Verifikation über automatische Unit-Tests in `test/all.js` und das Fitness Gate (`node tools/build_db.js`).
+- Verifikation über automatische Unit-Tests in `test/all.js` und das Fitness Gate (`node tools/fitness.mjs`).
 
 ---
 

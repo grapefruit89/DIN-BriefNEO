@@ -189,7 +189,7 @@ selbst schreibt.
 
 ### 4.2 Messung statt Augenmaß
 
-`tools/testbrief-messung.mjs` erzeugt Briefe über dieselben exportierten
+`tools/measure.mjs brief` erzeugt Briefe über dieselben exportierten
 Funktionen (`waehleBesetzung`, `getCharHook`, `waehleSzenario`,
 `generateNerdText`) und prüft:
 

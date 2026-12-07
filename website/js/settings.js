@@ -406,18 +406,26 @@ export function initAgentenHilfe() {
   const anzahl = werkzeugListe().length;
 
   /** @type {(stand: { verbunden: boolean }) => void} */
+  /* Der Schalter zeigt die ABSICHT des Nutzers (gespeicherte Einstellung),
+     nicht den Verbindungszustand. Vorher setzte `kanalOffen()` den Haken: ein
+     fehlgeschlagener Verbindungsversuch (CORS, noch keine Freigabe, Dienst
+     aus) nahm dem Nutzer damit sichtbar den Schalter wieder weg — er ließ sich
+     nicht einschalten (gemeldet 2026-12-07). */
   const zeigeKanal = (stand) => {
-    if (schalter) schalter.checked = kanalOffen();
+    const gewuenscht = agentenEinstellungen().agentKanal === true;
+    if (schalter) schalter.checked = gewuenscht;
     if (kanalStatus) {
       kanalStatus.textContent = stand.verbunden
         ? 'verbunden'
         : kanalOffen()
           ? 'wartet auf deinen Agenten'
-          : 'aus';
+          : gewuenscht
+            ? 'keine Verbindung'
+            : 'aus';
     }
     status.textContent = [
       `${anzahl} Werkzeuge`,
-      kanalOffen() ? 'Zugriff erlaubt' : 'kein Zugriff'
+      agentenEinstellungen().agentKanal === true ? 'Zugriff erlaubt' : 'kein Zugriff'
     ].join(' · ');
   };
 
@@ -429,6 +437,7 @@ export function initAgentenHilfe() {
      dann aus wie ein Defekt (gemessen 2026-12-07: fetch laeuft in den Timeout,
      EventSource bleibt CONNECTING). Hier steht der Grund, nicht die Mechanik. */
   const netzHinweis = document.getElementById('agenten-netz-hinweis');
+  let berechtigungBeobachtet = false;
   const zeigeNetzHinweis = async () => {
     if (!netzHinweis) return;
     let zustand = '';
@@ -437,6 +446,17 @@ export function initAgentenHilfe() {
         /** @type {any} */ ({ name: 'local-network-access' })
       );
       zustand = status.state;
+      /* Sobald der Nutzer die Freigabe erteilt, sofort verbinden — ohne diesen
+         Zuhörer bliebe der Kanal bis zum nächsten Reload tot. */
+      if (!berechtigungBeobachtet) {
+        berechtigungBeobachtet = true;
+        status.addEventListener('change', () => {
+          void zeigeNetzHinweis();
+          if (status.state === 'granted' && agentenEinstellungen().agentKanal === true && !kanalOffen()) {
+            kanalStarten();
+          }
+        });
+      }
     } catch {
       /* Chrome-Version ohne diese Berechtigung: kein Hinweis, kein Fehler. */
       zustand = '';
@@ -452,6 +472,7 @@ export function initAgentenHilfe() {
     if (schalter.checked) {
       agentenKanalEinschalten();
       zeigeKanal({ verbunden: kanalVerbunden() });
+      void zeigeNetzHinweis();
     } else {
       saveJSON(STORAGE_KEYS.settings, { ...einstellungen, agentKanal: false });
       kanalStoppen();

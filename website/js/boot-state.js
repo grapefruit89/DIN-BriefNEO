@@ -3,7 +3,7 @@
 // @guide [[din-5008-css-architektur]]
 
 /*
- * Classic script am Ende von <body>: setzt den GESPEICHERTEN UI-Zustand so
+ * ES-Modul (seit 2026-12-07, B96): setzt den GESPEICHERTEN UI-Zustand so
  * frueh wie moeglich - im schnellen Fall vor dem ersten Paint, im langsamen
  * nicht (gemessen 2026-11-14, tools/paint-probe.mjs, 3 Profile x 30 Laeufe:
  * lokal 30/30 vor dem Paint, 6x CPU 11/30, 150 ms RTT 1/30 - dort kam das
@@ -16,6 +16,12 @@
  * dieser Seeder braucht den fertigen Body. Zusammenlegen ginge nur, indem
  * eins von beiden seine Aufgabe verliert.
  *
+ * Als Modul (nicht mehr klassisches Skript) teilt er sich den Schreibpfad mit
+ * dem Restore: `writeField` aus draft-model.js. Damit entfaellt die zweite
+ * Migrationsregel fuer altes `<li>`-HTML — der Seeder schreibt denselben
+ * Klartext wie der Restore, statt roh zu setzen und 40–60 ms spaeter zu
+ * springen (B96, gemessen mit gedrosselter CPU 2026-11-22).
+ *
  * Warum: `boot.js` laeuft im <head> und kann nur Attribute auf <html> setzen
  * (Theme, Layout, Marks) - die Bedienelemente existieren dort noch nicht.
  * Ohne diesen Seeder sieht man beim Hard-Reload (Strg+F5) kurz die
@@ -27,8 +33,9 @@
  * gesetzt, ohne `input`-Events - kein Schreibpfad, keine zweite Restore-Logik.
  */
 
-(() => {
-  try {
+import { writeField } from './draft-model.js';
+
+try {
     /* Messmarke INNERHALB des try: stand sie davor, war sie die einzige
        Zeile, die ohne Fehlerpfad werfen konnte (T2, gemessen 2026-11-14) —
        der catch unten deckt jetzt auch sie ab. */
@@ -134,18 +141,11 @@
       if (id.endsWith('__quelle') || typeof wert !== 'string') continue;
       const el = document.getElementById(id);
       if (!el?.matches(FELD_SELECTOR)) continue;
-      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
-        /* Der Restore liest den Vermerk getrimmt (draft-manager.js, Select-Sync).
-           Ohne denselben Schnitt zeigt der Seeder "  Unser Zeichen: 4711  " und
-           der Restore danach "Unser Zeichen: 4711" — gemessen mit
-           tools/seeder-diff.mjs (Fall `vermerk-leerzeichen`). */
-        el.value = el.id === 'vermerke' ? wert.trim() : wert;
-      } else if (el.isContentEditable) {
-        /* Kein schreibender innerHTML-Zugriff (A61): DOMParser + replaceChildren
-           erhaelt das Markup des Entwurfs unveraendert. */
-        const geparst = new DOMParser().parseFromString(wert, 'text/html');
-        el.replaceChildren(...geparst.body.childNodes);
-      }
+      /* Ein Schreibpfad für Seeder und Restore (B96): writeField kennt die
+         `<li>`-Migration fuer #anlagen-angabe, die Feldtypen und die
+         Rich-Text-Sanitierung. Der Vermerk wird — wie im Restore — getrimmt
+         (draft-manager.js, Select-Sync; Fall `vermerk-leerzeichen`). */
+      writeField(el, el.id === 'vermerke' ? wert.trim() : wert);
     }
     /* 5b. Briefdatum: fehlt `datum` im Entwurf, blieb das Feld bis
        applyLetterDate() (main.js, nach dem Paint) leer - im Infoblock sichtbar
@@ -183,10 +183,9 @@
        dem der Wert-Writer fertig ist (= TTC). Kostet nichts, laeuft einmal. */
     if (typeof performance !== 'undefined' && performance.mark) performance.mark('applied');
     document.documentElement.removeAttribute('data-booting');
-  } catch (e) {
-    /* Kein Blocker: main.js stellt denselben Zustand gleich noch einmal her.
-       Aber nicht still: ohne Seeder bleibt die Maske bis zum Netz (1800 ms)
-       stehen, und niemand sieht warum (B67). */
-    console.error('[Boot-State] Seeder fehlgeschlagen:', e);
-  }
-})();
+} catch (e) {
+  /* Kein Blocker: main.js stellt denselben Zustand gleich noch einmal her.
+     Aber nicht still: ohne Seeder bleibt die Maske bis zum Netz (1800 ms)
+     stehen, und niemand sieht warum (B67). */
+  console.error('[Boot-State] Seeder fehlgeschlagen:', e);
+}

@@ -23,7 +23,7 @@ import { applyImportedData, buildDINLetterJSON, initImportExport, buildDinLetter
 import { applyPatch, bindIds, createState, letterState, replace, resetState, setMeta, setWert, snapshot, toWire, unsetMeta } from '../website/js/state.js';
 import { applyState, applyValue, commitElement, hydrateStateFromDom, initStateBinding, render } from '../website/js/state-binding.js';
 import { deriveSalutation, SALUTATION_TONES, salutationVarianten, tageszeitGruss, SalutationEngine, SalutationFeature } from '../website/js/salutation.js';
-import { SettingsManager } from '../website/js/settings.js';
+import { netzHinweisText, SettingsManager } from '../website/js/settings.js';
 import { SignatureFeature } from '../website/js/signature.js';
 import { BLATTRAND_PX, satzspiegelHoehe } from '../website/js/suggestion-list.js';
 import { geoCacheGroesse, geoCacheHash, geoCacheHole, geoCacheLeeren, geoCacheNutzung, geoCacheSetze, geoCacheZaehle, RING_MAX_BYTES } from '../website/js/geo-cache.js';
@@ -3235,6 +3235,22 @@ describe('Init degradiert statt abzubrechen (Invariante 2026-11-22)', () => {
   });
 });
 
+
+describe('Local-Network-Hinweis im Agenten-Block (2026-12-07)', () => {
+  it('erklaert die Berechtigungs-Zustaende', () => {
+    assert(netzHinweisText('prompt').includes('lokale Netzwerk'), 'prompt: Chrome fragt');
+    assert(netzHinweisText('denied').includes('blockiert'), 'denied: blockiert');
+    assertEqual(netzHinweisText('granted'), '', 'granted: kein Hinweis');
+    assertEqual(netzHinweisText(''), '', 'unbekannt: kein Hinweis');
+    assertEqual(netzHinweisText('irgendwas'), '', 'unbekannt: kein Hinweis');
+  });
+
+  it('Hinweis-Element steht im Agenten-Block und ist zunaechst unsichtbar', async () => {
+    const html = await (await fetch('/website/index.html')).text();
+    assert(html.includes('id="agenten-netz-hinweis"'), 'Element vorhanden');
+    assert(/id="agenten-netz-hinweis"[^>]*hidden/.test(html), 'startet versteckt');
+  });
+});
 
 describe('Tab-Sperre (B81, 2026-12-07)', () => {
   it('Overlay und Uebernehmen-Knopf stehen im Dokument', async () => {

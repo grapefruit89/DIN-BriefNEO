@@ -380,6 +380,22 @@ function agentenKanalEinschalten() {
  * Füllt den Agenten-Abschnitt: Status und Kanal-Schalter.
  * @returns {void}
  */
+/**
+ * Text für den Local-Network-Access-Hinweis im Agenten-Block.
+ * `granted` und unbekannte Zustände ergeben keinen Hinweis.
+ * @param {string} zustand Wert aus `navigator.permissions.query().state`
+ * @returns {string}
+ */
+export function netzHinweisText(zustand) {
+  if (zustand === 'prompt') {
+    return 'Chrome fragt beim ersten Verbinden nach Zugriff auf das lokale Netzwerk — bitte erlauben.';
+  }
+  if (zustand === 'denied') {
+    return 'Zugriff auf das lokale Netzwerk ist blockiert (Site-Einstellungen).';
+  }
+  return '';
+}
+
 export function initAgentenHilfe() {
   const status = document.getElementById('agenten-info-status');
   const kanalStatus = document.getElementById('agenten-kanal-status');
@@ -407,6 +423,29 @@ export function initAgentenHilfe() {
 
   aufKanalStatus(zeigeKanal);
   zeigeKanal({ verbunden: false });
+
+  /* Chromes Local Network Access: Ohne erteilte Berechtigung bleibt jede
+     Verbindung zu 127.0.0.1 im Zustand "prompt" haengen — die Leiste saehe
+     dann aus wie ein Defekt (gemessen 2026-12-07: fetch laeuft in den Timeout,
+     EventSource bleibt CONNECTING). Hier steht der Grund, nicht die Mechanik. */
+  const netzHinweis = document.getElementById('agenten-netz-hinweis');
+  const zeigeNetzHinweis = async () => {
+    if (!netzHinweis) return;
+    let zustand = '';
+    try {
+      const status = await navigator.permissions.query(
+        /** @type {any} */ ({ name: 'local-network-access' })
+      );
+      zustand = status.state;
+    } catch {
+      /* Chrome-Version ohne diese Berechtigung: kein Hinweis, kein Fehler. */
+      zustand = '';
+    }
+    const text = netzHinweisText(zustand);
+    netzHinweis.textContent = text;
+    netzHinweis.hidden = text === '';
+  };
+  void zeigeNetzHinweis();
 
   schalter?.addEventListener('change', () => {
     const einstellungen = agentenEinstellungen();

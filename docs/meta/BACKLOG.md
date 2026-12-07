@@ -268,11 +268,12 @@ angefasst, solange irgendetwas anderes offen ist.
 - **UI:** Schlankes `<details>`-Element in der Seitenleiste („Verlauf (letzte 10)“) mit Datum, Empfänger und Betreff.
 - **Sicherheit & Integrität:** Beim Wiederherstellen (`restoreState`) wird die bestehende Allowlist-Bereinigung (`sanitizeRichText`) zwingend durchlaufen. Bei ungespeicherten Änderungen am aktuellen Entwurf erfolgt eine Sicherheitsabfrage.
 
-**Vorarbeit liegt bereit, ist aber NICHT geladen (2026-11-15):**
-`website/addons/verlauf/` — `verlauf.js` (Datenschicht, 15 Exporte, kein DOM) und
-`README.md` (Konzept, Datenmodell, Aktivierung, Quota-Rechnung, offene
-Entscheidungen). Kein `<script>`, kein `import` in `main.js` — 0 Byte, solange
-niemand es lädt.
+**Vorarbeit liegt außerhalb des Produkts (seit 2026-12-07):**
+`parked/addon-verlauf/` — `verlauf.js` (Datenschicht, kein DOM) und `README.md`
+(Konzept, Datenmodell, Quota-Rechnung). **Nicht** in `website/`: dort liegt nur
+ausgelieferter, aktiv genutzter Code. Zurückholen heißt: Ordner nach
+`website/addons/verlauf/` verschieben, Registry-Eintrag in `js/addons.js`
+ergänzen, UI bauen.
 
 **Drei Teile, eine Ablage:**
 - **Verlauf**: 10 Briefe, gespeichert als **Export-Payload**; Wiederherstellen

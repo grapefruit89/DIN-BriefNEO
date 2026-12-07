@@ -126,6 +126,9 @@ taxonomy:
     - build
     - .trash
     - Papierkorb
+    # Eingefrorene Vorarbeit (Feature-Stopp): liegt ausserhalb von website/,
+    # damit in website/ nur ausgelieferter, genutzter Code steht.
+    - parked
   allowed_root_files:
     - github
     - AGENTS.md

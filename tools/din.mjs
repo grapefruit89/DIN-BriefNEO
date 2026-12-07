@@ -88,6 +88,13 @@ const WERKZEUGE = [
   // Inhalte
   { name: 'content', group: 'content', summary: 'Deep Module: Columnar-PLZ & Grosskunden, Backlog-Sync, Test-Dossier, Chrome-Feature, ADR-Check', file: 'tools/content.mjs', gate: false },
 
+  // Einzel-Gates
+  { name: 'blatt-scroll', group: 'gate', summary: 'Gate G1/G7: Blatt fest 900 px, Scrollen nur mehrseitig oder bewusst gezoomt', file: 'tools/blatt-scroll.mjs', gate: true },
+  { name: 'contrast', group: 'gate', summary: 'Gate G3: WCAG AA in Tag- und Nachtpalette', file: 'tools/contrast.mjs', gate: true },
+  { name: 'seitenleisten-budget', group: 'gate', summary: 'Gate G2: Seitenleiste scrollt nie, ~300 px, kein Layoutsprung', file: 'tools/seitenleisten-budget.mjs', gate: true },
+  { name: 'docs-index', group: 'gate', summary: 'Doku-Landkarte: jede aktive Datei aus docs/index.md erreichbar (--write/--check)', file: 'tools/docs-index.mjs', gate: true },
+  { name: 'no-fly', group: 'gate', summary: 'Gate G9/A69: entfernte Pfade bleiben entfernt; --list zeigt die Blacklist', file: 'tools/no-fly.mjs', gate: true },
+
   // Schriften
   { name: 'fonts', group: 'fonts', summary: 'DIN-5008-Font-Subsetting (Inter → website/fonts; lokale Testschriften)', file: 'tools/fonts/subset_fonts.py', gate: false },
 ];
@@ -350,6 +357,7 @@ function landkarte(alsJson) {
     laws: 'GESETZE (tools/laws.mjs)',
     content: 'INHALTE (tools/content.mjs)',
     fonts: 'SCHRIFTEN (tools/fonts/)',
+    gate: 'GATES',
     test: 'TESTS',
     sonstiges: 'NICHT KATALOGISIERT',
   };
@@ -363,8 +371,9 @@ function landkarte(alsJson) {
     laws: 5,
     content: 6,
     fonts: 7,
-    test: 8,
-    sonstiges: 9,
+    gate: 8,
+    test: 9,
+    sonstiges: 10,
   };
   const sortiert = [...eintraege].sort(
     (a, b) => (rang[a.group] ?? 9) - (rang[b.group] ?? 9) || a.file.localeCompare(b.file),

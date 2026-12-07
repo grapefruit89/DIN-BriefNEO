@@ -114,3 +114,6 @@ Lebende Liste: [[BACKLOG]]. Nummern und Vergaberegeln: [[ID-REGISTER]].
 | B95 | Batch 07 auswerten: PDF-Export (Bibliothek oder Browser?) | abgelehnt | 2026-12-07 | Nutzer: Export bleibt im Browser, ein Umbau wäre massiv |
 | B97 | WebMCP-Bootstrap entfernen, Werkzeug-Registry behalten | erledigt | 2026-12-07 | DECISION-LOG; `webmcp.js` → `werkzeuge.js`, `window.dinBriefAgent` mit entfernt |
 | B59 | Kaskade über `@layer` statt `!important` | abgelehnt | 2026-11-20 | eingefroren per `ADR-KISS-MINIMAL-JS`, Plan: [[B59-LAYER-PLAN]] |
+| B40 | Vier vorbestehende Testfehler dokumentieren | gegenstandslos | 2026-12-07 | Die vier genannten Tests existieren nicht mehr in `test/`; Suite ist 434/434 grün |
+| B76 | PDF-Export als Addon | abgelehnt | 2026-12-07 | Widerspricht B95 (Export bleibt im Browser); `pdf-lib` per CDN verbietet T2/A66 |
+| B94 | Batch 06 auswerten: Layer-Kaskade | gegenstandslos | 2026-12-07 | Diente nur der Vorbereitung von B59; B59 ist eingefroren (ADR-KISS-MINIMAL-JS) |

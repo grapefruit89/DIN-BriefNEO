@@ -163,33 +163,6 @@ der zweite.
 
 Produktideen mit Auftrag. Sie ändern, **was** die App kann — nicht, wie sie gebaut ist.
 
-### B31 · Datumsfeld: nativer Kalender statt 330 Zeilen JavaScript? · **S** · ⭐⭐
-**EyeDropper ist tot (Nutzerentscheidung 2026-12-07):** Das Projekt arbeitet
-schwarzweiß, es gibt keine Farbwahl — eine Pipette ohne Farben ist sinnlos.
-Der Eintrag heißt deshalb nicht mehr nach ihr.
-
-**Was `showPicker()` wirklich ist:** kein OS-Kalender, sondern der **eigene
-Datumsdialog des Browsers** (Chrome). Er lässt sich per Code öffnen, aber nur
-an einem nativen `<input type="date">`. Unser Feld ist `<input type="text">`
-mit dem Wert „2. September 2026" — `showPicker()` hat dort nichts zu öffnen.
-
-**Die eigentliche Frage:** Der eigene Kalender kostet
-`website/js/date-picker.js` = **330 Zeilen JS** (Monatsgitter, Pfeiltasten,
-„Heute"). Ein nativer Datumseingabe-Dialog kostet 0 Zeilen, zeigt aber
-`02.09.2026` statt „2. September 2026".
-
-| | eigener Kalender (heute) | nativ (`<input type="date">`) |
-|---|---|---|
-| JS | 330 Zeilen | 0 Zeilen für den Dialog |
-| Anzeige im Feld | „2. September 2026" | „02.09.2026" (Browser-Locale) |
-| Brief/PDF | „2. September 2026" | unverändert, über bestehende Umrechnung |
-| Tastatur/Touch | eigener Code | Browser-Standard |
-
-**Nutzerentscheidung nötig:** bleibt der eigene Kalender (Ausgabeformat im
-Feld wie im Brief) oder wird das Feld nativ und der Kalender entfällt?
-„So wenig JavaScript wie möglich" spricht für nativ — der Preis ist die
-abweichende Feldanzeige.
-
 ### B33 · Telefonnummern im DIN-5008-Normformat · **S** · ⭐⭐⭐
 **Kontext:** DIN 5008 Kap. 20.6 (funktionsbezogene Gliederung von Rufnummern).
 **Nutzerentscheidung 2026-12-07: kein eigener Button — das muss automatisch

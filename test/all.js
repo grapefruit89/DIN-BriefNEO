@@ -610,7 +610,7 @@ describe('Geschäftsangaben (Addon, § 35a GmbHG)', () => {
   });
 
   it('API-Aktivierung benutzt die echte Schalter-ID, nicht eine erfundene', async () => {
-    /* Befund 2026-12-03: webmcp.js suchte `toggle-plugin-geschaeftsangaben`
+    /* Befund 2026-12-03: die Werkzeug-Schicht suchte `toggle-plugin-geschaeftsangaben`
        (gibt es nicht) und schrieb als Ersatz `data-plugin-geschaeft` ans
        <html>, das niemand liest. Ein Agent setzte damit Angaben, der
        Fußblock blieb aber unsichtbar (gemessen: 0 px). */
@@ -621,7 +621,7 @@ describe('Geschäftsangaben (Addon, § 35a GmbHG)', () => {
     assertEqual(schalter?.getAttribute('data-addon-toggle'), 'geschaeftsangaben', 'haengt am Addon-Dispatcher');
 
     const src = await (await fetch('/website/js/werkzeuge.js')).text();
-    assert(src.includes("getElementById('plugin-geschaeftsangaben')"), 'webmcp greift dieselbe ID');
+    assert(src.includes("getElementById('plugin-geschaeftsangaben')"), 'Werkzeuge greifen dieselbe ID');
     assert(!src.includes('toggle-plugin-geschaeftsangaben'), 'keine erfundene ID mehr');
     assert(!src.includes('dataset.pluginGeschaeft'), 'kein wirkungsloses Ersatz-Attribut mehr');
   });

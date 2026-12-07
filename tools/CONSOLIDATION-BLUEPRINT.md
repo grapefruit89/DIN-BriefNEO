@@ -250,7 +250,7 @@ diese Assertions** — sie müssen im selben Commit mitwandern.
 
 **F13 — Zwei Modulsysteme ohne Regel.** 13 × CommonJS (Gate-Kette), 18 × ESM (alles
 Neuere). `structure-stand.js` und `filematch.js` werden per `require` aus CJS geladen,
-`mcp-live.mjs` importiert `website/js/webmcp.js` per ESM.
+`runtime.mjs` importiert `website/js/werkzeuge.js` per ESM.
 
 **F14 — Fünf Blind Spots, die jede Verschiebung bricht (K8, gemessen 2026-11-27).**
 

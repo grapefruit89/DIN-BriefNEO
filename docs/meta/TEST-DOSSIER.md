@@ -1,30 +1,31 @@
 ---
-id: test-dossier
-title: "Test-Dossier: was die 430 Fälle abdecken"
-type: reference
-status: active
-created: '2026-11-15'
-updated: '2026-11-15'
+id: "test-dossier"
+title: "Test-Dossier: was die 434 Fälle abdecken"
+status: "active"
+type: "reference"
+created: "2026-11-15"
+updated: "2026-11-15"
 tags:
-  - din-briefneo
-  - meta
-  - tests
-  - dossier
-summary: "Dokumentation und Spezifikation für Test-Dossier: was die 430 Fälle abdecken."
+- din-briefneo
+- meta
+- tests
+- dossier
 doc_links:
-  - [[AGENTS]]
-  - [[AUFGABEN-WEGWEISER]]
+- '[[AGENTS]]'
+- '[[AUFGABEN-WEGWEISER]]'
 code_links:
-  - test/all.js
-depends_on:
+- 'test/all.js'
+depends_on: []
+supersedes: []
 ---
+
 # Test-Dossier
 
 **Erzeugt von `tools/content.mjs tests` — nicht von Hand bearbeiten.**
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 430 Fälle in 113 Gruppen.
+**Zahl:** 434 Fälle in 115 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -45,19 +46,18 @@ dick** ein Bereich abgedeckt ist.
 | Datums-Kalender (date-picker.js) | 7 |
 | PLZ-Daten-Integration (Teil 1: echte Datensätze) | 7 |
 | Rücksendezeile — Spiegelung mit Initialen | 7 |
-| window.dinBriefAgent + WebMCP: Werkzeuge für Agenten (2026-11-23) | 7 |
 | Anschriftfeld — DIN-Zone reserviert | 6 |
 | applyMicroTypography & formatElementMicroTypography (DIN 5008 § 7.2 & § 8.2 — Plan 10) | 6 |
 | FontFeature: Minimalistischer 2-Zustände Font-Button & Kaskade | 6 |
+| Geschäftsangaben (Addon, § 35a GmbHG) | 6 |
+| Textformatierung — Toolbar | 6 |
+| window.dinApi: Brief-Schnittstelle für Agenten (2026-11-22) | 6 |
 | Betreff — unter Falzmarke 1 (DIN 20.9.2) | 5 |
 | Caret in nativen Feldern (Befund B12) | 5 |
-| Geschäftsangaben (Addon, § 35a GmbHG) | 5 |
 | parseDinLetterPayload — Schema-Reihenfolge | 5 |
 | Straßen-Nähe: woher der Bias kommt (2026-11-22) | 5 |
 | Strukturvertrag liegt nicht in der Design-Schicht (Befund B15) | 5 |
-| window.dinApi: Brief-Schnittstelle für Agenten (2026-11-22) | 5 |
 | AddressDomain: Reine PLZ- und Adressauflösung (Phase 3) | 4 |
-| Agenten-Kanal ohne Debug-Port (live-bridge.js, 2026-11-23) | 4 |
 | Anlagen-Migration | 4 |
 | D1 Stufe 4: Undo/Redo als Patch-Stack | 4 |
 | D1 Stufe 6: Import ohne Reload | 4 |
@@ -70,17 +70,18 @@ dick** ein Bereich abgedeckt ist.
 | Ratsche P38: contenteditable auf offenen Feldern | 4 |
 | sanitizeRichText — Kursiv | 4 |
 | SettingsManager: Drill-Down Modus-Umschaltung (Seitenleiste) | 4 |
-| Textformatierung — Toolbar | 4 |
 | Toast-System: EventBus-Anbindung (Phase 2) | 4 |
 | toggleInlineFormat — Bold | 4 |
 | toggleInlineFormat — Italic | 4 |
 | Vorschlagslisten: Hoehe bis 20 mm vor den Blatt-Unterrand (2026-11-22) | 4 |
+| Agenten-Kanal ohne Debug-Port (live-bridge.js, 2026-12-02) | 3 |
 | Anschriftfelder als <input>: Speichern, Reset, Grenzen | 3 |
 | D1 Stufe 3: Zustand und DOM driften nicht auseinander | 3 |
 | Datum überlebt den Reload (F5, Batch 05) | 3 |
 | DraftManager: Anlagen-Restore (M2 Datenverlust-Fix) | 3 |
 | DraftManager: Sanitizing (XSS-Schutz, echte Route localStorage → loadDraft) | 3 |
 | Druck: A4-Seite ohne Ueberlauf (Print-CSS-Vertrag) | 3 |
+| Ein Blatt ist ganz sichtbar, ab zwei Blaettern darf gescrollt werden (2026-12-03) | 3 |
 | Einstellungs-Modus ist strukturell geschlossen (Befund B14) | 3 |
 | Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples) | 3 |
 | formatGeldbetrag (DIN 5008 § 6.6 / § 11.2) | 3 |
@@ -90,6 +91,7 @@ dick** ein Bereich abgedeckt ist.
 | ortsVorschlaege: eine Wahrheit fuer Feld und Debug (2026-11-22) | 3 |
 | Schalter-Semantik: eine Regel statt drei (B65) | 3 |
 | Strassen-Autovervollstaendigung (Geoapify) | 3 |
+| Textfelder sind native Felder (Migration 2026-11-12) | 3 |
 | Tote Zustaende bleiben weg (Issue #17, 2026-11-14) | 3 |
 | Variable Font: eine Datei fuer 400/600/700 | 3 |
 | Absatzabstand im Fließtext | 2 |
@@ -108,6 +110,8 @@ dick** ein Bereich abgedeckt ist.
 | Init degradiert statt abzubrechen (Invariante 2026-11-22) | 2 |
 | Jedes Fokusziel hat eine benannte Gruppe (B75) | 2 |
 | Layout Stability / Zero CLS | 2 |
+| Nachtpalette: Text fix, Flaechen abgeleitet (kein Invertieren) | 2 |
+| Nutzer-Gesetze (G4, G5): nichts abschalten, was niemand bestellt hat | 2 |
 | Ortssuche: Stadt schlaegt Ortsteil (2026-11-22) | 2 |
 | Persistence: Import-Speichervorgang & Fehlerschutz vor Reload (B55) | 2 |
 | print-messung.mjs --modus bildschirm | 2 |
@@ -118,7 +122,6 @@ dick** ein Bereich abgedeckt ist.
 | test/fixtures/brief-42.json | 2 |
 | Testbrief: direkter Snapshot, nur die PLZ-Erkennung ist gesperrt | 2 |
 | text-fit ist verboten (P39) | 2 |
-| Textfelder sind native <input> (Migration 2026-11-12) | 2 |
 | tools/measure.mjs (pdf-Modus) | 2 |
 | Unterrand (20/30) | 2 |
 | W1 — Kommentare | 2 |

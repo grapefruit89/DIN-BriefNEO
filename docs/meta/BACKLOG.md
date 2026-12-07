@@ -94,7 +94,7 @@ verschmolzen — die Verweise in Doku und Site blieben stehen:
 
 | Toter Pfad | Fundstellen |
 |---|---|
-| `tools/mcp-live.mjs` | `docs/js/AGENTEN-WEBMCP.md` (6×), `docs/STRUCTURE.md:49`, `website/llms.txt` (am 2026-12-02 korrigiert) |
+| `tools/mcp-live.mjs` | **erledigt 2026-12-07:** Doku auf `tools/runtime.mjs live` umgestellt und umbenannt (`AGENTEN-KANAL.md`) |
 | `tools/backlog-sync.mjs` | `docs/meta/BACKLOG.md:49`, `docs/meta/ID-REGISTER.md:68` |
 
 **Ironie mit Beleg:** `tools/CONSOLIDATION-BLUEPRINT.md:76` warnt vor genau

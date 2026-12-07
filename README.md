@@ -128,7 +128,6 @@ Fähigkeitsschicht (`window.dinApi`), eine Registry (`website/js/werkzeuge.js`),
   arbeitet mit `curl` gegen `/api`, ohne Token, ohne Debug-Port.
 - **Konsole**: `window.dinApi` steht nach dem Boot bereit, ohne Flag.
 
-Ein browser-eingebauter Agent (WebMCP) ist bewusst **nicht** angebunden.
 
 Details, MCP-Konfiguration und Grenzen:
 [`docs/js/AGENTEN-KANAL.md`](docs/js/AGENTEN-KANAL.md).

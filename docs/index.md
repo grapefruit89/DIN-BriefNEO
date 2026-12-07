@@ -4,7 +4,7 @@ title: "DIN-Brief Neo — Zentraler Dokumentations- & Architektur-Hub"
 type: reference
 status: active
 created: '2026-07-03'
-updated: '2026-10-16'
+updated: '2026-12-07'
 tags:
   - din-briefneo
   - docs
@@ -128,3 +128,99 @@ Historische Einmal-Artefakte (Reviews, Audits, Snapshots) — nicht Teil des akt
 2. **Offline-Garantie:** Alle Kernfunktionen müssen **ohne Internetverbindung** laufen — kein CDN, keine Fremd-Fonts, kein Tracking, kein Backend. Ein **lokaler Webserver ist dagegen Voraussetzung** (`<script type="module">` + CSP schliessen `file://` aus, siehe [`README.md`](../README.md) und [[AGENTS]]). „Offline" heisst hier netzunabhängig, nicht serverlos.
 3. **Single Source of Truth:** Definitionen existieren an genau einem Ort. Niemals Fakten oder Geometrien in Prompts oder Checklisten duplizieren.
 4. **Main-Branch-Only:** Keine Feature-Branches. Alle Änderungen fließen sauber verifiziert direkt in `main`.
+
+<!-- docs-index:start -->
+## 📇 Vollständiger Dateiindex
+
+Erzeugt von `node tools/docs-index.mjs --write` — nicht von Hand pflegen.
+Jede aktive Datei unter `docs/` ist von hier aus erreichbar; `docs/archive/`
+bleibt ausgenommen (eingefroren). Das Gate `node tools/docs-index.mjs --check`
+schlägt fehl, sobald eine Datei fehlt.
+
+### `docs/`
+
+- [[STRUCTURE]] — Repo-Struktur — DIN-BriefNEO
+
+### `docs/css/`
+
+- [[ADR-COLOR-ROLES]] — ADR: Farb-Rollen nach dem Radix-12-Stufen-Modell (OKLCH-nativ)
+- [[ADR-CSS]] — ADR-CSS: CSS Architecture, Constraints & Single Source of Truth (SSOT)
+- [[ADR-MESS-SCHLEIFE]] — ADR-MESS-SCHLEIFE: Vier Ebenen für visuelle Bugs (Heatmap, PDF-Millimeter, Kollision, Mechanismus)
+- [[B59-LAYER-PLAN]] — B59: was @layer hier kann, was nicht — und in welcher Reihenfolge
+- [[CHROME-CSS-RADAR]] — Chrome-CSS-Radar 2026 — was kommt, was wir schon nutzen
+- [[din-5008-css-architektur]] — DIN 5008 CSS-Architektur — Layout-Philosophie & Feature-Referenz
+- [[no-scroll-techniques]] — Guide: No-Scroll-Techniken (Viewport-Perfect Layouts)
+
+### `docs/data/`
+
+- [[ADR-COLUMNAR-DATA]] — ADR-013: Verlustfreies Columnar-JSON & Deterministische Daten-Pipeline
+- [[ADR-OFFLINE-ADDRESS-INTELLIGENCE]] — ADR-006: Offline Address Intelligence (Brotli Compact Engine & Fallback Architecture)
+- [[grossemfaenger-post-und-rechts-spec]] — Großempfänger der Deutschen Post: Rechtliche Grundlagen, Normen & Datenarchitektur
+- [[plz-maintenance-and-update-lifecycle]] — Wartungs-, Update- & Entkopplungs-Architektur für PLZ- und Großempfänger-Daten
+
+### `docs/js/`
+
+- [[ADR-ANLAGEN-TEXTAREA]] — ADR-ANLAGEN-TEXTAREA: Anlagenangabe als natives textarea
+- [[ADR-BINARY-ASSETS]] — ADR-BINARY-ASSETS: Binär-Assets in IndexedDB (A34-Präzisierung, S3 gestrichen)
+- [[ADR-CONTENTEDITABLE-MIGRATION]] — ADR-CONTENTEDITABLE-MIGRATION: Einzeilige Felder von contenteditable zu input/textarea
+- [[ADR-DATA-PERSISTENCE]] — ADR-DATA-PERSISTENCE: Daten-Speicherung & Datumshandling
+- [[ADR-EVENT-DRIVEN-ARCHITECTURE]] — ADR-EVENT-DRIVEN-ARCHITECTURE: Ereignisgesteuerte Client-Architektur
+- [[ADR-JS]] — ADR-JS: JavaScript Architecture, Constraints & Single Source of Truth (SSOT)
+- [[ADR-RUNTIME-CONTEXT]] — ADR-RUNTIME-CONTEXT: Lokaler Webserver als einziger Laufzeitkontext
+- [[ADR-SENDER-SYNCHRONIZATION]] — ADR-005: Sender Synchronization Logic (Absenderblock → Rücksendezeile)
+- [[ADR-TOAST-SYSTEM]] — ADR-TOAST: Toast-System Architektur & Registry
+- [[AGENTEN-WEBMCP]] — Agenten-Zugang: WebMCP, window.dinBriefAgent und der MCP-Server
+- [[Salutation-Engine]] — Salutation & Logic Engine — 80/20 B2B-Standard (SPEC-002)
+- [[datenfluss-und-laufzeit]] — Datenfluss & Laufzeitverhalten — verifizierter Ist-Stand
+- [[geoapify-autocomplete]] — Guide: Geoapify Autocomplete Implementierung
+- [[testbrief-generator]] — Testbrief-Generator — Adressleiter, Ankerleiter und Satzbausteine
+- [[testing-guide]] — Test-Architektur & Qualitätssicherung
+
+### `docs/meta/`
+
+- [[AI-AGENTS-CLI]] — Sichtpruefung: Chrome DevTools MCP an die laufende App
+- [[ARBEITSANWEISUNG-GEOCODING-BENCHMARK]] — Arbeitsanweisung: Geocoding Benchmark (Geoapify vs. Nominatim vs. Photon)
+- [[AUFGABEN-WEGWEISER]] — Aufgaben-Wegweiser — Absicht → Datei → Test → Gate
+- [[BACKLOG-ARCHIV]] — Backlog — erledigte und abgelehnte Einträge
+- [[BACKLOG]] — Backlog — offene Baustellen nach Aufwand und ROI
+- [[BENCHMARK-GEOCODING-2026-11-20]] — Geocoding-Benchmark — Ergebnisbericht (Geoapify vs. Nominatim vs. Photon)
+- [[BRANCH-anrede-dropdown]] — BRANCH-STATUS: experiment/anrede-dropdown
+- [[DECISION-LOG-2026-H1]] — DECISION-LOG Archiv — Mai–August 2026
+- [[DECISION-LOG]] — Chronologisches Entscheidungs-Log: DECISION-LOG.md
+- [[Feature-Matrix]] — Feature-Matrix — aktueller Produktumfang
+- [[HANDOFF]] — PROJEKT-BRIEFING & LLM-HANDOFF: DIN-BriefNEO
+- [[ID-REGISTER]] — ID-Register — Nummernkreise, Vergabe und Auslauf
+- [[INIT-INVARIANTE]] — Init-Invariante: Initialisierung degradiert, sie bricht nicht ab
+- [[PERFEKTER-PROMPT]] — Was ein perfekter Prompt für diesen Agenten enthält
+- [[PLATTFORM-WATCHLIST]] — Plattform-Watchlist: Was Chrome angekündigt hat und wann es uns trifft
+- [[REVIEW-anrede-dropdown]] — REVIEW: experiment/anrede-dropdown — alle angefassten Stellen, Risiken, Prüfungen
+- [[ROADMAP]] — Roadmap — echte Zukunft des Produkts
+- [[SCRATCHPAD]] — Scratchpad — 'sollten wir reinschauen', noch nicht entschieden
+- [[SEMANTIC-ANCHORS]] — SEMANTIC-ANCHORS: Projektbegriffe und ihre etablierten Namen
+- [[TEMPLATES]] — Vorlagen für Dokumente (ADR & Guide)
+- [[TEST-DOSSIER]] — Test-Dossier: was die 430 Fälle abdecken
+- [[salutation-review-todo]] — To-do & Review-Auftrag: Salutation-Engine Grenzfälle (4/80 Korpus-Fälle)
+- [[tooling-overview]] — Tool-Inventur — tools/
+
+### `docs/norm/`
+
+- [[ACCESSIBILITY]] — Barrierefreiheits-Erklärung (Accessibility Statement)
+- [[ADR-ANTIPATTERN]] — ADR-ANTIPATTERN: aufgelöst in den Immutable Law Catalog
+- [[ADR-EINSEITEN-STILLGELEGT]] — ADR-EINSEITEN-STILLGELEGT: Einzelseiten-Modus abgeschaltet
+- [[ADR-HTML]] — ADR-HTML: HTML Architecture, Constraints & Single Source of Truth (SSOT)
+- [[ADR-KISS-MINIMAL-JS]] — ADR-KISS-MINIMAL-JS: 80/20-Prinzip, pragmatische FOUC-Toleranz und Minimal-JavaScript
+- [[ADR-OMNITRACEABILITY]] — ADR-OMNI: OmniTraceability System
+- [[ADR-TYPOGRAPHY]] — ADR-TYPOGRAPHY: DIN 5008 Font-Subsetting & Typografie-Architektur
+- [[ARCHITECTURE-MAP]] — Architecture-Map — Lade-Trigger, Abhängigkeiten, Kaskade
+- [[GUIDELINES-BROWSER-UPSTREAM]] — Upstream Ground-Truth & Browser-Features
+- [[IMR-Registry]] — IMR 4.0 — DIN 5008 Tag-Registry (normatives Master-Modell)
+- [[Immutable-Law-Catalog]] — Immutable Law Catalog (MUST-USE vs FORBIDDEN)
+- [[constitution]] — Verfassung (Constitution) — DIN-BriefNEO
+- [[din5008]] — DIN 5008:2020-03 — Schreib- und Gestaltungsregeln für die Text- und Informationsverarbeitung
+- [[glossary]] — Fachbegriff-Glossar — DIN-BriefNEO
+- [[icon-system-und-quellen]] — Icon-System & SVG-Quellen
+- [[llm-modern-web-playbook-2026]] — LLM Modern Web Playbook 2026: Anweisungen für KIs & Entwickler
+- [[longevity-guidelines]] — Guide: Longevity & W3C Native Standards Guidelines
+- [[spec]] — Spezifikation (Spec) — DIN-BriefNEO Baseline Features
+
+<!-- docs-index:end -->

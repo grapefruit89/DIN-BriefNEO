@@ -53,6 +53,9 @@ jobs:
       - name: Blatt-Gate G1/G7 (900 px, Scrollen nur mehrseitig/gezoomt)
         run: node tools/blatt-scroll.mjs
 
+      - name: Doku-Landkarte (jede aktive Datei von docs/index.md erreichbar)
+        run: node tools/docs-index.mjs --check
+
       - name: Biome (Lint, Version aus biome.json $schema)
         run: npx --yes @biomejs/biome@2.6.3 check website/
 

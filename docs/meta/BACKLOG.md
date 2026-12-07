@@ -4,7 +4,7 @@ title: "Backlog — offene Baustellen nach Aufwand und ROI"
 type: reference
 status: active
 created: '2026-10-02'
-updated: '2026-12-02'
+updated: '2026-12-07'
 tags:
   - din-briefneo
   - meta
@@ -46,38 +46,14 @@ Nicht normativ — die **Regeln** stehen in [[AGENTS]] §5, die **Begründungen*
 
 ---
 
-Die Übersicht wird aus den Einträgen erzeugt: `node tools/backlog-sync.mjs`
-(`--check` prüft, ob Tabelle und Einträge auseinanderlaufen).
-
 **Erledigte und abgelehnte Einträge** stehen in [[BACKLOG-ARCHIV]] — mit
 denselben IDs, damit Verweise (z. B. `B7`) weiter auflösen.
 
-## Übersicht
+Die frühere Übersichtstabelle ist am 2026-12-07 entfallen: sie doppelte die
+Kopfzeilen der Einträge (Aufwand und Nutzen stehen dort ohnehin), war auf
+„21 offene Punkte" stehengeblieben, während 20 existierten, und ihr
+angeblicher Erzeuger `tools/backlog-sync.mjs` existiert nicht (siehe B99).
 
-21 offene Punkte. Details unterhalb, nach Art gruppiert.
-
-| Nr | Aufgabe | Aufwand | Nutzen |
-|---|---|:---:|:---:|
-| **B25** | Vorkonfigurierte Brief-Vorlagen (JSON-Muster) | M | ⭐⭐⭐ |
-| **B26** | Optionale DIN-5008-Validatoren (Anschrift-Zeilenlimit & IBAN) | S | ⭐⭐ |
-| **B31** | Native Browser-APIs: EyeDropper & showPicker | S | ⭐⭐ |
-| **B32** | Brief-Verlauf und zwei Adressbücher (Addon `verlauf`) | S | ⭐⭐⭐⭐ |
-| **B33** | DIN-5008-Telefonnummer-Formatierer (Expliziter Button) | S | ⭐⭐⭐ |
-| **B38** | Chromium klemmt Rahmenbreiten unter 1px auf 1px | N | ⭐ |
-| **B40** | Vier vorbestehende Testfehler dokumentieren | M | ⭐⭐ |
-| **B58** | Gzip/Minify als Abschluss-Option | S | ⭐ |
-| **B59** | Kaskade über `@layer` statt `!important` | M | ⭐ |
-| **B76** | PDF-Export als Addon | M | ⭐⭐ |
-| **B80** | Export als `.txt` und `.md` | S | ⭐⭐ |
-| **B81** | Multi-Tab: das Restrisiko benennen oder abschaffen | S | ⭐ |
-| **B85** | Anschriftfeld-Geometrie: DIN Tab. B.1 oder bewusste Abweichung? | M | ⭐⭐⭐ |
-| **B91** | BIC → Bankname als Erweiterung (Addon) | M | ⭐⭐ |
-| **B93** | `targetLock` wird viermal geleert — Redundanz **nicht** bewiesen | S | ⭐ |
-| **B94** | Batch 06 auswerten: Layer-Kaskade | S | ⭐⭐ |
-| **B95** | Batch 07 auswerten: PDF-Export (Bibliothek oder Browser?) | S | ⭐⭐ |
-| **B96** | Phase-5-Lücke schließen: `boot-state.js` als Modul | S | ⭐⭐ |
-| **B97** | WebMCP-Bootstrap entfernen, Werkzeug-Registry behalten | S | ⭐⭐ |
-| **B99** | Tote Pfad-Verweise nach der Modul-Fusion | S | ⭐⭐ |
 ## 🏗️ Architektur & Technik
 
 Schulden, Gates, Messbarkeit. Diese Punkte ändern, **wie** die App gebaut ist.
@@ -182,45 +158,6 @@ außerdem 15 Requests sparen — auf HTTP/2 irrelevant. Der einzige echte Gewinn
 wäre Cache-Busting per Hash. Entscheidung: bleibt offen bis zum Abschluss;
 dann als eigenes Experiment messen (LCP/FCP vorher/nachher), nicht als
 Voraussetzung für die Architekturarbeit.
-
-### B59 · Kaskade über `@layer` statt `!important` · **M** · ⭐
-**Status (2026-11-20):** Dauerhaft eingefroren / Keine Umsetzung (Architektur-Entscheidung nach `ADR-KISS-MINIMAL-JS`).
-
-Die verbleibenden 90 `!important` sind kein „Hinterhof-Hack“, sondern eine bewusste, absolut robuste **Medien-Firewall** zwischen interaktivem Bildschirm (Flexbox, Mehrspalten-Karussell, Zoom) und A4-Druck (feste DIN-5008-Geometrie).
-- **Warum kein `@layer`:** CSS Cascade L5 kehrt `!important` in Schichten um (frühe Layer schlagen spätere Layer). Zusammen mit der Scoping-Nähe von `@scope` (Grund für den 2,8-Millionen-Pixel-Crash in Test 2) und dynamischen `@page`-Margin-Boxen (`multipage-controller.js`) birgt ein Umbau extreme Regressionsrisiken bei exakt **0 Pixel Mehrwert** für den Nutzer (reines Overengineering).
-- **Bestand:** 35 echte Duplikate wurden in B88 bereits eliminiert. Die verbleibenden 90 sind unvermeidbare Barrieren (Print-Isolation, FOUC-Schutz, `prefers-reduced-motion`, `[hidden]`, `#spacer`).
-- **Details:** [[B59-LAYER-PLAN]].
-
-### B93 · `targetLock` wird viermal geleert — Redundanz **nicht** bewiesen · **S** · ⭐
-**Herkunft:** Batch 05 (`fakten.md` §2, gemessen 2026-11-15). **Zurückgestuft**
-nach dem Batch-05-Review: die erste Fassung dieses Punktes behauptete, die zwei
-`main.js`-Zeilen seien redundant. Das war aus der **Reihenfolge** geschlossen,
-nicht gemessen.
-
-`AddressIntelligence.targetLock` wird an **vier** Stellen auf `null` gesetzt:
-
-| Stelle | Kontext |
-|---|---|
-| `website/js/draft-manager.js:274` | `#restoreState()`, **vor** den Feldschreibungen |
-| `website/js/draft-manager.js:470` | `resetDraft()`, **nach** dem Leeren der Felder |
-| `website/js/main.js:128` | nach `draftManager.loadDraft()` |
-| `website/js/main.js:215` | nach `draftManager.resetDraft()` |
-
-**Warum „redundant" nicht belegt ist:** `resetDraft()` published
-`DOCUMENT_CHANGED` **erst nach** dem `null` (`:489 ff.`) — ein Listener kann den
-Lock danach wieder setzen, dann ist `main.js:215` die einzige Aufräumstelle.
-`loadDraft()` kann `false` liefern (`:247`, kein Entwurf), dann läuft
-`#restoreState` gar nicht. Ob `Field.setValue` Events auslöst, die den Lock
-setzen, ist ebenfalls offen (`field.js`/`address.js` nicht betrachtet).
-
-**Aufgabe (erst messen, dann entscheiden):** Setter-Falle per CDP —
-`Object.defineProperty` auf `AddressIntelligence.targetLock` mit Stack-Log,
-vier Szenarien: (1) kein Entwurf, (2) Entwurf, (3) Undo, (4) Reset. Erst wenn
-in allen vier Fällen keine der beiden `main.js`-Zeilen etwas bewirkt, werden
-sie entfernt.
-
-**Bis dahin:** nicht anfassen. Zwei Zeilen sparen keinen Nutzen, der ein
-Risiko rechtfertigt.
 
 ### B80 · Export als `.txt` und `.md` · **S** · ⭐⭐
 **Herkunft:** `docs/90-archive/todo-2026-11/14-format-grundbausteine-review.md` (Punkt 15), am 2026-11-14 geprüft: weiterhin offen.
@@ -409,19 +346,6 @@ Entscheidung, ob ein solches Pflegeversprechen ins Produkt gehört. Solange sie
 fehlt, prüft das Addon die Form, nicht die Existenz der Bank.## 📚 Entscheidungen & Doku
 
 Offene Entscheidungen und Dokumentationslücken. Brauchen eine Antwort, keinen Code.
-
-### B38 · Chromium klemmt Rahmenbreiten unter 1px auf 1px · **N** · ⭐
-Gemessen in Chromium 156 auf einer leeren `data:`-Seite ohne App-CSS: `0.25pt`,
-`0.5pt`, `0.8pt` und `1pt` liefern alle `1px`, erst `2px` liefert `2px` — auch bei
-DPR 2 unverändert. Die Falzmarken sind auf dem Bildschirm daher **nicht** dünner als
-vorher; im Druck/PDF wirkt `0.5pt` (0,176 mm statt 0,282 mm). Die Änderung in
-`7e59132` ist die Angleichung an `print.css`/`print-multipage.css` (dort war 0.5pt
-schon immer gesetzt) — kein neuer Effekt, sondern Konsistenz.
-**Kein Fix über CSS-Rahmenbreiten möglich** (Chromium-Verhalten: Rahmen werden auf
-ganze Gerätepixel gerundet). Der einzige Weg zu echter Subpixel-Stärke wäre der
-archivierte SVG-Ansatz (ehem. B35, `stroke-width` in mm, `vector-effect="non-scaling-stroke"`).
-Bis dahin nur dokumentieren, damit niemand erwartet, dass 0.5pt auf dem Schirm
-sichtbar dünner ist.
 
 ### B94 · Batch 06 auswerten: Layer-Kaskade · **S** · ⭐⭐
 **Herkunft:** `batch/06-layer-kaskade/` (gebaut 2026-11-15, 48 KiB, `merge.txt` versandfertig).

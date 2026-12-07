@@ -6789,3 +6789,40 @@ weniger.
 liefert nur die Position des Elements selbst. Zusätzlich liest der
 Form-Schalter bewusst `data-layout` statt `:checked` (FOUC-Fix 2026-11-14) —
 ein Umbau hätte einen gemessenen Fix geöffnet, ohne Gewinn.
+
+## 2026-12-07 — Doku-Landkarte, Backlog unter Budget, Thermometer
+
+Drei zusammenhängende Befunde aus der Bestandsaufnahme:
+
+**1. `docs/index.md` war keine Landkarte.** 126 Dateien unter `docs/`, davon
+nur 14 von der Startseite erreichbar (die kuratierte Liste nennt 37
+Wiki-Links, aber nach Dateistämmen aufgelöst). Neu: `tools/docs-index.mjs`
+schreibt einen erzeugten Block „Vollständiger Dateiindex" ans Ende von
+`docs/index.md` und `--check` schlägt fehl, sobald eine aktive Datei fehlt.
+`docs/archive/` bleibt ausgenommen (eingefroren). Stand: 68 aktive Dateien,
+alle erreichbar; Negativtest (Datei ohne Link) → Exit 1.
+
+Fallstrick beim Bau: Wiki-Links lösen auf den **Dateistamm** auf
+(`[[ADR-CSS]]`), nicht auf die Frontmatter-`id` (`[[adr-css]]`) — die erste
+Fassung erzeugte 54 tote Links, die das Gesetzes-Gate sofort meldete.
+
+**2. `BACKLOG.md` war 448 Zeilen (Budget 400).** Es gab keine erledigten
+Punkte zum Verschieben — alle 20 waren offen. Entfernt wurde deshalb die
+Übersichtstabelle: sie doppelte Aufwand/Nutzen aus den Kopfzeilen, stand auf
+„21 offene Punkte" bei 20 Einträgen, und ihr angeblicher Erzeuger
+`tools/backlog-sync.mjs` existiert nicht (siehe B99). Drei Einträge, die
+keine Aufgabe mehr waren, wanderten ins Archiv: B59 (dauerhaft eingefroren),
+B38 (kein CSS-Fix möglich), B93 (zurückgezogen, nicht gemessen). Stand:
+372 Zeilen, 17 offene Punkte.
+
+**3. Quellcode-Thermometer.** Neue Regel im Fitness-Gate: Dateien unter
+`website/` über 70 KiB werden als **Hinweis** gemeldet (Severity `info`),
+nicht als Fehler. „Eine Datei = ein Thema" ist die Regel; Bytes sind nur das
+Thermometer. Dabei zwei Fehler im Gate selbst gefunden und behoben:
+`getFilesRecursively` überspringt `website/` (Regel lief nie), und neutrale
+Hinweise wurden bei Score 100 % gar nicht ausgegeben. Beides behoben — bei
+40 KiB Testgrenze erscheinen jetzt 7 Code-Hinweise, bei 70 KiB keiner
+(größte Datei: testbrief.js, 67 KiB).
+
+Gates: npm test 441/441, Fitness 100 % (1 Hinweis), Biome clean (neue Datei),
+Kontrast exit 0, Blatt-Gate ok, Sidebar-Budget ok, Doku-Landkarte ok.

@@ -232,20 +232,32 @@ angefasst, solange irgendetwas anderes offen ist.
 - **BIC formal prüfen** ist ein Regex (`^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$`), 0 Byte Daten — passt dazu, gleicher Aufwand.
 - **Bankname zu BIC** ist ein eigenes Vorhaben und steht als B91 im Abschnitt „Neue Features" — eine Datenquelle ist ein Pflegeversprechen, keine Zeile Code.
 
-### B31 · Native Browser-APIs: EyeDropper & showPicker · **S** · ⭐⭐
-**Kontext:** Konsolidiert aus `CHROME_METRICS_HIDDEN_GEMS.md` (Chromium Web Features UseCounter Telemetrie).
-**Nicht enthalten — bewusst:** `window.queryLocalFonts()`. Die API wurde am
-2026-12-03 aus B31 gestrichen, weil der Antipattern-Katalog sie als **A41
-(verworfen)** führt und B31/A41 sich gegenseitig widersprachen. Die Grundlage
-hat sich nicht geändert (Permission-Prompt, Umbau des minimalistischen
-Font-Managers), also bleibt A41. Wer sie doch will, prüft **A41** nach der
-Wiederaufnahme-Regel — nicht B31 wieder öffnen.
+### B31 · Datumsfeld: nativer Kalender statt 330 Zeilen JavaScript? · **S** · ⭐⭐
+**EyeDropper ist tot (Nutzerentscheidung 2026-12-07):** Das Projekt arbeitet
+schwarzweiß, es gibt keine Farbwahl — eine Pipette ohne Farben ist sinnlos.
+Der Eintrag heißt deshalb nicht mehr nach ihr.
 
-**Ziel:** Direkte Integration moderner, nativer Browser-APIs:
-1. `EyeDropper` API: Native Bildschirm-Pipette für die Farbauswahl des Briefkopfes (z. B. Abstimmung auf ein eingefügtes Firmenlogo).
-2. `input.showPicker()`: Programmatisches Öffnen des nativen OS-Kalenders bei Klick auf Datumsfelder.
+**Was `showPicker()` wirklich ist:** kein OS-Kalender, sondern der **eigene
+Datumsdialog des Browsers** (Chrome). Er lässt sich per Code öffnen, aber nur
+an einem nativen `<input type="date">`. Unser Feld ist `<input type="text">`
+mit dem Wert „2. September 2026" — `showPicker()` hat dort nichts zu öffnen.
 
----
+**Die eigentliche Frage:** Der eigene Kalender kostet
+`website/js/date-picker.js` = **330 Zeilen JS** (Monatsgitter, Pfeiltasten,
+„Heute"). Ein nativer Datumseingabe-Dialog kostet 0 Zeilen, zeigt aber
+`02.09.2026` statt „2. September 2026".
+
+| | eigener Kalender (heute) | nativ (`<input type="date">`) |
+|---|---|---|
+| JS | 330 Zeilen | 0 Zeilen für den Dialog |
+| Anzeige im Feld | „2. September 2026" | „02.09.2026" (Browser-Locale) |
+| Brief/PDF | „2. September 2026" | unverändert, über bestehende Umrechnung |
+| Tastatur/Touch | eigener Code | Browser-Standard |
+
+**Nutzerentscheidung nötig:** bleibt der eigene Kalender (Ausgabeformat im
+Feld wie im Brief) oder wird das Feld nativ und der Kalender entfällt?
+„So wenig JavaScript wie möglich" spricht für nativ — der Preis ist die
+abweichende Feldanzeige.
 
 ### B33 · Telefonnummern im DIN-5008-Normformat · **S** · ⭐⭐⭐
 **Kontext:** DIN 5008 Kap. 20.6 (funktionsbezogene Gliederung von Rufnummern).

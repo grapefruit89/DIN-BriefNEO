@@ -867,10 +867,37 @@ function runReconciliation() {
   let linksChecked = 0;
   let linksPassed = 0;
 
+  /* P6: Quellcode-Thermometer (> 70 KiB) — HINWEIS, kein Gate.
+     Eigene Schleife, weil getFilesRecursively `website` bewusst ueberspringt
+     und nur .md/.json sammelt (2026-12-07 gemessen: die Regel lief nie).
+     „Eine Datei = ein Thema" ist die Regel; Bytes sind nur das Thermometer.
+     Ein harter Deckel waere falsch: sidebar.css hat 67 KiB zu EINEM Thema,
+     und Aufteilen kostet nach A23 je Datei ein eigenes <link> plus eigene
+     Cache-Version. */
+  const CODE_THERMOMETER = 70 * 1024;
+  /** @param {string} dir @returns {string[]} */
+  const quellDateien = (dir) =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((eintrag) => {
+      const voll = path.join(dir, eintrag.name);
+      if (eintrag.isDirectory()) return quellDateien(voll);
+      return /\.(?:js|css|html)$/.test(eintrag.name) ? [voll] : [];
+    });
+  for (const abs of quellDateien(path.join(targetDir, 'website'))) {
+    const bytes = fs.statSync(abs).size;
+    if (bytes > CODE_THERMOMETER) {
+      logs.push({
+        file_path: path.relative(targetDir, abs).replace(/\\/g, '/'),
+        check_type: 'code-size',
+        severity: 'info',
+        message: `Quellcode ${Math.round(bytes / 1024)} KiB (> ${Math.round(CODE_THERMOMETER / 1024)} KiB). Ein Thema pro Datei pruefen — die Zahl ist das Thermometer, kein Limit.`
+      });
+    }
+  }
+
   for (const file of docFiles) {
     const relPath = path.relative(targetDir, file).replace(/\\/g, '/');
     const content = fs.readFileSync(file, 'utf-8');
-    
+
     if (file.endsWith('.md')) {
       const meta = parseYamlFrontmatter(content);
       
@@ -1490,7 +1517,16 @@ Diese Datei wird automatisch von \`build_db.js\` generiert und bildet alle Quell
   }
 
   const durationMs = Math.round(performance.now() - startTime);
-  console.log(`✓ Fitness Score: 100.0% (clean) [${durationMs}ms]`);
+  /* Neutrale Hinweise (info/warning) senken den Score nicht — dann duerfen sie
+     aber auch nicht unsichtbar sein, sonst ist ein Thermometer ohne Anzeige
+     (2026-12-07 gemessen: bei 40 KiB Limit kam kein einziger Hinweis an). */
+  const hinweise = report.logs.filter((log) => NEUTRAL_SEVERITIES.has(log.severity));
+  if (hinweise.length > 0) {
+    console.log(`✓ Fitness Score: 100.0% (${hinweise.length} Hinweis${hinweise.length === 1 ? '' : 'e'}) [${durationMs}ms]`);
+    for (const log of hinweise) console.log(`   · ${log.file_path}: ${log.message}`);
+  } else {
+    console.log(`✓ Fitness Score: 100.0% (clean) [${durationMs}ms]`);
+  }
   return 0;
 }
 

@@ -7049,3 +7049,28 @@ nur im Ergebnis. Beides korrigiert, STRUCTURE neu erzeugt.
 
 Wirkungsnachweis: eine Zeile mit `tools/gibt-es-nicht.mjs` in STRUCTURE lässt
 das Gate mit „TOTER TOOL-VERWEIS" scheitern; nach dem Entfernen ist es grün.
+
+## 2026-12-07 — Seeder und Restore schreiben gleich (B96)
+
+`boot-state.js` ist jetzt ein ES-Modul und schreibt Feldwerte über
+`writeField()` aus `draft-model.js` — denselben Pfad wie der Restore. Damit
+entfällt die zweite Migrationsregel: altes `<li>`-HTML in `anlagen-angabe`
+wird schon beim Seed zu Klartext, statt roh zu erscheinen und 40–60 ms später
+zu springen.
+
+Reihenfolge: `<script type="module" src="js/boot-state.js?v=bs3">` steht vor
+`main.js` im `<head>`. Modul-Reihenfolge = Dokumentreihenfolge, also läuft der
+Seeder weiterhin vor `initApp`.
+
+Messung (Chrome 160, 20× CPU-Drosselung, Altentwurf mit
+`<ul><li>Anlage 1</li><li>Anlage 2</li></ul>`), Wertverlauf von
+`#anlagen-angabe`:
+
+| Zeit | Wert |
+|---|---|
+| +0 ms | `null` (Element noch nicht da) |
+| +565 ms | `""` |
+| +775 ms | `"Anlage 1\nAnlage 2"` |
+
+Danach **keine weitere Änderung** — kein Roh-`<ul>`, kein Sprung.
+`data-booting` ist am Ende entfernt. Akzeptanz aus B96 damit erfüllt.

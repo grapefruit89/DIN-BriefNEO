@@ -108,7 +108,7 @@ es wirklich um Optik geht — dann `take_screenshot` mit `uid` (Element) statt
 
 ```
 website/js/boot.js               FOUC-Guard, blockierend im <head>, VOR dem DOM
-website/js/boot-state.js         UI-Zustand (Form, Postvermerk) am Body-Ende, VOR dem ersten Paint
+website/js/boot-state.js         UI-Zustand (Form, Postvermerk) als Modul vor main.js, VOR dem ersten Paint
 website/js/main.js               Orchestrator: bootStep()-Kette, verdrahtet alle Module
 website/js/core.js               EventBus + Hinweise + Constants. KEINE Fachlogik.
 website/js/schema.js             Kanonische Feld-Reihenfolge (Schema v5), reine Daten

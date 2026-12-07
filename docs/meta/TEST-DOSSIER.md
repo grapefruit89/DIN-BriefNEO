@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 434 Fälle abdecken"
+title: "Test-Dossier: was die 431 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 434 Fälle in 115 Gruppen.
+**Zahl:** 431 Fälle in 115 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -43,7 +43,6 @@ dick** ein Bereich abgedeckt ist.
 | formatTelefonnummer (DIN 5008 11.3.2) | 9 |
 | SalutationEngine: Anrede-Ableitung (pure Funktion & KISS) | 9 |
 | Geo-Cache: Ringspeicher im localStorage (2026-11-22) | 8 |
-| Datums-Kalender (date-picker.js) | 7 |
 | PLZ-Daten-Integration (Teil 1: echte Datensätze) | 7 |
 | Rücksendezeile — Spiegelung mit Initialen | 7 |
 | Anschriftfeld — DIN-Zone reserviert | 6 |
@@ -62,6 +61,7 @@ dick** ein Bereich abgedeckt ist.
 | D1 Stufe 4: Undo/Redo als Patch-Stack | 4 |
 | D1 Stufe 6: Import ohne Reload | 4 |
 | D2: ein Wert-Schreiber, eine Allowlist (ersetzt B69-Selektor-Ratsche) | 4 |
+| Datumsfeld (date-picker.js: nativer Dialog, 2026-12-07) | 4 |
 | DraftManager: EventBus Save-Integration (Phase 4) | 4 |
 | Druck — Unterrand und Fußzeile | 4 |
 | EventBus: Entkoppelte Pub/Sub-Kommunikation (Zero-Dependency) | 4 |

@@ -1,83 +1,54 @@
 // @ts-check
 // @adr [[ADR-JS]]
+
 /**
- * @file date-picker.js — Kalender-Popover für das Briefdatum (#datum).
+ * @file date-picker.js — Datumswahl über den nativen Kalender von Chrome.
  *
- * Warum ein eigener Kalender: der native <input type="date"> zeigt ISO-Format
- * und je nach Browser eine fremde Optik; eine Fremdbibliothek verbietet A66.
- * Dieser Kalender ist ein Popover am Blatt (CSS Anchor Positioning), benutzt die
- * vorhandenen Tokens und schreibt das deutsche Langformat ("22. November 2026")
- * über dieselbe Funktion wie der Briefaufbau: formatDatum(..., 'alpha').
+ * Warum kein eigener Kalender mehr (2026-12-07): Chrome bringt den
+ * Datumsdialog mit. `showPicker()` öffnet ihn ohne eine Zeile Gitter-Layout,
+ * Wochentagslogik oder Monatsnavigation — aufgerufen aus einem echten Klick
+ * (Nutzergeste), sonst wirft der Browser `NotAllowedError`. Der frühere
+ * Eigenbau (`date-picker.js`, 330 Zeilen) ist ersatzlos entfallen; der Befund
+ * der Messung steht im DECISION-LOG.
  *
- * Zeitrechnung ausschließlich über Temporal (A48/A50) — kein Date, keine
- * Zeitzonen-Raterei: "heute" ist Europe/Berlin.
+ * Das Feld `#datum` bleibt **Freitext** und zeigt das deutsche Langformat
+ * („2. September 2026", `formatDatum(…, { format: 'alpha' })`). Ein
+ * `<input type="date">` kann dieses Format nicht anzeigen — es zeigt immer
+ * `TT.MM.JJJJ`. Deshalb liegt der native Input unsichtbar am Feld: er öffnet
+ * nur den Dialog und schreibt das Ergebnis ins Textfeld zurück.
  *
- * Das Feld bleibt Freitext: der Kalender schreibt, er liest nur zum Öffnen
- * (damit der richtige Monat erscheint). Tippen bleibt unverändert möglich.
+ * Zeitrechnung ausschließlich über Temporal (A48/A50).
  */
 
-import { hidePopoverSafe, showPopoverSafe } from './core.js';
 import { formatDatum } from './format.js';
-import { klemmeAnSatzspiegel } from './suggestion-list.js';
 
-/** Wochenstart Montag (DIN). */
-export const WOCHENTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+/** Monatsnamen in deutscher Langform, Index 1 = Januar. */
+const MONATE = [
+  'Januar',
+  'Februar',
+  'März',
+  'April',
+  'Mai',
+  'Juni',
+  'Juli',
+  'August',
+  'September',
+  'Oktober',
+  'November',
+  'Dezember'
+];
 
 /**
- * Heutiges Datum in der Brief-Zeitzone.
- * @returns {Temporal.PlainDate}
- */
-export function heute() {
-  return Temporal.Now.zonedDateTimeISO('Europe/Berlin').toPlainDate();
-}
-
-/**
- * Alle Tage eines Monats als ISO-Strings.
- * @param {number} jahr
  * @param {number} monat 1..12
- * @returns {{ tag: number, iso: string }[]}
- */
-export function monatsTage(jahr, monat) {
-  const erster = Temporal.PlainDate.from({ year: jahr, month: monat, day: 1 });
-  return Array.from({ length: erster.daysInMonth }, (_, i) => {
-    const tag = erster.with({ day: i + 1 });
-    return { tag: i + 1, iso: tag.toString() };
-  });
-}
-
-/**
- * Leerzellen vor dem 1. (Montag = 0). Temporal zählt dayOfWeek 1..7, Mo = 1.
- * @param {number} jahr
- * @param {number} monat
- * @returns {number}
- */
-export function startOffset(jahr, monat) {
-  return Temporal.PlainDate.from({ year: jahr, month: monat, day: 1 }).dayOfWeek - 1;
-}
-
-/**
- * Deutscher Monatsname in Langform.
- * @param {number} monat 1..12
- * @returns {string}
+ * @returns {string} leerer String bei ungültigem Monat
  */
 export function monatsName(monat) {
-  return Temporal.PlainDate.from({ year: 2000, month: monat, day: 1 }).toLocaleString('de-DE', {
-    month: 'long'
-  });
+  return MONATE[monat - 1] ?? '';
 }
 
 /**
- * @param {number} jahr
- * @param {number} monat
- * @returns {string} z. B. "November 2026"
- */
-export function titelText(jahr, monat) {
-  return `${monatsName(monat)} ${jahr}`;
-}
-
-/**
- * Liest ein Datum aus dem Feldtext: ISO (2026-11-22), numerisch (22.11.2026)
- * oder Langform (22. November 2026). Was nicht passt, ist null — kein Raten.
+ * Liest ein Datum aus dem Feldtext. Versteht ISO (`2026-11-22`), numerisch
+ * (`22.11.2026`) und Langform (`22. November 2026`).
  * @param {string} text
  * @returns {Temporal.PlainDate | null}
  */
@@ -120,211 +91,46 @@ function baue(jahr, monat, tag) {
 }
 
 /**
- * Erzeugt einen kleinen Knopf mit data-aktion.
- * @param {string} aktion
- * @param {string} text
- * @param {string} label
- * @param {string} [klasse]
- * @returns {HTMLButtonElement}
- */
-function knopf(aktion, text, label, klasse) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = klasse || 'kalender-nav';
-  b.dataset.aktion = aktion;
-  b.textContent = text;
-  b.setAttribute('aria-label', label);
-  return b;
-}
-
-/**
- * Bindet den Kalender an #datum/#datum-kalender. Ohne beide Elemente: nichts.
+ * Bindet den nativen Datumsdialog an `#datum`. Ohne beide Elemente: nichts.
  * @returns {void}
  */
 export function initDatePicker() {
   const feld = /** @type {HTMLInputElement | null} */ (document.getElementById('datum'));
-  const popover = /** @type {HTMLElement | null} */ (document.getElementById('datum-kalender'));
-  if (!(feld instanceof HTMLInputElement) || !popover) return;
+  const nativ = /** @type {HTMLInputElement | null} */ (document.getElementById('datum-nativ'));
+  if (!(feld instanceof HTMLInputElement) || !(nativ instanceof HTMLInputElement)) return;
 
-  const heuteDatum = heute();
-  const heuteIso = heuteDatum.toString();
-  /** @type {Temporal.PlainDate} */
-  let sichtbar = heuteDatum.with({ day: 1 });
-  /** @type {Temporal.PlainDate | null} */
-  let gewaehlt = null;
-  /** @type {'tag' | 'monat'} */
-  let ansicht = 'tag';
-
-  const kopfBauen = () => {
-    const kopf = document.createElement('div');
-    kopf.className = 'kalender-kopf';
-    if (ansicht === 'monat') {
-      kopf.append(
-        knopf('jahr-zurueck', '«', 'Ein Jahr zurück'),
-        knopf('monate', String(sichtbar.year), 'Zur Tagesansicht', 'kalender-titel'),
-        knopf('jahr-vor', '»', 'Ein Jahr vor')
-      );
-      return kopf;
-    }
-    kopf.append(
-      knopf('jahr-zurueck', '«', 'Ein Jahr zurück'),
-      knopf('monat-zurueck', '‹', 'Ein Monat zurück'),
-      knopf('monate', titelText(sichtbar.year, sichtbar.month), 'Monat wählen', 'kalender-titel'),
-      knopf('monat-vor', '›', 'Ein Monat vor'),
-      knopf('jahr-vor', '»', 'Ein Jahr vor')
-    );
-    return kopf;
-  };
-
-  const tageBauen = () => {
-    const gitter = document.createElement('div');
-    gitter.className = 'kalender-gitter';
-    gitter.setAttribute('role', 'grid');
-    for (const w of WOCHENTAGE) {
-      const k = document.createElement('span');
-      k.className = 'kalender-wochentag';
-      k.textContent = w;
-      gitter.append(k);
-    }
-    for (let i = 0; i < startOffset(sichtbar.year, sichtbar.month); i++) {
-      const l = document.createElement('span');
-      l.className = 'kalender-leer';
-      gitter.append(l);
-    }
-    const gewaehltIso = gewaehlt ? gewaehlt.toString() : '';
-    for (const t of monatsTage(sichtbar.year, sichtbar.month)) {
-      const z = document.createElement('button');
-      z.type = 'button';
-      z.className = 'kalender-tag';
-      z.dataset.iso = t.iso;
-      z.textContent = String(t.tag);
-      z.setAttribute('aria-label', formatDatum(t.iso, { format: 'alpha' }));
-      if (t.iso === heuteIso) z.classList.add('ist-heute');
-      if (t.iso === gewaehltIso) z.setAttribute('aria-current', 'date');
-      gitter.append(z);
-    }
-    return gitter;
-  };
-
-  const monateBauen = () => {
-    const gitter = document.createElement('div');
-    gitter.className = 'kalender-gitter kalender-gitter-monate';
-    for (let m = 1; m <= 12; m++) {
-      const z = document.createElement('button');
-      z.type = 'button';
-      z.className = 'kalender-monat';
-      z.dataset.monat = String(m);
-      z.textContent = monatsName(m);
-      if (m === sichtbar.month) z.setAttribute('aria-current', 'true');
-      gitter.append(z);
-    }
-    return gitter;
-  };
-
-  const fussBauen = () => {
-    const fuss = document.createElement('div');
-    fuss.className = 'kalender-fuss';
-    fuss.append(knopf('heute', 'Heute', 'Heutiges Datum übernehmen', 'kalender-heute'));
-    return fuss;
-  };
-
-  const zeichne = () => {
-    popover.replaceChildren(kopfBauen(), ansicht === 'tag' ? tageBauen() : monateBauen(), fussBauen());
-  };
-
-  const schliesse = () => {
-    hidePopoverSafe(popover);
-  };
-
-  /** @param {string} iso */
-  const uebernehmen = (iso) => {
-    feld.value = formatDatum(iso, { format: 'alpha' });
-    /* input + change: `input` setzt meta.datum.userSet (document.js:719),
-       `change` bedient alles, was auf ein fertiges Feld wartet. */
+  /* Der Dialog schreibt in den nativen Input; von dort aus ins Textfeld —
+     dieselben zwei Events, die auch der alte Kalender ausgelöst hat
+     (`input` setzt meta.datum.userSet, `change` bedient den Rest). */
+  const uebernehmen = () => {
+    if (!nativ.value) return;
+    feld.value = formatDatum(nativ.value, { format: 'alpha' });
     feld.dispatchEvent(
       new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: feld.value })
     );
     feld.dispatchEvent(new Event('change', { bubbles: true }));
-    schliesse();
     feld.focus();
   };
 
-  const oeffne = () => {
-    gewaehlt = leseDatum(feld.value);
-    sichtbar = (gewaehlt ?? heuteDatum).with({ day: 1 });
-    ansicht = 'tag';
-    zeichne();
-    klemmeAnSatzspiegel(popover, feld);
-    showPopoverSafe(popover);
+  /* Vor dem Öffnen: getippten Text lesen, damit der Dialog im richtigen Monat
+     startet. Unlesbares bleibt leer — der Dialog öffnet dann auf „heute". */
+  const oeffnen = () => {
+    const gelesen = leseDatum(feld.value);
+    nativ.value = gelesen ? gelesen.toString() : '';
+    try {
+      nativ.showPicker();
+    } catch {
+      /* Ohne Nutzergeste verweigert Chrome den Dialog (NotAllowedError).
+         Dann passiert nichts — das Feld bleibt tippbar. */
+    }
   };
 
-  popover.addEventListener('click', (ev) => {
-    const ziel = ev.target instanceof Element ? ev.target.closest('button') : null;
-    if (!(ziel instanceof HTMLButtonElement)) return;
-
-    const iso = ziel.dataset.iso;
-    if (iso) {
-      uebernehmen(iso);
-      return;
-    }
-
-    const monat = ziel.dataset.monat;
-    if (monat) {
-      sichtbar = sichtbar.with({ month: Number(monat) });
-      ansicht = 'tag';
-      zeichne();
-      return;
-    }
-
-    switch (ziel.dataset.aktion) {
-      case 'monate':
-        ansicht = ansicht === 'tag' ? 'monat' : 'tag';
-        zeichne();
-        break;
-      case 'heute':
-        uebernehmen(heuteIso);
-        break;
-      case 'monat-zurueck':
-        sichtbar = sichtbar.subtract({ months: 1 });
-        zeichne();
-        break;
-      case 'monat-vor':
-        sichtbar = sichtbar.add({ months: 1 });
-        zeichne();
-        break;
-      case 'jahr-zurueck':
-        sichtbar = sichtbar.subtract({ years: 1 });
-        zeichne();
-        break;
-      case 'jahr-vor':
-        sichtbar = sichtbar.add({ years: 1 });
-        zeichne();
-        break;
-      default:
-        break;
-    }
-  });
-
-  /* Esc: Popover schliessen und den Fokus zurück ins Feld geben. */
-  popover.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape') {
-      ev.preventDefault();
-      schliesse();
-      feld.focus();
-    }
-  });
-
-  feld.addEventListener('click', () => {
-    if (popover.matches(':popover-open')) schliesse();
-    else oeffne();
-  });
-
-  /* Tastatur: Enter oder Alt+Pfeil-unten öffnet (Klick bleibt der Hauptweg).
-     Auf `focus` bewusst nicht — sonst springt der Kalender beim Durchtabben auf. */
+  feld.addEventListener('click', oeffnen);
   feld.addEventListener('keydown', (ev) => {
     if (ev.key === 'Enter' || (ev.altKey && ev.key === 'ArrowDown')) {
       ev.preventDefault();
-      oeffne();
+      oeffnen();
     }
   });
+  nativ.addEventListener('change', uebernehmen);
 }

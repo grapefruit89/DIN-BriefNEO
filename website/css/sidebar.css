@@ -1107,7 +1107,7 @@ input[type="checkbox"]:focus-visible + .btn-latch {
    genau so bei #gruss-vorschlaege passiert (gemessen 114..279 mm). */
 
 /* C7: Gemeinsamer Glas-Look und Transition beider Vorschlagslisten */
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) {
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) {
   position: absolute;
   /* UA-Popover setzt inset: 0 und margin: auto; mit gesetztem left/top wird
      das Element dann im Restraum zentriert und landet neben dem Feld
@@ -1128,13 +1128,13 @@ input[type="checkbox"]:focus-visible + .btn-latch {
               overlay var(--dur-fast) allow-discrete;
 }
 
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender):popover-open {
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege):popover-open {
   display: block;
   opacity: 1;
 }
 
 @starting-style {
-  :is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender):popover-open {
+  :is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege):popover-open {
     opacity: 0;
   }
 }
@@ -1319,7 +1319,7 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
   white-space: nowrap;
 }
 
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-main {
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-main {
   display: flex;
   gap: var(--space-sm);
   align-items: baseline;
@@ -1330,17 +1330,17 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
   overflow: hidden;
 }
 
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .plz-val {
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .plz-val {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--accent-text);
 }
 
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .city-val {
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .city-val {
   font-weight: 500;
 }
 
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .district-val {
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .district-val {
   min-width: 0;
   font-size: var(--text-ui-xs);
   color: var(--text-muted);
@@ -1355,28 +1355,28 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
 /* Farbcodierung und Badges für universelles Autocomplete */
 /* Typ-Kennzeichnung ohne Badge: Schrift und Balken tragen die Farbe.
    Das :is() hebt die Spezifität über `#liste li { color: … }`. */
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-typ="city"] { color: var(--text-primary); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-typ="city"] { color: var(--text-primary); }
 /* Strassen-Vorschlaege: neutraler Balken. Vorher trugen sie die Standardfarbe
    (blau) und sahen aus wie Firmen (gemeldet 2026-11-22). */
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-typ="adresse"] {
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-typ="adresse"] {
   --ort-ton: var(--liste-strasse);
   color: var(--text-primary);
 }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-typ="firma"] {
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-typ="firma"] {
   --ort-ton: oklch(0.56 0.17 255);
   color: var(--liste-firma);
 }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-typ="behoerde"] {
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-typ="behoerde"] {
   /* Behörden: Anthrazit. Kein Ortston liegt so dunkel und unbunt -
      dadurch mit keiner Ortsfarbe verwechselbar. */
   --ort-ton: oklch(0.34 0.01 260);
   color: var(--liste-behoerde);
 }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-typ="gericht"] {
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-typ="gericht"] {
   --ort-ton: oklch(0.34 0.01 260);
   color: var(--liste-behoerde);
 }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-typ="institution"] {
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-typ="institution"] {
   --ort-ton: oklch(0.56 0.17 255);
   color: var(--liste-firma);
 }
@@ -1388,7 +1388,7 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
 /* Balken statt Klammer: `border-left` laeuft ueber die volle Zeilenhoehe und
    folgt keiner Rundung. Radius nur rechts, damit links eine gerade Kante steht
    (vorher: inset-box-shadow + border-radius => kleiner Bogen je Zeile). */
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item {
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item {
   --ort-ton: oklch(0.62 0.17 250);
   border-left: 3px solid var(--ort-ton);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
@@ -1398,29 +1398,29 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
 /* Zwoelf Toene im Goldwinkel-Abstand (137,5 Grad): benachbarte Eintraege liegen
    weit auseinander, gleiche Stadt behaelt ihren Ton (Vergabe in address.js). */
 /* 0 = kein Ort (Großempfänger/Behörde): neutraler Balken, ruhige Zeile. */
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="0"] { --ort-ton: var(--ort-ton-0); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="1"] { --ort-ton: var(--ort-ton-1); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="2"] { --ort-ton: var(--ort-ton-2); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="3"] { --ort-ton: var(--ort-ton-3); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="4"] { --ort-ton: var(--ort-ton-4); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="5"] { --ort-ton: var(--ort-ton-5); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="6"] { --ort-ton: var(--ort-ton-6); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="7"] { --ort-ton: var(--ort-ton-7); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="8"] { --ort-ton: var(--ort-ton-8); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="9"] { --ort-ton: var(--ort-ton-9); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="10"] { --ort-ton: var(--ort-ton-10); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="11"] { --ort-ton: var(--ort-ton-11); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="12"] { --ort-ton: var(--ort-ton-12); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="13"] { --ort-ton: var(--ort-ton-13); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="14"] { --ort-ton: var(--ort-ton-14); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="15"] { --ort-ton: var(--ort-ton-15); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="16"] { --ort-ton: var(--ort-ton-16); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="17"] { --ort-ton: var(--ort-ton-17); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="18"] { --ort-ton: var(--ort-ton-18); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="19"] { --ort-ton: var(--ort-ton-19); }
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .suggestion-item[data-ort-farbe="20"] { --ort-ton: var(--ort-ton-20); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="0"] { --ort-ton: var(--ort-ton-0); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="1"] { --ort-ton: var(--ort-ton-1); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="2"] { --ort-ton: var(--ort-ton-2); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="3"] { --ort-ton: var(--ort-ton-3); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="4"] { --ort-ton: var(--ort-ton-4); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="5"] { --ort-ton: var(--ort-ton-5); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="6"] { --ort-ton: var(--ort-ton-6); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="7"] { --ort-ton: var(--ort-ton-7); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="8"] { --ort-ton: var(--ort-ton-8); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="9"] { --ort-ton: var(--ort-ton-9); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="10"] { --ort-ton: var(--ort-ton-10); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="11"] { --ort-ton: var(--ort-ton-11); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="12"] { --ort-ton: var(--ort-ton-12); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="13"] { --ort-ton: var(--ort-ton-13); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="14"] { --ort-ton: var(--ort-ton-14); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="15"] { --ort-ton: var(--ort-ton-15); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="16"] { --ort-ton: var(--ort-ton-16); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="17"] { --ort-ton: var(--ort-ton-17); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="18"] { --ort-ton: var(--ort-ton-18); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="19"] { --ort-ton: var(--ort-ton-19); }
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .suggestion-item[data-ort-farbe="20"] { --ort-ton: var(--ort-ton-20); }
 
-:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege, #datum-kalender) .city-sub {
+:is(#plz-suggestions-popover, #strasse-vorschlaege, #anrede-vorschlaege, #gruss-vorschlaege) .city-sub {
   font-size: var(--text-ui-sm);
   color: var(--text-muted);
   margin-inline-start: var(--space-xs);
@@ -1810,140 +1810,29 @@ body:has(#toggle-falzmarken:is(:hover, :focus-visible), label[for="toggle-falzma
 
 
 /* ---------------------------------------------------------------------------
-   KALENDER (#datum, date-picker.js)
-   Popover am Feld, rechtsbuendig wie die Strassenliste (das Datum steht im
-   Infoblock nahe dem rechten Blattrand). Kein neues Farbtoken: alle Werte
-   kommen aus dem Token-Block in base.css.
+   DATUMS-DIALOG (#datum, date-picker.js)
+   Der Kalender ist Chromes eigener Dialog (`showPicker()`), geöffnet aus dem
+   Klick aufs Feld. Der native Input liegt unsichtbar am Feld und liefert nur
+   die Verankerung: 1x1 px, nicht druckbar, klickt nicht mit.
    --------------------------------------------------------------------------- */
 #datum { anchor-name: --anchor-datum; }
 
-#datum-kalender,
-#datum-kalender[popover] {
+#datum-nativ {
+  position: absolute;
   position-anchor: --anchor-datum;
   top: anchor(bottom);
-  /* Rechtsbuendig: linksbuendig liefe der Kalender ueber den Blattrand. */
-  left: auto;
-  right: anchor(right);
-  /* Genau so breit wie das Datumsfeld (gemessen 22.11.2026: 246 px = 65 mm).
-     Nicht breiter — der Kalender soll unter dem Feld sitzen, nicht daneben
-     herausragen. Die 7 Spalten bleiben bei dieser Breite 29 px breit. */
-  inline-size: anchor-size(width);
-  padding: var(--space-sm);
+  /* Linksbuendig: der native Dialog oeffnet nach rechts und bleibt damit im
+     Fenster (rechtsbuendig lief er ueber den Rand, gemessen 2026-12-07). */
+  left: anchor(left);
+  right: auto;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
 }
-
-/* `display` NUR im offenen Zustand setzen. Stand es in der Basis-Regel,
-   ueberschrieb es das UA-`display: none` fuer geschlossene Popover: der
-   Kalender war unsichtbar (opacity 0), lag aber weiter ueber dem Blatt und
-   fing Klicks ab (gemessen 2026-11-22: elementFromPoint traf
-   span.kalender-leer bei geschlossenem Popover). */
-#datum-kalender:popover-open {
-  display: grid;
-  gap: var(--space-xs);
-}
-
-.kalender-kopf {
-  display: grid;
-  grid-template-columns: auto auto 1fr auto auto;
-  align-items: center;
-  gap: var(--space-2xs);
-}
-
-.kalender-nav,
-.kalender-titel,
-.kalender-tag,
-.kalender-monat,
-.kalender-heute {
-  font: inherit;
-  color: var(--text-primary);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-}
-
-.kalender-nav {
-  inline-size: 1.8rem;
-  block-size: 1.8rem;
-  line-height: 1;
-}
-
-.kalender-titel {
-  font-weight: 600;
-  text-align: center;
-  padding-inline: var(--space-2xs);
-}
-
-.kalender-gitter {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
-}
-
-.kalender-wochentag {
-  font-size: var(--text-ui-2xs);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  text-align: center;
-  color: var(--text-muted);
-  padding-block: 2px;
-}
-
-.kalender-leer {
-  aspect-ratio: 1;
-}
-
-.kalender-tag {
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  font-variant-numeric: tabular-nums;
-}
-
-.kalender-nav:hover,
-.kalender-titel:hover,
-.kalender-tag:hover,
-.kalender-monat:hover,
-.kalender-heute:hover {
-  background: color-mix(in oklch, var(--accent-color) 18%, transparent);
-}
-
-/* Heute: nur ein Ring — die Auswahl bekommt die Fuellung. */
-.kalender-tag.ist-heute {
-  border-color: color-mix(in oklch, var(--accent-color) 55%, transparent);
-  font-weight: 700;
-}
-
-.kalender-tag[aria-current="date"] {
-  background: color-mix(in oklch, var(--accent-color) 30%, transparent);
-  outline: var(--focus-ring);
-  outline-offset: -2px;
-  font-weight: 700;
-}
-
-.kalender-gitter-monate {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.kalender-monat {
-  padding: var(--space-2xs);
-}
-
-.kalender-monat[aria-current="true"] {
-  background: color-mix(in oklch, var(--accent-color) 22%, transparent);
-  font-weight: 600;
-}
-
-.kalender-fuss {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.kalender-heute {
-  padding: 2px var(--space-sm);
-  border-color: var(--border-color);
-}
-
 
 /* Rückmeldung für den Kopier-Knopf: gedrückt = kurz eingedrückt und getönt,
    nach dem Kopieren 1,5 s bestätigt. Kein Toast, nur der Knopf selbst. */

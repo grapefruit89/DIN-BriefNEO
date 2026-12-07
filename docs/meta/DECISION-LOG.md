@@ -6972,3 +6972,27 @@ mehr gibt (`tools/backlog-sync.mjs`, `tools/id-register.js`,
 `docs/00-foundation/...`). Jetzt: `tools/content.mjs backlog`,
 `tools/laws.mjs`, `tools/fitness.mjs`, `docs/norm/...` — jeweils gegen die
 Datei geprüft.
+
+## 2026-12-07 — Datum: Chromes Dialog statt eigenem Kalender (B31)
+
+Gemessen im laufenden Chrome (CDP, Chrome 160.0.8120, Fenster 1400×900):
+
+1. **Ohne Nutzergeste** wirft `showPicker()` `NotAllowedError: requires user
+   activation` — auch bei `display:none`. Der Aufruf muss also aus dem Klick
+   kommen, nicht aus einem Timer.
+2. **Aus einem echten Klick** (CDP-`Input.dispatchMouseEvent`, also trusted)
+   öffnet Chrome den Dialog ohne Ausnahme, verankert am Feld. Screenshot:
+   Kalender unter dem Datumsfeld, Monatsansicht, „Heute/Löschen".
+3. **Auf einem 1×1-px-Input** (`position:absolute`, `position-anchor: --anchor-datum`)
+   funktioniert es identisch; der Dialog erscheint an der Ankerposition.
+4. **Rückweg** (`change` auf dem nativen Input) schreibt
+   `formatDatum(iso, {format:'alpha'})` ins Textfeld: `2026-09-02` → „2. September 2026".
+
+Umsetzung: `date-picker.js` 330 → 136 Zeilen. Entfallen sind Monatsgitter,
+Wochentagslogik, Monatsnavigation und „Heute"-Knopf (Chrome bringt sie mit) —
+`monatsTage`, `startOffset`, `titelText`, `WOCHENTAGE`, `heute` und ihre drei
+Tests. Geblieben sind `leseDatum` (Feldtext → ISO, für den Startmonat) und
+`monatsName`. Das Feld `#datum` bleibt Freitext mit deutschem Langformat; der
+native Input `#datum-nativ` ist unsichtbar, druckt nicht und nimmt keine Klicks.
+
+Tests: 434 → 431 (drei Tests für entfernten Code), alle grün.

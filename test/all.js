@@ -7,7 +7,7 @@ import { AddressData, AddressIntelligence, adressRelevanz, verkuerzeName, BUNDES
 import { AddressData as AddressDataDirect, AddressIntelligence as AddressIntelligenceDirect, BUNDESLAENDER as BUNDESLAENDERDirect, buildFirmenIndex as buildFirmenIndexDirect, buildOrtIndex as buildOrtIndexDirect, getDistrict as getDistrictDirect, normalizePostcode as normalizePostcodeDirect, resolveCity as resolveCityDirect, resolvePostcode as resolvePostcodeDirect } from '../website/js/address-data.js';
 import { deleteBlob, loadBlob, saveBlob } from '../website/js/binary-storage.js';
 import { Constants, createEventBus, Events, eventBus, initToastSystem } from '../website/js/core.js';
-import { heute, leseDatum, monatsName, monatsTage, startOffset, titelText, WOCHENTAGE } from '../website/js/date-picker.js';
+import { leseDatum, monatsName } from '../website/js/date-picker.js';
 import { initApi } from '../website/js/api.js';
 import { ausfuehren, WERKZEUGE, werkzeugListe } from '../website/js/werkzeuge.js';
 import { initLiveBridge, livePort, verbindungsText } from '../website/js/live-bridge.js';
@@ -3243,12 +3243,14 @@ describe('Popover-Anker (Ratsche gegen CSS-Kollateralschaden, 2026-11-22)', () =
   it('jedes Feld-Popover hat position-anchor und top: anchor(bottom)', async () => {
     const css = await (await fetch('/website/css/sidebar.css')).text();
     const bloecke = css.split('}').map((b) => b);
+    /* 'datum-kalender' ist am 2026-12-07 entfallen: der Kalender ist Chromes
+       eigener Dialog (showPicker()), verankert über `/datum-nativ`. */
     const ids = [
       'plz-suggestions-popover',
       'strasse-vorschlaege',
       'anrede-vorschlaege',
       'gruss-vorschlaege',
-      'datum-kalender'
+      'datum-nativ'
     ];
     for (const id of ids) {
       const mitAnker = bloecke.filter(
@@ -3259,33 +3261,11 @@ describe('Popover-Anker (Ratsche gegen CSS-Kollateralschaden, 2026-11-22)', () =
   });
 });
 
-describe('Datums-Kalender (date-picker.js)', () => {
-  it('gibt alle Tage eines Monats als ISO aus', () => {
-    const nov = monatsTage(2026, 11);
-    assertEqual(nov.length, 30, 'November hat 30 Tage');
-    assertEqual(nov[0].iso, '2026-11-01');
-    assertEqual(nov[29].iso, '2026-11-30');
-  });
-
-  it('kennt Schaltjahre (Februar 2028 = 29, 2026 = 28)', () => {
-    assertEqual(monatsTage(2028, 2).length, 29, 'Schaltjahr');
-    assertEqual(monatsTage(2026, 2).length, 28, 'kein Schaltjahr');
-  });
-
-  it('startet die Woche am Montag', () => {
-    assertEqual(WOCHENTAGE[0], 'Mo');
-    /* 1. November 2026 ist ein Sonntag -> 6 Leerzellen (Mo..Sa). */
-    assertEqual(startOffset(2026, 11), 6);
-    /* 1. Februar 2026 ist ein Sonntag. */
-    assertEqual(startOffset(2026, 2), 6);
-    /* 1. Dezember 2026 ist ein Dienstag -> 1. */
-    assertEqual(startOffset(2026, 12), 1);
-  });
-
+describe('Datumsfeld (date-picker.js: nativer Dialog, 2026-12-07)', () => {
   it('gibt Monatsnamen in deutscher Langform aus', () => {
     assertEqual(monatsName(11), 'November');
     assertEqual(monatsName(3), 'März');
-    assertEqual(titelText(2026, 11), 'November 2026');
+    assertEqual(monatsName(13), '', 'ungültiger Monat bleibt leer');
   });
 
   it('liest die drei Schreibweisen aus dem Feld', () => {
@@ -3302,12 +3282,10 @@ describe('Datums-Kalender (date-picker.js)', () => {
     assertEqual(leseDatum('22.13.2026'), null, 'kein 13. Monat');
   });
 
-  it('heute() liefert ein PlainDate in der Brief-Zeitzone', () => {
-    const h = heute();
-    assertEqual(typeof h.year, 'number');
-    assertEqual(typeof h.month, 'number');
-    assertEqual(typeof h.day, 'number');
-    assert(/^\d{4}-\d{2}-\d{2}$/.test(h.toString()), 'ISO-Form');
+  it('Feldtext und Kalender-Iso passen zusammen (Hin- und Rueckweg)', () => {
+    const iso = leseDatum('2. September 2026');
+    assertEqual(String(iso), '2026-09-02', 'Feld -> Dialog');
+    assertEqual(formatDatum(iso, { format: 'alpha' }), '2. September 2026', 'Dialog -> Feld');
   });
 });
 

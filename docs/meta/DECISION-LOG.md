@@ -6958,3 +6958,17 @@ Sie sind jetzt im Katalog und erscheinen als eigene Gruppe `GATES` in
 
 Gates: npm test 434/434, Korpus 7 ok, Fitness 100 % (41/41), Biome clean,
 Kontrast 0, Blatt ok, Sidebar ok, Doku-Landkarte 68/68, No-Fly ok.
+
+## 2026-12-07 — Feature-Stopp als Regel, ID-Register entrostet
+
+Der Abschnitt „Geparkt — kein Auftrag" heißt jetzt **„Eingefroren — erst nach
+Stabilisierung (Feature-Stopp)"** und trägt die Regel im Text: keine neuen
+Produkt-Features, solange offene Bugfix- und Technik-Punkte nicht abgeschlossen
+sind. Betroffen bleiben B25, B26, B32, B91 — Konzepte, keine Aufgaben.
+
+`docs/meta/ID-REGISTER.md` nannte fünf Erzeuger und drei Pfade, die es nicht
+mehr gibt (`tools/backlog-sync.mjs`, `tools/id-register.js`,
+`tools/lawcoverage.js`, `tools/reconciliation.js`,
+`docs/00-foundation/...`). Jetzt: `tools/content.mjs backlog`,
+`tools/laws.mjs`, `tools/fitness.mjs`, `docs/norm/...` — jeweils gegen die
+Datei geprüft.

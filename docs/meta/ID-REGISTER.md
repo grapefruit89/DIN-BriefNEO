@@ -41,7 +41,7 @@ Namen: der `@layer`-Umbau hieß `B59` im Backlog, `S2` in `batch/STATUS.md` und
 
 **AGENTS.md §5.5** verlangt „ein Sachverhalt, ein Begriff" — für Normen und Begriffe
 wird das maschinell geprüft (`P6`–`P11`), für **IDs** war es bis 2026-11-17 nur
-Konvention. Dieses Register ist die eine Quelle; `tools/id-register.js` prüft sie.
+Konvention. Dieses Register ist die eine Quelle; `tools/laws.mjs` prüft sie.
 
 ## Drei Regeln
 
@@ -60,19 +60,19 @@ Format: Präfix in Großbuchstaben, Zahl ohne Trennzeichen, im Fließtext in Bac
 
 | Präfix | Bedeutung | Quelle der Wahrheit | Bereich | Maschinell geprüft |
 |---|---|---|---|---|
-| `A` | Immutable Law (Norm oder Verbot) | `docs/00-foundation/Immutable-Law-Catalog.md` | A1–A69 | `tools/lawcoverage.js` |
-| `H` | HARD BAN / PREFERRED innerhalb des Law Catalog | `docs/00-foundation/Immutable-Law-Catalog.md` | H1–H11 | Teil von `lawcoverage.js` |
-| `C` | Farb-Fallback-Kette (Stufenfolge) | `docs/00-foundation/Immutable-Law-Catalog.md` (A16–A20) | C1 | `lawcoverage.js` |
-| `P` | Projekt-Antipattern-Regel mit `max_violations`-Ratsche | `tools/antipatterns/project.json` | P1–P47 | `tools/reconciliation.js` |
-| `W` | Web-Antipattern-Regel (Browser-/Plattformmuster, nicht projektspezifisch) | `tools/antipatterns/web.json` | W2–W11 | `tools/reconciliation.js` |
-| `B` | Backlog-Punkt: offen oder abgeschlossen | `docs/30-meta/BACKLOG.md` (offen), `docs/30-meta/BACKLOG-ARCHIV.md` (erledigt) | B6–B99 | `tools/backlog-sync.mjs` (Tabelle), `tools/id-register.js` (Auflösbarkeit) |
+| `A` | Immutable Law (Norm oder Verbot) | `docs/norm/Immutable-Law-Catalog.md` | A1–A69 | `tools/laws.mjs` |
+| `H` | HARD BAN / PREFERRED innerhalb des Law Catalog | `docs/norm/Immutable-Law-Catalog.md` | H1–H11 | Teil von `tools/laws.mjs` |
+| `C` | Farb-Fallback-Kette (Stufenfolge) | `docs/norm/Immutable-Law-Catalog.md` (A16–A20) | C1 | `tools/laws.mjs` |
+| `P` | Projekt-Antipattern-Regel mit `max_violations`-Ratsche | `tools/antipatterns/project.json` | P1–P47 | `tools/fitness.mjs` |
+| `W` | Web-Antipattern-Regel (Browser-/Plattformmuster, nicht projektspezifisch) | `tools/antipatterns/web.json` | W2–W11 | `tools/fitness.mjs` |
+| `B` | Backlog-Punkt: offen oder abgeschlossen | `docs/meta/BACKLOG.md` (offen), `docs/meta/BACKLOG-ARCHIV.md` (erledigt) | B6–B99 | `tools/content.mjs backlog` (Tabelle), `tools/laws.mjs ids` (Auflösbarkeit) |
 
 **`W4` ist eine Regel, kein Gesetz.** Die ID existiert (`tools/antipatterns/web.json`:
 Zero-HEX-Farbsystem), aber drei Stellen nennen sie „Law W4" — ein Law mit dieser Nummer
 gibt es nicht. Die inhaltlich zuständigen Gesetze sind `A16`–`A20` (Farb-Fallback-Kette).
 Der Fehlverweis war am 2026-09 bereits einmal aufgefallen (DECISION-LOG, Sonde
 „beruft sich auf ein Gesetz, das es nicht gibt": `W4/W5/W6` → `A16`, `A20`).
-Reststände stehen weiter in `repository.yaml:80`, `docs/00-foundation/llm-modern-web-playbook-2026.md:49,118`
+Reststände stehen weiter in `repository.yaml:80`, `docs/norm/llm-modern-web-playbook-2026.md:49,118`
 und zwei Skill-Beschreibungen — sie sind als Bezeichnungsfehler zu lesen, nicht als
 fehlende Regel.
 
@@ -99,7 +99,7 @@ Keine neuen Nummern. Auflösung über die Alias-Tabelle.
 |---|---|
 | `E1` | Treffer aus dem Dateinamen `PHASE1-SQLITE-VEC-IMPLEMENTATION.md`. Es gibt **keinen** E-Kreis. |
 | `FTS5` | SQLite-Technik, kein Nummernkreis. |
-| `B96` | OCR-Artefakt im Normzitat `docs/00-foundation/din5008.md` (Wortumbruch „baw. B96. eertce"). Kein Backlog-Punkt. |
+| `B96` | OCR-Artefakt im Normzitat `docs/norm/din5008.md` (Wortumbruch „baw. B96. eertce"). Kein Backlog-Punkt. |
 | `Chrome 150`, `DIN 5008` | Version bzw. Norm, keine ID. |
 
 ## Alias-Tabelle (alt → heute)

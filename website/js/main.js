@@ -20,6 +20,7 @@ import { initAgentenHilfe, SettingsManager } from './settings.js';
 import { SignatureFeature } from './signature.js';
 import { letterState, toWire } from './state.js';
 import { applyState, applyValue, initStateBinding } from './state-binding.js';
+import { initTabLock } from './tab-lock.js';
 
 /**
  * Setzt den Postvermerk im Blattfeld und hält die Auswahlliste synchron.
@@ -184,6 +185,7 @@ function initApp() {
   bootStep('Absender-Sync', () => initSenderSync());
   bootStep('Adressdienste', () => initAddressServices());
   bootStep('Datums-Kalender', () => initDatePicker());
+  bootStep('Tab-Sperre', () => initTabLock());
   bootStep('Agenten-API', () => initApi());
   /* Nur aktiv, wenn die URL #agent=<token> trägt: dann wählt sich die Seite
      bei tools/mcp-live.mjs ein (ohne Flag, ohne Debug-Port). */

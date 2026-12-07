@@ -54,6 +54,34 @@ denselben IDs, damit Verweise (z. B. `B7`) weiter auflösen.
 
 Schulden, Gates, Messbarkeit. Diese Punkte ändern, **wie** die App gebaut ist.
 
+*Zurzeit kein offener Punkt.*
+
+## ✨ Neue Features
+
+Produktideen mit Auftrag. Sie ändern, **was** die App kann — nicht, wie sie gebaut ist.
+
+*Zurzeit kein offener Punkt.*
+
+## 🧩 Addons
+
+Eigene Erweiterungen nach dem Muster `website/addons/`: per `import()` beim Klick
+geladen, **nie** im Boot-Pfad.
+
+*Zurzeit kein offener Punkt.*
+
+## 📚 Entscheidungen & Doku
+
+Offene Entscheidungen und Dokumentationslücken. Brauchen eine Antwort, keinen Code.
+
+*Zurzeit kein offener Punkt.*
+
+## 🧊 Eingefroren — erst nach Stabilisierung (Feature-Stopp)
+
+**Regel: keine neuen Produkt-Features, solange offene Bugfix- und Technik-Punkte
+nicht abgeschlossen sind.** Die Einträge hier sind Konzepte, keine Aufgaben. Sie
+werden erst wieder bearbeitet, wenn dieser Abschnitt leer ist *und* du den
+einzelnen Punkt ausdrücklich bestellst (G6: kein Feature-Creep).
+
 ### B25 · Vorkonfigurierte Brief-Vorlagen (JSON-Muster) · **M** · ⭐⭐⭐
 **Kontext:** Übernommen aus GitHub-Issue #13. Ein leerer Briefeditor ist für Erstnutzer eine Hürde.
 **Ziel:** Vorkonfigurierte Vorlagen / Musterbriefe für typische Alltagsfälle bereitstellen:

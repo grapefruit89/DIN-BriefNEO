@@ -129,6 +129,12 @@
       "adr": "ADR-JS",
       "guide": "",
       "desc": "Agenten-Kanal ohne Debug-Port: die Seite meldet sich bei tools/runtime.mjs live (SSE)"
+    },
+    {
+      "file": "js/export-markdown.js",
+      "adr": "ADR-JS",
+      "guide": "",
+      "desc": "Brief als Markdown-Datei (.md): reine Umwandlung + Blob-Download"
     }
   ],
   "addons": [

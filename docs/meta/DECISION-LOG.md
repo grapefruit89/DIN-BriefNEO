@@ -7074,3 +7074,28 @@ Messung (Chrome 160, 20× CPU-Drosselung, Altentwurf mit
 
 Danach **keine weitere Änderung** — kein Roh-`<ul>`, kein Sprung.
 `data-booting` ist am Ende entfernt. Akzeptanz aus B96 damit erfüllt.
+
+## 2026-12-07 — Brief als Markdown-Datei (B80)
+
+Neuer Knopf „Markdown" im Ausgabe-Block (`#btn-export-md`), Datei
+`website/js/export-markdown.js`:
+
+- `briefAlsMarkdown(draft)` — reine Funktion: `# Betreff`, Empfängerblock,
+  Ort/Datum, Anrede, Rich-Text als Markdown (fett, kursiv, durchgestrichen,
+  Zitat, Liste), Gruß, Name, Anlagen als Liste.
+- `richTextAlsMarkdown(html)` — DOMParser + Textlauf; unterstützt genau das,
+  was der Editor erzeugen kann. Kein schreibender `innerHTML` (A61).
+- `markdownDateiname('7. Dezember 2026')` → `brief-2026-12-07.md`.
+- Download über `Blob` + `URL.createObjectURL` — derselbe Weg wie der
+  JSON-Export, kein neuer Zustand, kein Netz.
+
+Verdrahtung in `persistence.js` nach dem Muster „Degradation statt Abbruch":
+fehlt der Knopf, bleiben Export, Kopieren und Import unberührt.
+
+G2: Die zusätzliche Zeile sprengte das Budget bei 1024×700 um 12 px. Der Knopf
+ist deshalb `btn-kompakt` (28 px statt 40) — die Leiste scrollt weiterhin nicht
+(gemessen: 700 / 700).
+
+Nachweis: Klick löst `Page.downloadWillBegin` mit
+`suggestedFilename: brief-2026-12-07.md` aus; erzeugter Inhalt im Test geprüft
+(Überschrift, Empfänger, Zitat, Liste, Anlagen).

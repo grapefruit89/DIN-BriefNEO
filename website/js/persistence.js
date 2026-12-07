@@ -15,6 +15,7 @@
  */
 
 import { Constants, notify } from './core.js';
+import { exportiereMarkdown } from './export-markdown.js';
 import { Field } from './field.js';
 import { currentISODate } from './format.js';
 import { DOCUMENT_SCHEMA_V5 } from './schema.js';
@@ -820,6 +821,16 @@ export function initImportExport({ collectDraft, applyImport = null } = {}) {
      Import sind drei Features. Jedes wird nur verdrahtet, wenn seine Elemente
      da sind — ein fehlender Import-Knopf darf den Export nicht abschalten.
      Vorher stand hier ein gemeinsamer Guard ueber vier Elemente. */
+
+  /* Markdown (B80): eigener Knopf, eigener Pfad. Fehlt er, bleibt der Rest
+     der Ausgabe unberuehrt (Degradation statt Abbruch). */
+  const mdBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('btn-export-md'));
+  if (mdBtn) {
+    mdBtn.addEventListener('click', () => {
+      const draft = registeredDraftCollector ? registeredDraftCollector() : {};
+      exportiereMarkdown(draft);
+    });
+  }
 
   const handleExport = async () => {
     // Kein DOCUMENT_SAVE_REQUESTED: das Payload entsteht direkt aus dem DOM

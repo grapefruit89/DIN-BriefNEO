@@ -54,52 +54,6 @@ denselben IDs, damit Verweise (z. B. `B7`) weiter auflösen.
 
 Schulden, Gates, Messbarkeit. Diese Punkte ändern, **wie** die App gebaut ist.
 
-### B81 · Multi-Tab: das Restrisiko benennen oder abschaffen · **S** · ⭐
-**Stand 2026-11-15 (Code gelesen, `draft-manager.js`):** Es gibt eine Regel,
-keine halbe Lösung:
-- Ein `storage`-Event auf `din_draft_current` wird ausgewertet.
-- Ist dieser Tab **im Hintergrund** und hat **keine offenen Eingaben**
-  (`debounceTimer === null`), übernimmt er den neuen Stand (`loadDraft()`).
-- Sonst erscheint der Toast „Der Brief wurde in einem anderen Tab
-  aktualisiert." (`Constants.TOASTS.DRAFT.MULTI_TAB`).
-- Web Locks wurden **bewusst** verworfen (Single-User-App, Over-Engineering).
-
-**Was wirklich offen ist:** der Fall *beide Tabs tippen*. Tab A hat einen
-offenen Debounce, Tab B speichert — der Toast warnt A, aber A's nächster
-Speichervorgang überschreibt B. Auf einem Bildschirm ist das selten (nur ein
-Tab hat den Fokus), mit zwei Fenstern auf zwei Monitoren aber möglich.
-
-**Entscheidung nötig, nicht Code:** Restrisiko dokumentieren und akzeptieren
-(Toast ist die Warnung) **oder** eine Versionsnummer im Entwurf einführen und
-beim Speichern vergleichen (dann: Konflikt statt Überschreiben). Empfehlung:
-akzeptieren — der Schaden ist ein verlorener Absatz, die Reparatur wäre ein
-zweiter Zustand in jeder Speicherung.
-
-**Nachtrag 2026-11-22 (Nutzer-Test mit zwei Fenstern):** Der Toast erscheint
-wie beschrieben, Datenverlust wurde nicht beobachtet. Der Nutzer will den
-Konfliktfall aber nicht „dokumentiert akzeptieren", sondern den zweiten Tab
-**sperren**. Zwei getrennte Briefe pro Fenster (eigene Draft-IDs, Auswahl,
-Verlauf) sind ausdrücklich **nicht** gewollt — das wäre B32.
-
-Damit ist die Entscheidung gefallen (sperren statt akzeptieren), nur die
-Umsetzung fehlt:
-- `navigator.locks.request('din-briefneo-draft', { mode: 'exclusive' })` als
-  Ein-Instanz-Sperre — kein Polling, kein Heartbeat; der Browser räumt beim
-  Tab-Schließen selbst auf.
-- Zweiter Tab: Overlay statt Arbeitsfläche („läuft schon in einem anderen
-  Tab"), plus „übernehmen" über einen `BroadcastChannel`-Handshake: der
-  haltende Tab gibt frei und zeigt dasselbe Overlay.
-- Abgrenzung: Dev-Server (`127.0.0.1:8088`) und Produktions-Domain sind
-  verschiedene Origins und sperren sich nicht gegenseitig; betroffen sind nur
-  zwei Tabs derselben Adresse.
-Aufwand bleibt **S**. Abnahme: zwei Fenster derselben Origin — zweiter Tab
-gesperrt, Entwurf im ersten unverändert, nach Schließen des ersten übernimmt
-der zweite.
-
-## ✨ Neue Features
-
-Produktideen mit Auftrag. Sie ändern, **was** die App kann — nicht, wie sie gebaut ist.
-
 ### B25 · Vorkonfigurierte Brief-Vorlagen (JSON-Muster) · **M** · ⭐⭐⭐
 **Kontext:** Übernommen aus GitHub-Issue #13. Ein leerer Briefeditor ist für Erstnutzer eine Hürde.
 **Ziel:** Vorkonfigurierte Vorlagen / Musterbriefe für typische Alltagsfälle bereitstellen:

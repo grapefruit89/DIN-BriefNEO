@@ -135,6 +135,12 @@
       "adr": "ADR-JS",
       "guide": "",
       "desc": "Brief als Markdown-Datei (.md): reine Umwandlung + Blob-Download"
+    },
+    {
+      "file": "js/tab-lock.js",
+      "adr": "ADR-JS",
+      "guide": "",
+      "desc": "Genau ein Tab pro Profil: Web-Locks-Sperre, Overlay, Uebergabe per BroadcastChannel"
     }
   ],
   "addons": [

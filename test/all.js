@@ -3236,6 +3236,29 @@ describe('Init degradiert statt abzubrechen (Invariante 2026-11-22)', () => {
 });
 
 
+describe('Tab-Sperre (B81, 2026-12-07)', () => {
+  it('Overlay und Uebernehmen-Knopf stehen im Dokument', async () => {
+    const html = await (await fetch('/website/index.html')).text();
+    assert(html.includes('id="tab-sperre"'), 'Dialog #tab-sperre vorhanden');
+    assert(html.includes('id="tab-uebernehmen"'), 'Knopf #tab-uebernehmen vorhanden');
+    assert(html.includes('aria-labelledby="tab-sperre-titel"'), 'Dialog ist benannt');
+  });
+
+  it('nutzt Web Locks statt Polling und BroadcastChannel fuer die Uebergabe', async () => {
+    const src = await (await fetch('/website/js/tab-lock.js')).text();
+    assert(src.includes('navigator.locks'), 'Web Locks');
+    assert(src.includes("'briefneo-tab-lock'"), 'fester Sperrname');
+    assert(src.includes('BroadcastChannel'), 'Uebergabe per Kanal');
+    assert(src.includes("typ: 'anfrage'"), 'Anfrage wird gesendet');
+    assert(!src.includes('setInterval'), 'kein Polling, kein Heartbeat');
+  });
+
+  it('ist im Boot verdrahtet', async () => {
+    const main = await (await fetch('/website/js/main.js')).text();
+    assert(main.includes("bootStep('Tab-Sperre'"), 'Bootstep vorhanden');
+  });
+});
+
 describe('Markdown-Export (B80, 2026-12-07)', () => {
   it('wandelt Rich-Text in Markdown (fett, Zitat, Liste)', () => {
     const md = richTextAlsMarkdown(

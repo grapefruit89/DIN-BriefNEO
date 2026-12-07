@@ -532,6 +532,21 @@
         </div>
       </form>
     </dialog>
+    <!-- Genau ein Tab pro Profil (B81, tab-lock.js). showModal macht den Rest
+         inert; "Hier übernehmen" gibt die Web-Lock-Sperre im anderen Tab frei. -->
+    <dialog id="tab-sperre" class="glass-dialog nicht-drucken" aria-labelledby="tab-sperre-titel">
+      <h2 id="tab-sperre-titel" class="din-info-title">Der Brief ist schon offen</h2>
+      <div class="din-info-content">
+        <p>Dieser Brief läuft bereits in einem anderen Tab. Zwei Tabs würden sich
+           beim Speichern gegenseitig überschreiben.</p>
+        <p>Schließe den anderen Tab — oder übernimm hier. Der andere Tab gibt
+           dann frei und zeigt dieselbe Meldung.</p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="tab-uebernehmen" class="btn primary">Hier übernehmen</button>
+      </div>
+    </dialog>
+
     <dialog id="din-info-dialog" class="glass-dialog nicht-drucken" closedby="any" aria-labelledby="din-info-title">
       <h2 id="din-info-title" class="din-info-title">DIN 5008 Standard-Leitfaden</h2>
       <div class="din-info-content">

@@ -7099,3 +7099,33 @@ ist deshalb `btn-kompakt` (28 px statt 40) — die Leiste scrollt weiterhin nich
 Nachweis: Klick löst `Page.downloadWillBegin` mit
 `suggestedFilename: brief-2026-12-07.md` aus; erzeugter Inhalt im Test geprüft
 (Überschrift, Empfänger, Zitat, Liste, Anlagen).
+
+## 2026-12-07 — Zweiter Tab wird gesperrt (B81)
+
+Nutzerentscheidung vom 2026-11-22 umgesetzt: nicht „Konflikt dokumentieren",
+sondern den zweiten Tab sperren.
+
+`website/js/tab-lock.js` (~90 Zeilen), Bootstep „Tab-Sperre":
+
+1. `navigator.locks.request('briefneo-tab-lock', { mode: 'exclusive' })` — der
+   Browser gibt die Sperre beim Schließen des Tabs frei. Kein Heartbeat, kein
+   Polling, kein `setInterval` (per Test abgesichert).
+2. Wer sie nicht bekommt, sieht `<dialog id="tab-sperre">` per `showModal()` —
+   der Rest der Seite ist damit inert.
+3. „Hier übernehmen" schickt `{typ:'anfrage'}` über einen `BroadcastChannel`;
+   der haltende Tab gibt frei und stellt sich neu an, der andere bekommt die
+   Sperre und blendet das Overlay aus.
+
+Messung (Chrome 160, zwei Tabs, gleiche Origin):
+
+| Schritt | Tab A (zuerst) | Tab B (zweiter) |
+|---|---|---|
+| Start | Overlay aus | Overlay **offen**, „Der Brief ist schon offen" |
+| Klick „Hier übernehmen" in B | Overlay **offen** | Overlay aus |
+
+Grenze: Sperren gelten pro Origin — Dev-Server (127.0.0.1:8080) und
+Produktions-Domain stören sich nicht.
+
+Der IMR-Wächter hat dabei zwei Namen beanstandet (`din-briefneo-draft`,
+`din-briefneo-tabs`): `din-` ist im Projekt für registrierte Atome reserviert.
+Sperre und Kanal heißen jetzt `briefneo-tab-lock` und `briefneo-tabs`.

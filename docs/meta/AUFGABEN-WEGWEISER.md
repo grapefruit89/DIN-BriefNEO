@@ -132,6 +132,7 @@ website/js/werkzeuge.js       Agenten-Werkzeuge: Registry, Ausführung, Liste f�
 website/js/live-bridge.js     Agenten-Kanal ohne Debug-Port: Seite wählt sich per #agent=<token> bei tools/runtime.mjs live ein (SSE)
 website/js/date-picker.js      Datumsfeld: nativer Chrome-Dialog über showPicker(); Feld bleibt deutsches Langformat
 website/js/export-markdown.js   Brief als Markdown-Datei (.md): reine Umwandlung + Blob-Download
+website/js/tab-lock.js          Genau ein Tab pro Profil (Web Locks + BroadcastChannel-Übergabe)
 website/js/log.js               Ringpuffer der letzten 50 Fehler/Warnungen (Debug-Panel)
 website/js/format.js             Reine DIN-5008-Formatter + Mikro-Typografie
 website/js/signature.js          Unterschrift-Upload, Kompression, Drag/Rotate

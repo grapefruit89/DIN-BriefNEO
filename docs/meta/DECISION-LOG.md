@@ -6826,3 +6826,27 @@ Hinweise wurden bei Score 100 % gar nicht ausgegeben. Beides behoben — bei
 
 Gates: npm test 441/441, Fitness 100 % (1 Hinweis), Biome clean (neue Datei),
 Kontrast exit 0, Blatt-Gate ok, Sidebar-Budget ok, Doku-Landkarte ok.
+
+## 2026-12-07 — Backlog nach Nutzerentscheidungen sortiert
+
+Vier Einträge, die keine offenen Aufgaben mehr waren, sind geschlossen oder
+präzisiert:
+
+- **B58 (Gzip/Minify)** → abgelehnt. Begründung des Nutzers: bricht den
+  schnellen Dev-Workflow, das Projekt ist nicht abgeschlossen. Die Messwerte
+  vom 2026-11-14 stehen in der Git-Historie dieses Eintrags.
+- **B95 (PDF-Export als Bibliothek?)** → abgelehnt. Der Export bleibt im
+  Browser (`window.print()`); ein Umbau wäre massiv.
+- **B80 (Export)** → auf **Markdown** verengt. `.txt` bringt gegenüber
+  Druck/PDF keinen eigenen Wert und entfällt.
+- **B33 (Telefonnummern)** → kein Button, sondern automatisch. Dabei fiel auf:
+  die Automatik existiert schon (blur auf `#absender-tel`), aber das
+  **Normformat fehlt** — `02241 1234567` bleibt stehen statt
+  `+49 2241 1234567`. Der Eintrag beschreibt jetzt genau diese Lücke mit
+  gemessener Vorher/Nachher-Tabelle.
+
+B31 (EyeDropper/showPicker) bleibt vorerst stehen: beide Hälften haben im
+Produkt derzeit kein Ziel (keine Farbwahl für den Briefkopf, kein natives
+Datumsfeld — der Kalender ist eigen gebaut). Entscheidung offen.
+
+Gates: npm test 441/441, Fitness 100 %, Doku-Landkarte ok, BACKLOG 374 Zeilen.

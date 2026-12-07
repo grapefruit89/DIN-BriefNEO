@@ -151,18 +151,14 @@ bestanden**, dieselben vier rot.
 Zu entscheiden: fixen oder als akzeptiert markieren. Betrifft Adress-Parser und
 UI-Policy, nicht den Kern. Siehe [[ARCHITECTURE-MAP]] und `befundpruefung-2026-11-05` (archiviert).
 
-### B58 · Gzip/Minify als Abschluss-Option · **S** · ⭐
-Nicht jetzt. Gemessen am 2026-11-14: JS 314 KB roh → 134 KB minifiziert (gzip
-~90 → 44 KB), CSS 92 → 61 KB. Gesamt gzip heute 144 KB. Ein Bundler würde
-außerdem 15 Requests sparen — auf HTTP/2 irrelevant. Der einzige echte Gewinn
-wäre Cache-Busting per Hash. Entscheidung: bleibt offen bis zum Abschluss;
-dann als eigenes Experiment messen (LCP/FCP vorher/nachher), nicht als
-Voraussetzung für die Architekturarbeit.
-
 ### B80 · Export als `.txt` und `.md` · **S** · ⭐⭐
 **Herkunft:** `docs/90-archive/todo-2026-11/14-format-grundbausteine-review.md` (Punkt 15), am 2026-11-14 geprüft: weiterhin offen.
 **Problem:** Es gibt genau zwei Ausgabeformen — Druck/PDF und `.json`. Wer den Brief in einem Mailprogramm oder einer Textdatei braucht, muss den Text von Hand markieren.
-**Lösung:** Zwei Knöpfe im Ausgabe-Block: `.txt` (reiner Text, `stripHtmlToPlaintext` existiert) und `.md` (Überschriften und Absätze aus dem Rich-Text). Download über `Blob` + `URL.createObjectURL`, kein neuer Zustand. `.docx` bleibt zurückgestellt.
+**Nutzerentscheidung 2026-12-07: Markdown ja, `.txt` nein.** `.txt` bringt
+gegenüber Druck/PDF keinen eigenen Wert (derselbe reine Text, ohne Struktur).
+**Lösung:** Ein Knopf `.md` im Ausgabe-Block — Überschriften und Absätze aus
+dem Rich-Text. Download über `Blob` + `URL.createObjectURL`, kein neuer
+Zustand. `.txt` und `.docx` bleiben zurückgestellt.
 
 ### B81 · Multi-Tab: das Restrisiko benennen oder abschaffen · **S** · ⭐
 **Stand 2026-11-15 (Code gelesen, `draft-manager.js`):** Es gibt eine Regel,
@@ -251,13 +247,28 @@ Wiederaufnahme-Regel — nicht B31 wieder öffnen.
 
 ---
 
-### B33 · DIN-5008-Telefonnummer-Formatierer (Expliziter Button) · **S** · ⭐⭐⭐
-**Kontext:** DIN 5008 Kap. 20.6 (funktionsbezogene Gliederung von Telefonnummern).
-**Ziel:** Rechtskonforme, standardisierte Formatierung deutscher und internationaler Rufnummern:
-- **Normformat:** Landesvorwahl mit `+` (z. B. `+49`), Trennung von Ortsnetz/Mobilfunk und Rufnummer durch Leerzeichen, Durchwahl mit Bindestrich ohne Leerzeichen (`+49 2241 12345-67`).
-- **KISS-Bedienung:** Kein fehleranfälliges `oninput`- oder `onblur`-Auto-Formatting (verhindert Cursor-Jumping und Falschkorrekturen bei Sonderrufnummern).
-- **UI:** Expliziter Aktions-Button `#btn-format-tel` direkt am Telefonnummern-Eingabefeld.
-- **Defensives Parsing:** Kann eine Nummer nicht eindeutig zerlegt werden, bleibt der Originaltext unberührt und es wird ein dezenter Warnhinweis ausgegeben.
+### B33 · Telefonnummern im DIN-5008-Normformat · **S** · ⭐⭐⭐
+**Kontext:** DIN 5008 Kap. 20.6 (funktionsbezogene Gliederung von Rufnummern).
+**Nutzerentscheidung 2026-12-07: kein eigener Button — das muss automatisch
+gehen.** Stand heute:
+
+- Die Formatierung läuft bereits automatisch beim Verlassen des Feldes
+  (`main.js` → `formatTelefonnummer`, seit 2026-11-12 korrekt auf `#absender-tel`).
+- `#absender-tel` ist das **einzige** Telefonfeld im Brief (Zeile 443).
+- **Was fehlt:** das Normformat. Gemessen am 2026-12-07:
+
+| Eingabe | heute | soll (DIN) |
+|---|---|---|
+| `02241 1234567` | `02241 1234567` | `+49 2241 1234567` |
+| `0170 1234567` | `0170 1234567` | `+49 170 1234567` |
+| `0049 30 123456` | `+49 30 123456` | unverändert (schon richtig) |
+| `abc` | `abc` | unverändert, kein Fehler |
+
+**Auftrag:** Nationale Vorwahl `0…` → `+49 …` (Mobilfunk: `0170` → `+49 170`),
+übrige Regeln bleiben. Unzerlegbares bleibt unangetastet — keine Warnung, kein
+Toast, kein Cursor-Sprung. Kein Button, kein `oninput`.
+
+**Abnahme:** die vier Zeilen oben stimmen · `npm test` grün.
 
 ## 🧩 Addons
 
@@ -356,15 +367,6 @@ Antwort beginnt B59 auf Vermutungen; die Vorprobe hat gezeigt, dass ein Etappen-
 genau hier scheitert (`#kern`, 2.871.046 Pixel Unterschied, siehe [[B59-LAYER-PLAN]]).
 **Nächster Schritt:** `merge.txt` verschicken, Antwort als Issue auswerten, Befunde in
 [[BACKLOG]] und [[DECISION-LOG]] einsortieren.
-
-### B95 · Batch 07 auswerten: PDF-Export (Bibliothek oder Browser?) · **S** · ⭐⭐
-**Herkunft:** `batch/07-pdf-addon/` (gebaut 2026-11-15, 43 KiB, `merge.txt` versandfertig).
-**Frage der Scheibe:** Reicht der native Druckpfad (`window.print`, `@page`) für den
-PDF-Export, oder braucht es eine Bibliothek — und was kostet jede Variante an Blattgröße
-und Kontrolle über Seitenumbrüche?
-**Warum offen:** Review nie angefordert; ohne Antwort bleibt B76 (PDF-Export als Addon)
-eine Entscheidung ohne Grundlage.
-**Nächster Schritt:** wie B94.
 
 ### B85 · Anschriftfeld-Geometrie: DIN Tab. B.1 oder bewusste Abweichung? · **M** · ⭐⭐⭐
 **Herkunft:** `docs/90-archive/todo-2026-11/README.md` (Punkt 49), unverändert offen.

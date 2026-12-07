@@ -111,6 +111,31 @@ export function initLiveBridge() {
 let aktuelle = null;
 let istVerbunden = false;
 
+/* Wiederverbinden mit wachsendem Abstand (3 s, 6 s, 12 s, 24 s, max 30 s).
+ * Nötig, weil Chrome den ersten Versuch hart schließt (CORS, Local-Network-
+ * Access, Dienst noch nicht gestartet) und EventSource dann NICHT selbst
+ * weiterversucht — es bleibt auf CLOSED. Ohne diesen Timer müsste der Nutzer
+ * den Schalter aus- und wieder einschalten. */
+let neuversuchTimer = 0;
+let neuversuchZaehler = 0;
+
+/** Will der Nutzer den Kanal? Die Einstellung ist die Absicht, nicht der Zustand. */
+function kanalGewuenscht() {
+  return loadJSON(STORAGE_KEYS.settings, DEFAULT_SETTINGS).agentKanal === true;
+}
+
+/** @param {number} port */
+function planeNeuversuch(port) {
+  if (neuversuchTimer || !kanalGewuenscht()) return;
+  const wartezeit = Math.min(30000, 3000 * 2 ** neuversuchZaehler);
+  neuversuchZaehler += 1;
+  neuversuchTimer = setTimeout(() => {
+    neuversuchTimer = 0;
+    if (kanalOffen() || !kanalGewuenscht()) return;
+    kanalStarten(port);
+  }, wartezeit);
+}
+
 /**
  * Meldet, ob der Kanal aktuell aktiv mit einem Server verbunden ist.
  * @returns {boolean}
@@ -151,6 +176,11 @@ export function kanalStarten(port = BRIDGE_PORT) {
 
   quelle.addEventListener('open', () => {
     istVerbunden = true;
+    neuversuchZaehler = 0;
+    if (neuversuchTimer) {
+      clearTimeout(neuversuchTimer);
+      neuversuchTimer = 0;
+    }
     if (!warVerbunden) {
       showToast('Agent verbunden — schreibbereit', 'kurz');
       warVerbunden = true;
@@ -164,6 +194,7 @@ export function kanalStarten(port = BRIDGE_PORT) {
     if (quelle.readyState === EventSource.CLOSED) {
       statusMelder({ verbunden: false, port });
       kanalStoppen();
+      planeNeuversuch(port);
     } else {
       statusMelder({ verbunden: false, port });
     }
@@ -204,6 +235,11 @@ export function kanalStarten(port = BRIDGE_PORT) {
  */
 export function kanalStoppen() {
   istVerbunden = false;
+  if (neuversuchTimer) {
+    clearTimeout(neuversuchTimer);
+    neuversuchTimer = 0;
+  }
+  neuversuchZaehler = 0;
   if (!aktuelle) return;
   aktuelle.beenden();
   aktuelle = null;

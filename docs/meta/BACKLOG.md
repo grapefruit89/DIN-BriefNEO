@@ -54,7 +54,57 @@ denselben IDs, damit Verweise (z. B. `B7`) weiter auflösen.
 
 Schulden, Gates, Messbarkeit. Diese Punkte ändern, **wie** die App gebaut ist.
 
-*Zurzeit kein offener Punkt.*
+**Aufräum-Audit 2026-12-07 (Over-Engineering, gemessen):** Klassisches
+Über-Engineering gibt es hier nicht — `userAgent`, `execCommand`, `attachEvent`,
+`-webkit-`/`-moz-` und `@supports` haben **0 Treffer**. Eingedampft wurden
+stattdessen die echten Reste: `sheet.css` (355 Zeilen, 12,6 KiB, wurde nie
+geladen), drei tote Formatierer in `format.js` (124 Zeilen, nur von Tests
+aufgerufen), der doppelte Feld-Selektor in `boot-state.js` (~15 Zeilen, seit dem
+Modul-Umbau unnötig), 39× derselbe `:is(…)`-Block in `sidebar.css` (~4 KB) und
+sieben `typeof`-Guards für APIs, die Chrome 150 immer hat (~10 Zeilen).
+
+Was bewusst **nicht** angefasst wird: `sheet-multipage.css` (56 `!important`
+sind der eingefrorene B59-Komplex), `suggestion-list.js` (die Höhenklemmung
+kann CSS Anchor Positioning nicht), `debug-panel.js` und `testbrief.js` (beide
+lazy, 0 Byte im Nutzerbetrieb).
+
+### B100 · `enforceLineLimits()` entzerren · **M** · ⭐⭐
+**Befund:** `website/js/document.js:595–990` — **395 Zeilen** in einem Handler:
+Enter-Sperren je Feldtyp, Absatz-Normalisierung nach dem Einfügen,
+Unterstrengungs-Block (DIN 13.1), Caret-Schutz gegen Chromes Multicol-Sprung.
+Jeder Block davon fixt einen gemeldeten Fehler; zusammen ist es unwartbar.
+
+**Auftrag:** Aufteilen in benannte Funktionen (Enter-Sperre, Paste-Normalisierung,
+Caret-Schutz) **und** prüfen, welche Teile Chromes `beforeinput`/`plaintext-only`
+heute selbst erledigt. Keine Verhaltensänderung ohne Vorher/Nachher-Messung.
+
+**Abnahme:** Zeilen pro Funktion < 80 · `npm test` unverändert grün · Caret springt
+in `#kern` nicht (Mehrseiten, gedrosselte CPU) · Unterstreichen bleibt blockiert.
+
+### B101 · Demo-Daten des Musterbriefs verkleinern · **S** · ⭐
+**Befund:** `website/addons/testbrief/figuren.json` = **138 KiB** (297 Figuren,
+729 Hooks) für einen Generator, der nur auf Klick läuft. Das Addon selbst
+(1534 Zeilen) ist im Betrieb kostenlos — die Daten sind es nicht: beim Klick
+werden ~205 KB geladen.
+
+**Auftrag:** Katalog auf die Figuren kürzen, die die Szenarien wirklich brauchen
+(oder Szenarien auf einen kleineren Satz umstellen). Kein Verlust an
+Beispielvielfalt für die 5 Musterbrief-Typen.
+
+**Abnahme:** `figuren.json` < 80 KiB · Musterbrief erzeugt weiter jeden Szenarientyp
+· `npm test` grün.
+
+### B102 · Farbcodierung der Ortsvorschläge auf den Prüfstand · **S** · ⭐
+**Befund:** `address.js:694` `farbenFuerListe()` (Goldwinkel-Verteilung, Schlüssel
+aus Name + Bundesland + Kreis) plus **21 CSS-Regeln** `[data-ort-farbe="N"]` in
+`sidebar.css`. Aufwand auf beiden Seiten für eine Farbe pro Vorschlagszeile.
+
+**Auftrag:** Entscheiden — bleibt die Codierung (dann gehören beide Hälften in
+einen Kommentar, der den Zweck nennt) oder fällt sie weg (dann JS + 21 Regeln).
+Kein stilles Abschalten: es ist eine sichtbare UX-Eigenschaft.
+
+**Abnahme:** Entscheidung im DECISION-LOG · je nach Ausgang ≤ 60 Zeilen JS und
+21 Regeln weniger oder ein dokumentierter Grund.
 
 ## ✨ Neue Features
 

@@ -14,6 +14,7 @@ import { Events, eventBus, transitionOn } from './core.js';
 import { aufKanalStatus, kanalOffen, kanalStarten, kanalStoppen, kanalVerbunden, verbindungsText } from './live-bridge.js';
 import { DEFAULT_SETTINGS, istAn, loadJSON, STORAGE_KEYS, saveJSON } from './persistence.js';
 import { applyValue } from './state-binding.js';
+import { werkzeugListe } from './werkzeuge.js';
 
 export { FONT_PRESETS } from './font-feature.js';
 
@@ -386,9 +387,7 @@ export function initAgentenHilfe() {
   const knopfLive = /** @type {HTMLButtonElement | null} */ (document.getElementById('btn-agent-konfig'));
   if (!status) return;
 
-  const agent = /** @type {any} */ (window).dinBriefAgent;
-  const anzahl = typeof agent?.werkzeuge === 'function' ? agent.werkzeuge().length : 0;
-  const webmcp = typeof document.modelContext === 'object' && document.modelContext !== null;
+  const anzahl = werkzeugListe().length;
 
   /** @type {(stand: { verbunden: boolean }) => void} */
   const zeigeKanal = (stand) => {
@@ -402,7 +401,6 @@ export function initAgentenHilfe() {
     }
     status.textContent = [
       `${anzahl} Werkzeuge`,
-      webmcp ? 'WebMCP aktiv' : 'kein WebMCP',
       kanalOffen() ? 'Zugriff erlaubt' : 'kein Zugriff'
     ].join(' · ');
   };

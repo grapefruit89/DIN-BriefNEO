@@ -169,7 +169,7 @@ schlägt fehl, sobald eine Datei fehlt.
 - [[ADR-RUNTIME-CONTEXT]] — ADR-RUNTIME-CONTEXT: Lokaler Webserver als einziger Laufzeitkontext
 - [[ADR-SENDER-SYNCHRONIZATION]] — ADR-005: Sender Synchronization Logic (Absenderblock → Rücksendezeile)
 - [[ADR-TOAST-SYSTEM]] — ADR-TOAST: Toast-System Architektur & Registry
-- [[AGENTEN-WEBMCP]] — Agenten-Zugang: WebMCP, window.dinBriefAgent und der MCP-Server
+- [[AGENTEN-KANAL]] — Agenten-Zugang: der Live-Kanal (127.0.0.1)
 - [[Salutation-Engine]] — Salutation & Logic Engine — 80/20 B2B-Standard (SPEC-002)
 - [[datenfluss-und-laufzeit]] — Datenfluss & Laufzeitverhalten — verifizierter Ist-Stand
 - [[geoapify-autocomplete]] — Guide: Geoapify Autocomplete Implementierung

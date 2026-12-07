@@ -64,7 +64,7 @@ Sidebar-IA:
 - [ ] Leerzustand im Blatt mit Hinweis + Musterbrief-Knopf.
 - [ ] Shortcuts sichtbar machen (heute nur `title`/`aria-label`).
 - [x] `font-display: optional` + Font-Preload — gemessen, siehe unten.
-- [x] Dynamische Imports für `webmcp.js` — gemessen, **kein Gewinn**, verworfen.
+- [x] Dynamische Imports für `werkzeuge.js` — gemessen, **kein Gewinn**, verworfen.
 - [ ] View Transitions für Form-A/B-Wechsel und Theme-Toggle.
 - [ ] Postvermerk in `<details>` oder unter die Brief-Optionen.
 
@@ -139,13 +139,13 @@ Zeitachse (dort gemessen): `main.js` 40 ms → 18 statische Importe 144 ms →
 Welle 3 153–162 ms → `multipage-controller.js` 172 ms. 104 ms Lücke.
 Hier verifiziert: `website/js/main.js` hat tatsächlich **19** statische Importe.
 
-Kandidaten für `import()` bei Bedarf: `webmcp.js` **44 KB**, `address.js`
+Kandidaten für `import()` bei Bedarf: `werkzeuge.js` **44 KB**, `address.js`
 **66 KB**, `persistence.js` **34 KB** — alle drei werden beim Start geladen,
 obwohl sie erst bei Interaktion gebraucht werden.
 
 Startlast dort: 39 Requests / 802 KB. Größte Posten: `sidebar.css` 66 KB,
 `address.js` 66 KB, `orte.json.gz` 82 KB, `grosskunden.json.gz` 53 KB,
-`address-data.js` 45 KB, `webmcp.js` 44 KB.
+`address-data.js` 45 KB, `werkzeuge.js` 44 KB.
 
 ### 4. Boot-Maske: leeres Blatt bis zum FCP
 
@@ -182,7 +182,7 @@ Auf sehr langsamen Leitungen bleibt der erste Aufruf deshalb im Fallback.
 
 ### 2. Dynamische Importe: gemessen, kein Gewinn, zurückgebaut
 
-Umbau (testweise): `webmcp.js` nicht mehr statisch in `main.js`, sondern per
+Umbau (testweise): `werkzeuge.js` nicht mehr statisch in `main.js`, sondern per
 `import()` — einmal im Idle, einmal erst nach `load`.
 
 | Variante | FCP fast | FCP slow | DCL slow |
@@ -192,11 +192,11 @@ Umbau (testweise): `webmcp.js` nicht mehr statisch in `main.js`, sondern per
 | `import()` nach `load` | 280 ms | 1728 ms | 4154 ms |
 
 Alles innerhalb der Streuung (FCP-Spanne 208–304 ms). Ursache laut
-Ressourcen-Zeiten: `webmcp.js` ist **nicht** der Bremsklotz, sondern
+Ressourcen-Zeiten: `werkzeuge.js` ist **nicht** der Bremsklotz, sondern
 `address-data.js` (44 KB) — der DCL hängt daran, nicht an den 43 KB der
 Agenten-Werkzeuge. `requestIdleCallback` feuert zudem schon während des
 Netz-Wartens, ist also kein Deferral. **Entscheidung: bleibt wie es ist.**
-Der Umbau kostete drei Dateien (main/settings/webmcp) plus Re-Render-Signal —
+Der Umbau kostete drei Dateien (main/settings/werkzeuge) plus Re-Render-Signal —
 für null messbaren Gewinn.
 
 ### 3. Ungültige Messung (verworfen)

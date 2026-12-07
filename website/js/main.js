@@ -20,7 +20,6 @@ import { initAgentenHilfe, SettingsManager } from './settings.js';
 import { SignatureFeature } from './signature.js';
 import { letterState, toWire } from './state.js';
 import { applyState, applyValue, initStateBinding } from './state-binding.js';
-import { initWebMCP } from './webmcp.js';
 
 /**
  * Setzt den Postvermerk im Blattfeld und hält die Auswahlliste synchron.
@@ -186,9 +185,6 @@ function initApp() {
   bootStep('Adressdienste', () => initAddressServices());
   bootStep('Datums-Kalender', () => initDatePicker());
   bootStep('Agenten-API', () => initApi());
-  /* Nach der API: Werkzeuge brauchen dinApi. Ohne WebMCP im Browser bleibt
-     window.dinBriefAgent für den Live-Kanal stehen (tools/mcp-live.mjs). */
-  bootStep('Agenten-Werkzeuge', () => void initWebMCP());
   /* Nur aktiv, wenn die URL #agent=<token> trägt: dann wählt sich die Seite
      bei tools/mcp-live.mjs ein (ohne Flag, ohne Debug-Port). */
   bootStep('Agenten-Kanal', () => initLiveBridge());

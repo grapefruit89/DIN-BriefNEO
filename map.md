@@ -40,7 +40,7 @@ summary: "Kanonische LLM-Map, Verzeichnis-Inventar und Task-to-File-Matrix für 
 | **Review der Branch-Änderungen** | [`docs/meta/REVIEW-anrede-dropdown.md`](docs/meta/REVIEW-anrede-dropdown.md) | siehe dort |
 | **Formatierung (Telefon, Datum, IBAN, Geld)** | `website/js/format.js` | `--filter=format` |
 | **Unterschrift, Stempel** | `website/js/signature.js`, `website/css/sheet-common.css` | `--filter=Signature` |
-| **Agenten, WebMCP, MCP-Bridge** | `website/js/webmcp.js`, `tools/runtime.mjs`, `docs/js/AGENTEN-WEBMCP.md` | `--filter="dinBriefAgent\|WebMCP"` |
+| **Agenten, Werkzeug-Registry, Live-Kanal** | `website/js/werkzeuge.js`, `tools/runtime.mjs`, `docs/js/AGENTEN-KANAL.md` | `--filter="werkzeuge\|Agenten-Kanal"` |
 | **Schriften & Subsetting** | `website/js/font-feature.js`, `tools/fonts/subset_fonts.py` | `--filter=FontFeature` |
 | **Seitenleiste, Dialoge, Theme** | `website/index.html`, `website/css/sidebar.css`, `website/js/settings.js` | `--filter=SettingsManager` |
 | **Farbrollen, Paletten, Themes** | `docs/css/ADR-COLOR-ROLES.md`, `website/css/base.css` | `node tools/contrast.mjs` |

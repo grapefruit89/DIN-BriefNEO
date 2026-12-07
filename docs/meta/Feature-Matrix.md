@@ -100,7 +100,7 @@ sections: [statusvokabular, 1-brief-und-din-grundfunktionen, 2-eingabe-anrede-un
 | Native Dialoge und Invoker Commands | **aktiv** | Reset-/Import-Dialoge über `<dialog>` und `commandfor` |
 | Signaturbild | **aktiv** | Lokales Bild, Verschieben, Skalieren und Rotieren; Fachinteraktion bleibt JavaScript |
 | Lokale Schrift | **aktiv · optional** | WOFF2-Upload, FontFace-API und lokale Speicherung |
-| On-Device-KI-Assistent | **verworfen** | Kostet ein lokales Modell mit ~4 GB RAM (Gemini Nano) — nicht für jeden Rechner. Der Agenten-Zugang (WebMCP/MCP) deckt das ohne Modell ab; siehe DECISION-LOG 2026-11-23 |
+| On-Device-KI-Assistent | **verworfen** | Kostet ein lokales Modell mit ~4 GB RAM (Gemini Nano) — nicht für jeden Rechner. Der Agenten-Zugang (Live-Kanal) deckt das ohne Modell ab; siehe DECISION-LOG 2026-11-23 |
 
 ## 6. Bewusst nicht im aktuellen Umfang
 

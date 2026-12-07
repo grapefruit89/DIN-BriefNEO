@@ -39,7 +39,7 @@ import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
-import { werkzeugListe } from '../website/js/webmcp.js';
+import { werkzeugListe } from '../website/js/werkzeuge.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

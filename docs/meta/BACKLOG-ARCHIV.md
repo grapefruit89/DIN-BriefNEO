@@ -112,4 +112,5 @@ Lebende Liste: [[BACKLOG]]. Nummern und Vergaberegeln: [[ID-REGISTER]].
 | B93 | `targetLock` viermal geleert — Redundanz nicht bewiesen | zurückgezogen | 2026-11-15 | Batch-05-Review: aus Reihenfolge geschlossen, nicht gemessen |
 | B58 | Gzip/Minify als Abschluss-Option | abgelehnt | 2026-12-07 | Nutzer: bricht den schnellen Dev-Workflow; Projekt ist nicht abgeschlossen |
 | B95 | Batch 07 auswerten: PDF-Export (Bibliothek oder Browser?) | abgelehnt | 2026-12-07 | Nutzer: Export bleibt im Browser, ein Umbau wäre massiv |
+| B97 | WebMCP-Bootstrap entfernen, Werkzeug-Registry behalten | erledigt | 2026-12-07 | DECISION-LOG; `webmcp.js` → `werkzeuge.js`, `window.dinBriefAgent` mit entfernt |
 | B59 | Kaskade über `@layer` statt `!important` | abgelehnt | 2026-11-20 | eingefroren per `ADR-KISS-MINIMAL-JS`, Plan: [[B59-LAYER-PLAN]] |

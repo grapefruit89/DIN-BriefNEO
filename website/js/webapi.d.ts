@@ -57,27 +57,3 @@ interface WebMCPAnnotations {
   untrustedContentHint?: boolean;
   debugging?: boolean;
 }
-
-interface WebMCPTool {
-  name: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
-  outputSchema?: Record<string, unknown>;
-  annotations?: WebMCPAnnotations;
-  execute: (input: Record<string, unknown>, options?: { signal?: AbortSignal }) => unknown;
-}
-
-interface ModelContext {
-  registerTool(tool: WebMCPTool, options?: { signal?: AbortSignal; exposedTo?: string[] }): Promise<void>;
-  getTools(options?: { fromOrigins?: string[] }): Promise<WebMCPTool[]>;
-  executeTool(
-    tool: WebMCPTool,
-    input?: Record<string, unknown>,
-    options?: { signal?: AbortSignal }
-  ): Promise<unknown>;
-  addEventListener(type: 'toolchange', listener: () => void): void;
-}
-
-interface Document {
-  modelContext?: ModelContext;
-}

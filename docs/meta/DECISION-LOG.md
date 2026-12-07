@@ -6850,3 +6850,36 @@ Produkt derzeit kein Ziel (keine Farbwahl für den Briefkopf, kein natives
 Datumsfeld — der Kalender ist eigen gebaut). Entscheidung offen.
 
 Gates: npm test 441/441, Fitness 100 %, Doku-Landkarte ok, BACKLOG 374 Zeilen.
+
+## 2026-12-07 — Browser-Agenten-Pfad restlos entfernt
+
+Nutzervorgabe: „das kann ausnahmslos weg" — der Pfad, über den ein
+browser-eingebauter Agent (Chrome/Gemini) die Werkzeuge direkt aufruft.
+
+Entfernt:
+- `initWebMCP()` und sein `bootStep` in `main.js` — die Registrierung bei
+  `document.modelContext` existiert nicht mehr.
+- `window.dinBriefAgent` (derselbe Boot-Aufruf) — der globale Vertrag ist weg.
+- `website/addons/webmcp-bridge.js` — der geparkte WebSocket-Polyfill, der
+  `modelContext` nachbaute (nie geladen, laut Kopf „überholt").
+- `modelContext`/`WebMCPTool` aus `website/js/webapi.d.ts`.
+- Der WebMCP-Eintrag im Dialog „Agent verbinden", der WebMCP-Absatz in
+  `llms.txt`, die WebMCP-Hälfte von `docs/js/AGENTEN-KANAL.md`,
+  „Browser-Agent" aus `README.md`.
+- 7 Tests der entfernten Zusicherung (441 → 434).
+
+Umbenannt und behalten:
+- `website/js/webmcp.js` → `website/js/werkzeuge.js`. Registry
+  (`WERKZEUGE`), `ausfuehren()` und `werkzeugListe()` bleiben vollständig —
+  sie versorgen den Live-Kanal (`live-bridge.js`, `tools/runtime.mjs live`).
+  Import nachgeprüft: 15 Werkzeuge.
+- `docs/js/AGENTEN-WEBMCP.md` → `docs/js/AGENTEN-KANAL.md`, inhaltlich neu
+  geschrieben (nur noch Live-Kanal; die alte Fassung nannte `mcp-live.mjs`,
+  `--token` und `test-runner.mjs` — alles nicht mehr existent).
+
+Nachgezogen: `map.md`, `AUFGABEN-WEGWEISER.md`, `docs/norm/repository.json`,
+`docs/STRUCTURE.md` (Zeilen + Stand-Hash), `docs/meta/Feature-Matrix.md`,
+`SCRATCHPAD.md`, `README.md`. B97 ins Archiv.
+
+Gates: npm test 434/434, Fitness 100 %, Biome clean, Kontrast 0,
+Blatt-Gate ok, Sidebar-Budget ok, Doku-Landkarte ok.

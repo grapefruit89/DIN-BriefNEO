@@ -457,16 +457,6 @@ export const WERKZEUGE = [
       const api = briefApi();
       if (!api) return ohneApi();
       const feld = text(argumente, 'feld');
-      const grenze = feldGrenze(feld, argumente.wert);
-      if (grenze) {
-        return {
-          ok: false,
-          fehler: `„${feld}" ist ${grenze.laenge} Zeichen lang, erlaubt sind ${grenze.max}. Wert nicht geschrieben.`,
-          feld,
-          max: grenze.max,
-          laenge: grenze.laenge
-        };
-      }
       return api.setzen(feld, argumente.wert);
     },
     inputSchema: {

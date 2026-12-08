@@ -135,10 +135,14 @@ Das Projekt verfügt über eine flache Modulstruktur unter `website/js/` (AGENTS
 * Nativer `DecompressionStream('gzip')` für `orte.json.gz` (Columnar Binary Search) und `grosskunden.json.gz`.
 * Zustandsloser PLZ-Lookup inkl. Großempfänger-Erkennung (OLG Frankfurt Az. 6 U 170/13) und Präfixsuche.
 
-### 17. `address.js` (Adress-Fassade & UI-Controller)
+### 17. `address.js` (Adress-Fassade & Offline-Kern)
 * Bündelt Autocomplete-Popovers (`#plz-suggestions-popover`), Tastatur-Pfeilnavigation und Barrierefreiheit (`aria-activedescendant`).
 * Synchronisiert Absender-Formularfelder reaktiv mit der DIN-Rücksendezeile (inkl. Namenskürzel) und Maschinenschrift.
-* Integriert optionale Geoapify-Services mit Cache und Adressbuch-Historie.
+* Enthält **keine** Netzlogik: Offline-Index, PLZ-/Ortssuche, Gruppierung und Rendering.
+
+### 17a. `geoapify-addon.js` (optionaler Straßen-Dienst)
+* Einzige Stelle mit Geoapify: Key-Heartbeat, Host-Failover, `geo-cache`, IP-Bias und Straßen-Autocomplete beider Felder.
+* Schnittstelle `initGeoapifyAddon()` + `sucheStrassen(suche, max)`; ein Anbieterwechsel tauscht nur diese Datei.
 
 ---
 
@@ -163,7 +167,8 @@ Alle 17 Module unter `website/js/` sind strikt hierarchisch in 5 Schichten (Laye
   - `multipage-controller.js`: Mehrseiten-Layout-Engine via CSS Multicol L2, CSSStyleSheet-Injektion, Folgeblatt-Köpfe.
   - `draft-manager.js`: Autosave-Lifecycle (debounced 500ms), Snapshot-Historie, Undo/Redo-Stack.
 - **Layer 2: Fachlogik, DOM-Adapter & Domänen-Engines**
-  - `address.js`: Adress-Fassade, Autocomplete-UI, Tastatur-Pfeilnavigation, Absender-Synchronisation.
+  - `address.js`: Adress-Fassade, Autocomplete-UI, Tastatur-Pfeilnavigation, Absender-Synchronisation (offline).
+  - `geoapify-addon.js`: optionales Netz-Addon für Straßen-Autocomplete (Key, Bias, Cache).
   - `salutation.js`: 80/20 KISS Smart Salutation Engine (DIN-5008-Anrede/Gruß, Titel, Dirty-Tracking).
   - `document.js`: DOM-Utilities, Selection/Caret-Offsets, Tastaturschutz (`UIProtections`), Allowlist-Sanitizer.
 - **Layer 1: Persistenz & Daten-Hub**

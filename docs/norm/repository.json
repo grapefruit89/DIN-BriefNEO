@@ -61,8 +61,14 @@
     {
       "file": "js/address.js",
       "adr": "ADR-OFFLINE-ADDRESS-INTELLIGENCE, ADR-JS, ADR-EVENT-DRIVEN-ARCHITECTURE",
-      "guide": "geoapify-autocomplete, din-5008-css-architektur",
-      "desc": "AddressIntelligence, feld, resolvePostcode"
+      "guide": "din-5008-css-architektur",
+      "desc": "AddressIntelligence, feld, resolvePostcode (Offline-Kern, kein Netz)"
+    },
+    {
+      "file": "js/geoapify-addon.js",
+      "adr": "ADR-JS",
+      "guide": "geoapify-autocomplete",
+      "desc": "Geoapify-Addon: Key-Heartbeat, Strassen-Autocomplete, Cache, Bias"
     },
     {
       "file": "js/persistence.js",

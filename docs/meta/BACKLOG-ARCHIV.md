@@ -4,7 +4,7 @@ title: "Backlog — erledigte und abgelehnte Einträge"
 type: reference
 status: active
 created: '2026-11-14'
-updated: '2026-12-07'
+updated: '2026-12-08'
 tags:
   - din-briefneo
   - meta
@@ -124,3 +124,4 @@ Lebende Liste: [[BACKLOG]]. Nummern und Vergaberegeln: [[ID-REGISTER]].
 | B96 | Phase-5-Luecke schliessen: boot-state.js als Modul | erledigt | 2026-12-07 | Modul + `writeField` aus draft-model.js; kein Sprung mehr bei `legacy-liste` (Messung im DECISION-LOG) |
 | B80 | Export als `.md` | erledigt | 2026-12-07 | Knopf `#btn-export-md` + `export-markdown.js` (Blob-Download, Rich-Text -> Markdown); Download-Ereignis geprueft |
 | B81 | Multi-Tab: Restrisiko benennen oder abschaffen | erledigt | 2026-12-07 | Web-Locks-Sperre + Overlay + BroadcastChannel-Uebergabe; Zwei-Tab-Test im DECISION-LOG |
+| B100 | Geoapify als eigenes, austauschbares Addon | erledigt | 2026-12-08 | `1348296` — `address.js` 1581 → 1071 Zeilen (offline, kein Netz), neu `geoapify-addon.js` 576 Zeilen mit `initGeoapifyAddon()`/`sucheStrassen()`; `brief_strasse_suchen` repariert (relativer Pfad → 404) |

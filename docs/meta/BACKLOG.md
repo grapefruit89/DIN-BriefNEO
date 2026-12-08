@@ -4,7 +4,7 @@ title: "Backlog — offene Baustellen nach Aufwand und ROI"
 type: reference
 status: active
 created: '2026-10-02'
-updated: '2026-12-07'
+updated: '2026-12-08'
 tags:
   - din-briefneo
   - meta

@@ -466,6 +466,10 @@ export class SalutationFeature {
 
   /** Nur der Ansprechpartner (ohne Firmen-Rueckfall). @returns {string} */
   #nameFeldText() {
+    /* Field.getValue, nicht textContent: die Anschriftfelder sind seit
+       2026-11-12 native <input>, dort ist textContent immer leer. Die
+       automatische Anrede fiel dadurch still auf die neutrale Form zurueck
+       (B5-Review 2026-11-12). */
     return Field.getValue(document.getElementById('empfaenger-name')).trim();
   }
 
@@ -475,13 +479,7 @@ export class SalutationFeature {
   }
 
   #nameText() {
-    /* Field.getValue, nicht textContent: die Anschriftfelder sind seit
-      2026-11-12 native <input>, dort ist textContent immer leer. Die
-      automatische Anrede fiel dadurch still auf die neutrale Form zurueck
-      (B5-Review 2026-11-12). */
-    const name = Field.getValue(document.getElementById('empfaenger-name')).trim();
-    if (name) return name;
-    return Field.getValue(document.getElementById('empfaenger-firma')).trim();
+    return this.#nameFeldText() || this.#firmaText();
   }
 
   /**

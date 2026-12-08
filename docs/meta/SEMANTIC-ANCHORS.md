@@ -53,7 +53,6 @@ depends_on:
 | `address-data.js`: kein DOM, nur reine Funktionen + Indizes | *Functional Core, Imperative Shell* | Der Kern kennt kein I/O; die Fassade (`address.js`) macht DOM und Netz |
 | `state.js`: `setWert` → Patch, `applyPatch`, `journal`, `snapshot`, ein `render()` | *Unidirectional Data Flow* mit *Reducer/Command Log* | Zustand fließt in eine Richtung, Änderungen sind nachvollziehbare Patches |
 | `setWert(…, origin: 'user' \| 'auto' \| 'logic')` | *Provenance Tracking* | Jeder Wert trägt seine Herkunft — wie „Eingabe- vs. Formelzelle" |
-| `spiegelEntscheidung` mit `unklar/auto/manuell` | *Derived State mit klebrigem Override* | Automatik schreibt, bis der Mensch anfasst — dann gehört ihm das Feld |
 | `draft-manager.js`: `#commitHistory`, Undo/Redo, `flushPendingSave` | *Memento Pattern* + *Write-Behind Persistence* | Zustandsschnappschüsse für Undo; Schreiben gebündelt statt pro Tastendruck |
 | `#initMultiTabSync` | *Last-Write-Wins* über `storage`-Events | Mehrere Tabs, ein Speicherstand; kein Merge |
 | `persistence.js`: `_meta.schema` + Werte-Array, `DOCUMENT_SCHEMA_V5` | *Columnar / Tuple Serialization* | Spaltennamen einmal, Werte als Array — siehe `docs/data/ADR-COLUMNAR-DATA.md` |

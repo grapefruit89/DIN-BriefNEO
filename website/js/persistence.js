@@ -511,85 +511,69 @@ export function buildDinLetterPayload(draft, settings = null) {
  * @returns {DinLetterParseResult}
  */
 export function parseDinLetterPayload(input) {
+  /** Ein Fehler, ein Text: `reason` und `error` sind historisch zwei Namen
+   *  für dieselbe Meldung — Aufrufer lesen mal das eine, mal das andere. */
+  /** @param {string} text @returns {DinLetterParseResult} */
+  const fehler = (text) => ({ ok: false, reason: text, error: text });
+
   /** @type {any} */
   let data;
   if (typeof input === 'object' && input !== null) {
     data = input;
   } else if (typeof input === 'string') {
-    const text = input.replace(/^\uFEFF/, '');
     try {
-      data = JSON.parse(text);
+      data = JSON.parse(input.replace(/^\uFEFF/, ''));
     } catch {
-      return { ok: false, reason: 'Keine gültige JSON-Datei.', error: 'Keine gültige JSON-Datei.' };
+      return fehler('Keine gültige JSON-Datei.');
     }
   } else {
-    return { ok: false, reason: 'Ungültiges Argument (String oder Objekt erwartet).', error: 'Ungültiges Argument (String oder Objekt erwartet).' };
+    return fehler('Ungültiges Argument (String oder Objekt erwartet).');
   }
 
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
-    return { ok: false, reason: 'Keine gültige DIN-Brief-Datei (.json, Objekt erwartet).', error: 'Keine gültige DIN-Brief-Datei (.json, Objekt erwartet).' };
+    return fehler('Keine gültige DIN-Brief-Datei (.json, Objekt erwartet).');
   }
   if (data.format !== DINLETTER_FORMAT) {
-    return { ok: false, reason: `Falsches Format — erwartet '${DINLETTER_FORMAT}'.`, error: `Falsches Format — erwartet '${DINLETTER_FORMAT}'.` };
+    return fehler(`Falsches Format — erwartet '${DINLETTER_FORMAT}'.`);
   }
   if (data.schema_version !== 5) {
-    return {
-      ok: false,
-      reason: `Nur Schema v5 wird unterstützt (erhalten: v${data.schema_version}).`,
-      error: `Nur Schema v5 wird unterstützt (erhalten: v${data.schema_version}).`
-    };
+    return fehler(`Nur Schema v5 wird unterstützt (erhalten: v${data.schema_version}).`);
   }
   if (!Array.isArray(data.fields) || !Array.isArray(data._meta?.schema)) {
-    return {
-      ok: false,
-      reason: 'Ungültiges Schema-v4-Dokument: fields (Array) und _meta.schema (Array) sind zwingend erforderlich.',
-      error: 'Ungültiges Schema-v4-Dokument: fields (Array) und _meta.schema (Array) sind zwingend erforderlich.'
-    };
+    return fehler('Ungültiges Schema-v4-Dokument: fields (Array) und _meta.schema (Array) sind zwingend erforderlich.');
   }
 
   const schema = data._meta.schema;
+  if (schema.length !== DOCUMENT_SCHEMA_V5.length) {
+    return fehler(`_meta.schema hat ${schema.length} Felder, erwartet ${DOCUMENT_SCHEMA_V5.length}.`);
+  }
+
+  /* Eine Schleife für alles (P4, 2026-11-10): Feldname prüfen, kanonische
+   * Reihenfolge prüfen, Typ prüfen, Wert übernehmen. Vorher waren es zwei
+   * Durchläufe über dasselbe Array. Die Form-Prüfung steht weiterhin zuerst,
+   * damit ein kaputter Feldname die spezifischere Meldung bekommt. */
   const rawFields = data.fields;
   const fields = /** @type {Record<string, string | boolean>} */ (Object.create(null));
-
   for (let i = 0; i < schema.length; i++) {
     const key = schema[i];
     if (typeof key !== 'string' || key === 'constructor' || key === 'prototype' || key === '__proto__' || !/^[A-Za-z][\w-]*$/.test(key)) {
-      return { ok: false, reason: `Ungültiger Feldname '${key}'.`, error: `Ungültiger Feldname '${key}'.` };
+      return fehler(`Ungültiger Feldname '${key}'.`);
+    }
+    if (key !== DOCUMENT_SCHEMA_V5[i]) {
+      return fehler(`_meta.schema[${i}] ist '${key}', erwartet '${DOCUMENT_SCHEMA_V5[i]}'.`);
     }
     const val = rawFields[i];
-    const istToggle = key.startsWith('toggle-');
-    if (istToggle) {
+    if (key.startsWith('toggle-')) {
       if (val !== undefined && typeof val !== 'boolean') {
-        return { ok: false, reason: `Ungültiger Feldtyp bei '${key}'.`, error: `Ungültiger Feldtyp bei '${key}'.` };
+        return fehler(`Ungültiger Feldtyp bei '${key}'.`);
       }
       fields[key] = val === true;
-    } else {
-      if (val !== undefined && val !== null && typeof val !== 'string') {
-        return { ok: false, reason: `Ungültiger Feldtyp bei '${key}'.`, error: `Ungültiger Feldtyp bei '${key}'.` };
-      }
-      fields[key] = typeof val === 'string' ? val : '';
+      continue;
     }
-  }
-
-  /* Kanonische Reihenfolge prüfen (P4, 2026-11-10): Ohne diese Prüfung würde
-   * eine Datei mit vertauschten Feldnamen importiert und die Werte still
-   * falsch zugeordnet. Die Form-Prüfung oben bleibt zuerst, damit ein kaputter
-   * Feldname die spezifischere Meldung bekommt. */
-  if (schema.length !== DOCUMENT_SCHEMA_V5.length) {
-    return {
-      ok: false,
-      reason: `_meta.schema hat ${schema.length} Felder, erwartet ${DOCUMENT_SCHEMA_V5.length}.`,
-      error: `_meta.schema hat ${schema.length} Felder, erwartet ${DOCUMENT_SCHEMA_V5.length}.`
-    };
-  }
-  for (let i = 0; i < DOCUMENT_SCHEMA_V5.length; i++) {
-    if (schema[i] !== DOCUMENT_SCHEMA_V5[i]) {
-      return {
-        ok: false,
-        reason: `_meta.schema[${i}] ist '${schema[i]}', erwartet '${DOCUMENT_SCHEMA_V5[i]}'.`,
-        error: `_meta.schema[${i}] ist '${schema[i]}', erwartet '${DOCUMENT_SCHEMA_V5[i]}'.`
-      };
+    if (val !== undefined && val !== null && typeof val !== 'string') {
+      return fehler(`Ungültiger Feldtyp bei '${key}'.`);
     }
+    fields[key] = typeof val === 'string' ? val : '';
   }
 
   /** @type {Partial<DinLetterLayout>} */
@@ -597,16 +581,16 @@ export function parseDinLetterPayload(input) {
   if (data.layout !== undefined) {
     const raw = data.layout;
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-      return { ok: false, reason: 'Ungültiges layout-Objekt in der Datei.', error: 'Ungültiges layout-Objekt in der Datei.' };
+      return fehler('Ungültiges layout-Objekt in der Datei.');
     }
     if (raw.form !== undefined) {
       if (raw.form !== 'form-a' && raw.form !== 'form-b') {
-        return { ok: false, reason: 'Ungültiger layout.form-Wert (form-a oder form-b erwartet).', error: 'Ungültiger layout.form-Wert (form-a oder form-b erwartet).' };
+        return fehler('Ungültiger layout.form-Wert (form-a oder form-b erwartet).');
       }
       layout.form = raw.form;
     }
     if (raw.marks !== undefined) {
-      if (typeof raw.marks !== 'boolean') return { ok: false, reason: 'Ungültiger layout.marks-Wert (Boolean erwartet).', error: 'Ungültiger layout.marks-Wert (Boolean erwartet).' };
+      if (typeof raw.marks !== 'boolean') return fehler('Ungültiger layout.marks-Wert (Boolean erwartet).');
       layout.marks = raw.marks;
     }
   }
@@ -615,12 +599,12 @@ export function parseDinLetterPayload(input) {
   let signature;
   if (data.signature !== undefined && data.signature !== null) {
     if (typeof data.signature !== 'object' || Array.isArray(data.signature)) {
-      return { ok: false, reason: 'Ungültiges signature-Objekt in der Datei.', error: 'Ungültiges signature-Objekt in der Datei.' };
+      return fehler('Ungültiges signature-Objekt in der Datei.');
     }
     const t = data.signature.transform;
     if (t !== undefined && t !== null) {
       if (typeof t !== 'object' || Array.isArray(t)) {
-        return { ok: false, reason: 'Ungültige Signatur-Transformation.', error: 'Ungültige Signatur-Transformation.' };
+        return fehler('Ungültige Signatur-Transformation.');
       }
       if (
         typeof t.x !== 'number' || !Number.isFinite(t.x) ||
@@ -628,7 +612,7 @@ export function parseDinLetterPayload(input) {
         typeof t.scale !== 'number' || !Number.isFinite(t.scale) ||
         typeof t.rot !== 'number' || !Number.isFinite(t.rot)
       ) {
-        return { ok: false, reason: 'Ungültige Koordinaten in signature.transform.', error: 'Ungültige Koordinaten in signature.transform.' };
+        return fehler('Ungültige Koordinaten in signature.transform.');
       }
       signature = {
         transform: {

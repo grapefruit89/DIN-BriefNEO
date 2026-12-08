@@ -285,15 +285,13 @@ export const MetadataService = {
 
     // Originaltitel: Wenn der Stack leer ist, ist document.title der echte Originaltitel.
     // Bei verschachteltem Aufruf erbt der neue Kontext den ursprünglichen Titel des ersten Eintrags.
-    const currentTitle = typeof document !== 'undefined' ? document.title : '';
+    const currentTitle = document.title;
     const originalTitle = printContextStack.length > 0
       ? printContextStack[0].oldTitle
       : currentTitle;
 
     const { fileName, dateStr, lastName, recipientName, subjectClean } = collectLetterIdentity();
-    if (typeof document !== 'undefined') {
-      document.title = fileName;
-    }
+    document.title = fileName;
 
     const metaData = {
       author: lastName,
@@ -313,7 +311,6 @@ export const MetadataService = {
    * Entfernt alle im Head injizierten Print-Metatags.
    */
   _cleanupInjectedTags() {
-    if (typeof document === 'undefined') return;
     const existing = document.head.querySelectorAll('meta[data-injected="true"]');
     for (const tag of existing) {
       tag.remove();
@@ -325,7 +322,6 @@ export const MetadataService = {
    * @returns {HTMLMetaElement[]}
    */
   _injectMetaTags(data) {
-    if (typeof document === 'undefined') return [];
     /** @type {HTMLMetaElement[]} */
     const tags = [];
     const mapping = {
@@ -363,7 +359,7 @@ export const MetadataService = {
     // Wenn der Stack wieder komplett leer ist, stellen wir den echten Originaltitel wieder her
     if (printContextStack.length === 0) {
       const restoreTitle = context?.oldTitle;
-      if (restoreTitle && typeof document !== 'undefined') {
+      if (restoreTitle) {
         document.title = restoreTitle;
       }
     }

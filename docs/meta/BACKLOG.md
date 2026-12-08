@@ -68,31 +68,6 @@ sind der eingefrorene B59-Komplex), `suggestion-list.js` (die Höhenklemmung
 kann CSS Anchor Positioning nicht), `debug-panel.js` und `testbrief.js` (beide
 lazy, 0 Byte im Nutzerbetrieb).
 
-### B101 · Demo-Daten des Musterbriefs verkleinern · **S** · ⭐
-**Befund:** `website/addons/testbrief/figuren.json` = **138 KiB** (297 Figuren,
-729 Hooks) für einen Generator, der nur auf Klick läuft. Das Addon selbst
-(1534 Zeilen) ist im Betrieb kostenlos — die Daten sind es nicht: beim Klick
-werden ~205 KB geladen.
-
-**Auftrag:** Katalog auf die Figuren kürzen, die die Szenarien wirklich brauchen
-(oder Szenarien auf einen kleineren Satz umstellen). Kein Verlust an
-Beispielvielfalt für die 5 Musterbrief-Typen.
-
-**Abnahme:** `figuren.json` < 80 KiB · Musterbrief erzeugt weiter jeden Szenarientyp
-· `npm test` grün.
-
-### B102 · Farbcodierung der Ortsvorschläge auf den Prüfstand · **S** · ⭐
-**Befund:** `address.js:694` `farbenFuerListe()` (Goldwinkel-Verteilung, Schlüssel
-aus Name + Bundesland + Kreis) plus **21 CSS-Regeln** `[data-ort-farbe="N"]` in
-`sidebar.css`. Aufwand auf beiden Seiten für eine Farbe pro Vorschlagszeile.
-
-**Auftrag:** Entscheiden — bleibt die Codierung (dann gehören beide Hälften in
-einen Kommentar, der den Zweck nennt) oder fällt sie weg (dann JS + 21 Regeln).
-Kein stilles Abschalten: es ist eine sichtbare UX-Eigenschaft.
-
-**Abnahme:** Entscheidung im DECISION-LOG · je nach Ausgang ≤ 60 Zeilen JS und
-21 Regeln weniger oder ein dokumentierter Grund.
-
 ## ✨ Neue Features
 
 Produktideen mit Auftrag. Sie ändern, **was** die App kann — nicht, wie sie gebaut ist.

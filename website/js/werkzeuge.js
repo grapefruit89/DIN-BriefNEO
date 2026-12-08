@@ -369,94 +369,35 @@ function seitenInfo() {
   const hoeheMm = mm > 0 ? kern.getBoundingClientRect().height / mm : 0;
   const anzahl = band > 0 ? Math.max(1, Math.round((hoeheMm + lueckeMm) / (seiteMm + lueckeMm))) : 1;
 
-  /** @type {{ seite: number, mitte: number, knoten?: Text, eigenerText?: string }[]} */
+  /** Ordnet eine Y-Position ihrem Band zu. */
+  /** @param {number} top @returns {number} */
+  const seiteVon = (top) => (band > 0 ? Math.max(1, Math.min(anzahl, Math.floor((top - oben) / band) + 1)) : 1);
+
+  /** @type {{ seite: number }[]} */
   const zeilen = [];
+  const istZeile = (/** @type {DOMRect} */ rect) => rect.height >= 1 && rect.width >= 1;
+
+  /* Textknoten: ein Eintrag pro Zeilenrechteck. */
   const lauf = document.createTreeWalker(kern, NodeFilter.SHOW_TEXT);
   for (let knoten = lauf.nextNode(); knoten; knoten = lauf.nextNode()) {
-    const inhalt = (knoten.textContent || '').trim();
-    if (!inhalt) continue;
+    if (!(knoten.textContent || '').trim()) continue;
     const bereich = document.createRange();
     bereich.selectNodeContents(/** @type {Node} */ (knoten));
     for (const rect of bereich.getClientRects()) {
-      if (rect.height < 1 || rect.width < 1) continue;
-      const roh = band > 0 ? Math.floor((rect.top - oben) / band) + 1 : 1;
-      zeilen.push({
-        seite: Math.max(1, Math.min(anzahl, roh)),
-        mitte: rect.top + rect.height / 2,
-        knoten: /** @type {Text} */ (knoten)
-      });
+      if (istZeile(rect)) zeilen.push({ seite: seiteVon(rect.top) });
     }
   }
   /* Einzeilige Felder (Betreff, Anrede, Grußformel, Unterschrift, Datum,
      Fußzeile) sind <input>: ihr Wert steht nicht im DOM-Text, ist aber
      sichtbar. Ohne diesen Durchlauf zählte ein kurzer Brief „2 Zeilen". */
   for (const feld of kern.querySelectorAll('input, textarea')) {
-    const wert = String(/** @type {HTMLInputElement} */ (feld).value || '').trim();
-    if (!wert) continue;
+    if (!String(/** @type {HTMLInputElement} */ (feld).value || '').trim()) continue;
     const rect = feld.getBoundingClientRect();
-    if (rect.height < 1 || rect.width < 1) continue;
-    const roh = band > 0 ? Math.floor((rect.top - oben) / band) + 1 : 1;
-    zeilen.push({
-      seite: Math.max(1, Math.min(anzahl, roh)),
-      mitte: rect.top + rect.height / 2,
-      eigenerText: wert.replace(/\s+/g, ' ').slice(0, 80)
-    });
+    if (istZeile(rect)) zeilen.push({ seite: seiteVon(rect.top) });
   }
 
-  /**
-   * Zeichen-Offset der Zeile, deren Mitte bei `y` liegt. Binärsuche über die
-   * Zeichen-Mittellinien — nötig, weil ein Textknoten über Seitengrenzen läuft
-   * und die Zeilen-Rechtecke leicht anders liegen als die Zeichen-Rechtecke.
-   * @param {Text} knoten
-   * @param {number} y
-   * @returns {number}
-   */
-  function offsetFuerY(knoten, y) {
-    const bereich = document.createRange();
-    /** @param {number} offset */
-    const mitteBei = (offset) => {
-      bereich.setStart(knoten, offset);
-      bereich.setEnd(knoten, Math.min(offset + 1, knoten.data.length));
-      const rect = bereich.getBoundingClientRect();
-      return rect.height > 0 ? rect.top + rect.height / 2 : Number.NEGATIVE_INFINITY;
-    };
-    let lo = 0;
-    let hi = knoten.data.length;
-    while (lo < hi) {
-      const mitte = Math.floor((lo + hi) / 2);
-      if (mitteBei(mitte) < y - 0.5) lo = mitte + 1;
-      else hi = mitte;
-    }
-    return lo;
-  }
-
-  /**
-   * @param {{ mitte: number, knoten?: Text, eigenerText?: string }} zeile
-   * @returns {string}
-   */
-  function zeilenText(zeile) {
-    if (zeile.eigenerText !== undefined) return zeile.eigenerText;
-    if (!zeile.knoten) return '';
-    const offset = offsetFuerY(zeile.knoten, zeile.mitte);
-    return zeile.knoten.data.slice(offset, offset + 80).replace(/\s+/g, ' ').trim();
-  }
-
-  const proSeite = [];
-  for (let i = 1; i <= anzahl; i += 1) {
-    proSeite.push({ seite: i, zeilen: 0, beginntMit: '', endetMit: '' });
-  }
-  for (const zeile of zeilen) {
-    const seite = proSeite[zeile.seite - 1];
-    if (seite) seite.zeilen += 1;
-  }
-  for (const seite of proSeite) {
-    const eigene = zeilen.filter((zeile) => zeile.seite === seite.seite);
-    if (eigene.length === 0) continue;
-    const erste = eigene.reduce((a, b) => (b.mitte < a.mitte ? b : a));
-    const letzte = eigene.reduce((a, b) => (b.mitte > a.mitte ? b : a));
-    seite.beginntMit = zeilenText(erste);
-    seite.endetMit = zeilenText(letzte);
-  }
+  const proSeite = Array.from({ length: anzahl }, (_, i) => ({ seite: i + 1, zeilen: 0 }));
+  for (const zeile of zeilen) proSeite[zeile.seite - 1].zeilen += 1;
 
   /** @type {string[]} */
   const warnungen = [];

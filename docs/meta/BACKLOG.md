@@ -68,19 +68,6 @@ sind der eingefrorene B59-Komplex), `suggestion-list.js` (die Höhenklemmung
 kann CSS Anchor Positioning nicht), `debug-panel.js` und `testbrief.js` (beide
 lazy, 0 Byte im Nutzerbetrieb).
 
-### B100 · `enforceLineLimits()` entzerren · **M** · ⭐⭐
-**Befund:** `website/js/document.js:595–990` — **395 Zeilen** in einem Handler:
-Enter-Sperren je Feldtyp, Absatz-Normalisierung nach dem Einfügen,
-Unterstrengungs-Block (DIN 13.1), Caret-Schutz gegen Chromes Multicol-Sprung.
-Jeder Block davon fixt einen gemeldeten Fehler; zusammen ist es unwartbar.
-
-**Auftrag:** Aufteilen in benannte Funktionen (Enter-Sperre, Paste-Normalisierung,
-Caret-Schutz) **und** prüfen, welche Teile Chromes `beforeinput`/`plaintext-only`
-heute selbst erledigt. Keine Verhaltensänderung ohne Vorher/Nachher-Messung.
-
-**Abnahme:** Zeilen pro Funktion < 80 · `npm test` unverändert grün · Caret springt
-in `#kern` nicht (Mehrseiten, gedrosselte CPU) · Unterstreichen bleibt blockiert.
-
 ### B101 · Demo-Daten des Musterbriefs verkleinern · **S** · ⭐
 **Befund:** `website/addons/testbrief/figuren.json` = **138 KiB** (297 Figuren,
 729 Hooks) für einen Generator, der nur auf Klick läuft. Das Addon selbst

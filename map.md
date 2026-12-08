@@ -31,7 +31,7 @@ summary: "Kanonische LLM-Map, Verzeichnis-Inventar und Task-to-File-Matrix für 
 | Aufgabe / Thema | Zuerst lesen | Fokus / Testfilter |
 | :--- | :--- | :--- |
 | **Paste, Caret, Zeilenlimit, contenteditable** | `website/js/document.js`, `website/css/sheet-common.css` | `--filter=DraftManager` |
-| **Adress-Autocomplete, PLZ, Großkunden** | `website/js/address.js`, `website/js/address-data.js` | `--filter="PLZ\|Address"` |
+| **Adress-Autocomplete, PLZ, Großkunden** | `website/js/address.js`, `website/js/address-data.js`, `website/js/geoapify-addon.js` | `--filter="PLZ\|Address"` |
 | **Zwischenablage-Parsing** | `website/js/clipboard-parser.js` | `--filter=Clipboard` |
 | **Persistenz, Export/Import, Undo** | `website/js/persistence.js`, `website/js/draft-manager.js` | `--filter="DraftManager\|51-storage"` |
 | **Form A/B, Mehrseiten, Umbruch** | `website/css/sheet-multipage.css`, `website/js/multipage-controller.js` | `--filter="Layout\|Scrollbars"` |

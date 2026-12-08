@@ -50,7 +50,7 @@ depends_on:
 
 | Was im Code steht | Etablierter Name | Warum es dasselbe ist |
 |---|---|---|
-| `address-data.js`: kein DOM, nur reine Funktionen + Indizes | *Functional Core, Imperative Shell* | Der Kern kennt kein I/O; die Fassade (`address.js`) macht DOM und Netz |
+| `address-data.js`: kein DOM, nur reine Funktionen + Indizes | *Functional Core, Imperative Shell* | Der Kern kennt kein I/O; `address.js` macht DOM, `geoapify-addon.js` das Netz |
 | `state.js`: `setWert` → Patch, `applyPatch`, `journal`, `snapshot`, ein `render()` | *Unidirectional Data Flow* mit *Reducer/Command Log* | Zustand fließt in eine Richtung, Änderungen sind nachvollziehbare Patches |
 | `setWert(…, origin: 'user' \| 'auto' \| 'logic')` | *Provenance Tracking* | Jeder Wert trägt seine Herkunft — wie „Eingabe- vs. Formelzelle" |
 | `draft-manager.js`: `#commitHistory`, Undo/Redo, `flushPendingSave` | *Memento Pattern* + *Write-Behind Persistence* | Zustandsschnappschüsse für Undo; Schreiben gebündelt statt pro Tastendruck |

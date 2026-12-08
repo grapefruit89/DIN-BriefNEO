@@ -731,30 +731,10 @@ export const WERKZEUGE = [
     ausfuehren: async (argumente) => {
       const suche = text(argumente, 'suche');
       if (suche.length < 3) return { ok: false, fehler: 'suche braucht mindestens 3 Zeichen' };
-      const feld = /** @type {HTMLInputElement | null} */ (document.getElementById('input-geoapify-key'));
-      const key = String(feld?.value || localStorage.getItem('din_geoapify_key') || '').trim();
-      if (!key) return { ok: false, fehler: 'Kein Geoapify-Key hinterlegt (Einstellungen → API-Key).' };
-      try {
-        const { adressRelevanz, ermittleGeoBias, strassenSuchPfad } = await import('./address.js');
-        const bias = await ermittleGeoBias(key).catch(() => null);
-        const antwort = await fetch(strassenSuchPfad(suche, key, bias));
-        if (!antwort.ok) return { ok: false, fehler: `Geoapify antwortet ${antwort.status}` };
-        const daten = await antwort.json();
-        const max = Math.min(10, Math.max(1, Number(argumente.max) || 5));
-        const treffer = (daten.features ?? [])
-          .map((/** @type {any} */ feature) => feature.properties ?? {})
-          .sort((/** @type {any} */ a, /** @type {any} */ b) => adressRelevanz(a, suche) - adressRelevanz(b, suche))
-          .slice(0, max)
-          .map((/** @type {any} */ eigenschaften) => ({
-            strasse: [eigenschaften.street, eigenschaften.housenumber].filter(Boolean).join(' '),
-            plz: eigenschaften.postcode ?? '',
-            ort: eigenschaften.city ?? '',
-            treffer: eigenschaften.formatted ?? ''
-          }));
-        return { ok: true, suche, treffer };
-      } catch (problem) {
-        return { ok: false, fehler: problem instanceof Error ? problem.message : String(problem) };
-      }
+      /* Anbieterneutral: die Geoapify-Details (Key, Bias, Host, Cache) liegen
+         in geoapify-addon.js. Ein Wechsel dort laesst dieses Werkzeug unberuehrt. */
+      const { sucheStrassen } = await import('./geoapify-addon.js');
+      return sucheStrassen(suche, Number(argumente.max) || 5);
     },
     inputSchema: {
       type: 'object',

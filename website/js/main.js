@@ -3,7 +3,7 @@
 // @guide [[no-scroll-techniques]] 
 
 import { initAddonDispatcher } from './addons.js';
-import { AddressIntelligence, initAddressServices, initSenderSync } from './address.js';
+import { AddressIntelligence, initOfflineAddresses, initSenderSync } from './address.js';
 import { initApi } from './api.js';
 import { Events, eventBus, initToastSystem } from './core.js';
 import { initDatePicker } from './date-picker.js';
@@ -12,6 +12,7 @@ import { DraftManager } from './draft-manager.js';
 import { Field } from './field.js';
 import { FontFeature } from './font-feature.js';
 import { applyLetterDate, formatTelefonnummer } from './format.js';
+import { initGeoapifyAddon } from './geoapify-addon.js';
 import { initLiveBridge } from './live-bridge.js';
 import { installiereLog } from './log.js';
 import { initImportExport, MetadataService, requestPersistentStorage } from './persistence.js';
@@ -183,7 +184,8 @@ function initApp() {
   bootStep('Globale Listener', () => attachGlobalListeners(draftManager), { critical: true });
   bootStep('Toast-System', () => initToastSystem());
   bootStep('Absender-Sync', () => initSenderSync());
-  bootStep('Adressdienste', () => initAddressServices());
+  bootStep('Offline-Adressen', () => initOfflineAddresses());
+  bootStep('Geoapify', () => initGeoapifyAddon());
   bootStep('Datums-Kalender', () => initDatePicker());
   bootStep('Tab-Sperre', () => initTabLock());
   bootStep('Agenten-API', () => initApi());

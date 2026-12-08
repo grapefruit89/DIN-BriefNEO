@@ -145,6 +145,109 @@ export function bindListSelection(popoverEl, items, select) {
 /* 24 statt 12: das Popover reicht bis kurz vor den Blattrand (~25 Zeilen). */
 const maxSuggestions = () => (window.innerWidth < SUGGESTION_BREAKPOINT_PX ? 10 : 24);
 
+/**
+ * Gemeinsame Eingabelogik der beiden Ort-Felder (Empfänger, Absender):
+ * Nutzerabsicht aus `inputType`, 180 ms bei genau fünf Ziffern, danach
+ * Präfix- und Textsuche. Nur die Trefferbehandlung unterscheidet sich und
+ * kommt als Hook herein — Gruppierung, Sortierung und Rendering bleiben dort.
+ * @param {HTMLElement} el
+ * @param {{
+ *   beiKurz: () => void,
+ *   nachPlz: (treffer: any) => void,
+ *   nachPraefix: (treffer: any[]) => void,
+ *   nachText: (ergebnis: any, nutzerEditiert: boolean) => void,
+ *   verzoegerungMs?: number,
+ *   autofillAus?: boolean,
+ *   leerLoeschtEditing?: boolean,
+ *   textNurOhneZiffer?: boolean
+ * }} hooks
+ * @returns {{ stop: () => void, resetEditing: () => void }}
+ */
+function wireOrtEingabe(el, hooks) {
+  /** @type {any} */
+  let timer = null;
+  let userEditing = false;
+  const verzoegerung = hooks.verzoegerungMs ?? 0;
+
+  /** @param {() => void} lauf */
+  const spaeter = (lauf) => {
+    if (verzoegerung <= 0) {
+      lauf();
+      return;
+    }
+    timer = setTimeout(() => {
+      timer = null;
+      lauf();
+    }, verzoegerung);
+  };
+
+  el.addEventListener('input', (/** @type {Event} */ event) => {
+    if (hooks.autofillAus && el.hasAttribute('data-autofill-aus')) return;
+    if (!(event instanceof InputEvent) || !event.inputType) return;
+
+    if (event.inputType.startsWith('delete')) userEditing = true;
+    else if (event.inputType === 'insertText' && /\d/.test(event.data || '')) userEditing = false;
+
+    const raw = Field.getValue(el).trim();
+    if (!raw && hooks.leerLoeschtEditing) userEditing = false;
+    if (timer) clearTimeout(timer);
+
+    if (raw.length < 3) {
+      hooks.beiKurz();
+      return;
+    }
+
+    /* Fünf Ziffern: 180 ms warten, damit Weitertippen nicht mitten im Wort
+       ergaenzt ("53250 Bonn" wurde sonst "53250 Bonn Bonn"). */
+    const plz = raw.match(/^(\d{5})$/);
+    if (plz) {
+      timer = setTimeout(() => {
+        timer = null;
+        if (Field.getValue(el).trim() !== raw) return;
+        const treffer = AddressIntelligence.lookupPlz(plz[1]);
+        if (treffer && !userEditing) hooks.nachPlz(treffer);
+        hooks.beiKurz();
+      }, 180);
+      return;
+    }
+
+    /* Drei oder vier Ziffern: PLZ-Präfix. */
+    const praefix = raw.match(/^(\d{3,4})$/);
+    if (praefix) {
+      const kandidaten = praefix[1];
+      spaeter(() => {
+        const treffer = AddressIntelligence.lookupPrefix(kandidaten, 15);
+        if (treffer.length > 0) hooks.nachPraefix(treffer);
+        else hooks.beiKurz();
+      });
+      return;
+    }
+
+    /* Reiner Zahlrest (z. B. sechs Ziffern) ist beim Empfänger keine
+       Textsuche — der Absender sucht dagegen immer. */
+    if (hooks.textNurOhneZiffer && /^\d/.test(raw)) {
+      hooks.beiKurz();
+      return;
+    }
+
+    spaeter(() => {
+      hooks.nachText(AddressIntelligence.resolveCityInput(raw, maxSuggestions()), userEditing);
+    });
+  });
+
+  return {
+    stop: () => {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+    },
+    resetEditing: () => {
+      userEditing = false;
+    }
+  };
+}
+
 
 /** Listener-Register (ersetzt data-wired am Ort-Feld). */
 let adressfelderVerdrahtet = false;
@@ -166,16 +269,12 @@ AddressIntelligence.wireDOM = function wireDOM() {
   if (!suggestionsPopover) return;
 
   /** @type {any} */
-  let ortDebounceTimer = null;
-  /** @type {any} */
   let firmaDebounceTimer = null;
-  let userEditing = false;
+  /** @type {{ stop: () => void, resetEditing: () => void } | null} */
+  let empfOrtEingabe = null;
 
   const clearPopover = () => {
-    if (ortDebounceTimer) {
-      clearTimeout(ortDebounceTimer);
-      ortDebounceTimer = null;
-    }
+    if (empfOrtEingabe) empfOrtEingabe.stop();
     if (firmaDebounceTimer) {
       clearTimeout(firmaDebounceTimer);
       firmaDebounceTimer = null;
@@ -188,7 +287,7 @@ AddressIntelligence.wireDOM = function wireDOM() {
   // (delete vs. insertText). Die früheren beforeinput/keydown-Listener waren
   // doppelt; nur der Popover-Klick muss den Zustand zurücksetzen.
   suggestionsPopover.addEventListener('mousedown', () => {
-    userEditing = false;
+    if (empfOrtEingabe) empfOrtEingabe.resetEditing();
   });
 
   // Schutz vor Überschreiben: Manuelle Tastatureingaben entwerten den Auto-Ursprung
@@ -223,111 +322,48 @@ AddressIntelligence.wireDOM = function wireDOM() {
   }
 
   // Eingabe im Ort-Feld (Case A & B & Universelles Suchfeld)
-  empfOrtEl.addEventListener('input', (/** @type {any} */ e) => {
-    // Fiktive Testbrief-Adresse: nicht aufloesen, nicht ueberschreiben.
-    if (empfOrtEl.hasAttribute('data-autofill-aus')) return;
-    /* Programmgesteuertes Fuellen (Testbrief) schickt ein Event OHNE
-       inputType; echte Eingaben (Tastatur, Paste) haben einen. Nur die
-       oeffnen die Liste - sonst blitzen alle Dropdowns kurz auf (2026-11-22). */
-    if (!(e instanceof InputEvent) || !e.inputType) return;
-    if (e?.inputType?.startsWith('delete')) {
-      userEditing = true;
-    } else if (e?.inputType === 'insertText' && /\d/.test(e.data || '')) {
-      userEditing = false;
-    }
+  empfOrtEingabe = wireOrtEingabe(empfOrtEl, {
+    autofillAus: true,
+    leerLoeschtEditing: true,
+    textNurOhneZiffer: true,
+    beiKurz: clearPopover,
+    nachPlz: (res) => {
+      const completed = `${res.plz} ${res.city}`;
+      applyValue('empfaenger-ort', completed, 'auto');
+      AddressIntelligence.targetLock = { plz: res.plz, city: res.city };
 
-    const rawText = Field.getValue(empfOrtEl).trim();
-
-    if (!rawText) {
-      userEditing = false;
-    }
-
-    if (ortDebounceTimer) clearTimeout(ortDebounceTimer);
-
-    const maxItems = maxSuggestions();
-
-    // 0–2 Zeichen: Nichts anzeigen & Popover leeren, TargetLock lösen
-    if (rawText.length < 3) {
-      AddressIntelligence.targetLock = null;
-      clearPopover();
-      return;
-    }
-
-    // Case 1: Genau 5 Ziffern -> Sofortiger Lookup (0 ms)
-    const plzMatch = rawText.match(/^(\d{5})$/);
-    if (plzMatch) {
-      const plz = plzMatch[1];
-      /* 180 ms warten: tippt der Nutzer weiter ("53250 Bonn"), wird nicht
-         mitten im Wort ergaenzt ("53250 Bonn Bonn", gemeldet 2026-11-22).
-         Wer bei den fuenf Ziffern stehen bleibt, sieht die Ergaenzung sofort. */
-      if (ortDebounceTimer) clearTimeout(ortDebounceTimer);
-      ortDebounceTimer = setTimeout(() => {
-        ortDebounceTimer = null;
-        if (Field.getValue(empfOrtEl).trim() !== plz) return;
-        const res = AddressIntelligence.lookupPlz(plz);
-        if (res && !userEditing) {
-          const completed = `${res.plz} ${res.city}`;
-          applyValue('empfaenger-ort', completed, 'auto');
-
-          AddressIntelligence.targetLock = { plz: res.plz, city: res.city };
-
-          // Großkunde / Behörde Automatik
-          if (res.isGrosskunde && res.grosskunde) {
-            if (empfFirmaEl && (!Field.getValue(empfFirmaEl).trim() || letterState.meta['empfaenger-firma']?.herkunft === 'auto')) {
-              applyValue('empfaenger-firma', res.grosskunde.name, 'auto');
-            }
-            if (empfStrasseEl && !Field.getValue(empfStrasseEl).trim()) {
-              empfStrasseEl.setAttribute('data-placeholder', '(Großempfänger – Straße entfällt)');
-            }
-          }
-
-          eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: false });
-          clearPopover();
-        } else {
-          // Keine PLZ gefunden oder Nutzer editiert/löscht gerade -> KEIN Auto-Fill!
-          clearPopover();
+      // Großkunde / Behörde Automatik
+      if (res.isGrosskunde && res.grosskunde) {
+        if (empfFirmaEl && (!Field.getValue(empfFirmaEl).trim() || letterState.meta['empfaenger-firma']?.herkunft === 'auto')) {
+          applyValue('empfaenger-firma', res.grosskunde.name, 'auto');
         }
-      }, 180);
-      return;
-    }
-
-    // Case 2: 3–4 Ziffern -> Sofortige Präfix-Suche
-    const prefixMatch = rawText.match(/^(\d{3,4})$/);
-    if (prefixMatch) {
-      const prefix = prefixMatch[1];
-      const matches = AddressIntelligence.lookupPrefix(prefix, 15);
-      if (matches.length > 0) {
-        const isDirectPlzList = matches.every(m => m.isSinglePlz && m.plz);
-        renderUniversalSuggestions(matches, matches.length, empfOrtEl, empfFirmaEl, empfStrasseEl, suggestionsPopover, null, isDirectPlzList);
-      } else {
-        clearPopover();
+        if (empfStrasseEl && !Field.getValue(empfStrasseEl).trim()) {
+          empfStrasseEl.setAttribute('data-placeholder', '(Großempfänger – Straße entfällt)');
+        }
       }
-      return;
-    }
 
-    // Case 3: Text (>= 3 Zeichen) -> Sofortiger Exakter Match / Präfix / Universell
-    if (rawText.length >= 3 && !/^\d/.test(rawText)) {
-      const res = AddressIntelligence.resolveCityInput(rawText, maxItems);
-      if (res.mode === 'single_fill' && res.plz && res.city && !userEditing) {
-        const completed = `${res.plz} ${res.city}`;
-        applyValue('empfaenger-ort', completed, 'auto');
+      eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: false });
+    },
+    nachPraefix: (matches) => {
+      const isDirectPlzList = matches.every((m) => m.isSinglePlz && m.plz);
+      renderUniversalSuggestions(matches, matches.length, empfOrtEl, empfFirmaEl, empfStrasseEl, suggestionsPopover, null, isDirectPlzList);
+    },
+    nachText: (res, nutzerEditiert) => {
+      if (res.mode === 'single_fill' && res.plz && res.city && !nutzerEditiert) {
+        applyValue('empfaenger-ort', `${res.plz} ${res.city}`, 'auto');
         AddressIntelligence.targetLock = { plz: res.plz, city: res.city };
         setCaretToEnd(empfOrtEl);
         eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: false });
         clearPopover();
         return;
       }
-
       if (res.items.length > 0) {
         const isPlzList = res.mode === 'city_plzs';
         renderUniversalSuggestions(res.items, res.totalCount, empfOrtEl, empfFirmaEl, empfStrasseEl, suggestionsPopover, null, isPlzList);
       } else {
         clearPopover();
       }
-      return;
     }
-
-    clearPopover();
   });
 
   /* Absender-Ort: dieselbe Offline-Liste wie der Empfänger, aber bewusst OHNE
@@ -336,9 +372,6 @@ AddressIntelligence.wireDOM = function wireDOM() {
      (--anchor-absender-ort), damit sie immer darunter aufklappt. */
   const absOrtEl = feld('absender-ort');
   if (absOrtEl) {
-    /** @type {any} */
-    let absTimer = null;
-
     /** @param {string} plz @param {string} city */
     const schreibeAbsender = (plz, city) => {
       applyValue('absender-ort', `${plz || ''} ${city || ''}`.trim(), 'auto');
@@ -381,56 +414,15 @@ AddressIntelligence.wireDOM = function wireDOM() {
     /* Wie beim Empfaenger: Loeschen ist Nutzerabsicht. Ohne diese Spur hat der
        5-Ziffern-Zweig den Ort nach dem Loeschen sofort wieder eingesetzt
        ("53111 B" -> "53111" -> "53111 Bonn", gemeldet 2026-11-22). */
-    let absUserEditing = false;
-    absOrtEl.addEventListener('input', (/** @type {Event} */ ev) => {
-      if (!(ev instanceof InputEvent) || !ev.inputType) return;
-      if (ev.inputType.startsWith('delete')) absUserEditing = true;
-      else if (ev.inputType === 'insertText' && /\d/.test(ev.data || '')) absUserEditing = false;
-
-      const raw = Field.getValue(absOrtEl).trim();
-      if (absTimer) clearTimeout(absTimer);
-      if (raw.length < 3) {
-        hidePopoverSafe(suggestionsPopover);
-        return;
-      }
-      /* Fünf Ziffern: PLZ + Ort, ohne Großkunden-Logik. Ebenfalls 180 ms
-         Verzoegerung, damit Weitertippen nicht ergaenzt wird. */
-      if (/^\d{5}$/.test(raw)) {
-        absTimer = setTimeout(() => {
-          absTimer = null;
-          if (Field.getValue(absOrtEl).trim() !== raw) return;
-          const res = AddressIntelligence.lookupPlz(raw);
-          if (res && !absUserEditing) {
-            schreibeAbsender(res.plz, res.city);
-            hidePopoverSafe(suggestionsPopover);
-          } else {
-            hidePopoverSafe(suggestionsPopover);
-          }
-        }, 180);
-        return;
-      }
-      /* Drei oder vier Ziffern: PLZ-Praefix. Der Empfaenger hatte diesen Zweig
-         immer, der Absender nicht — "531" lieferte dort null Treffer, obwohl
-         "53111 Bonn" existiert (gemeldet 2026-11-22). */
-      const prefixMatch = raw.match(/^(\d{3,4})$/);
-      if (prefixMatch) {
-        const prefix = prefixMatch[1];
-        absTimer = setTimeout(() => {
-          absTimer = null;
-          const matches = AddressIntelligence.lookupPrefix(prefix, 15);
-          if (matches.length > 0) {
-            const isPlzList = matches.every((/** @type {any} */ m) => m.isSinglePlz && m.plz);
-            zeichneAbsender(matches, isPlzList);
-          } else {
-            hidePopoverSafe(suggestionsPopover);
-          }
-        }, 120);
-        return;
-      }
-      absTimer = setTimeout(() => {
-        const res = AddressIntelligence.resolveCityInput(raw, maxSuggestions());
-        zeichneAbsender(res.items, res.mode === 'city_plzs');
-      }, 120);
+    wireOrtEingabe(absOrtEl, {
+      verzoegerungMs: 120,
+      beiKurz: () => hidePopoverSafe(suggestionsPopover),
+      nachPlz: (res) => schreibeAbsender(res.plz, res.city),
+      nachPraefix: (matches) => {
+        const isPlzList = matches.every((m) => m.isSinglePlz && m.plz);
+        zeichneAbsender(matches, isPlzList);
+      },
+      nachText: (res) => zeichneAbsender(res.items, res.mode === 'city_plzs')
     });
   }
 
@@ -982,46 +974,6 @@ function abbreviateName(fullName) {
   return `${prefix}${firstName.charAt(0).toUpperCase()}. ${rest}`;
 }
 
-/**
- * Muster: **derived state mit klebrigem Nutzer-Override** (wie "controlled vs.
- * uncontrolled input"): die Zeile folgt der Automatik, solange niemand sie
- * anfasst — danach gehoert sie dem Menschen und wird nicht mehr ueberschrieben.
- *
- * Entscheidet, ob die Ruecksendezeile neu geschrieben werden darf.
- * Reine Funktion, damit die vier Faelle ohne DOM-Zustand testbar sind:
- * leer/Entwurf -> schreiben, Nutzertext -> stehen lassen, geloescht -> leer lassen.
- * @param {{ modus: 'unklar'|'auto'|'manuell', letzterAutowert: string|null,
- *           aktuell: string, auto: string, street: string, city: string }} lage
- * @returns {{ modus: 'unklar'|'auto'|'manuell', schreiben: boolean, letzterAutowert: string|null }}
- */
-export function spiegelEntscheidung(lage) {
-  let { modus, letzterAutowert } = lage;
-  const { aktuell, auto } = lage;
-
-  /* Leeres Feld ist immer "noch nicht gefuellt": wer die Zeile loescht, bekommt
-     sie beim naechsten Absender-Edit zurueck (Entscheidung 2026-11-12). */
-  if (aktuell === '') return { modus: 'auto', schreiben: auto !== '', letzterAutowert: auto };
-
-  if (modus === 'unklar') {
-    /* Automatikwerte sind "Name • Strasse • Ort" (2 oder 3 Teile). Der
-       Vergleich mit Strasse/Ort taugt nicht: maxlength schneidet die Zeile ab,
-       dann passt der Schwanz nicht mehr und die Zeile galt als Nutzertext
-       (gemessen 2026-11-12 an "Professor X • … • Salem Center, Westchester
-       County, New" — 85 Zeichen, hart gekuerzt). Deshalb entscheidet das
-       Format: zwei oder mehr " • "-Teile = vom Helfer. */
-    const teile = aktuell.split(' • ').map((teil) => teil.trim());
-    const siehtAutomatischAus = aktuell === '' || teile.length >= 2;
-    modus = siehtAutomatischAus ? 'auto' : 'manuell';
-    if (modus === 'auto') letzterAutowert = aktuell;
-  }
-  if (modus !== 'auto') return { modus, schreiben: false, letzterAutowert };
-  /* Von Hand geaendert oder geloescht: ab jetzt Nutzertext. */
-  if (letzterAutowert !== null && aktuell !== letzterAutowert) {
-    return { modus: 'manuell', schreiben: false, letzterAutowert };
-  }
-  if (auto === aktuell) return { modus, schreiben: false, letzterAutowert };
-  return { modus, schreiben: true, letzterAutowert: auto };
-}
 
 /**
  * Synchronizes the sender information from the info block to the return address line

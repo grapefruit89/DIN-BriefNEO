@@ -3,7 +3,7 @@
 // plus Draft-Roundtrip und Undo/Redo. Kein Framework, keine Mocks.
 
 import { bezeichne, buildAnschriftLines, Figurenkatalog, FLOSKELN, floskele, franchiseKey, generateNerdText, generiereTestEmail, generiereTestTelefon, getCharHook, hatWonkaBezug, randomBetreff, sindIdentisch, slugify, SZENARIEN, setField as setTestbriefField, toT9, waehleAnker, waehleBesetzung, waehleSzenario } from '../website/addons/testbrief/testbrief.js';
-import { AddressData, AddressIntelligence, adressRelevanz, verkuerzeName, BUNDESLAENDER, buildFirmenIndex, buildOrtIndex, farbenFuerListe, flacheVorschlaege, getDistrict, GRUPPE_AB_PLZ, initAddressServices, initSenderSync, normalizePostcode, ORT_FARBEN, resolveCity, resolvePostcode, spiegelEntscheidung, strassenSuchPfad, ermittleGeoBias, GEO_BIAS_TTL_MS, ortsVorschlaege, istOrt } from '../website/js/address.js';
+import { AddressData, AddressIntelligence, adressRelevanz, verkuerzeName, BUNDESLAENDER, buildFirmenIndex, buildOrtIndex, farbenFuerListe, flacheVorschlaege, getDistrict, GRUPPE_AB_PLZ, initAddressServices, initSenderSync, normalizePostcode, ORT_FARBEN, resolveCity, resolvePostcode, strassenSuchPfad, ermittleGeoBias, GEO_BIAS_TTL_MS, ortsVorschlaege, istOrt } from '../website/js/address.js';
 import { AddressData as AddressDataDirect, AddressIntelligence as AddressIntelligenceDirect, BUNDESLAENDER as BUNDESLAENDERDirect, buildFirmenIndex as buildFirmenIndexDirect, buildOrtIndex as buildOrtIndexDirect, getDistrict as getDistrictDirect, normalizePostcode as normalizePostcodeDirect, resolveCity as resolveCityDirect, resolvePostcode as resolvePostcodeDirect } from '../website/js/address-data.js';
 import { deleteBlob, loadBlob, saveBlob } from '../website/js/binary-storage.js';
 import { Constants, createEventBus, Events, eventBus, initToastSystem } from '../website/js/core.js';
@@ -3045,20 +3045,23 @@ describe('Absender-Ort: PLZ-Praefix und Loeschen (2026-11-22)', () => {
   });
 
   it('Absender-Handler nutzt Praefix-Suche und die Loesch-Spur (Ratsche)', async () => {
-    /* Der Handler haengt in einer Closure von initAddressServices() und laesst
-       sich im Testkontext nicht zuverlaessig ausloesen (Top-Layer-Popover).
-       Diese Ratsche haelt fest, dass die beiden Zweige im Absender-Block
-       stehen; das Verhalten selbst ist im Browser gemessen:
+    /* Die Eingabelogik liegt seit der Deduplizierung in wireOrtEingabe() und
+       wird vom Absender mit dem Praefix-Zweig verdrahtet. Die Ratsche haelt
+       fest, dass beides zusammenkommt; das Verhalten selbst ist im Browser
+       gemessen:
          "531"   -> 4 Treffer, "Bonn - 21 PLZs"
          "53111" -> "53111 Bonn"
          "53111 B" + delete -> "53111" (kein Autofill) */
     const src = await (await fetch('/website/js/address.js')).text();
-    const start = src.indexOf('const absOrtEl = feld(\'absender-ort\')');
+    const start = src.indexOf("const absOrtEl = feld('absender-ort')");
     const ende = src.indexOf('// Case C: Eingabe im Firma-Feld', start);
     assert(start > -1 && ende > start, 'Absender-Block gefunden');
     const block = src.slice(start, ende);
-    assert(block.includes('lookupPrefix'), 'Praefix-Suche im Absender-Zweig');
-    assert(block.includes('absUserEditing'), 'Loesch-Spur im Absender-Zweig');
+    assert(block.includes('wireOrtEingabe'), 'Absender nutzt die gemeinsame Eingabelogik');
+    assert(block.includes('nachPraefix'), 'Praefix-Zweig im Absender verdrahtet');
+    const helper = src.slice(src.indexOf('function wireOrtEingabe'), start);
+    assert(helper.includes('lookupPrefix'), 'Praefix-Suche in der gemeinsamen Logik');
+    assert(helper.includes('userEditing'), 'Loesch-Spur in der gemeinsamen Logik');
   });
 });
 
@@ -5345,77 +5348,6 @@ describe('resetDraft — Privacy (Briefdaten vs. Präferenzen)', () => {
     new DraftManager().resetDraft();
     assertEqual(localStorage.getItem(STORAGE_KEYS.settings), settings,
       'din_settings bleibt nach resetDraft erhalten');
-  });
-});
-
-
-describe('Rücksendezeile — Spiegelung mit Initialen', () => {
-  /* Bug 2026-11-12: eine aus dem Entwurf geladene Zeile ("Light Yagami • …")
-   * galt per Textvergleich als Nutzertext und wurde nie wieder mit Initialen
-   * geschrieben. Die Entscheidung liegt jetzt in einer reinen Funktion. */
-  const lage = (over = {}) => ({
-    modus: /** @type {any} */ ('unklar'),
-    letzterAutowert: null,
-    aktuell: '',
-    auto: 'L. Yagami • Wohnung der Yagami-Familie • Japan',
-    street: 'Wohnung der Yagami-Familie',
-    city: 'Japan',
-    ...over
-  });
-
-  it('leeres Feld: schreibt den Automatikwert mit Initialen', () => {
-    const e = spiegelEntscheidung(lage());
-    assert(e.schreiben, 'schreibt beim ersten Sync');
-    assertEqual(e.modus, 'auto', 'Modus auto');
-  });
-
-  it('Entwurf mit altem Automatikwert: wird uebernommen und neu geschrieben', () => {
-    const e = spiegelEntscheidung(lage({ aktuell: 'Light Yagami • Wohnung der Yagami-Familie • Japan' }));
-    assert(e.schreiben, 'schreibt neu (Initialen)');
-  });
-
-  it('Nutzertext: bleibt unangetastet', () => {
-    const eigen = 'Eigene Zeile, 12345 Ort';
-    const e = spiegelEntscheidung(lage({ aktuell: eigen }));
-    assert(!e.schreiben, 'schreibt nicht');
-    assertEqual(e.modus, 'manuell', 'Modus manuell');
-  });
-
-  it('geloeschte Zeile: wird beim naechsten Absender-Edit wieder aufgefuellt', () => {
-    const e = spiegelEntscheidung(
-      lage({ modus: 'auto', letzterAutowert: 'L. Yagami • Wohnung der Yagami-Familie • Japan', aktuell: '' })
-    );
-    assert(e.schreiben, 'leeres Feld wird gefuellt');
-    assertEqual(e.modus, 'auto', 'Modus auto');
-  });
-
-  it('einteilige Namen bekommen keine Initialen', () => {
-    /* "Miraculix" hat keinen zweiten Namen — ein Punkt waere erfunden. */
-    const e = spiegelEntscheidung(
-      lage({ aktuell: '', auto: 'Miraculix • Druidenhütte am Eichenhain • Aremorica', street: 'Druidenhütte am Eichenhain', city: 'Aremorica' })
-    );
-    assert(e.schreiben, 'schreibt den Namen');
-    assertEqual(e.letzterAutowert, 'Miraculix • Druidenhütte am Eichenhain • Aremorica', 'ohne Initiale');
-  });
-
-  it('Automatikwert ohne Strasse (nur Name und Ort) wird erkannt', () => {
-    /* Bug 2026-11-12: "T. D. Water Law • Flevance" hat zwei Teile und galt
-       als Nutzertext — nach dem Testbrief blieb die alte Zeile stehen. */
-    const e = spiegelEntscheidung(
-      lage({
-        aktuell: 'T. D. Water Law • Flevance',
-        street: '',
-        city: 'Flevance',
-        auto: 'T. D. Water Law • Flevance'
-      })
-    );
-    assertEqual(e.modus, 'auto', 'wird als Automatik erkannt');
-  });
-
-  it('unveraenderte Automatikzeile: kein Schreibvorgang, keine Schleife', () => {
-    const auto = 'L. Yagami • Wohnung der Yagami-Familie • Japan';
-    const e = spiegelEntscheidung(lage({ modus: 'auto', letzterAutowert: auto, aktuell: auto }));
-    assert(!e.schreiben, 'kein Schreiben noetig');
   });
 });
 

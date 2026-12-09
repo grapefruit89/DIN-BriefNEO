@@ -169,7 +169,7 @@ Drift-Wächter (Tests) und Grundlage des Kaltstart-Restores.
   Dateirumpf, kein Commit-Hash. Die Reconciliation prüft ihn als `structure-fresh`
   (critical). Nicht „reparieren".
 - **`figuren.json` ist Tupel-Schema 2.1** (Arrays, keine Objekte). Die Spalten stehen in
-  `_meta.schema`; `hooks` ist der letzte Index.
+  `_meta.schema`; `fahrzeug` ist der letzte Index (15 Spalten).
 - **Kein `new Date()`, kein `Date.now()`.** Nur `Temporal` mit `Europe/Berlin` (A48/A50).
 - **Keine Demo- oder Beispielknöpfe.** Testbrief- und Mehrseiten-Plugin bleiben
   standardmäßig aktiv.
@@ -201,7 +201,7 @@ Drift-Wächter (Tests) und Grundlage des Kaltstart-Restores.
 Testsuite:        222 Fälle
 Antipattern:      48 Regeln (4 base + 7 web + 37 project), Ratsche aktiv
 Fitness:          100.0 % (clean)
-Figurenkatalog:   351 Figuren, 891 Hooks, Tupel-Schema 2.1
+Figurenkatalog:   351 Figuren, 861 Hooks, Tupel-Schema 2.1
 Schriften:        Aptos, Inter 18pt (regular/bold), Michelangelus als WOFF2 gebündelt
 Stillgelegt:      Einzelseiten-Modus — sheet.css entfernt
                   (ADR-EINSEITEN-STILLGELEGT)

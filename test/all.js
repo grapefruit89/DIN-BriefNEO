@@ -2,7 +2,7 @@
 // (Draft-Sanitizing/XSS) über die ECHTE Code-Route (localStorage → loadDraft),
 // plus Draft-Roundtrip und Undo/Redo. Kein Framework, keine Mocks.
 
-import { bezeichne, buildAnschriftLines, Figurenkatalog, FLOSKELN, floskele, franchiseKey, generateNerdText, generiereTestEmail, generiereTestTelefon, getCharHook, hatWonkaBezug, randomBetreff, sindIdentisch, slugify, SZENARIEN, setField as setTestbriefField, toT9, waehleAnker, waehleBesetzung, waehleSzenario } from '../website/addons/testbrief/testbrief.js';
+import { ALLTAGS_HOOKS, bekanntheitsScore, bezeichne, buildAnschriftLines, Figurenkatalog, FLOSKELN, floskele, franchiseKey, generateNerdText, generiereTestEmail, generiereTestTelefon, getCharHook, hatWonkaBezug, istATier, randomBetreff, sindIdentisch, slugify, SZENARIEN, setField as setTestbriefField, toT9, waehleAnker, waehleBesetzung, waehleSzenario } from '../website/addons/testbrief/testbrief.js';
 import { AddressData, AddressIntelligence, verkuerzeName, BUNDESLAENDER, buildFirmenIndex, buildOrtIndex, farbenFuerListe, flacheVorschlaege, getDistrict, GRUPPE_AB_PLZ, initSenderSync, normalizePostcode, ORT_FARBEN, resolveCity, resolvePostcode, ortsVorschlaege, istOrt } from '../website/js/address.js';
 import { adressRelevanz, ermittleGeoBias, GEO_BIAS_TTL_MS, strassenSuchPfad } from '../website/js/geoapify-addon.js';
 import { AddressData as AddressDataDirect, AddressIntelligence as AddressIntelligenceDirect, BUNDESLAENDER as BUNDESLAENDERDirect, buildFirmenIndex as buildFirmenIndexDirect, buildOrtIndex as buildOrtIndexDirect, getDistrict as getDistrictDirect, normalizePostcode as normalizePostcodeDirect, resolveCity as resolveCityDirect, resolvePostcode as resolvePostcodeDirect } from '../website/js/address-data.js';
@@ -4922,11 +4922,24 @@ describe('Testbrief: Thema, Besetzung und Szenario', () => {
   const figur = (name, franchise) => ({ name, buergerlicherName: name, alias: [name], firma: '', hooks: ['Dings'], franchise, ort: 'Teststadt' });
 
   it('getCharHook nimmt den Hook, waehleAnker weiterhin den Alias', () => {
-    assertEqual(getCharHook(batman), 'Batarang');
+    assertEqual(getCharHook(batman, () => 0.99), 'Batarang');
     const anker = waehleAnker(batman);
     assert(anker !== null, 'waehleAnker liefert keinen Anker');
     assertEqual(anker?.art, 'alias');
     assertEqual(anker?.text, 'Dunkler Ritter');
+  });
+
+  it('getCharHook mischt in rund 35 % der Ziehungen einen Alltags-Hook ein', () => {
+    const hookChar = { name: 'Batman', hooks: ['Batarang'], alias: ['Dunkler Ritter'], franchise: 'DC Comics' };
+    assert(ALLTAGS_HOOKS.length >= 10, 'Alltags-Pool ist ausreichend gross');
+    assertEqual(getCharHook(hookChar, () => 0), ALLTAGS_HOOKS[0], 'rnd=0 zieht die erste Banalitaet');
+    assertEqual(getCharHook(hookChar, () => 0.99), 'Batarang', 'rnd nahe 1 nimmt den Charakter-Hook');
+
+    let a = 0;
+    assertEqual(getCharHook(hookChar, () => (a++ === 0 ? 0.34 : 0)), ALLTAGS_HOOKS[0], '0,34 liegt unter der Schwelle');
+    let b = 0;
+    assertEqual(getCharHook(hookChar, () => (b++ === 0 ? 0.35 : 0)), 'Batarang', '0,35 ist bereits Charakter-Hook');
+    assertEqual(getCharHook({ name: 'Ohne Hook', alias: ['Anker'], franchise: 'Test' }, () => 0), 'Anker', 'ohne Hook greift der Anker');
   });
 
   it('bezeichne bleibt bei der Personenbezeichnung (Alias vor Hook)', () => {
@@ -4953,6 +4966,45 @@ describe('Testbrief: Thema, Besetzung und Szenario', () => {
       assert(Array.isArray(sender.hooks) && sender.hooks.length > 0, 'Absender ohne Hook');
       assert(dritte.length <= 3, 'Mehr als drei Beteiligte');
       assert(!dritte.includes(sender) && !dritte.includes(recipient), 'Beteiligter ist Absender oder Empfaenger');
+    }
+  });
+
+  it('bevorzugt A-Tier-Absender und B/C-Gegenrolle aus fremdem Franchise', () => {
+    /** @param {string} name @param {string} franchise @returns {any} */
+    const ikone = (name, franchise) => ({
+      name, buergerlicherName: `${name} Buergerlich`, alias: [`${name}-Alias`],
+      firma: `${name} GmbH`, hooks: ['A', 'B', 'C'], ort: 'Metropolis', franchise
+    });
+    /** @param {string} name @param {string} franchise @returns {any} */
+    const nebenfigur = (name, franchise) => ({
+      name, buergerlicherName: name, alias: [name], firma: '', hooks: ['Ding'], ort: 'Teststadt', franchise
+    });
+    const figuren = [
+      ikone('I1', 'Marvel'), ikone('I2', 'DC Comics'), ikone('I3', 'Star Wars'),
+      nebenfigur('N1', 'Marvel'), nebenfigur('N2', 'DC Comics'), nebenfigur('N3', 'Star Wars')
+    ];
+    assertEqual(bekanntheitsScore(figuren[0]), 8, 'Ikone erreicht den A-Tier-Score');
+    assert(istATier(figuren[0]), 'Ikone ist A-Tier');
+    assert(!istATier(figuren[3]), 'Nebenfigur bleibt B/C-Tier');
+
+    for (let i = 0; i < 80; i++) {
+      const { sender, recipient } = waehleBesetzung(figuren);
+      assert(istATier(sender), 'Absender stammt aus dem A-Tier');
+      assert(!istATier(recipient), 'Gegenrolle kommt bevorzugt aus dem B/C-Tier');
+      assert(franchiseKey(sender) !== franchiseKey(recipient) || hatWonkaBezug(sender, recipient), 'Gegenrolle aus fremdem Franchise');
+    }
+  });
+
+  it('faellt bei einem Ein-Franchise-Pool ohne A-Tier sauber zurueck', () => {
+    const pool = [
+      { name: 'X1', buergerlicherName: 'X1', alias: ['X1'], firma: '', hooks: ['Ding'], ort: 'Teststadt', franchise: 'Marvel' },
+      { name: 'X2', buergerlicherName: 'X2', alias: ['X2'], firma: '', hooks: ['Ding'], ort: 'Teststadt', franchise: 'Marvel' }
+    ];
+    for (let i = 0; i < 20; i++) {
+      const { sender, recipient } = waehleBesetzung(pool);
+      assert(sender && recipient, 'Beide Hauptrollen sind besetzt');
+      assert(sender !== recipient, 'Kein Selbstbrief im kleinen Pool');
+      assert(!istATier(sender), 'Kleiner Pool hat kein A-Tier');
     }
   });
 

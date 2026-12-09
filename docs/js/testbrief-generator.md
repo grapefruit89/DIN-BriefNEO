@@ -94,10 +94,16 @@ Betreff und der Gegenstand der Figur kam praktisch nie vor (gemessen: 1,4 %).
 
 | Priorität | Feld | Bedingung |
 | :--- | :--- | :--- |
+| 0 | Alltags-Pool | in rund 35 % der Ziehungen ersetzt eine trockene Amts-Banalität den Hook |
 | 1 | `hooks` | ein zufälliger Gegenstand der Figur |
 | 2 | `alias` | wie oben |
 | 3 | `firma` | wie oben |
 | 4 | `franchise` | letzter belegter Wert |
+
+Der Alltags-Pool ist bewusst amtsförmig („ein nicht zugeordneter Pfandbon über
+0,25 €", „die falsch befüllte Biotonne") und kollidiert mit der epischen Figur.
+`getCharHook(char, rnd)` nimmt eine optionale Zufallsquelle, damit die
+35-%-Schwelle deterministisch testbar ist.
 
 Der Grund für die Trennung ist sprachlich: „Bruce Wayne, bekannt für Doppelleben"
 wäre als Personenbezeichnung falsch, „zum Vorgang: Batarang" ist als Thema genau
@@ -178,9 +184,15 @@ Testbriefs und behauptet nichts über die Figur.
 
 | Rolle | Regel |
 | :--- | :--- |
-| Absender | Figur mit mindestens einem Hook; Thema ist einer ihrer Hooks |
-| Empfänger | beliebige Figur aus einem **anderen** Franchise |
+| Absender | A-Tier (Ikone) mit Hook; Thema ist einer ihrer Hooks |
+| Empfänger | anderes Franchise, bevorzugt B/C-Tier (Nebenfigur) |
 | Beteiligte | 0–3 Figuren aus dem Rest, nur im Schlusssatz genannt |
+
+Der A-Tier-Score ist ein reiner Proxy aus dem `figuren.json`-Schema (max. 8):
+Alias +3, mindestens zwei Hooks +1, mindestens drei Hooks +1, Firma, Ort und
+bürgerlicher Name je +1. Ab 8 gilt eine Figur als Ikone (rund 100 der 351).
+Kleine Pools ohne A-Tier oder ohne fremdes Franchise fallen sauber auf die
+bisherigen Hook- und Identitätsfilter zurück.
 
 `franchise` wird für den Vergleich normalisiert (`Marvel Comics` → `Marvel`,
 `Das Lied von Eis und Feuer` → `Game of Thrones`, `BioShock Infinite` → `BioShock`,

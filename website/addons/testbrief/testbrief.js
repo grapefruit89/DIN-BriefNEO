@@ -283,6 +283,29 @@ export function istBriefbar(h) {
 let heroesCache = null;
 
 /**
+ * Kuratierte Alltags-Banalitaeten fuer den komischen Kontrast zu epischen
+ * Figuren. Bewusst trocken und amtsfoermig; keine Orte, keine Konzepte.
+ */
+export const ALLTAGS_HOOKS = Object.freeze([
+  'eine angebrochene Rolle dreilagiges Toilettenpapier',
+  'ein nicht zugeordneter Pfandbon über 0,25 €',
+  'eine herrenlose Tupperdose ohne Deckel',
+  'die falsch befüllte Biotonne',
+  'das abgelaufene Parkticket vom Dienstag',
+  'ein Formular ohne Formularnummer',
+  'ein locheriger Aktenordner',
+  'eine Büroklammer mit Dienstsiegel',
+  'der leere Kopierer im Nebengebäude',
+  'ein Umschlag mit Fenster, aber ohne Inhalt',
+  'die Wartemarke A-47',
+  'ein Kugelschreiber ohne Mine',
+  'der Schlüssel für einen nicht existierenden Aktenschrank'
+]);
+
+/** Anteil der Ziehungen, in denen ein Alltags-Hook den Charakter-Hook ersetzt. */
+const ALLTAGS_ANTEIL = 0.35;
+
+/**
  * Zieht das Thema des Briefes — den Hook der Figur.
  * Reihenfolge: Hook → Alias → Organisation → Franchise.
  *
@@ -292,14 +315,22 @@ let heroesCache = null;
  * sonst stünde im Brief „Bruce Wayne, bekannt für Doppelleben".
  *
  * @param {any} char
+ * @param {() => number} [rnd] deterministische Zufallsquelle (Tests)
  * @returns {string}
  */
-export function getCharHook(char) {
+export function getCharHook(char, rnd = Math.random) {
   /** @type {unknown[]} */
   const roh = Array.isArray(char?.hooks) ? char.hooks : [];
   const hooks = roh.map((h) => String(h ?? '').trim()).filter(Boolean);
-  if (hooks.length > 0) return zufall(hooks);
-  const anker = waehleAnker(char);
+  if (hooks.length > 0) {
+    /* In rund einem Drittel der Ziehungen kollidiert die epische Figur mit
+       einer Amts-Banalitaet — der trockenste Teil des Witzes. */
+    if (rnd() < ALLTAGS_ANTEIL) {
+      return ALLTAGS_HOOKS[Math.floor(rnd() * ALLTAGS_HOOKS.length)] ?? ALLTAGS_HOOKS[0];
+    }
+    return hooks[Math.floor(rnd() * hooks.length)] ?? hooks[0];
+  }
+  const anker = waehleAnker(char, rnd);
   if (anker) return anker.text;
   const franchise = String(char?.franchise ?? '').trim();
   return franchise || 'einer dringenden Angelegenheit';
@@ -885,9 +916,6 @@ export function buildAnschriftLines(figur) {
   return lines.filter((l) => l.length > 0).slice(0, 7);
 }
 
-/** @type {Figurenkatalog | null} */
-let figurenkatalogCache = null;
-
 /**
  * Lädt den Figurenkatalog einmalig asynchron (Lazy Load beim ersten Klick).
  * @returns {Promise<any[] | null>}
@@ -900,8 +928,8 @@ async function loadHeroes() {
     if (!json?._meta?.schema || !Array.isArray(json.figuren)) {
       throw new Error('figuren.json ohne schema');
     }
-    figurenkatalogCache = new Figurenkatalog(json);
-    heroesCache = Array.from({ length: figurenkatalogCache.count }, (_, i) => figurenkatalogCache?.get(i));
+    const katalog = new Figurenkatalog(json);
+    heroesCache = Array.from({ length: katalog.count }, (_, i) => katalog.get(i));
     return heroesCache;
   } catch (err) {
     console.error('[TestData] Fehler beim Laden der Figuren:', err);
@@ -1216,6 +1244,21 @@ export function sindIdentisch(a, b) {
   return namenA.some((nA) => namenB.includes(nA));
 }
 
+/* Titel und Anreden tragen keinen Namensbezug. */
+const KEINE_NAMENSTOKENS = new Set(['herr', 'frau', 'prof', 'doktor', 'doctor']);
+
+/**
+ * Namens-Tokens einer Figur (Name, bürgerlicher Name, Aliasse), normalisiert,
+ * ohne Titel und ohne zu kurze Wörter.
+ * @param {any} figur
+ * @returns {string[]}
+ */
+function tokensVon(figur) {
+  return [figur?.name, figur?.buergerlicherName, ...(Array.isArray(figur?.alias) ? figur.alias : [])]
+    .flatMap((s) => (s ? normiere(s).split(/\s+/) : []))
+    .filter((w) => w.length >= 3 && !KEINE_NAMENSTOKENS.has(w));
+}
+
 /**
  * Erkennt eine zulässige Figurenbeziehung innerhalb desselben Franchises (Wonka-Regel):
  * Die Firma oder der Ort der einen Figur enthält den Namen oder ein Namenselement der anderen Figur.
@@ -1227,14 +1270,7 @@ export function hatWonkaBezug(a, b) {
   if (!a || !b || sindIdentisch(a, b)) return false;
   const bezugA = normiere(a.firma || a.ort);
   const bezugB = normiere(b.firma || b.ort);
-  const bTokens = [b.name, b.buergerlicherName, ...(Array.isArray(b.alias) ? b.alias : [])]
-    .flatMap((s) => (s ? normiere(s).split(/\s+/) : []))
-    .filter((w) => w.length >= 3 && !['herr', 'frau', 'prof', 'doktor', 'doctor'].includes(w));
-  const aTokens = [a.name, a.buergerlicherName, ...(Array.isArray(a.alias) ? a.alias : [])]
-    .flatMap((s) => (s ? normiere(s).split(/\s+/) : []))
-    .filter((w) => w.length >= 3 && !['herr', 'frau', 'prof', 'doktor', 'doctor'].includes(w));
-
-  return bTokens.some((t) => bezugA.includes(t)) || aTokens.some((t) => bezugB.includes(t));
+  return tokensVon(b).some((t) => bezugA.includes(t)) || tokensVon(a).some((t) => bezugB.includes(t));
 }
 
 /* =========================================================================================
@@ -1282,19 +1318,70 @@ function ohneZuletzt(liste, vermeide) {
 }
 
 /**
+ * Schwelle, ab der eine Figur als A-Tier (Ikone) gilt. Auf dem kuratierten
+ * Katalog (351 Figuren) sind das rund 100 Ikonen — der Rest bleibt B/C-Tier.
+ */
+const A_TIER_AB = 8;
+
+/**
+ * Reiner Bekanntheits-Score aus den vorhandenen Figuren-Feldern.
+ * Maximal 8: Alias +3, Hooks ab 2 +1 und ab 3 +1, Firma/Ort/buergerlicherName
+ * je +1. Kein Zufall, keine externen Daten — nur das figuren.json-Schema.
+ * @param {any} figur
+ * @returns {number}
+ */
+export function bekanntheitsScore(figur) {
+  const aliase = Array.isArray(figur?.alias)
+    ? figur.alias.filter((/** @type {unknown} */ a) => String(a ?? '').trim())
+    : [];
+  const hooks = Array.isArray(figur?.hooks)
+    ? figur.hooks.filter((/** @type {unknown} */ h) => String(h ?? '').trim())
+    : [];
+  let score = 0;
+  if (aliase.length > 0) score += 3;
+  if (hooks.length >= 2) score += 1;
+  if (hooks.length >= 3) score += 1;
+  if (String(figur?.firma ?? '').trim()) score += 1;
+  if (String(figur?.ort ?? '').trim()) score += 1;
+  if (String(figur?.buergerlicherName ?? '').trim()) score += 1;
+  return score;
+}
+
+/**
+ * A-Tier = Ikone (bekannt, viele Beinamen/Hooks/Stammdaten), sonst B/C-Tier.
+ * @param {any} figur
+ * @returns {boolean}
+ */
+export function istATier(figur) {
+  return bekanntheitsScore(figur) >= A_TIER_AB;
+}
+
+/**
  * @param {any[]} heroes
  * @param {string[]} [vermeide] Namen der zuletzt gezogenen Figuren
  */
 export function waehleBesetzung(heroes, vermeide = []) {
   const usable = heroes.filter(istBriefbar);
   const mitHooks = usable.filter(hatHooks);
-  const senderPool = ohneZuletzt(mitHooks.length > 0 ? mitHooks : usable, vermeide);
-  const sender = zufall(senderPool);
+  const aTier = usable.filter(istATier);
+  const aMitHooks = aTier.filter(hatHooks);
+
+  /* Der Absender traegt das Thema: bevorzugt eine Ikone (A-Tier) mit Hook.
+     Gibt es keine, gilt die bisherige Hook-Pool-Regel. */
+  const senderPool = aMitHooks.length > 0 ? aMitHooks : aTier.length > 0 ? aTier : mitHooks.length > 0 ? mitHooks : usable;
+  const sender = zufall(ohneZuletzt(senderPool, vermeide));
 
   const eigenesFranchise = franchiseKey(sender);
   const erlaubteEmpfaenger = usable.filter(
     (c) => c !== sender && !sindIdentisch(sender, c) && (franchiseKey(c) !== eigenesFranchise || hatWonkaBezug(sender, c))
   );
+  /* Gegenrolle: fremdes Franchise, bevorzugt B/C-Tier (Nebenfigur). Nur wenn
+     dort niemand passt, darf auch eine zweite Ikone antworten. */
+  /** @param {any[]} liste @returns {any[]} */
+  const ohneIkone = (liste) => {
+    const bTier = liste.filter((c) => !istATier(c));
+    return bTier.length > 0 ? bTier : liste;
+  };
   /* Fallback-Kette: wenn die strenge Liste leer ist (kleiner Pool, ein
      Franchise), darf der Empfaenger nicht undefined werden — sonst schreibt
      fuelleBrief leere Felder und der Brief ist halb gefuellt. */
@@ -1302,11 +1389,11 @@ export function waehleBesetzung(heroes, vermeide = []) {
   const ohneSender = (liste) => liste.filter((c) => c !== sender && !sindIdentisch(sender, c));
   const basis =
     erlaubteEmpfaenger.length > 0
-      ? erlaubteEmpfaenger
+      ? ohneIkone(erlaubteEmpfaenger)
       : ohneSender(usable).length > 0
-        ? ohneSender(usable)
+        ? ohneIkone(ohneSender(usable))
         : ohneSender(heroes).length > 0
-          ? ohneSender(heroes)
+          ? ohneIkone(ohneSender(heroes))
           : usable;
   const recipient = zufall(ohneZuletzt(basis, vermeide));
 

@@ -34,6 +34,9 @@ try {
     marks: true,
     pluginTestbrief: true,
     pluginGeschaeftsangaben: false,
+    pluginGirocode: false,
+    pluginBrieffenster: false,
+    pluginFristenrechner: false,
     randU: 20,
     nachtHelligkeit: 0.5,
     blattBreitePx: 900
@@ -67,6 +70,9 @@ try {
    * ueberhaupt angeboten wird (Standard: aus). */
   const pluginGeschaeftAktiv = settings.pluginGeschaeftsangaben === true;
   root.setAttribute('data-plugin-geschaeftsangaben', pluginGeschaeftAktiv ? 'true' : 'false');
+  root.setAttribute('data-plugin-girocode', settings.pluginGirocode === true ? 'true' : 'false');
+  root.setAttribute('data-plugin-brieffenster', settings.pluginBrieffenster === true ? 'true' : 'false');
+  root.setAttribute('data-plugin-fristenrechner', settings.pluginFristenrechner === true ? 'true' : 'false');
   /* Der Einzelseiten-Modus ist stillgelegt ([[ADR-EINSEITEN-STILLGELEGT]]):
    * das Attribut bleibt fuer CSS/Tests gesetzt, ist aber immer 'true', und
    * es gibt keinen Stylesheet-Tausch mehr (sheet.css wurde entfernt). */

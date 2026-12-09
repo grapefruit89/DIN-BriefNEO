@@ -29,6 +29,10 @@ import { SignatureFeature } from '../website/js/signature.js';
 import { BLATTRAND_PX, satzspiegelHoehe } from '../website/js/suggestion-list.js';
 import { geoCacheGroesse, geoCacheHash, geoCacheHole, geoCacheLeeren, geoCacheNutzung, geoCacheSetze, geoCacheZaehle, RING_MAX_BYTES } from '../website/js/geo-cache.js';
 import { assert, assertEqual, describe, it, run } from './runner.js';
+import { baueEpcPayload, erzeugeQrMatrix, normalisiereBetrag, renderQrSvg } from '../website/addons/girocode/girocode.js';
+import { fensterGeometrie, pruefeFensterPassung, activate as fensterActivate, dispose as fensterDispose } from '../website/addons/brieffenster/brieffenster.js';
+import { berechneFrist, feiertage, feiertagName, fristSatz, naechsterWerktag, activate as fristActivate, dispose as fristDispose } from '../website/addons/fristenrechner/fristenrechner.js';
+import { activate as giroActivate, dispose as giroDispose } from '../website/addons/girocode/girocode.js';
 
 /* STORAGE_KEYS.draft ('din_draft_current') ist der autoritative Draft-Key. */
 const DRAFT_KEY = STORAGE_KEYS.draft;
@@ -6633,6 +6637,243 @@ describe('feldWert: kanonischer Feldwert-Leser (field.js)', () => {
       assertEqual(feldWert('feldwert-gibt-es-nicht'), null, 'fehlend: null');
     } finally {
       input.remove(); box.remove(); area.remove(); div.remove();
+    }
+  });
+});
+
+describe('GiroCode-Addon (EPC069-12, offline)', () => {
+  it('baut den 12-zeiligen EPC-Payload mit normalisiertem Betrag', () => {
+    const payload = baueEpcPayload({
+      name: '  Muster GmbH  ',
+      iban: 'DE89 3704 0044 0532 0130 00',
+      bic: 'cobadeffxxx',
+      betrag: '12,34',
+      verwendungszweck: 'Rechnung 42'
+    });
+    const zeilen = payload.split('\n');
+    assertEqual(zeilen.length, 12, 'EPC069-12 hat genau zwölf Zeilen');
+    assertEqual(zeilen[0], 'BCD', 'Kennung');
+    assertEqual(zeilen[1], '002', 'Version');
+    assertEqual(zeilen[2], '1', 'Zeichensatz UTF-8');
+    assertEqual(zeilen[3], 'SCT', 'SEPA Credit Transfer');
+    assertEqual(zeilen[4], 'COBADEFFXXX', 'BIC in Großbuchstaben');
+    assertEqual(zeilen[5], 'Muster GmbH', 'Empfängername getrimmt');
+    assertEqual(zeilen[6], 'DE89370400440532013000', 'IBAN ohne Leerzeichen');
+    assertEqual(zeilen[7], 'EUR12.34', 'Betrag mit Punkt und zwei Stellen');
+    assertEqual(zeilen[8], '', 'Währung leer (Euro implizit)');
+    assertEqual(zeilen[9], 'Rechnung 42', 'Verwendungszweck');
+
+    let fehler = '';
+    try {
+      baueEpcPayload({ name: '', iban: 'DE89370400440532013000' });
+    } catch (err) {
+      fehler = err instanceof Error ? err.message : String(err);
+    }
+    assert(fehler.includes('Pflicht'), 'fehlender Name wird abgelehnt');
+  });
+
+  it('normalisiert Beträge tolerant und verwirft Unsinn', () => {
+    assertEqual(normalisiereBetrag('12,34'), 'EUR12.34');
+    assertEqual(normalisiereBetrag('EUR 5'), 'EUR5.00');
+    assertEqual(normalisiereBetrag('12,3'), 'EUR12.30');
+    assertEqual(normalisiereBetrag(''), '');
+    assertEqual(normalisiereBetrag('0'), '');
+    assertEqual(normalisiereBetrag('abc'), '');
+  });
+
+  it('erzeugt eine deterministische QR-Matrix (ECC M, Maske 0)', () => {
+    const payload = baueEpcPayload({
+      name: 'Muster GmbH',
+      iban: 'DE89370400440532013000',
+      bic: 'COBADEFFXXX',
+      betrag: '12,34',
+      verwendungszweck: 'Rechnung 42'
+    });
+    const matrix = erzeugeQrMatrix(payload);
+    assertEqual(matrix.length, 37, '84 Byte Payload passt in Version 5 (37 Module)');
+    assert(matrix.every((zeile) => zeile.length === matrix.length), 'Matrix ist quadratisch');
+    let dunkel = 0;
+    for (const zeile of matrix) for (const modul of zeile) if (modul) dunkel++;
+    assertEqual(dunkel, 674, 'goldene Modulzahl (gegen Referenzencoder geprüft)');
+    assertEqual(matrix[0][0], true, 'Finder-Muster oben links beginnt dunkel');
+    assertEqual(matrix[6][6], true, 'Taktmuster bei (6,6) dunkel');
+  });
+
+  it('rendert ein scharfes SVG mit Ruhezone und verweigert Überlänge', () => {
+    const matrix = erzeugeQrMatrix('BCD\n002\n1\nSCT\n\nA\nDE89370400440532013000\nEUR1.00\n\nX\n\n');
+    const svg = renderQrSvg(matrix, { pixel: 120, margin: 4 });
+    assert(svg.startsWith('<svg '), 'SVG-Wurzel');
+    assert(svg.includes('shape-rendering="crispEdges"'), 'scharfe Kanten');
+    assert(svg.includes(`viewBox="0 0 ${matrix.length + 8} ${matrix.length + 8}"`), '4 Module Ruhezone');
+    assert(/<path d="M\d+ \d+h1v1h-1z/.test(svg), 'Module als Vektorpfad');
+    assert(!svg.includes('undefined'), 'keine Platzhalter im SVG');
+
+    let fehler = '';
+    try {
+      erzeugeQrMatrix('X'.repeat(107));
+    } catch (err) {
+      fehler = err instanceof Error ? err.message : String(err);
+    }
+    assert(fehler.includes('Version 1–6'), 'Obergrenze wird klar gemeldet');
+  });
+});
+
+describe('Brieffenster-Addon (DIN 5008, Form A/B)', () => {
+  /** @param {number} links @param {number} oben @param {number} rechts @param {number} unten */
+  const kasten = (links, oben, rechts, unten) => ({ left: links, top: oben, right: rechts, bottom: unten });
+  const blatt = { left: 0, top: 0, width: 210 };
+
+  it('legt das Sichtfenster passend zur Form fest', () => {
+    const a = fensterGeometrie('form-a');
+    const b = fensterGeometrie('form-b');
+    assertEqual([a.leftMm, a.topMm, a.widthMm, a.heightMm], [20, 27, 90, 45], 'Form A');
+    assertEqual([b.leftMm, b.topMm, b.widthMm, b.heightMm], [20, 45, 90, 45], 'Form B');
+    assertEqual(b.rueckHeightMm, 17.7, 'Rücksende-Zone 17,7 mm');
+  });
+
+  it('erkennt passende und überlaufende Anschriften', () => {
+    const passt = pruefeFensterPassung({
+      blatt,
+      rucksende: kasten(20, 45, 105, 60),
+      anschrift: kasten(20, 63, 105, 88),
+      anschriftZeilen: 5,
+      form: 'form-b'
+    });
+    assertEqual(passt.passt, true, 'sauberer Form-B-Brief passt');
+    assertEqual(passt.ueberlauf, []);
+
+    const rechts = pruefeFensterPassung({
+      blatt,
+      rucksende: kasten(20, 45, 105, 60),
+      anschrift: kasten(20, 63, 115, 88),
+      anschriftZeilen: 5,
+      form: 'form-b'
+    });
+    assert(rechts.ueberlauf.includes('Anschrift'), 'Anschrift über die Stanzkante rechts');
+
+    const sender = pruefeFensterPassung({
+      blatt,
+      rucksende: kasten(20, 45, 105, 70),
+      anschrift: kasten(20, 63, 105, 88),
+      anschriftZeilen: 5,
+      form: 'form-b'
+    });
+    assert(sender.ueberlauf.includes('Rücksendezeile'), 'Rücksendezeile verlässt die 17,7-mm-Zone');
+
+    const zuViele = pruefeFensterPassung({
+      blatt,
+      rucksende: kasten(20, 45, 105, 60),
+      anschrift: kasten(20, 63, 105, 88),
+      anschriftZeilen: 8,
+      form: 'form-b'
+    });
+    assert(zuViele.ueberlauf.includes('Anschrift über 7 Zeilen'), 'Zeilenlimit greift');
+  });
+
+  it('prüft den Form-A-Brief gegen die eigene Fensterlage', () => {
+    const gut = pruefeFensterPassung({
+      blatt,
+      rucksende: kasten(20, 27, 105, 42),
+      anschrift: kasten(20, 45, 105, 70),
+      anschriftZeilen: 4,
+      form: 'form-a'
+    });
+    assertEqual(gut.passt, true, 'Form A passt');
+    const schlecht = pruefeFensterPassung({
+      blatt,
+      rucksende: kasten(20, 27, 105, 42),
+      anschrift: kasten(20, 45, 105, 75),
+      anschriftZeilen: 4,
+      form: 'form-a'
+    });
+    assert(schlecht.ueberlauf.includes('Anschrift'), 'Form A: 75 mm liegt unter der Stanzkante (72 mm)');
+  });
+});
+
+describe('Fristenrechner-Addon (§ 193 BGB, offline)', () => {
+  it('verschiebt Wochenend- und Feiertagsenden auf den nächsten Werktag', () => {
+    const weihnachten = berechneFrist('2026-12-11', { preset: '+14 Tage' });
+    assertEqual(weihnachten.iso, '2026-12-28', '25./26.12. und Wochenende werden übersprungen');
+    assertEqual(weihnachten.verschoben, true, 'Verschiebung wird gemeldet');
+    assertEqual(weihnachten.text, 'Montag, den 28.12.2026', 'deutscher Behördenstil');
+
+    const normal = berechneFrist('2026-12-23', { preset: '+14 Tage' });
+    assertEqual(normal.iso, '2027-01-06', 'Jahreswechsel ohne Verschiebung');
+    assertEqual(normal.verschoben, false);
+
+    const monatsende = berechneFrist('2026-01-31', { preset: 'Monatsende' });
+    assertEqual(monatsende.iso, '2026-02-02', '31.01.2026 ist Samstag');
+
+    const ohne = berechneFrist('2026-01-31', { preset: 'Monatsende', verschiebeAufWerktag: false });
+    assertEqual(ohne.iso, '2026-01-31', 'Verschiebung ist abschaltbar');
+  });
+
+  it('kennt die beweglichen Oster-Feiertage und den 1. Mai', () => {
+    assertEqual(feiertage(2026).get('2026-04-03'), 'Karfreitag');
+    assertEqual(feiertage(2026).get('2026-04-06'), 'Ostermontag');
+    assertEqual(feiertage(2026).get('2026-05-14'), 'Christi Himmelfahrt');
+    assertEqual(feiertage(2026).get('2026-05-25'), 'Pfingstmontag');
+    assertEqual(feiertage(2024).get('2024-04-01'), 'Ostermontag');
+    assertEqual(feiertage(2024).get('2024-03-31'), undefined, 'Ostersonntag ist kein gesetzlicher Feiertag');
+    assertEqual(naechsterWerktag('2026-05-01').toString(), '2026-05-04', 'Tag der Arbeit → Montag');
+    assertEqual(feiertagName('2026-10-03'), 'Tag der Deutschen Einheit');
+  });
+
+  it('formuliert tonfallgerechte Satzbausteine mit dem Datum', () => {
+    const datum = berechneFrist('2026-12-11', { preset: '+14 Tage' }).text;
+    assertEqual(fristSatz('zahlungsziel', datum), 'Der Betrag ist bis Montag, den 28.12.2026 ohne Abzug auf das bekannte Konto zu zahlen.');
+    assert(fristSatz('antwortfrist', datum).includes('Ich bitte um Antwort bis Montag, den 28.12.2026.'));
+    assert(fristSatz('widerspruch', datum).includes('schriftlich einzulegen'));
+    assert(fristSatz('kuendigung', datum).includes('hilfsweise zum'));
+  });
+});
+
+describe('Addon-Lebenszyklus (activate/dispose)', () => {
+  it('GiroCode und Fristenrechner erscheinen und verschwinden restlos', () => {
+    const blatt = document.createElement('din-blatt');
+    document.body.append(blatt);
+    try {
+      giroActivate({});
+      assert(document.getElementById('addon-girocode'), 'GiroCode-Panel vorhanden');
+      assert(document.getElementById('addon-girocode-css'), 'GiroCode-Style injiziert');
+      giroDispose();
+      assert(!document.getElementById('addon-girocode'), 'GiroCode-Panel entfernt');
+      assert(!document.getElementById('addon-girocode-css'), 'GiroCode-Style entfernt');
+    } finally {
+      blatt.remove();
+      giroDispose();
+    }
+
+    fristActivate({});
+    assert(document.getElementById('addon-fristenrechner'), 'Fristenrechner-Panel vorhanden');
+    assert(document.getElementById('addon-fristenrechner-css'), 'Fristenrechner-Style injiziert');
+    fristDispose();
+    assert(!document.getElementById('addon-fristenrechner'), 'Fristenrechner-Panel entfernt');
+    assert(!document.getElementById('addon-fristenrechner-css'), 'Fristenrechner-Style entfernt');
+  });
+
+  it('Brieffenster legt das Overlay an und räumt es mit dem Stylesheet ab', () => {
+    const blatt = document.createElement('din-blatt');
+    const feld = document.createElement('div');
+    feld.id = 'anschriftfeld';
+    const adresse = document.createElement('input');
+    feld.append(adresse);
+    const rueck = document.createElement('input');
+    rueck.id = 'rucksendeangabe';
+    blatt.append(feld, rueck);
+    document.body.append(blatt);
+    try {
+      fensterActivate({});
+      assert(document.getElementById('addon-brieffenster-overlay'), 'Overlay vorhanden');
+      const link = document.getElementById('addon-brieffenster-css');
+      assert(link instanceof HTMLLinkElement, 'Stylesheet als <link>');
+      assert(String(link?.getAttribute('href')).includes('brieffenster.css'), 'CSS-Datei verlinkt');
+      fensterDispose();
+      assert(!document.getElementById('addon-brieffenster-overlay'), 'Overlay entfernt');
+      assert(!document.getElementById('addon-brieffenster-css'), 'Stylesheet entfernt');
+    } finally {
+      blatt.remove();
+      fensterDispose();
     }
   });
 });

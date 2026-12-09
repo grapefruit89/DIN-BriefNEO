@@ -149,6 +149,24 @@
       "adr": "ADR-JS",
       "guide": "testbrief-generator",
       "desc": "Testbrief-Plugin (Generator, Adress- & Ankerleiter; Figurendaten in figuren.json)"
+    },
+    {
+      "file": "addons/girocode/girocode.js",
+      "adr": "ADR-JS",
+      "guide": "",
+      "desc": "GiroCode-Plugin (EPC069-12, eigener Byte-Mode-QR-Encoder, Vektor-SVG, offline)"
+    },
+    {
+      "file": "addons/brieffenster/brieffenster.js",
+      "adr": "ADR-JS",
+      "guide": "",
+      "desc": "DIN-5008-Sichtfenster-Overlay (Form A/B, Überlauf-Prüfung per getBoundingClientRect)"
+    },
+    {
+      "file": "addons/fristenrechner/fristenrechner.js",
+      "adr": "ADR-JS",
+      "guide": "",
+      "desc": "Fristenrechner (§ 193 BGB, Feiertage inkl. Ostern, Satzbausteine für #text)"
     }
   ],
   "data": [

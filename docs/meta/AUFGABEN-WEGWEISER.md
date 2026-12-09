@@ -54,6 +54,9 @@ Code; dann diesen Wegweiser korrigieren.
 | Neue Figur oder Hook | `website/addons/testbrief/figuren.json` | `node tools/measure.mjs brief` | Messgate |
 | Seitenleiste, Dialoge, Theme | `website/index.html`, `website/css/sidebar.css`, `website/js/settings.js` | `--filter=SettingsManager` | test-runner |
 | Addons, Plugins, Erweiterungen | `website/js/addons.js`, `website/addons/` | `--filter="Addon"` | test-runner |
+| GiroCode / EPC-QR im Brief | `website/addons/girocode/girocode.js`, `website/addons/girocode/README.md` | `--filter="GiroCode"` | test-runner |
+| Sichtfenster / Briefumschlag (Form A/B) | `website/addons/brieffenster/brieffenster.js`, `website/addons/brieffenster/brieffenster.css` | `--filter="Brieffenster"` | test-runner |
+| Fristen, Termine, § 193 BGB | `website/addons/fristenrechner/fristenrechner.js`, `website/addons/fristenrechner/README.md` | `--filter="Fristenrechner"` | test-runner |
 | Agenten, Werkzeug-Registry, Live-Kanal | `website/js/werkzeuge.js`, `website/js/api.js`, `tools/runtime.mjs`, `docs/js/AGENTEN-KANAL.md` | `--filter="Werkzeug\|Agenten-Kanal"`, `node tools/runtime.mjs live --check` | beide |
 | Boot, FOUC, Reihenfolge | `website/js/boot.js`, `website/js/boot-state.js`, `website/js/main.js` | `--filter="Zero Scrollbars"` (lädt die App) | beide |
 | Dev-Server + Debug-Browser | `tools/dev.sh` (= `din-dev`) | `din-dev --status`, Tabs via CDP `:9222` | — |

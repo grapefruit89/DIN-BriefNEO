@@ -213,10 +213,58 @@ export function normalizeText(text) {
 function findeStadt(name) {
   const gesucht = String(name || '').trim();
   if (!gesucht) return null;
-  const gleich = AddressIntelligence.ortList.find((c) => c.toLowerCase() === gesucht.toLowerCase());
+  /* Die beiden Indizes werden in `init()` in ortList-Reihenfolge aufgebaut:
+     der erste Eintrag je Schluessel ist damit genau der Treffer, den die
+     frueheren `ortList.find`-Scans geliefert haben - nur ohne 11.000-fache
+     Normalisierung pro Tastendruck. */
+  const gleich = AddressIntelligence.ortLowerIndex.get(gesucht.toLowerCase());
   if (gleich) return gleich;
-  const norm = normalizeText(gesucht);
-  return AddressIntelligence.ortList.find((c) => normalizeText(c) === norm) ?? null;
+  return AddressIntelligence.ortNormIndex.get(normalizeText(gesucht)) ?? null;
+}
+
+/**
+ * Alle Staedte, deren normalisierter Name mit `prefix` beginnt.
+ * `ortNormList` ist nach Normalform sortiert, `lowerBound` steigt direkt ein.
+ * @param {string} prefix
+ * @returns {string[]}
+ */
+function orteMitPraefix(prefix) {
+  const normen = AddressIntelligence.ortNormList;
+  const start = lowerBound(normen, prefix);
+  /** @type {string[]} */
+  const treffer = [];
+  for (let i = start; i < normen.length && normen[i].startsWith(prefix); i++) {
+    treffer.push(AddressIntelligence.ortNormCities[i]);
+  }
+  return treffer;
+}
+
+/**
+ * Existiert ueberhaupt eine Stadt mit diesem normalisierten Praefix?
+ * @param {string} prefix
+ * @returns {boolean}
+ */
+function hatOrtPraefix(prefix) {
+  const normen = AddressIntelligence.ortNormList;
+  const start = lowerBound(normen, prefix);
+  return start < normen.length && normen[start].startsWith(prefix);
+}
+
+/**
+ * Staedte, deren Schreibweise (klein) mit `prefix` beginnt — fuer die
+ * Praefix-Pruefung im exakten Stadt-Zweig.
+ * @param {string} prefix
+ * @returns {string[]}
+ */
+function orteMitSchreibPraefix(prefix) {
+  const schreibweisen = AddressIntelligence.ortLowerList;
+  const start = lowerBound(schreibweisen, prefix);
+  /** @type {string[]} */
+  const treffer = [];
+  for (let i = start; i < schreibweisen.length && schreibweisen[i].startsWith(prefix); i++) {
+    treffer.push(AddressIntelligence.ortLowerCities[i]);
+  }
+  return treffer;
 }
 
 /**
@@ -349,6 +397,16 @@ export function buildFirmenIndex(grosskundenMap) {
     }
   }
 
+  /* Praefix-Suchindex: die Einfuege-Reihenfolge von `entries` bleibt der
+     Ausgabevertrag (get()-Fallback und Treffer-Reihenfolge haengen daran).
+     Fuer die Suche liegt eine nach `normName` sortierte Referenzliste
+     daneben, damit `lowerBound` in O(log n) einsteigt. */
+  const sortedEntries = entries.toSorted((a, b) =>
+    a.normName < b.normName ? -1 : a.normName > b.normName ? 1 : 0
+  );
+  const normKeys = sortedEntries.map((e) => e.normName);
+  const position = new Map(entries.map((e, i) => [e, i]));
+
   return {
     entries,
     /**
@@ -365,7 +423,15 @@ export function buildFirmenIndex(grosskundenMap) {
     search(query, limit = 12) {
       const nq = normalizeText(query);
       if (nq.length < 3) return [];
-      const prefixMatches = entries.filter(e => e.normName.startsWith(nq));
+      const start = lowerBound(normKeys, nq);
+      /** @type {typeof entries} */
+      const prefixMatches = [];
+      for (let i = start; i < normKeys.length && normKeys[i].startsWith(nq); i++) {
+        prefixMatches.push(sortedEntries[i]);
+      }
+      /* Sortierung ist nur ein Such-Index: vor der Rueckgabe die
+         Einfuege-Reihenfolge wiederherstellen (identische Ausgabe). */
+      prefixMatches.sort((a, b) => (position.get(a) ?? 0) - (position.get(b) ?? 0));
       if (prefixMatches.length >= limit) return prefixMatches.slice(0, limit);
       if (nq.length >= 5) {
         const containsMatches = entries.filter(e => !e.normName.startsWith(nq) && e.normName.includes(nq));
@@ -425,11 +491,24 @@ export class AddressIntelligence {
 
   /** @type {Map<string, string[]>} */
   static ortIndex = new Map();
-  /** @type {Map<string, Array<{ plz: string, city: string, name: string }>>} */
-  static ortsteilIndex = new Map();
+  /** @type {Map<string, Array<{ plz: string, city: string, name: string }>> | null} Lazy: erst beim ersten Ortsteil-Lookup gebaut. */
+  static ortsteilIndex = null;
 
   /** @type {string[]} */
   static ortList = [];
+
+  /** @type {string[]} Vor-normalisierte Stadtnamen, aufsteigend sortiert. */
+  static ortNormList = [];
+  /** @type {string[]} Stadtnamen in der Reihenfolge von `ortNormList`. */
+  static ortNormCities = [];
+  /** @type {string[]} Stadtnamen in Kleinschreibung, aufsteigend sortiert. */
+  static ortLowerList = [];
+  /** @type {string[]} Stadtnamen in der Reihenfolge von `ortLowerList`. */
+  static ortLowerCities = [];
+  /** @type {Map<string, string>} Schreibweise (klein) -> erster kanonischer Name. */
+  static ortLowerIndex = new Map();
+  /** @type {Map<string, string>} Normalform -> erster kanonischer Name. */
+  static ortNormIndex = new Map();
 
   /** @type {string[]} */
   static plzList = [];
@@ -503,19 +582,12 @@ export class AddressIntelligence {
 
     AddressIntelligence.#initPromise = (async () => {
       try {
-        /** @param {string} relPath */
-        /** @param {string} relPath */
-        const loadDataset = async (relPath) => {
-          return (
-            (await fetchGzipJson(relPath)) ||
-            (await fetchGzipJson(`../website/${relPath}`)) ||
-            (await fetchGzipJson(`website/${relPath}`))
-          );
-        };
-
+        /* Direkter Asset-Pfad statt drei sequenzieller Fallback-Fetches:
+           `import.meta.url` zeigt immer auf `website/js/`, egal ob Seite,
+           Testlauf oder Pages-Deploy. */
         const [plzData, grossData] = await Promise.all([
-          loadDataset('data/orte.json.gz'),
-          loadDataset('data/grosskunden.json.gz')
+          fetchGzipJson(new URL('../data/orte.json.gz', import.meta.url).href),
+          fetchGzipJson(new URL('../data/grosskunden.json.gz', import.meta.url).href)
         ]);
         if (!plzData) {
           console.warn('[AddressIntelligence] Datensatz orte.json.gz nicht ladbar — PLZ-Automatik inaktiv.');
@@ -602,8 +674,33 @@ export class AddressIntelligence {
 
         // Indizes für Case A, B, C aufbauen (< 15 ms)
         AddressIntelligence.ortIndex = buildOrtIndex(AddressIntelligence.plzToCity);
-        AddressIntelligence.ortsteilIndex = buildOrtsteilIndex(AddressIntelligence.districts);
         AddressIntelligence.ortList = Array.from(new Set(AddressIntelligence.plzToCity.values())).toSorted((a, b) => a.localeCompare(b, 'de'));
+
+        /* Vor-normalisierte, nach Normalform sortierte Stadtliste für
+           lowerBound-Praefixsuche. Die Reihenfolge der Normalformen ist die
+           Code-Unit-Ordnung, weil `lowerBound` mit `<` vergleicht. */
+        const normPaare = AddressIntelligence.ortList.map((city) => ({ city, norm: normalizeText(city) }));
+        normPaare.sort((a, b) => (a.norm < b.norm ? -1 : a.norm > b.norm ? 1 : 0));
+        AddressIntelligence.ortNormList = normPaare.map((p) => p.norm);
+        AddressIntelligence.ortNormCities = normPaare.map((p) => p.city);
+
+        /* Dieselbe Idee fuer die Schreibweise-Pruefung im exakten Stadt-Zweig. */
+        const schreibPaare = AddressIntelligence.ortList.map((city) => ({ city, lower: city.toLowerCase() }));
+        schreibPaare.sort((a, b) => (a.lower < b.lower ? -1 : a.lower > b.lower ? 1 : 0));
+        AddressIntelligence.ortLowerList = schreibPaare.map((p) => p.lower);
+        AddressIntelligence.ortLowerCities = schreibPaare.map((p) => p.city);
+
+        /* Erster Eintrag je Schluessel gewinnt - exakt das Verhalten der
+           frueheren linearen `ortList.find`-Scans. */
+        AddressIntelligence.ortLowerIndex = new Map();
+        AddressIntelligence.ortNormIndex = new Map();
+        for (const city of AddressIntelligence.ortList) {
+          const lower = city.toLowerCase();
+          if (!AddressIntelligence.ortLowerIndex.has(lower)) AddressIntelligence.ortLowerIndex.set(lower, city);
+          const norm = normalizeText(city);
+          if (!AddressIntelligence.ortNormIndex.has(norm)) AddressIntelligence.ortNormIndex.set(norm, city);
+        }
+
         AddressIntelligence.firmenIndex = buildFirmenIndex(AddressIntelligence.grosskunden);
 
         AddressIntelligence.isReady = true;
@@ -719,6 +816,19 @@ export class AddressIntelligence {
   }
 
   /**
+   * Baut den Ortsteil-Index erst beim ersten Bedarf. Die Regex-Zerlegung
+   * aller `district`-Texte kostet Startzeit, wird aber nur gebraucht, wenn
+   * eine Suche keinen Stadt-Treffer hat.
+   * @returns {Map<string, Array<{ plz: string, city: string, name: string }>>}
+   */
+  static ensureOrtsteilIndex() {
+    if (!AddressIntelligence.ortsteilIndex) {
+      AddressIntelligence.ortsteilIndex = buildOrtsteilIndex(AddressIntelligence.districts);
+    }
+    return AddressIntelligence.ortsteilIndex;
+  }
+
+  /**
    * Universelle Suche (Städte + Firmen/Behörden/Gerichte/Institutionen).
    * Regel: Städte immer zuerst, Firmen danach.
    * @param {string} query
@@ -736,33 +846,33 @@ export class AddressIntelligence {
     /** @type {Array<{ plz?: string, name: string, city: string, typ: string, district?: string, state?: string, isSinglePlz?: boolean, plzCount?: number }>} */
     const cityItems = [];
 
-    // 1. Städte-Suche
-    for (const city of AddressIntelligence.ortList) {
-      const normCity = normalizeText(city);
-      if (normCity.startsWith(searchPrefix)) {
-        const plzs = AddressIntelligence.ortIndex.get(city) || [];
-        if (plzs.length === 1) {
-          const singlePlz = plzs[0];
-          cityItems.push({
-            plz: singlePlz,
-            name: city,
-            city: city,
-            typ: 'Stadt',
-            district: AddressIntelligence.getDistrict(singlePlz),
-            state: AddressIntelligence.getState(singlePlz),
-            isSinglePlz: true,
-            plzCount: 1
-          });
-        } else {
-          cityItems.push({
-            name: city,
-            city: city,
-            typ: 'Stadt',
-            district: '',
-            isSinglePlz: false,
-            plzCount: plzs.length
-          });
-        }
+    // 1. Städte-Suche (Praefix per lowerBound statt 11.000-facher Normalisierung)
+    const normen = AddressIntelligence.ortNormList;
+    const start = lowerBound(normen, searchPrefix);
+    for (let i = start; i < normen.length && normen[i].startsWith(searchPrefix); i++) {
+      const city = AddressIntelligence.ortNormCities[i];
+      const plzs = AddressIntelligence.ortIndex.get(city) || [];
+      if (plzs.length === 1) {
+        const singlePlz = plzs[0];
+        cityItems.push({
+          plz: singlePlz,
+          name: city,
+          city: city,
+          typ: 'Stadt',
+          district: AddressIntelligence.getDistrict(singlePlz),
+          state: AddressIntelligence.getState(singlePlz),
+          isSinglePlz: true,
+          plzCount: 1
+        });
+      } else {
+        cityItems.push({
+          name: city,
+          city: city,
+          typ: 'Stadt',
+          district: '',
+          isSinglePlz: false,
+          plzCount: plzs.length
+        });
       }
     }
 
@@ -775,7 +885,7 @@ export class AddressIntelligence {
     /** @type {typeof cityItems} */
     const ortsteilItems = [];
     const schonDrin = new Set(cityItems.map((i) => `${i.plz || ''}|${i.city}`));
-    for (const [ortsteil, treffer] of (cityItems.length > 0 ? [] : AddressIntelligence.ortsteilIndex)) {
+    for (const [ortsteil, treffer] of (cityItems.length > 0 ? [] : AddressIntelligence.ensureOrtsteilIndex())) {
       if (!ortsteil.startsWith(searchPrefix)) continue;
       for (const eintrag of treffer) {
         const schluessel = `${eintrag.plz}|${eintrag.city}`;
@@ -968,7 +1078,7 @@ export class AddressIntelligence {
       const normPart = normalizeText(cityPart);
 
       const exactCity = findeStadt(cityPart);
-      const prefixCities = !exactCity ? AddressIntelligence.ortList.filter(c => normalizeText(c).startsWith(normPart)) : [];
+      const prefixCities = exactCity ? [] : orteMitPraefix(normPart);
       const targetCity = exactCity || (prefixCities.length === 1 ? prefixCities[0] : null);
 
       if (targetCity) {
@@ -999,19 +1109,19 @@ export class AddressIntelligence {
     if (/ae|oe|ue/i.test(text)) {
       const mitUmlaut = text.replace(/ae/gi, 'ä').replace(/oe/gi, 'ö').replace(/ue/gi, 'ü');
       const nqUmlaut = normalizeText(mitUmlaut);
-      const gleichGeschrieben = AddressIntelligence.ortList.find(c => c.toLowerCase() === text.toLowerCase());
+      const gleichGeschrieben = AddressIntelligence.ortLowerIndex.get(text.toLowerCase()) ?? null;
       /* Erst die Schreibweise treffen ("münster" -> Münster), dann die Faltung.
          Nur die Faltung reicht nicht: "munster" und "münster" falten beide zu
          "munster", `find` nimmt dann die erste Stadt der Liste. */
-      const exactUmlaut = AddressIntelligence.ortList.find(c => c.toLowerCase() === mitUmlaut.toLowerCase())
-        ?? AddressIntelligence.ortList.find(c => normalizeText(c) === nqUmlaut);
+      const exactUmlaut = AddressIntelligence.ortLowerIndex.get(mitUmlaut.toLowerCase())
+        ?? AddressIntelligence.ortNormIndex.get(nqUmlaut)
+        ?? null;
       if (exactUmlaut && !gleichGeschrieben) {
         suchtext = mitUmlaut;
         nq = nqUmlaut;
         exactCity = exactUmlaut;
-      } else if (!exactCity && !AddressIntelligence.ortList.some((c) => normalizeText(c).startsWith(nq))) {
-        const prefixUmlaut = AddressIntelligence.ortList.filter(c => normalizeText(c).startsWith(nqUmlaut));
-        if (prefixUmlaut.length > 0) {
+      } else if (!exactCity && !hatOrtPraefix(nq)) {
+        if (hatOrtPraefix(nqUmlaut)) {
           suchtext = mitUmlaut;
           nq = nqUmlaut;
         }
@@ -1027,9 +1137,7 @@ export class AddressIntelligence {
          waehrend "roisdorf" getippt werden sollte).
          Geprueft wird die Schreibweise, nicht die Faltung: "munster" ist kein
          Praefix von "Münster", auch wenn beide zu "munster" falten. */
-      const gleichnamige = AddressIntelligence.ortList.filter(
-        (c) => c.toLowerCase().startsWith(text.toLowerCase())
-      );
+      const gleichnamige = orteMitSchreibPraefix(text.toLowerCase());
       if (plzs.length === 1 && gleichnamige.length === 1) {
         return {
           mode: 'single_fill',

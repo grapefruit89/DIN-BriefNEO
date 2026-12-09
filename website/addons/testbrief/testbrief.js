@@ -152,23 +152,57 @@ export function plzNeuWuerfeln() {
 }
 
 /**
+ * Deterministische Sektor-/Fiktiv-PLZ (9xxxx) fuer Figuren ohne belegte PLZ.
+ * Gleicher Ort -> gleiche Zahl; keine Zufallsquelle, damit Adresse und
+ * Anschrift stabil bleiben.
+ * @param {string} ort
+ * @returns {string}
+ */
+function fiktivPlz(ort) {
+  let h = 0;
+  for (const c of String(ort)) h = (h * 31 + (c.codePointAt(0) ?? 0)) % 10000;
+  return `9${String(h).padStart(4, '0')}`;
+}
+
+/**
  * Liefert eine Postleitzahl der Figur. Mehrere belegte Werte werden mit `|`
  * getrennt — der Brief wählt eine aus und merkt sie sich für diesen Durchlauf.
+ * Fehlt `plz`, aber `ort` ist gesetzt, kommt eine deterministische
+ * Sektor-PLZ (9xxxx); sie wird ebenfalls in `plzWahl` gecacht.
  * @param {any} char
  * @returns {string}
  */
 export function resolvePlz(char) {
+  const istObjekt = Boolean(char && typeof char === 'object');
+  if (istObjekt) {
+    const gemerkt = plzWahl.get(char);
+    if (gemerkt !== undefined) return gemerkt;
+  }
+  /** @param {string} wert @returns {string} */
+  const merke = (wert) => {
+    if (istObjekt) plzWahl.set(char, wert);
+    return wert;
+  };
+
   const roh = String(char?.plz ?? '').trim();
-  if (!roh) return '';
   const teile = roh.split('|').map((t) => t.trim()).filter(Boolean);
-  if (teile.length === 0) return '';
+  if (teile.length === 0) {
+    const ort = String(char?.ort ?? '').trim();
+    return ort ? merke(fiktivPlz(ort)) : '';
+  }
   /* Kein Nicht-Objekt-Zweig: `char?.plz` ist bei null/String bereits leer, die
      Funktion kehrt oben zurueck (toter Zweig, entfernt 2026-11-12). */
-  const gemerkt = plzWahl.get(char);
-  if (gemerkt !== undefined) return gemerkt;
   const gewaehlt = teile[Math.floor(Math.random() * teile.length)] ?? teile[0];
-  plzWahl.set(char, gewaehlt);
-  return gewaehlt;
+  return merke(gewaehlt);
+}
+
+/**
+ * Liest das eigene Fahrzeug/Fortbewegungsmittel der Figur bereinigt.
+ * @param {any} char
+ * @returns {string}
+ */
+export function resolveFahrzeug(char) {
+  return String(char?.fahrzeug ?? '').replace(/\s+/g, ' ').trim();
 }
 
 /**
@@ -788,6 +822,22 @@ export function randomBetreff(themenHook, szenario = waehleSzenario(), rnd = Mat
 }
 
 /**
+ * Szenarien, in denen ein Dienstfahrzeug aktenkundig wird.
+ * Bewusst nur die foermlichen/eskalierenden Faelle.
+ */
+const FAHRZEUG_SZENARIEN = new Set(['abmahnung', 'beschwerde', 'schadensersatz', 'auskunft', 'mahnung']);
+
+/** @type {Array<(fahrzeug: string) => string>} */
+const FAHRZEUG_BEFUNDE = [
+  (fahrzeug) =>
+    `Das Dienstfahrzeug „${fahrzeug}“ wurde vorschriftswidrig auf dem Besucherparkplatz abgestellt; eine gültige Feinstaubplakette war nicht angebracht.`,
+  (fahrzeug) =>
+    `Für das Fortbewegungsmittel „${fahrzeug}“ ist die Hauptuntersuchung seit mehr als drei Monaten überfällig; ein Nachweis wurde nicht vorgelegt.`,
+  (fahrzeug) =>
+    `Das Fahrzeug „${fahrzeug}“ blockiert seit Dienstag zwei Besucherparkplätze; eine Sondergenehmigung ist nicht aktenkundig.`
+];
+
+/**
  * Erzeugt den Text aus demselben Szenario wie der Betreff.
  * Die Dritten sind Zeugen beziehungsweise Beteiligte, keine Mit-Absender —
  * ein Satz am Ende genügt, unabhängig davon, ob es 0 oder 3 sind.
@@ -818,6 +868,16 @@ export function generateNerdText(sender, recipient, dritte, themenHook, szenario
     const schlussAktiv = rnd() < 0.4;
     if (einleitungAktiv || schlussAktiv) {
       text = floskele(text, { einleitung: einleitungAktiv, schluss: schlussAktiv }, rnd);
+    }
+  }
+
+  /* Zweiter, eigenstaendiger Comedy-Anker: das Dienstfahrzeug der Beteiligten
+     taucht nur in foermlichen Szenarien als Behoerden-Befund auf. */
+  if (FAHRZEUG_SZENARIEN.has(szenario.id)) {
+    const fahrzeug = resolveFahrzeug(recipient) || resolveFahrzeug(sender);
+    if (fahrzeug) {
+      const befund = FAHRZEUG_BEFUNDE[Math.floor(rnd() * FAHRZEUG_BEFUNDE.length)] ?? FAHRZEUG_BEFUNDE[0];
+      text = `${text}\n\n${befund(fahrzeug)}`;
     }
   }
 
@@ -865,7 +925,8 @@ export class Figurenkatalog {
       medium: row[s.medium],
       rolle: row[s.rolle],
       hinweis: row[s.hinweis],
-      hooks: row[s.hooks]
+      hooks: row[s.hooks],
+      fahrzeug: String(row[s.fahrzeug] ?? '').trim()
     };
   }
 
@@ -873,6 +934,21 @@ export class Figurenkatalog {
     const idx = Math.floor(Math.random() * this.#data.length);
     return this.get(idx);
   }
+}
+
+/**
+ * Amtsfoermige Namenszeile: weicht der buergerliche Name ab, steht er zuerst
+ * und der Kuenstlername folgt als „gen. …“. Sonst bleibt es beim Namen.
+ * @param {any} figur
+ * @returns {string}
+ */
+function amtlicherName(figur) {
+  const name = String(figur?.name ?? '').trim();
+  const buergerlich = String(figur?.buergerlicherName ?? '').trim();
+  if (name && buergerlich && normiere(name) !== normiere(buergerlich)) {
+    return `${buergerlich}, gen. „${name}“`;
+  }
+  return name || buergerlich;
 }
 
 /**
@@ -890,12 +966,13 @@ export function buildAnschriftLines(figur) {
     lines.push(firma);
   }
 
-  // 2. Name mit Präfix (Herr/Frau nur bei m/f, sonst reiner Name)
-  // Verwendet bewusst den Alias (figur.name), nicht den bürgerlichen Namen, weil der Testbrief-Charakter
-  // die Absurdität ist. „Herr Batman" ist grammatisch falsch und soll es sein.
-  const nameZeile = figur.anredePraefix 
-    ? `${figur.anredePraefix} ${figur.name}` 
-    : figur.name;
+  // 2. Name mit Präfix (Herr/Frau nur bei m/f, sonst reiner Name).
+  // Abweichender bürgerlicher Name wird amtsförmig vorangestellt:
+  // „Herr Bruce Wayne, gen. „Batman““.
+  const anzeigeName = amtlicherName(figur);
+  const nameZeile = figur.anredePraefix
+    ? `${figur.anredePraefix} ${anzeigeName}`
+    : anzeigeName;
   if (nameZeile?.trim()) {
     lines.push(nameZeile.trim());
   }
@@ -1319,7 +1396,7 @@ function ohneZuletzt(liste, vermeide) {
 
 /**
  * Schwelle, ab der eine Figur als A-Tier (Ikone) gilt. Auf dem kuratierten
- * Katalog (351 Figuren) sind das rund 100 Ikonen — der Rest bleibt B/C-Tier.
+ * Katalog (351 Figuren) sind das rund 90 Ikonen — der Rest bleibt B/C-Tier.
  */
 const A_TIER_AB = 8;
 
@@ -1419,10 +1496,9 @@ export function waehleBesetzung(heroes, vermeide = []) {
  * @param {Szenario} szenario
  */
 export function fuelleBrief(sender, recipient, dritte, themenHook, szenario) {
-  // Verwendet bewusst den Alias (sender.name / recipient.name), nicht den bürgerlichen Namen,
-  // weil der Testbrief-Charakter die Absurdität ist. „Herr Batman" ist grammatisch falsch und soll es sein.
-  const senderName = sender.name || sender.buergerlicherName;
-  const recipientName = recipient.name || recipient.buergerlicherName;
+  // Amtsfoermig: abweichender buergerlicher Name zuerst ("Bruce Wayne, gen. „Batman“").
+  const senderName = amtlicherName(sender);
+  const recipientName = amtlicherName(recipient);
 
   /* Testbrief = Neustart: eine als "manuell" markierte Ruecksendezeile (der
      Nutzer hat sie einmal angefasst oder geleert) blockiert die Spiegelung -

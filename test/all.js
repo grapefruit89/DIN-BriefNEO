@@ -2,7 +2,7 @@
 // (Draft-Sanitizing/XSS) über die ECHTE Code-Route (localStorage → loadDraft),
 // plus Draft-Roundtrip und Undo/Redo. Kein Framework, keine Mocks.
 
-import { ALLTAGS_HOOKS, bekanntheitsScore, bezeichne, buildAnschriftLines, Figurenkatalog, FLOSKELN, floskele, franchiseKey, generateNerdText, generiereTestEmail, generiereTestTelefon, getCharHook, hatWonkaBezug, istATier, randomBetreff, sindIdentisch, slugify, SZENARIEN, setField as setTestbriefField, toT9, waehleAnker, waehleBesetzung, waehleSzenario } from '../website/addons/testbrief/testbrief.js';
+import { ALLTAGS_HOOKS, bekanntheitsScore, bezeichne, buildAnschriftLines, Figurenkatalog, FLOSKELN, floskele, franchiseKey, generateNerdText, generiereTestEmail, generiereTestTelefon, getCharHook, hatWonkaBezug, istATier, plzNeuWuerfeln, randomBetreff, resolveFahrzeug, resolvePlz, sindIdentisch, slugify, SZENARIEN, setField as setTestbriefField, toT9, waehleAnker, waehleBesetzung, waehleSzenario } from '../website/addons/testbrief/testbrief.js';
 import { AddressData, AddressIntelligence, verkuerzeName, BUNDESLAENDER, buildFirmenIndex, buildOrtIndex, farbenFuerListe, flacheVorschlaege, getDistrict, GRUPPE_AB_PLZ, initSenderSync, normalizePostcode, ORT_FARBEN, resolveCity, resolvePostcode, ortsVorschlaege, istOrt } from '../website/js/address.js';
 import { adressRelevanz, ermittleGeoBias, GEO_BIAS_TTL_MS, strassenSuchPfad } from '../website/js/geoapify-addon.js';
 import { AddressData as AddressDataDirect, AddressIntelligence as AddressIntelligenceDirect, BUNDESLAENDER as BUNDESLAENDERDirect, buildFirmenIndex as buildFirmenIndexDirect, buildOrtIndex as buildOrtIndexDirect, getDistrict as getDistrictDirect, normalizePostcode as normalizePostcodeDirect, resolveCity as resolveCityDirect, resolvePostcode as resolvePostcodeDirect } from '../website/js/address-data.js';
@@ -4942,6 +4942,31 @@ describe('Testbrief: Thema, Besetzung und Szenario', () => {
     assertEqual(getCharHook({ name: 'Ohne Hook', alias: ['Anker'], franchise: 'Test' }, () => 0), 'Anker', 'ohne Hook greift der Anker');
   });
 
+  it('baut in foermlichen Szenarien einen Fahrzeug-Befund ein', () => {
+    const senderFigur = { name: 'Sender', buergerlicherName: 'Sender', anredePraefix: '', ort: 'Teststadt', fahrzeug: 'Batmobil' };
+    const empfaenger = { name: 'Empfaenger', buergerlicherName: 'Empfaenger', anredePraefix: 'Frau', ort: 'Metropolis', fahrzeug: 'DeLorean' };
+    const abmahnung = SZENARIEN.find((s) => s.id === 'abmahnung');
+    assert(abmahnung, 'Abmahnungs-Szenario vorhanden');
+    const text = generateNerdText(senderFigur, empfaenger, [], 'Handtuch', abmahnung, () => 0);
+    assert(text.includes('DeLorean'), 'Empfaenger-Fahrzeug ist im Text');
+    assert(text.includes('Feinstaubplakette'), 'trockener Behoerden-Befund');
+
+    const ohneEmpfaengerFahrzeug = generateNerdText(
+      senderFigur,
+      { name: 'Ohne', buergerlicherName: 'Ohne', anredePraefix: '', ort: 'Teststadt' },
+      [],
+      'Handtuch',
+      abmahnung,
+      () => 0
+    );
+    assert(ohneEmpfaengerFahrzeug.includes('Batmobil'), 'Absender-Fahrzeug als Fallback');
+
+    const positiv = SZENARIEN.find((s) => s.id === 'dankesschreiben');
+    assert(positiv, 'Dankes-Szenario vorhanden');
+    const ohne = generateNerdText(senderFigur, empfaenger, [], 'Handtuch', positiv, () => 0);
+    assert(!ohne.includes('DeLorean'), 'kein Fahrzeug-Befund in positiven Szenarien');
+  });
+
   it('bezeichne bleibt bei der Personenbezeichnung (Alias vor Hook)', () => {
     assert(bezeichne(batman).includes('auch bekannt als'), 'Alias-Form fehlt');
     assert(!bezeichne(batman).includes('bekannt für'), 'Hook hat die Personenbezeichnung uebernommen');
@@ -5151,6 +5176,7 @@ describe('Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples)', () => {
 
     assertEqual(katalog.count, 351, 'Katalog muss exakt 351 Figuren enthalten');
 
+    let mitFahrzeug = 0;
     // Invarianz-Prüfung über alle 351 Figuren
     for (let i = 0; i < katalog.count; i++) {
       const f = katalog.get(i);
@@ -5168,7 +5194,10 @@ describe('Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples)', () => {
       assert(typeof f.strasse === 'string', `Figur ${i} strasse muss String sein`);
       assert(typeof f.plz === 'string', `Figur ${i} plz muss String sein`);
       assert(typeof f.ort === 'string', `Figur ${i} ort muss String sein`);
+      assert(typeof f.fahrzeug === 'string', `Figur ${i} fahrzeug muss String sein`);
+      if (f.fahrzeug) mitFahrzeug++;
     }
+    assert(mitFahrzeug >= 30, `mindestens 30 Figuren mit Fahrzeug (${mitFahrzeug})`);
   });
 
   it('figuren.json ist schema-konform, duplikatfrei und vollstaendig', async () => {
@@ -5176,13 +5205,14 @@ describe('Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples)', () => {
     assert(basisRes.ok, 'figuren.json konnte nicht geladen werden');
     const json = await basisRes.json();
     const schemaLaenge = json._meta.schema.length;
-    assertEqual(schemaLaenge, 14, 'Schema hat 14 Felder');
+    assertEqual(schemaLaenge, 15, 'Schema hat 15 Felder');
+    assertEqual(json._meta.schema[14], 'fahrzeug', 'letzte Spalte ist fahrzeug');
     assertEqual(json._meta.figuren, json.figuren.length, 'Meta-Zaehler passt zur Liste');
     assertEqual(json.figuren.length, 351, '351 Figuren im konsolidierten Katalog');
 
     const namen = new Set();
     for (const row of json.figuren) {
-      assertEqual(row.length, schemaLaenge, 'jede Figur ist ein 14-Tupel');
+      assertEqual(row.length, schemaLaenge, 'jede Figur ist ein 15-Tupel');
       const name = String(row[0]).trim().toLowerCase();
       assert(name.length > 0, 'Name ist nicht leer');
       assert(!namen.has(name), `doppelter Name: ${name}`);
@@ -5190,10 +5220,29 @@ describe('Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples)', () => {
     }
   });
 
+  it('resolveFahrzeug liest und bereinigt das eigene Feld', () => {
+    assertEqual(resolveFahrzeug({ fahrzeug: '  Batmobil  ' }), 'Batmobil');
+    assertEqual(resolveFahrzeug({ fahrzeug: '  Millennium   Falcon ' }), 'Millennium Falcon');
+    assertEqual(resolveFahrzeug({}), '');
+    assertEqual(resolveFahrzeug(null), '');
+  });
+
+  it('erfindet eine deterministische Sektor-PLZ, wenn plz fehlt aber ort gesetzt ist', () => {
+    plzNeuWuerfeln();
+    const gotham = { ort: 'Gotham City' };
+    const p1 = resolvePlz(gotham);
+    assert(/^9\d{4}$/.test(p1), `Sektor-PLZ erwartet, war ${p1}`);
+    assertEqual(resolvePlz(gotham), p1, 'gleiche Figur, gleiche PLZ (Cache)');
+    assertEqual(resolvePlz({ ort: 'Gotham City' }), p1, 'gleicher Ort, gleiche PLZ (deterministisch)');
+    assertEqual(resolvePlz({}), '', 'ohne plz und ort bleibt leer');
+    assertEqual(resolvePlz({ plz: '10115' }), '10115');
+  });
+
   it('buildAnschriftLines erzeugt lückenlose Anschriften ohne Leerzeilen', () => {
     // 1. Männliche Figur mit vollständiger Adresse (Batman)
     const batmanFigur = {
       name: 'Batman',
+      buergerlicherName: 'Bruce Wayne',
       anredePraefix: 'Herr',
       geschlecht: 'm',
       firma: 'Wayne Enterprises',
@@ -5204,7 +5253,7 @@ describe('Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples)', () => {
     const linesBatman = buildAnschriftLines(batmanFigur);
     assertEqual(linesBatman.length, 4);
     assertEqual(linesBatman[0], 'Wayne Enterprises');
-    assertEqual(linesBatman[1], 'Herr Batman');
+    assertEqual(linesBatman[1], 'Herr Bruce Wayne, gen. „Batman“');
     assertEqual(linesBatman[2], 'Wayne Manor');
     assertEqual(linesBatman[3], '07089 Gotham City');
 
@@ -5221,7 +5270,7 @@ describe('Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples)', () => {
     const linesSmith = buildAnschriftLines(smithFigur);
     assertEqual(linesSmith.length, 2);
     assertEqual(linesSmith[0], 'Agent Smith');
-    assertEqual(linesSmith[1], 'Matrix');
+    assert(/^9\d{4} Matrix$/.test(linesSmith[1]), `Sektor-PLZ vor Matrix erwartet, war ${linesSmith[1]}`);
     assert(linesSmith.every((l) => l.length > 0), 'Keine Leerzeilen erlaubt');
 
     // 3. Weibliche Figur mit Pipe-Trenner in PLZ

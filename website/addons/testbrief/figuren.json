@@ -18,9 +18,10 @@
       "rolle",
       "hinweis",
       "quellenAnzahl",
-      "hooks"
+      "hooks",
+      "fahrzeug"
     ],
-    "herkunft": "Kuratiert aus 325 Rohfiguren der Sammel-Pipeline: 25 ohne belegbare Anschrift entfernt, 3 ergaenzt, alle Adressen gegen Quellen geprueft. Am 2026-12-09 um 54 Figuren aus dem Zusatz-Katalog ergaenzt (Mainstream-Film-Luecke, Geschlechterbalance); diese Zusatz-Figuren sind Demo/kuratiert (quellenAnzahl 1), nicht quellenbelegt.",
+    "herkunft": "Kuratiert aus 325 Rohfiguren der Sammel-Pipeline: 25 ohne belegbare Anschrift entfernt, 3 ergaenzt, alle Adressen gegen Quellen geprueft. Am 2026-12-09 um 54 Figuren aus dem Zusatz-Katalog ergaenzt (Mainstream-Film-Luecke, Geschlechterbalance); diese Zusatz-Figuren sind Demo/kuratiert (quellenAnzahl 1), nicht quellenbelegt. 2026-12-09: Spalte fahrzeug (15.) ergaenzt; 30 Fahrzeug-Hooks und 5 eindeutige Hinweis-Fahrzeuge migriert, 35 Figuren mit Fahrzeug.",
     "marker": "keine feste Anschrift",
     "hinweis": "plz traegt echte Postleitzahlen je Stadt; mehrere belegte Werte sind mit | getrennt und werden pro Brief neu gewuerfelt. Postlagernd und das Zeichen U+2105 (care of) sind gueltige Zustellwege.",
     "hooksRegel": "Nur konkrete Gegenstände (kein Ort, kein Konzept, keine Attacke), 2 bis 3 je Figur, ikonischster zuerst. Im Brief als Doppelpunkt-Nachtrag.",
@@ -47,7 +48,8 @@
         "Sonnenbrille",
         "Schwarzer Anzug",
         "Ohrhörer"
-      ]
+      ],
+      ""
     ],
     [
       "Ahsoka Tano",
@@ -70,7 +72,8 @@
         "Lichtschwert",
         "Shoto",
         "Stirnreif"
-      ]
+      ],
+      ""
     ],
     [
       "Albert Wesker",
@@ -92,7 +95,8 @@
         "Sonnenbrille",
         "Reagenzglas",
         "Kampfmesser"
-      ]
+      ],
+      ""
     ],
     [
       "Albus Dumbledore",
@@ -115,7 +119,8 @@
         "Holunderstab",
         "Denkarium",
         "Feuervogel"
-      ]
+      ],
+      ""
     ],
     [
       "Alfred Pennyworth",
@@ -139,7 +144,8 @@
         "Serviertablett",
         "Teekanne",
         "Staubwedel"
-      ]
+      ],
+      ""
     ],
     [
       "Alyx Vance",
@@ -160,7 +166,8 @@
       [
         "Pistole",
         "Schwerkrafthandschuhe"
-      ]
+      ],
+      ""
     ],
     [
       "Andrew Ryan",
@@ -182,7 +189,8 @@
       [
         "Golfschläger",
         "Bathysphäre"
-      ]
+      ],
+      ""
     ],
     [
       "Annabeth Chase",
@@ -204,7 +212,8 @@
       [
         "Yankees-Kappe",
         "Messer"
-      ]
+      ],
+      ""
     ],
     [
       "Aquaman",
@@ -225,9 +234,9 @@
       "Halb Mensch (Arthur Curry), halb Atlanter (Sohn von Königin Atlanna). Weitere Angabe: Königreich Atlantis.",
       2,
       [
-        "Dreizack",
-        "Seepferd"
-      ]
+        "Dreizack"
+      ],
+      "Seepferd"
     ],
     [
       "Aragorn",
@@ -251,7 +260,8 @@
       [
         "Anduril",
         "Bogen"
-      ]
+      ],
+      ""
     ],
     [
       "Arbiter",
@@ -273,7 +283,8 @@
         "Energieschwert",
         "Plasmagewehr",
         "Kampfrüstung"
-      ]
+      ],
+      ""
     ],
     [
       "Arthur Dent",
@@ -295,7 +306,8 @@
         "Handtuch",
         "Bademantel",
         "Teebeutel"
-      ]
+      ],
+      ""
     ],
     [
       "Arthur Morgan",
@@ -317,7 +329,8 @@
         "Revolver",
         "Sattel",
         "Notizbuch"
-      ]
+      ],
+      ""
     ],
     [
       "Arya Stark",
@@ -340,7 +353,8 @@
       [
         "Nadel",
         "Münze"
-      ]
+      ],
+      ""
     ],
     [
       "Ash Ketchum",
@@ -365,7 +379,8 @@
         "Pokéball",
         "Baseballkappe",
         "Pokédex"
-      ]
+      ],
+      ""
     ],
     [
       "Ash Williams",
@@ -387,7 +402,8 @@
         "Kettensäge",
         "Schrotflinte",
         "Necronomicon"
-      ]
+      ],
+      ""
     ],
     [
       "Asterix",
@@ -409,7 +425,8 @@
       [
         "Zaubertrank",
         "Flügelhelm"
-      ]
+      ],
+      ""
     ],
     [
       "Atlas",
@@ -430,7 +447,8 @@
       [
         "Funkgerät",
         "Pistole"
-      ]
+      ],
+      ""
     ],
     [
       "Baron Vladimir Harkonnen",
@@ -451,7 +469,8 @@
       [
         "Schwebegürtel",
         "Schwarzer Umhang"
-      ]
+      ],
+      ""
     ],
     [
       "Bart Simpson",
@@ -470,10 +489,10 @@
       "El Barto ist sein Graffiti-Pseudonym.",
       2,
       [
-        "Skateboard",
         "Schleuder",
         "Tafelkreide"
-      ]
+      ],
+      "Skateboard"
     ],
     [
       "Batgirl",
@@ -494,9 +513,9 @@
       1,
       [
         "Batarang",
-        "Enterhaken",
-        "Motorrad"
-      ]
+        "Enterhaken"
+      ],
+      "Motorrad"
     ],
     [
       "Batman",
@@ -521,10 +540,10 @@
       "Wayne Manor liegt je nach Kontinuität außerhalb des Stadtzentrums. Eine universell gültige Straßenadresse existiert nicht.",
       4,
       [
-        "Batmobil",
         "Batarang",
         "Batsignal"
-      ]
+      ],
+      "Batmobil"
     ],
     [
       "Beerus",
@@ -545,7 +564,8 @@
       [
         "Pudding",
         "Eiscreme"
-      ]
+      ],
+      ""
     ],
     [
       "Beetlejuice",
@@ -566,7 +586,8 @@
       [
         "Zebraanzug",
         "Visitenkarte"
-      ]
+      ],
+      ""
     ],
     [
       "Bender",
@@ -590,7 +611,8 @@
         "Bierflasche",
         "Zigarre",
         "Goldkette"
-      ]
+      ],
+      ""
     ],
     [
       "Bienlein",
@@ -614,7 +636,8 @@
       [
         "Halsband",
         "Knochen"
-      ]
+      ],
+      "Haifisch-U-Boot"
     ],
     [
       "Bilbo Beutlin",
@@ -639,7 +662,8 @@
         "Stich",
         "Pfeife",
         "Tagebuch"
-      ]
+      ],
+      ""
     ],
     [
       "Bill Cipher",
@@ -661,7 +685,8 @@
         "Zylinder",
         "Fliege",
         "Spazierstock"
-      ]
+      ],
+      ""
     ],
     [
       "Black Panther",
@@ -684,7 +709,8 @@
         "Vibranium",
         "Kralle",
         "Kettenhemd"
-      ]
+      ],
+      ""
     ],
     [
       "Black Widow",
@@ -709,7 +735,8 @@
       [
         "Handgelenkschützer",
         "Pistole"
-      ]
+      ],
+      ""
     ],
     [
       "Booker DeWitt",
@@ -730,7 +757,8 @@
       [
         "Revolver",
         "Sky-Hook"
-      ]
+      ],
+      ""
     ],
     [
       "Bowser",
@@ -753,7 +781,8 @@
       [
         "Stachelpanzer",
         "Kart"
-      ]
+      ],
+      ""
     ],
     [
       "Bugs Bunny",
@@ -774,7 +803,8 @@
       [
         "Karotte",
         "Weiße Handschuhe"
-      ]
+      ],
+      ""
     ],
     [
       "Bulma",
@@ -793,9 +823,9 @@
       "Brillante Erfinderin und Tochter des Gründers der Capsule Corporation.",
       1,
       [
-        "Drachenradar",
-        "Hoi-Poi-Kapsel"
-      ]
+        "Drachenradar"
+      ],
+      "Hoi-Poi-Kapsel"
     ],
     [
       "Captain America",
@@ -817,9 +847,9 @@
       "Supersoldat aus dem Zweiten Weltkrieg, Anführer der Avengers. Weitere Angabe: US Army.",
       2,
       [
-        "Schild",
-        "Motorrad"
-      ]
+        "Schild"
+      ],
+      "Motorrad"
     ],
     [
       "Cersei Lennister",
@@ -841,7 +871,8 @@
       [
         "Weinbecher",
         "Krone"
-      ]
+      ],
+      ""
     ],
     [
       "Charlie Bucket",
@@ -862,7 +893,8 @@
       [
         "Goldenes Ticket",
         "Schokoladentafel"
-      ]
+      ],
+      ""
     ],
     [
       "Chewbacca",
@@ -884,7 +916,8 @@
         "Bowcaster",
         "Patronengurt",
         "Schraubenschlüssel"
-      ]
+      ],
+      "Millennium Falcon"
     ],
     [
       "Chihiro Ogino",
@@ -906,7 +939,8 @@
         "Onigiri",
         "Bahnfahrkarte",
         "Schuh"
-      ]
+      ],
+      ""
     ],
     [
       "Ciri",
@@ -930,7 +964,8 @@
       [
         "Schwert Zireael",
         "Kapuzenumhang"
-      ]
+      ],
+      ""
     ],
     [
       "Clementine",
@@ -951,7 +986,8 @@
       [
         "Baseballmütze",
         "Pistole"
-      ]
+      ],
+      ""
     ],
     [
       "Commander Shepard",
@@ -975,7 +1011,8 @@
         "N7-Rüstung",
         "Omni-Werkzeug",
         "Mako"
-      ]
+      ],
+      ""
     ],
     [
       "Cortana",
@@ -996,7 +1033,8 @@
       [
         "Datenchip",
         "Hologramm"
-      ]
+      ],
+      ""
     ],
     [
       "Corvo Attano",
@@ -1018,7 +1056,8 @@
         "Totenkopfmaske",
         "Armbrust",
         "Schwert"
-      ]
+      ],
+      ""
     ],
     [
       "Daenerys Targaryen",
@@ -1046,7 +1085,8 @@
       [
         "Dracheneier",
         "Krone"
-      ]
+      ],
+      ""
     ],
     [
       "Daffy Duck",
@@ -1067,7 +1107,8 @@
       [
         "Raumhelm",
         "Schrotflinte"
-      ]
+      ],
+      ""
     ],
     [
       "Dagobert Duck",
@@ -1094,7 +1135,8 @@
         "Glückstaler",
         "Zylinder",
         "Geldscheinbündel"
-      ]
+      ],
+      ""
     ],
     [
       "Dalton-Brüder",
@@ -1115,7 +1157,8 @@
       [
         "Sträflingsanzug",
         "Revolver"
-      ]
+      ],
+      ""
     ],
     [
       "Daniel Düsentrieb",
@@ -1138,7 +1181,8 @@
         "Denkhaube",
         "Schraubenschlüssel",
         "Werkzeugkasten"
-      ]
+      ],
+      ""
     ],
     [
       "Daredevil",
@@ -1161,7 +1205,8 @@
         "Blindenstock",
         "Schlagstock",
         "Maske"
-      ]
+      ],
+      ""
     ],
     [
       "Darth Maul",
@@ -1180,9 +1225,9 @@
       "Zabrak-Krieger von Dathomir; spätere Handlungen zeigen seine Entwicklung zum unabhängigen Machtspieler.",
       2,
       [
-        "Doppelklingen-Lichtschwert",
-        "Speeder-Bike"
-      ]
+        "Doppelklingen-Lichtschwert"
+      ],
+      "Speeder-Bike"
     ],
     [
       "Darth Vader",
@@ -1209,7 +1254,8 @@
         "Lichtschwert",
         "Atemmaske",
         "Todesstern"
-      ]
+      ],
+      ""
     ],
     [
       "Data",
@@ -1230,7 +1276,8 @@
       [
         "Violine",
         "Tricorder"
-      ]
+      ],
+      ""
     ],
     [
       "Davy Jones",
@@ -1252,7 +1299,8 @@
         "Schatzkiste",
         "Pfeifenorgel",
         "Dreispitz"
-      ]
+      ],
+      ""
     ],
     [
       "Deadpool",
@@ -1276,7 +1324,8 @@
         "Katanas",
         "Maske",
         "Pistolen"
-      ]
+      ],
+      ""
     ],
     [
       "Dele Adebayo",
@@ -1294,7 +1343,8 @@
       "Protagonist",
       "Fiktive Figur für dieses Briefsystem; Beispiel für Nicht-US-Seriencharakter.",
       1,
-      []
+      [],
+      ""
     ],
     [
       "Der Doktor",
@@ -1317,9 +1367,9 @@
       2,
       [
         "Schallschraubendreher",
-        "TARDIS",
         "Jellybabys"
-      ]
+      ],
+      "TARDIS"
     ],
     [
       "Dexter Morgan",
@@ -1343,7 +1393,8 @@
         "Messer",
         "Blutobjektträger",
         "Plastikplane"
-      ]
+      ],
+      ""
     ],
     [
       "Din Djarin",
@@ -1364,9 +1415,9 @@
       1,
       [
         "Helm",
-        "Jetpack",
         "Blaster"
-      ]
+      ],
+      "Jetpack"
     ],
     [
       "Dipper Pines",
@@ -1387,7 +1438,8 @@
       [
         "Tagebuch 3",
         "Trucker-Cap mit Pinienbaum"
-      ]
+      ],
+      ""
     ],
     [
       "Discworld-Tod",
@@ -1410,7 +1462,8 @@
         "Sense",
         "Sanduhr",
         "Schwarze Kutte"
-      ]
+      ],
+      ""
     ],
     [
       "Doc Brown",
@@ -1430,9 +1483,9 @@
       2,
       [
         "Fluxkompensator",
-        "Plutonium",
-        "DeLorean"
-      ]
+        "Plutonium"
+      ],
+      "DeLorean"
     ],
     [
       "Doctor Doom",
@@ -1456,7 +1509,8 @@
         "Eisenmaske",
         "Rüstung",
         "Umhang"
-      ]
+      ],
+      ""
     ],
     [
       "Doctor Strange",
@@ -1478,7 +1532,8 @@
       [
         "Umhang",
         "Amulett"
-      ]
+      ],
+      ""
     ],
     [
       "Dr. Eggman",
@@ -1500,7 +1555,8 @@
       [
         "Eggmobile",
         "Roboter"
-      ]
+      ],
+      ""
     ],
     [
       "Dr. John Watson",
@@ -1523,7 +1579,8 @@
         "Arztkoffer",
         "Revolver",
         "Gehstock"
-      ]
+      ],
+      ""
     ],
     [
       "Dr. Manhattan",
@@ -1546,7 +1603,8 @@
       [
         "Wasserstoff-Atom",
         "Taschenuhr"
-      ]
+      ],
+      ""
     ],
     [
       "Draco Malfoy",
@@ -1565,9 +1623,9 @@
       "Er entwickelt sich im Verlauf der Reihe von einem schulischen Gegenspieler zu einer ambivalenteren Figur.",
       1,
       [
-        "Weißdornstab",
-        "Nimbus 2001"
-      ]
+        "Weißdornstab"
+      ],
+      "Nimbus 2001"
     ],
     [
       "Duke Nukem",
@@ -1589,7 +1647,8 @@
         "Raketenwerfer",
         "Sonnenbrille",
         "Kaugummi"
-      ]
+      ],
+      ""
     ],
     [
       "Dutch van der Linde",
@@ -1610,7 +1669,8 @@
       [
         "Revolver",
         "Zigarrenkiste"
-      ]
+      ],
+      ""
     ],
     [
       "Edward Elric",
@@ -1632,7 +1692,8 @@
       [
         "Silberne Taschenuhr",
         "Metallarm"
-      ]
+      ],
+      ""
     ],
     [
       "Eleven",
@@ -1656,7 +1717,8 @@
       [
         "Waffel",
         "Walkie-Talkie"
-      ]
+      ],
+      ""
     ],
     [
       "Elizabeth",
@@ -1677,7 +1739,8 @@
       [
         "Dietrich",
         "Buch"
-      ]
+      ],
+      ""
     ],
     [
       "Elizabeth Swann",
@@ -1698,7 +1761,8 @@
       [
         "Goldmünze",
         "Säbel"
-      ]
+      ],
+      ""
     ],
     [
       "Ellen Ripley",
@@ -1720,7 +1784,8 @@
         "Flammenwerfer",
         "Laderoboter",
         "Katze"
-      ]
+      ],
+      ""
     ],
     [
       "Elliot Alderson",
@@ -1741,7 +1806,8 @@
       [
         "Kapuzenpullover",
         "Laptop"
-      ]
+      ],
+      ""
     ],
     [
       "Emil Tischbein",
@@ -1762,7 +1828,8 @@
       [
         "Geldumschlag",
         "Matrosenanzug"
-      ]
+      ],
+      ""
     ],
     [
       "Eren Jäger",
@@ -1787,7 +1854,8 @@
         "Kellerschlüssel",
         "ODM-Ausrüstung",
         "Titan-Spritze"
-      ]
+      ],
+      ""
     ],
     [
       "Eric Cartman",
@@ -1809,7 +1877,8 @@
       [
         "Käsestäbchen",
         "Wintermütze"
-      ]
+      ],
+      ""
     ],
     [
       "Ferkel",
@@ -1830,7 +1899,8 @@
       [
         "Grüner Luftballon",
         "Schal"
-      ]
+      ],
+      ""
     ],
     [
       "Forrest Gump",
@@ -1852,7 +1922,8 @@
         "Pralinenschachtel",
         "Tischtennisschläger",
         "Rasenmäher"
-      ]
+      ],
+      ""
     ],
     [
       "Fred Jones",
@@ -1874,7 +1945,8 @@
         "Halstuch",
         "Seil",
         "Taschenlampe"
-      ]
+      ],
+      ""
     ],
     [
       "Frieza",
@@ -1897,7 +1969,8 @@
       [
         "Schwebethron",
         "Scouter"
-      ]
+      ],
+      ""
     ],
     [
       "Frodo Beutlin",
@@ -1920,7 +1993,8 @@
         "Der Eine Ring",
         "Mithrilpanzer",
         "Stich"
-      ]
+      ],
+      ""
     ],
     [
       "Gandalf",
@@ -1948,7 +2022,8 @@
         "Zauberstab",
         "Glamdring",
         "Feuerwerk"
-      ]
+      ],
+      ""
     ],
     [
       "Ganondorf",
@@ -1970,9 +2045,9 @@
       2,
       [
         "Kraft-Dreieck",
-        "Krummschwert",
-        "Pferd"
-      ]
+        "Krummschwert"
+      ],
+      "Pferd"
     ],
     [
       "Garrus Vakarian",
@@ -1993,7 +2068,8 @@
       [
         "Scharfschützengewehr",
         "Omni-Werkzeug"
-      ]
+      ],
+      ""
     ],
     [
       "Genos",
@@ -2014,7 +2090,8 @@
       [
         "Armkanone",
         "Panzerung"
-      ]
+      ],
+      ""
     ],
     [
       "Gerald Broflovski",
@@ -2035,7 +2112,8 @@
       [
         "Aktenkoffer",
         "Kaffeetasse"
-      ]
+      ],
+      ""
     ],
     [
       "Geralt von Riva",
@@ -2064,7 +2142,8 @@
         "Silberschwert",
         "Wolfsmedaillon",
         "Elixier Schwalbe"
-      ]
+      ],
+      ""
     ],
     [
       "Gimli",
@@ -2085,7 +2164,8 @@
       [
         "Axt",
         "Kriegshelm"
-      ]
+      ],
+      ""
     ],
     [
       "GLaDOS",
@@ -2106,7 +2186,8 @@
       [
         "Kuchen",
         "Kartoffel"
-      ]
+      ],
+      ""
     ],
     [
       "Gojo Satoru",
@@ -2128,7 +2209,8 @@
         "Augenbinde",
         "Sonnenbrille",
         "Mochi"
-      ]
+      ],
+      ""
     ],
     [
       "Gollum",
@@ -2149,7 +2231,8 @@
       [
         "Der Eine Ring",
         "Fisch"
-      ]
+      ],
+      ""
     ],
     [
       "Goofy",
@@ -2170,7 +2253,8 @@
       [
         "Angelrute",
         "Hut"
-      ]
+      ],
+      ""
     ],
     [
       "Gordon Freeman",
@@ -2194,7 +2278,8 @@
         "Brecheisen",
         "Schutzanzug",
         "Gravitationswaffe"
-      ]
+      ],
+      ""
     ],
     [
       "Gordon Ramsay",
@@ -2216,7 +2301,8 @@
         "Kochmesser",
         "Pfanne",
         "Kochlöffel"
-      ]
+      ],
+      ""
     ],
     [
       "Green Arrow",
@@ -2240,7 +2326,8 @@
         "Bogen",
         "Trickpfeil",
         "Köcher"
-      ]
+      ],
+      ""
     ],
     [
       "Green Lantern",
@@ -2264,7 +2351,8 @@
       [
         "Ring",
         "Powerbatterie"
-      ]
+      ],
+      ""
     ],
     [
       "Grogu",
@@ -2287,7 +2375,8 @@
         "Schwebewiege",
         "Frosch",
         "Keks"
-      ]
+      ],
+      ""
     ],
     [
       "Gus Fring",
@@ -2309,7 +2398,8 @@
         "Hähnchen-Eimer",
         "Teppichmesser",
         "Schürze"
-      ]
+      ],
+      ""
     ],
     [
       "Gwen Stacy",
@@ -2333,7 +2423,8 @@
         "Netzschleuder",
         "Turnschuhe",
         "Kapuze"
-      ]
+      ],
+      ""
     ],
     [
       "Han Solo",
@@ -2356,7 +2447,8 @@
         "Blaster",
         "Glückswürfel",
         "Frachter"
-      ]
+      ],
+      ""
     ],
     [
       "Handy Schlumpf",
@@ -2378,7 +2470,8 @@
       [
         "Werkzeugkasten",
         "Hammer"
-      ]
+      ],
+      ""
     ],
     [
       "Hank Schrader",
@@ -2400,7 +2493,8 @@
         "Mineraliensammlung",
         "Dienstmarke der DEA",
         "Bierflasche"
-      ]
+      ],
+      ""
     ],
     [
       "Hannibal Lecter",
@@ -2425,7 +2519,8 @@
         "Chianti-Flasche",
         "Küchenmesser",
         "Fava-Bohnen"
-      ]
+      ],
+      ""
     ],
     [
       "Harley Quinn",
@@ -2448,7 +2543,8 @@
         "Vorschlaghammer",
         "Baseballschläger",
         "Narrenkappe"
-      ]
+      ],
+      ""
     ],
     [
       "Harry Potter",
@@ -2470,9 +2566,9 @@
       2,
       [
         "Zauberstab",
-        "Nimbus 2000",
         "Tarnumhang"
-      ]
+      ],
+      "Nimbus 2000"
     ],
     [
       "Hawkeye",
@@ -2495,7 +2591,8 @@
       [
         "Bogen",
         "Trickpfeil"
-      ]
+      ],
+      ""
     ],
     [
       "Hercule Poirot",
@@ -2517,7 +2614,8 @@
         "Taschenuhr",
         "Lackschuhe",
         "Spazierstock"
-      ]
+      ],
+      ""
     ],
     [
       "Hermine Granger",
@@ -2540,7 +2638,8 @@
       [
         "Zeitumkehrer",
         "Weinrebenstab"
-      ]
+      ],
+      ""
     ],
     [
       "Homer Simpson",
@@ -2563,7 +2662,8 @@
       [
         "Donut",
         "Duff-Bier"
-      ]
+      ],
+      ""
     ],
     [
       "Howl",
@@ -2585,7 +2685,8 @@
       [
         "Federumhang",
         "Zaubertrank"
-      ]
+      ],
+      ""
     ],
     [
       "Hulk",
@@ -2611,7 +2712,8 @@
       [
         "Zerrissene Hose",
         "Gladiatorrüstung"
-      ]
+      ],
+      ""
     ],
     [
       "Human Torch",
@@ -2631,9 +2733,9 @@
       "Ruft 'Flamme an!' (Flame on!). Bruder von Susan Storm. Weitere Angabe: Baxter Foundation.",
       1,
       [
-        "Blaue Uniform",
-        "Rennwagen"
-      ]
+        "Blaue Uniform"
+      ],
+      "Rennwagen"
     ],
     [
       "Ichigo Kurosaki",
@@ -2656,7 +2758,8 @@
         "Riesenschwert",
         "Hollow-Maske",
         "Shinigami-Kimono"
-      ]
+      ],
+      ""
     ],
     [
       "Invisible Woman",
@@ -2678,7 +2781,8 @@
       [
         "Blaue Uniform",
         "Kommunikator"
-      ]
+      ],
+      ""
     ],
     [
       "Iron Fist",
@@ -2700,7 +2804,8 @@
       [
         "Drachen-Tattoo",
         "Maske"
-      ]
+      ],
+      ""
     ],
     [
       "Iron Man",
@@ -2725,7 +2830,8 @@
         "Ark-Reaktor",
         "Repulsor",
         "Kampfrüstung"
-      ]
+      ],
+      ""
     ],
     [
       "Itachi Uchiha",
@@ -2748,7 +2854,8 @@
         "Akatsuki-Umhang",
         "Kunai",
         "Krähen"
-      ]
+      ],
+      ""
     ],
     [
       "Jack",
@@ -2772,7 +2879,8 @@
       [
         "Golfschläger",
         "Schraubenschlüssel"
-      ]
+      ],
+      ""
     ],
     [
       "Jack Sparrow",
@@ -2794,7 +2902,8 @@
         "Kompass ohne Norden",
         "Rumflasche",
         "Degen"
-      ]
+      ],
+      "Black Pearl"
     ],
     [
       "James",
@@ -2815,7 +2924,8 @@
       [
         "Rote Rose",
         "Pokéball"
-      ]
+      ],
+      ""
     ],
     [
       "James Bond",
@@ -2835,10 +2945,10 @@
       "Die Filmreihe legt keine dauerhaft gültige private Wohnadresse fest.",
       3,
       [
-        "Aston Martin",
         "Walther PPK",
         "Martini"
-      ]
+      ],
+      "Aston Martin"
     ],
     [
       "James T. Kirk",
@@ -2859,7 +2969,8 @@
       [
         "Phaser",
         "Kommunikator"
-      ]
+      ],
+      "USS Enterprise"
     ],
     [
       "Jean Grey",
@@ -2881,7 +2992,8 @@
       [
         "Uniform",
         "Gelbe Maske"
-      ]
+      ],
+      ""
     ],
     [
       "Jean-Luc Picard",
@@ -2905,7 +3017,8 @@
       [
         "Teetasse",
         "Phaser"
-      ]
+      ],
+      "USS Enterprise-D"
     ],
     [
       "Jerry",
@@ -2927,7 +3040,8 @@
         "Käsestück",
         "Mausefalle",
         "Mauseloch"
-      ]
+      ],
+      ""
     ],
     [
       "Jesse Pinkman",
@@ -2949,7 +3063,8 @@
         "Kapuzenpullover",
         "Wohnmobil",
         "Blaues Kristall"
-      ]
+      ],
+      ""
     ],
     [
       "Jessica Jones",
@@ -2971,7 +3086,8 @@
         "Whiskeyflasche",
         "Kamera",
         "Ledermantel"
-      ]
+      ],
+      ""
     ],
     [
       "Jessie",
@@ -2992,7 +3108,8 @@
       [
         "Pokéball",
         "Spiegel"
-      ]
+      ],
+      ""
     ],
     [
       "Jill Valentine",
@@ -3014,7 +3131,8 @@
         "Dietrich",
         "Grüne Kräuter",
         "Kampfmesser"
-      ]
+      ],
+      ""
     ],
     [
       "Johnny Silverhand",
@@ -3038,7 +3156,8 @@
         "E-Gitarre",
         "Silberarm",
         "Malorian-Pistole"
-      ]
+      ],
+      ""
     ],
     [
       "Joker",
@@ -3064,7 +3183,8 @@
         "Spielkarte",
         "Lachgas",
         "Blumenspritze"
-      ]
+      ],
+      ""
     ],
     [
       "Jon Schnee",
@@ -3090,7 +3210,8 @@
       [
         "Langklaue",
         "Schwarzer Umhang"
-      ]
+      ],
+      ""
     ],
     [
       "Kapitän Haddock",
@@ -3114,7 +3235,8 @@
         "Pfeife",
         "Flasche Whisky",
         "Käpt'nsmütze"
-      ]
+      ],
+      ""
     ],
     [
       "Katniss Everdeen",
@@ -3137,7 +3259,8 @@
         "Bogen",
         "Köcher",
         "Distelfink-Anstecker"
-      ]
+      ],
+      ""
     ],
     [
       "Kenny McCormick",
@@ -3158,7 +3281,8 @@
       [
         "Orange Parka",
         "Kapuze"
-      ]
+      ],
+      ""
     ],
     [
       "King Dedede",
@@ -3180,7 +3304,8 @@
         "Hammer",
         "Krone",
         "Königsmantel"
-      ]
+      ],
+      ""
     ],
     [
       "Kirby",
@@ -3203,7 +3328,8 @@
         "Warp-Stern",
         "Sternenrute",
         "Maxi-Tomate"
-      ]
+      ],
+      ""
     ],
     [
       "Krabat",
@@ -3224,7 +3350,8 @@
       [
         "Zauberbuch",
         "Mühlstein"
-      ]
+      ],
+      ""
     ],
     [
       "Krachbumm-Ente",
@@ -3243,7 +3370,8 @@
       "Protagonist",
       "Aktiviert den Exo-Anzug mit dem Codewort 'Zählappell!' (Blathering Blatherskite!).",
       1,
-      []
+      [],
+      ""
     ],
     [
       "Kratos",
@@ -3266,7 +3394,8 @@
         "Leviathan-Axt",
         "Chaos-Klingen",
         "Goldenes Vlies"
-      ]
+      ],
+      ""
     ],
     [
       "Krusty der Clown",
@@ -3287,7 +3416,8 @@
       [
         "Zigarre",
         "Burger"
-      ]
+      ],
+      ""
     ],
     [
       "Kyle Broflovski",
@@ -3308,7 +3438,8 @@
       [
         "Grüne Mütze",
         "Schneeball"
-      ]
+      ],
+      ""
     ],
     [
       "Kylo Ren",
@@ -3329,7 +3460,8 @@
       [
         "Crossguard-Lichtschwert",
         "Helm"
-      ]
+      ],
+      ""
     ],
     [
       "L",
@@ -3352,7 +3484,8 @@
       [
         "Zuckerwürfel",
         "Lutscher"
-      ]
+      ],
+      ""
     ],
     [
       "Lady Jessica",
@@ -3374,7 +3507,8 @@
       [
         "Schwarzer Schleier",
         "Wasser des Lebens"
-      ]
+      ],
+      ""
     ],
     [
       "Lara Croft",
@@ -3397,7 +3531,8 @@
         "Zwillingspistolen",
         "Enterhaken",
         "Tagebuch"
-      ]
+      ],
+      ""
     ],
     [
       "Legolas",
@@ -3419,7 +3554,8 @@
         "Elbenbogen",
         "Pfeile",
         "Messer"
-      ]
+      ],
+      ""
     ],
     [
       "Leia Organa",
@@ -3441,7 +3577,8 @@
       [
         "Blaster",
         "Datenkarte"
-      ]
+      ],
+      ""
     ],
     [
       "Lelouch vi Britannia",
@@ -3463,7 +3600,8 @@
         "Zero-Maske",
         "Schachfigur",
         "Umhang"
-      ]
+      ],
+      ""
     ],
     [
       "Leon S. Kennedy",
@@ -3485,7 +3623,8 @@
       [
         "Silberne Pistole",
         "Kampfmesser"
-      ]
+      ],
+      ""
     ],
     [
       "Levi Ackermann",
@@ -3510,7 +3649,8 @@
         "Doppelklinge",
         "ODM-Ausrüstung",
         "Putztuch"
-      ]
+      ],
+      ""
     ],
     [
       "Lex Luthor",
@@ -3532,7 +3672,8 @@
       [
         "Kryptonit",
         "Kampfanzug"
-      ]
+      ],
+      ""
     ],
     [
       "Light Yagami",
@@ -3554,7 +3695,8 @@
         "Death Note",
         "Kugelschreiber",
         "Armbanduhr"
-      ]
+      ],
+      ""
     ],
     [
       "Link",
@@ -3577,7 +3719,8 @@
         "Master-Schwert",
         "Hylia-Schild",
         "Okarina"
-      ]
+      ],
+      ""
     ],
     [
       "Lisa Simpson",
@@ -3598,7 +3741,8 @@
       [
         "Saxophon",
         "Schulbuch"
-      ]
+      ],
+      ""
     ],
     [
       "Loki",
@@ -3622,7 +3766,8 @@
         "Zepter",
         "Hörnerhelm",
         "Dolch"
-      ]
+      ],
+      ""
     ],
     [
       "Lucky Luke",
@@ -3642,10 +3787,10 @@
       "Ein umherziehender Cowboy ohne dauerhaft kanonische Postanschrift.",
       2,
       [
-        "Pferd",
         "Strohhalm",
         "Colt"
-      ]
+      ],
+      "Pferd"
     ],
     [
       "Luigi",
@@ -3667,7 +3812,8 @@
         "Poltergust",
         "Grüne Mütze",
         "Go-Kart"
-      ]
+      ],
+      ""
     ],
     [
       "Luke Cage",
@@ -3689,7 +3835,8 @@
       [
         "Kette",
         "Kapuzenpulli"
-      ]
+      ],
+      ""
     ],
     [
       "Luke Skywalker",
@@ -3711,9 +3858,9 @@
       "Wuchs auf der Lars-Farm auf und lebte später an verschiedenen Orten in der Galaxis. Weitere Zugehoerigkeit: Rebellenallianz",
       3,
       [
-        "Lichtschwert",
-        "X-Wing"
-      ]
+        "Lichtschwert"
+      ],
+      "X-Wing"
     ],
     [
       "M",
@@ -3735,7 +3882,8 @@
       [
         "Aktenkoffer",
         "Diktiergerät"
-      ]
+      ],
+      ""
     ],
     [
       "Mabel Pines",
@@ -3757,7 +3905,8 @@
         "Enterhaken",
         "Stricknadel",
         "Regenbogen-Pullover"
-      ]
+      ],
+      ""
     ],
     [
       "Maggie Simpson",
@@ -3778,7 +3927,8 @@
       [
         "Schnuller",
         "Teddybär"
-      ]
+      ],
+      ""
     ],
     [
       "Magneto",
@@ -3801,7 +3951,8 @@
       [
         "Helm",
         "Umhang"
-      ]
+      ],
+      ""
     ],
     [
       "Majestix",
@@ -3822,7 +3973,8 @@
       [
         "Schild",
         "Häuptlingsumhang"
-      ]
+      ],
+      ""
     ],
     [
       "Majin Buu",
@@ -3843,7 +3995,8 @@
       [
         "Schokolade",
         "Kaugummi"
-      ]
+      ],
+      ""
     ],
     [
       "Marge Gunderson",
@@ -3864,7 +4017,8 @@
       [
         "Dienstmarke",
         "Dienstpistole"
-      ]
+      ],
+      ""
     ],
     [
       "Marge Simpson",
@@ -3885,7 +4039,8 @@
       [
         "Perlenkette",
         "Grünes Kleid"
-      ]
+      ],
+      ""
     ],
     [
       "Mario",
@@ -3909,7 +4064,8 @@
         "Superpilz",
         "Feuerblume",
         "Go-Kart"
-      ]
+      ],
+      ""
     ],
     [
       "Martian Manhunter",
@@ -3932,7 +4088,8 @@
       [
         "Chocos-Kekse",
         "Umhang"
-      ]
+      ],
+      ""
     ],
     [
       "Marty McFly",
@@ -3951,10 +4108,10 @@
       "Hill Valley ist eine fiktive Stadt; die Filmreihe verwendet unterschiedliche Zeitlinien und Adressen.",
       2,
       [
-        "DeLorean",
         "Hoverboard",
         "Sportalmanach"
-      ]
+      ],
+      "DeLorean"
     ],
     [
       "Mary Poppins",
@@ -3976,7 +4133,8 @@
         "Regenschirm",
         "Teppichtasche",
         "Zuckerlöffel"
-      ]
+      ],
+      ""
     ],
     [
       "Master Chief",
@@ -4000,7 +4158,8 @@
         "Helm mit Goldvisier",
         "Sturmgewehr",
         "MJOLNIR-Rüstung"
-      ]
+      ],
+      ""
     ],
     [
       "Michael Corleone",
@@ -4023,7 +4182,8 @@
       [
         "Revolver",
         "Zigarre"
-      ]
+      ],
+      ""
     ],
     [
       "Micky Maus",
@@ -4048,7 +4208,8 @@
         "Weiße Handschuhe",
         "Zauberstab",
         "Rote Hose"
-      ]
+      ],
+      ""
     ],
     [
       "Mikasa Ackerman",
@@ -4071,7 +4232,8 @@
         "Roter Schal",
         "Doppelklinge",
         "ODM-Ausrüstung"
-      ]
+      ],
+      ""
     ],
     [
       "Mike Ehrmantraut",
@@ -4092,7 +4254,8 @@
       [
         "Revolver",
         "Schalldämpfer"
-      ]
+      ],
+      ""
     ],
     [
       "Mikoto Misaka",
@@ -4113,7 +4276,8 @@
       [
         "Münze",
         "Schuluniform"
-      ]
+      ],
+      ""
     ],
     [
       "Minerva McGonagall",
@@ -4134,7 +4298,8 @@
       [
         "Hexenhut",
         "Zauberstab"
-      ]
+      ],
+      ""
     ],
     [
       "Miraculix",
@@ -4156,7 +4321,8 @@
       [
         "Goldene Sichel",
         "Kessel"
-      ]
+      ],
+      ""
     ],
     [
       "Miss Marple",
@@ -4178,7 +4344,8 @@
         "Stricknadeln",
         "Teetasse",
         "Fernglas"
-      ]
+      ],
+      ""
     ],
     [
       "Mister Fantastic",
@@ -4198,9 +4365,9 @@
       "Anführer der Fantastic Four, hyper-elastischer Körper. Weitere Angabe: Baxter Foundation.",
       1,
       [
-        "Weißer Laborkittel",
-        "Flugauto"
-      ]
+        "Weißer Laborkittel"
+      ],
+      "Flugauto"
     ],
     [
       "Momo",
@@ -4221,7 +4388,8 @@
       [
         "Zeitblume",
         "Schildkröte"
-      ]
+      ],
+      ""
     ],
     [
       "Monkey D. Ruffy",
@@ -4249,7 +4417,8 @@
         "Strohhut",
         "Gum-Gum-Frucht",
         "Fleisch"
-      ]
+      ],
+      ""
     ],
     [
       "Morpheus",
@@ -4272,7 +4441,8 @@
         "Rote Pille",
         "Sonnenbrille",
         "Ledermantel"
-      ]
+      ],
+      ""
     ],
     [
       "Morty Smith",
@@ -4293,7 +4463,8 @@
       [
         "Gelbes T-Shirt",
         "Rucksack"
-      ]
+      ],
+      ""
     ],
     [
       "Mr. Burns",
@@ -4316,7 +4487,8 @@
       [
         "Teddybär",
         "Geldscheinbündel"
-      ]
+      ],
+      ""
     ],
     [
       "Mr. Krabs",
@@ -4337,7 +4509,8 @@
       [
         "Krabbenburger",
         "Geldscheinbündel"
-      ]
+      ],
+      ""
     ],
     [
       "Mr. Poopybutthole",
@@ -4358,7 +4531,8 @@
       [
         "Gehstock",
         "Fliege"
-      ]
+      ],
+      ""
     ],
     [
       "Nami",
@@ -4380,7 +4554,8 @@
         "Wetterstab",
         "Schatzkarte",
         "Mandarine"
-      ]
+      ],
+      ""
     ],
     [
       "Namor",
@@ -4401,7 +4576,8 @@
       [
         "Dreizack",
         "Badehose"
-      ]
+      ],
+      ""
     ],
     [
       "Naruto Uzumaki",
@@ -4430,7 +4606,8 @@
         "Kopfbinde",
         "Ramen",
         "Kunai"
-      ]
+      ],
+      ""
     ],
     [
       "Ned Flanders",
@@ -4452,7 +4629,8 @@
       [
         "Bibel",
         "Pullover"
-      ]
+      ],
+      ""
     ],
     [
       "Neo",
@@ -4476,7 +4654,8 @@
         "Schwarzer Trenchcoat",
         "Sonnenbrille",
         "Rote Pille"
-      ]
+      ],
+      ""
     ],
     [
       "Obelix",
@@ -4499,7 +4678,8 @@
       [
         "Hinkelstein",
         "Wildschwein"
-      ]
+      ],
+      ""
     ],
     [
       "Obi-Wan Kenobi",
@@ -4521,7 +4701,8 @@
       [
         "Lichtschwert",
         "Jedi-Robe"
-      ]
+      ],
+      ""
     ],
     [
       "Paddington Bär",
@@ -4543,7 +4724,8 @@
         "Marmeladensandwich",
         "Koffer",
         "Dufflecoat"
-      ]
+      ],
+      ""
     ],
     [
       "Palpatine",
@@ -4567,7 +4749,8 @@
       [
         "Lichtschwert",
         "Umhang"
-      ]
+      ],
+      ""
     ],
     [
       "Papa Schlumpf",
@@ -4588,7 +4771,8 @@
       [
         "Rote Mütze",
         "Brille"
-      ]
+      ],
+      ""
     ],
     [
       "Patrick Star",
@@ -4609,7 +4793,8 @@
       [
         "Blumenshorts",
         "Eiscreme"
-      ]
+      ],
+      ""
     ],
     [
       "Paul Atreides",
@@ -4634,7 +4819,8 @@
         "Krysmesser",
         "Destillanzug",
         "Sandwurm"
-      ]
+      ],
+      ""
     ],
     [
       "Percy Jackson",
@@ -4657,7 +4843,8 @@
       [
         "Kugelschreiber",
         "Blaues Essen"
-      ]
+      ],
+      ""
     ],
     [
       "Phantomias",
@@ -4681,7 +4868,8 @@
       [
         "Umhang",
         "Augenmaske"
-      ]
+      ],
+      ""
     ],
     [
       "Philip J. Fry",
@@ -4703,7 +4891,8 @@
       [
         "Slurm-Dose",
         "Pizza"
-      ]
+      ],
+      ""
     ],
     [
       "Piccolo",
@@ -4726,7 +4915,8 @@
       [
         "Turban",
         "Umhang"
-      ]
+      ],
+      ""
     ],
     [
       "Pikachu",
@@ -4750,7 +4940,8 @@
       [
         "Pokéball",
         "Donnerstein"
-      ]
+      ],
+      ""
     ],
     [
       "Pippi Langstrumpf",
@@ -4770,9 +4961,9 @@
       1,
       [
         "Goldmünzen",
-        "Äffchen",
-        "Pferd"
-      ]
+        "Äffchen"
+      ],
+      "Pferd"
     ],
     [
       "Popeye",
@@ -4794,7 +4985,8 @@
         "Spinatdose",
         "Pfeife",
         "Matrosenmütze"
-      ]
+      ],
+      ""
     ],
     [
       "Prinzessin Daisy",
@@ -4815,7 +5007,8 @@
       [
         "Blumenkleid",
         "Krone"
-      ]
+      ],
+      ""
     ],
     [
       "Prinzessin Peach",
@@ -4836,7 +5029,8 @@
       [
         "Krone",
         "Rosa Kleid"
-      ]
+      ],
+      ""
     ],
     [
       "Prinzessin Zelda",
@@ -4859,7 +5053,8 @@
         "Bogen",
         "Harfe",
         "Diadem"
-      ]
+      ],
+      ""
     ],
     [
       "Professor Farnsworth",
@@ -4881,7 +5076,8 @@
       [
         "Brille",
         "Labormantel"
-      ]
+      ],
+      ""
     ],
     [
       "Professor Moriarty",
@@ -4903,7 +5099,8 @@
       [
         "Taschenuhr",
         "Gehstock"
-      ]
+      ],
+      ""
     ],
     [
       "Professor X",
@@ -4925,7 +5122,8 @@
       [
         "Rollstuhl",
         "Cerebro"
-      ]
+      ],
+      ""
     ],
     [
       "Q",
@@ -4946,7 +5144,8 @@
       [
         "Richterrobe",
         "Sternenflotten-Uniform"
-      ]
+      ],
+      ""
     ],
     [
       "Rey",
@@ -4968,7 +5167,8 @@
         "Lichtschwert",
         "Stab",
         "Blaster"
-      ]
+      ],
+      ""
     ],
     [
       "Rick Deckard",
@@ -4990,7 +5190,8 @@
         "Blaster",
         "Origami-Einhorn",
         "Fotoanalyse-Gerät"
-      ]
+      ],
+      ""
     ],
     [
       "Rick Sanchez",
@@ -5013,7 +5214,8 @@
         "Portalgun",
         "Flachmann",
         "Labormantel"
-      ]
+      ],
+      ""
     ],
     [
       "Rincewind",
@@ -5035,7 +5237,8 @@
       [
         "Spitzhut",
         "Zauberbuch Octavus"
-      ]
+      ],
+      ""
     ],
     [
       "Robin",
@@ -5059,7 +5262,8 @@
         "Domino-Maske",
         "Kampfstab",
         "Enterhaken"
-      ]
+      ],
+      ""
     ],
     [
       "Ron Weasley",
@@ -5080,7 +5284,8 @@
       [
         "Deluminator",
         "Schachfiguren"
-      ]
+      ],
+      ""
     ],
     [
       "Roronoa Zoro",
@@ -5103,7 +5308,8 @@
         "Katana",
         "Kopftuch",
         "Sake-Flasche"
-      ]
+      ],
+      ""
     ],
     [
       "Rorschach",
@@ -5125,7 +5331,8 @@
         "Notizbuch",
         "Maske",
         "Enterhaken"
-      ]
+      ],
+      ""
     ],
     [
       "Roy Batty",
@@ -5147,7 +5354,8 @@
         "Weiße Taube",
         "Nagel",
         "Foto"
-      ]
+      ],
+      ""
     ],
     [
       "Rubeus Hagrid",
@@ -5166,9 +5374,9 @@
       "Wildhüter und später Lehrer für Pflege magischer Geschöpfe.",
       1,
       [
-        "Motorrad",
         "Rosa Regenschirm"
-      ]
+      ],
+      "Motorrad"
     ],
     [
       "Ryuk",
@@ -5189,7 +5397,8 @@
       [
         "Apfel",
         "Death Note"
-      ]
+      ],
+      ""
     ],
     [
       "Sailor Moon",
@@ -5212,7 +5421,8 @@
         "Mondstab",
         "Silberkristall",
         "Transformationsbrosche"
-      ]
+      ],
+      ""
     ],
     [
       "Saitama",
@@ -5234,7 +5444,8 @@
       [
         "Rote Handschuhe",
         "Weißer Umhang"
-      ]
+      ],
+      ""
     ],
     [
       "Sakura Haruno",
@@ -5255,7 +5466,8 @@
       [
         "Rote Handschuhe",
         "Kunai"
-      ]
+      ],
+      ""
     ],
     [
       "Sam Mumm",
@@ -5280,7 +5492,8 @@
         "Zigarrenstummel",
         "Dienstmarke",
         "Kupferhelm"
-      ]
+      ],
+      ""
     ],
     [
       "Samus Aran",
@@ -5303,7 +5516,8 @@
         "Armkanone",
         "Kraftanzug",
         "Morph-Ball"
-      ]
+      ],
+      ""
     ],
     [
       "Samweis Gamdschie",
@@ -5325,7 +5539,8 @@
       [
         "Kochtopf",
         "Elbenseil"
-      ]
+      ],
+      ""
     ],
     [
       "Sandor Clegane",
@@ -5346,7 +5561,8 @@
       [
         "Hundsheim",
         "Weinschlauch"
-      ]
+      ],
+      ""
     ],
     [
       "Sanji",
@@ -5369,7 +5585,8 @@
       [
         "Zigarette",
         "Kochmesser"
-      ]
+      ],
+      ""
     ],
     [
       "Sarah Connor",
@@ -5395,7 +5612,8 @@
         "Pumpgun",
         "Kurzhantel",
         "Pistole"
-      ]
+      ],
+      ""
     ],
     [
       "Sarah Jane Smith",
@@ -5416,7 +5634,8 @@
       [
         "Lippenstift-Sonic",
         "Notizbuch"
-      ]
+      ],
+      ""
     ],
     [
       "Saren Arterius",
@@ -5437,7 +5656,8 @@
       [
         "Kybernetischer Arm",
         "Geth-Implantat"
-      ]
+      ],
+      ""
     ],
     [
       "Saruman",
@@ -5459,7 +5679,8 @@
       [
         "Zauberstab",
         "Palantir"
-      ]
+      ],
+      ""
     ],
     [
       "Sasuke Uchiha",
@@ -5482,7 +5703,8 @@
         "Kusanagi-Schwert",
         "Kunai",
         "Akatsuki-Umhang"
-      ]
+      ],
+      ""
     ],
     [
       "Saul Goodman",
@@ -5505,7 +5727,8 @@
         "Wegwerfhandy",
         "Aktenkoffer",
         "Reklameschild"
-      ]
+      ],
+      ""
     ],
     [
       "Sauron",
@@ -5530,7 +5753,8 @@
         "Der Eine Ring",
         "Rüstung",
         "Streitkolben"
-      ]
+      ],
+      ""
     ],
     [
       "Schlumpfine",
@@ -5552,7 +5776,8 @@
       [
         "Blume",
         "Weißes Kleid"
-      ]
+      ],
+      ""
     ],
     [
       "Schulze & Schultze",
@@ -5575,7 +5800,8 @@
         "Melone",
         "Spazierstock",
         "Krawatte"
-      ]
+      ],
+      ""
     ],
     [
       "Scooby-Doo",
@@ -5597,7 +5823,8 @@
       [
         "Hundekeks",
         "Halsband"
-      ]
+      ],
+      ""
     ],
     [
       "Severus Snape",
@@ -5618,7 +5845,8 @@
       [
         "Zaubertrankkessel",
         "Schwarzumhang"
-      ]
+      ],
+      ""
     ],
     [
       "Shaggy Rogers",
@@ -5639,7 +5867,8 @@
       [
         "Riesen-Sandwich",
         "Grünes Hemd"
-      ]
+      ],
+      ""
     ],
     [
       "Shanks",
@@ -5661,7 +5890,8 @@
       [
         "Strohhut",
         "Säbel"
-      ]
+      ],
+      ""
     ],
     [
       "Sherlock Holmes",
@@ -5685,7 +5915,8 @@
         "Lupe",
         "Pfeife",
         "Deerstalker"
-      ]
+      ],
+      ""
     ],
     [
       "Shinichi Kudo",
@@ -5708,7 +5939,8 @@
         "Fliege mit Stimmenverzerrer",
         "Betäubungsuhr",
         "Peilsenderbrille"
-      ]
+      ],
+      ""
     ],
     [
       "Solid Snake",
@@ -5731,7 +5963,8 @@
         "Pappkarton",
         "Codec-Funkgerät",
         "Zigarre"
-      ]
+      ],
+      ""
     ],
     [
       "Son-Gohan",
@@ -5752,7 +5985,8 @@
       [
         "Superheldenhelm",
         "Schulbuch"
-      ]
+      ],
+      ""
     ],
     [
       "Son-Goku",
@@ -5778,7 +6012,8 @@
         "Drachenkugel",
         "Fliegende Wolke",
         "Senzu-Bohne"
-      ]
+      ],
+      ""
     ],
     [
       "Sonic the Hedgehog",
@@ -5800,7 +6035,8 @@
         "Goldene Ringe",
         "Rote Schuhe",
         "Chaos-Smaragd"
-      ]
+      ],
+      ""
     ],
     [
       "Spider-Man",
@@ -5829,7 +6065,8 @@
         "Netzschleuder",
         "Spinnenkostüm",
         "Netz-Fluid"
-      ]
+      ],
+      ""
     ],
     [
       "Spock",
@@ -5852,7 +6089,8 @@
       [
         "Tricorder",
         "Phaser"
-      ]
+      ],
+      ""
     ],
     [
       "SpongeBob Schwammkopf",
@@ -5874,7 +6112,8 @@
         "Pfannenwender",
         "Quallennetz",
         "Krabbenburger"
-      ]
+      ],
+      ""
     ],
     [
       "Squidward Tentakels",
@@ -5896,7 +6135,8 @@
         "Klarinette",
         "Pinsel",
         "Leinwand"
-      ]
+      ],
+      ""
     ],
     [
       "Stan Marsh",
@@ -5917,7 +6157,8 @@
       [
         "Blaue Mütze",
         "Schneeball"
-      ]
+      ],
+      ""
     ],
     [
       "Stanford Pines",
@@ -5939,7 +6180,8 @@
       [
         "Tagebuch 1",
         "Sechsfingriger Handschuh"
-      ]
+      ],
+      ""
     ],
     [
       "Storm",
@@ -5960,7 +6202,8 @@
       [
         "Umhang",
         "Stirnreif"
-      ]
+      ],
+      ""
     ],
     [
       "Superman",
@@ -5987,7 +6230,8 @@
         "Roter Umhang",
         "Brille",
         "Siegel der El"
-      ]
+      ],
+      ""
     ],
     [
       "T-800",
@@ -6010,7 +6254,8 @@
         "Lederjacke",
         "Sonnenbrille",
         "Schrotflinte"
-      ]
+      ],
+      ""
     ],
     [
       "Tali'Zorah",
@@ -6033,7 +6278,8 @@
         "Umweltanzug",
         "Helm mit Visier",
         "Omni-Werkzeug"
-      ]
+      ],
+      ""
     ],
     [
       "Thanos",
@@ -6056,7 +6302,8 @@
       [
         "Unendlichkeitshandschuh",
         "Doppelklinge"
-      ]
+      ],
+      ""
     ],
     [
       "The Flash",
@@ -6079,7 +6326,8 @@
       [
         "Ring",
         "Kosmisches Laufband"
-      ]
+      ],
+      ""
     ],
     [
       "The Master",
@@ -6101,7 +6349,8 @@
       [
         "Laser-Schraubendreher",
         "Taschenuhr"
-      ]
+      ],
+      ""
     ],
     [
       "The Thing",
@@ -6123,7 +6372,8 @@
       [
         "Zigarre",
         "Badehose"
-      ]
+      ],
+      ""
     ],
     [
       "Thor",
@@ -6147,7 +6397,8 @@
       [
         "Mjölnir",
         "Stormbreaker"
-      ]
+      ],
+      ""
     ],
     [
       "Tigger",
@@ -6168,7 +6419,8 @@
       [
         "Malzextrakt",
         "Eicheln"
-      ]
+      ],
+      ""
     ],
     [
       "Tim",
@@ -6191,7 +6443,8 @@
       [
         "Roter Jeep",
         "Knickerbocker"
-      ]
+      ],
+      ""
     ],
     [
       "Tom",
@@ -6214,7 +6467,8 @@
         "Klavier",
         "Besen",
         "Kescher"
-      ]
+      ],
+      ""
     ],
     [
       "Tony Montana",
@@ -6236,7 +6490,8 @@
         "M16 mit Granatwerfer",
         "Kokainberg",
         "weißer Nadelstreifenanzug"
-      ]
+      ],
+      ""
     ],
     [
       "Tony Soprano",
@@ -6256,9 +6511,9 @@
       1,
       [
         "Zigarre",
-        "Bademantel",
-        "Rennpferd"
-      ]
+        "Bademantel"
+      ],
+      "Rennpferd"
     ],
     [
       "Totoro",
@@ -6279,9 +6534,9 @@
       1,
       [
         "Regenschirm",
-        "Eicheln",
-        "Katbus"
-      ]
+        "Eicheln"
+      ],
+      "Katbus"
     ],
     [
       "Trafalgar D. Water Law",
@@ -6302,7 +6557,8 @@
       [
         "Langes Schwert",
         "Fleckenhut"
-      ]
+      ],
+      ""
     ],
     [
       "Troubadix",
@@ -6323,7 +6579,8 @@
       [
         "Leier",
         "Notenblatt"
-      ]
+      ],
+      ""
     ],
     [
       "Turanga Leela",
@@ -6345,7 +6602,8 @@
       [
         "Laserpistole",
         "Raumanzug"
-      ]
+      ],
+      ""
     ],
     [
       "Tyrion Lennister",
@@ -6369,7 +6627,8 @@
         "Weinbecher",
         "Armbrust",
         "Streitaxt"
-      ]
+      ],
+      ""
     ],
     [
       "Urahara Kisuke",
@@ -6392,7 +6651,8 @@
         "Faltfächer",
         "Topfhut",
         "Geta"
-      ]
+      ],
+      ""
     ],
     [
       "V",
@@ -6415,9 +6675,9 @@
       2,
       [
         "Relic-Chip",
-        "Mantis-Klingen",
-        "Motorrad"
-      ]
+        "Mantis-Klingen"
+      ],
+      "Motorrad"
     ],
     [
       "Vegeta",
@@ -6439,7 +6699,8 @@
       [
         "Saiyajin-Rüstung",
         "Scouter"
-      ]
+      ],
+      ""
     ],
     [
       "Velma Dinkley",
@@ -6461,7 +6722,8 @@
         "Brille",
         "Vergrößerungsglas",
         "Notizbuch"
-      ]
+      ],
+      ""
     ],
     [
       "Walter White",
@@ -6484,7 +6746,8 @@
         "Schwarzer Hut",
         "Gasmaske",
         "Reagenzkolben"
-      ]
+      ],
+      ""
     ],
     [
       "Waylon Smithers",
@@ -6505,7 +6768,8 @@
       [
         "Aktenkoffer",
         "Klemmbrett"
-      ]
+      ],
+      ""
     ],
     [
       "Willy Wonka",
@@ -6527,7 +6791,8 @@
         "Zylinder",
         "Gehstock",
         "Bonbon"
-      ]
+      ],
+      ""
     ],
     [
       "Winnie Puuh",
@@ -6550,7 +6815,8 @@
         "Honigtopf",
         "Rotes T-Shirt",
         "Luftballon"
-      ]
+      ],
+      ""
     ],
     [
       "Wolverine",
@@ -6574,7 +6840,8 @@
         "Adamantiumklauen",
         "Zigarre",
         "Hundemarken"
-      ]
+      ],
+      ""
     ],
     [
       "Wonder Woman",
@@ -6601,7 +6868,8 @@
         "Lasso",
         "Armreifen",
         "Tiara"
-      ]
+      ],
+      ""
     ],
     [
       "Xenomorph",
@@ -6623,7 +6891,8 @@
       [
         "Facehugger",
         "Ei"
-      ]
+      ],
+      ""
     ],
     [
       "Yennefer von Vengerberg",
@@ -6647,7 +6916,8 @@
       [
         "Obsidianstern",
         "Parfüm Flieder und Stachelbeere"
-      ]
+      ],
+      ""
     ],
     [
       "Yoda",
@@ -6669,7 +6939,8 @@
       [
         "Lichtschwert",
         "Gehstock"
-      ]
+      ],
+      ""
     ],
     [
       "Heinrich von Skalitz",
@@ -6691,7 +6962,8 @@
         "Retterschnaps",
         "Schwert",
         "Bogen"
-      ]
+      ],
+      ""
     ],
     [
       "Hans Capon",
@@ -6712,7 +6984,8 @@
       [
         "Jagdbogen",
         "Weinbecher"
-      ]
+      ],
+      ""
     ],
     [
       "Theresa",
@@ -6731,7 +7004,8 @@
       [
         "Hund",
         "Kleid"
-      ]
+      ],
+      ""
     ],
     [
       "John McClane",
@@ -6753,7 +7027,8 @@
         "Zippo-Feuerzeug",
         "Schmutziges Unterhemd",
         "Dienstwaffe"
-      ]
+      ],
+      ""
     ],
     [
       "Rocky Balboa",
@@ -6776,7 +7051,8 @@
         "Boxhandschuhe",
         "Springseil",
         "Fleischerhaken"
-      ]
+      ],
+      ""
     ],
     [
       "Kyle Reese",
@@ -6798,7 +7074,8 @@
         "Phased-Plasma-Rifle",
         "Foto von Sarah",
         "Trenchcoat"
-      ]
+      ],
+      ""
     ],
     [
       "Indiana Jones",
@@ -6821,7 +7098,8 @@
         "Peitsche",
         "Filzhut",
         "Umhängetasche"
-      ]
+      ],
+      ""
     ],
     [
       "John Rambo",
@@ -6843,7 +7121,8 @@
         "Jagdmesser",
         "Pfeil und Bogen",
         "Rote Stirnbinde"
-      ]
+      ],
+      ""
     ],
     [
       "John Wick",
@@ -6865,7 +7144,8 @@
         "Bleistift",
         "1911 Pistole",
         "Münze des Continental"
-      ]
+      ],
+      ""
     ],
     [
       "E.T.",
@@ -6887,7 +7167,8 @@
         "Leuchtender Finger",
         "Reese's Pieces",
         "Telefon aus Wegwerfartikeln"
-      ]
+      ],
+      ""
     ],
     [
       "Jeffrey Lebowski",
@@ -6911,7 +7192,8 @@
         "Bademantel",
         "Weißer Russian",
         "Teppich"
-      ]
+      ],
+      ""
     ],
     [
       "Pete Mitchell",
@@ -6933,7 +7215,8 @@
         "Fliegerbrille",
         "Lederjacke",
         "Kawasaki Ninja"
-      ]
+      ],
+      ""
     ],
     [
       "Ferris Bueller",
@@ -6955,7 +7238,8 @@
         "Röhrenfernseher",
         "Ferrari 250 GT California",
         "Saxophon"
-      ]
+      ],
+      ""
     ],
     [
       "Furiosa Voss",
@@ -6978,7 +7262,8 @@
         "Prothesenarm",
         "Kriegsrig",
         "Samenkapsel"
-      ]
+      ],
+      ""
     ],
     [
       "Beatrix Kiddo",
@@ -7001,7 +7286,8 @@
         "Hattori-Hanzo-Schwert",
         "Gelber Trainingsanzug",
         "Augenklappe"
-      ]
+      ],
+      ""
     ],
     [
       "Mia Wallace",
@@ -7023,7 +7309,8 @@
         "Roter Lippenstift",
         "Milkshake",
         "Adrenalin-Spritze"
-      ]
+      ],
+      ""
     ],
     [
       "Clarice Starling",
@@ -7045,7 +7332,8 @@
         "FBI-Ausweis",
         "Aktenordner",
         "Nachtsichtgerät"
-      ]
+      ],
+      ""
     ],
     [
       "Elle Woods",
@@ -7067,7 +7355,8 @@
         "Pinker Anzug",
         "Chihuahua",
         "Laptop"
-      ]
+      ],
+      ""
     ],
     [
       "Erin Brockovich",
@@ -7089,7 +7378,8 @@
         "Aktenkoffer",
         "Wasserproben",
         "Telefon"
-      ]
+      ],
+      ""
     ],
     [
       "Trinity Anderson",
@@ -7111,7 +7401,8 @@
         "Sonnenbrille",
         "Lederanzug",
         "Telefonzelle"
-      ]
+      ],
+      ""
     ],
     [
       "Fa Mulan",
@@ -7131,9 +7422,9 @@
       1,
       [
         "Schwert",
-        "Haarbinde",
-        "Pferd Khan"
-      ]
+        "Haarbinde"
+      ],
+      "Pferd Khan"
     ],
     [
       "Gamora Zen-Whoberi",
@@ -7155,7 +7446,8 @@
         "Doppelklingen",
         "Cyber-Implantate",
         "Kampfanzug"
-      ]
+      ],
+      ""
     ],
     [
       "Jyn Erso",
@@ -7177,7 +7469,8 @@
         "Kyberkristall",
         "Blaster",
         "Trenchcoat"
-      ]
+      ],
+      ""
     ],
     [
       "Alice Liddell",
@@ -7199,7 +7492,8 @@
         "Tränkefläschchen",
         "Kuchenstück",
         "Taschenuhr"
-      ]
+      ],
+      ""
     ],
     [
       "Maria Weiß",
@@ -7222,7 +7516,8 @@
         "Apfel",
         "Spiegel",
         "Zwergenmütze"
-      ]
+      ],
+      ""
     ],
     [
       "Ella Aschenbrödel",
@@ -7245,7 +7540,8 @@
         "Gläserner Schuh",
         "Kürbis",
         "Perlenkette"
-      ]
+      ],
+      ""
     ],
     [
       "Aurora von Dornberg",
@@ -7268,7 +7564,8 @@
         "Spindel",
         "Rosen",
         "Dornenhecke"
-      ]
+      ],
+      ""
     ],
     [
       "Arielle von Atlantika",
@@ -7291,7 +7588,8 @@
         "Gabel",
         "Muschelkette",
         "Stimmfläschchen"
-      ]
+      ],
+      ""
     ],
     [
       "Belle Moreau",
@@ -7313,7 +7611,8 @@
         "Rose",
         "Bücher",
         "Handspiegel"
-      ]
+      ],
+      ""
     ],
     [
       "Elsa von Arendelle",
@@ -7335,7 +7634,8 @@
         "Eiskristall",
         "Schneekleid",
         "Handschuhe"
-      ]
+      ],
+      ""
     ],
     [
       "Anna von Arendelle",
@@ -7357,7 +7657,8 @@
         "Wintermantel",
         "Schneeball",
         "Handschuhe"
-      ]
+      ],
+      ""
     ],
     [
       "Merida von DunBroch",
@@ -7379,7 +7680,8 @@
         "Bogen",
         "Pfeile",
         "Locken"
-      ]
+      ],
+      ""
     ],
     [
       "Vaiana Waialiki",
@@ -7402,7 +7704,8 @@
         "Paddel",
         "Herz von Te Fiti",
         "Muschelkette"
-      ]
+      ],
+      ""
     ],
     [
       "Rapunzel von Corona",
@@ -7424,7 +7727,8 @@
         "Lange Haare",
         "Pfanne",
         "Laterne"
-      ]
+      ],
+      ""
     ],
     [
       "Jasmin von Agrabah",
@@ -7445,9 +7749,9 @@
       1,
       [
         "Wunderlampe",
-        "Teppich",
         "Armreif"
-      ]
+      ],
+      "Fliegender Teppich"
     ],
     [
       "Matoaka Pocahontas",
@@ -7467,9 +7771,9 @@
       1,
       [
         "Federschmuck",
-        "Kanu",
         "Kompass"
-      ]
+      ],
+      "Kanu"
     ],
     [
       "Tiana Dubois",
@@ -7491,7 +7795,8 @@
         "Frosch",
         "Kochlöffel",
         "Buchweizen"
-      ]
+      ],
+      ""
     ],
     [
       "Scarlett O'Hara",
@@ -7513,7 +7818,8 @@
         "Grüner Samtvorhang",
         "Hut",
         "Fächer"
-      ]
+      ],
+      ""
     ],
     [
       "Holly Golightly",
@@ -7535,7 +7841,8 @@
         "Sonnenbrille",
         "Kleines Schwarzes",
         "Perlenkette"
-      ]
+      ],
+      ""
     ],
     [
       "Maria von Trapp",
@@ -7557,7 +7864,8 @@
         "Gitarre",
         "Dirndl",
         "Pfeife"
-      ]
+      ],
+      ""
     ],
     [
       "Miranda Priestly",
@@ -7579,7 +7887,8 @@
         "Sonnenbrille",
         "Pelzmantel",
         "Kaffeebecher"
-      ]
+      ],
+      ""
     ],
     [
       "Carol Danvers",
@@ -7602,7 +7911,8 @@
         "Kree-Anzug",
         "Fliegerjacke",
         "Pager"
-      ]
+      ],
+      ""
     ],
     [
       "Selina Kyle",
@@ -7625,7 +7935,8 @@
         "Peitsche",
         "Katzenmaske",
         "Diamant"
-      ]
+      ],
+      ""
     ],
     [
       "Kara Danvers",
@@ -7649,7 +7960,8 @@
         "Umhang",
         "Brille",
         "S-Kristall"
-      ]
+      ],
+      ""
     ],
     [
       "Padmé Amidala",
@@ -7671,7 +7983,8 @@
         "Königinnengewand",
         "Blaster",
         "Diplomatenrobe"
-      ]
+      ],
+      ""
     ],
     [
       "Frieda Hex",
@@ -7690,10 +8003,10 @@
       "Junge Hexe, die heimlich hexen lernt.",
       1,
       [
-        "Besen",
         "Hexenhut",
         "Zauberbuch"
-      ]
+      ],
+      "Besen"
     ],
     [
       "Bibi Blocksberg",
@@ -7712,10 +8025,10 @@
       "Hexenmädchen mit eigenem Besen und viel Unsinn.",
       1,
       [
-        "Besen",
         "Hexenbuch",
         "Kaugummi"
-      ]
+      ],
+      "Besen"
     ],
     [
       "Heidi Alp",
@@ -7737,7 +8050,8 @@
         "Ziegenmilch",
         "Käse",
         "Almhütte"
-      ]
+      ],
+      ""
     ],
     [
       "Ronja Mattisdotter",
@@ -7760,7 +8074,8 @@
         "Messer",
         "Umhang",
         "Waldkarte"
-      ]
+      ],
+      ""
     ],
     [
       "Rothild Käppchen",
@@ -7783,7 +8098,8 @@
         "Roter Umhang",
         "Korb",
         "Großmutters Haube"
-      ]
+      ],
+      ""
     ],
     [
       "Hulda Holle",
@@ -7805,7 +8121,8 @@
         "Bettdecke",
         "Schneeflocken",
         "Ofen"
-      ]
+      ],
+      ""
     ],
     [
       "Conni Klawitter",
@@ -7825,9 +8142,9 @@
       1,
       [
         "Rucksack",
-        "Fahrrad",
         "Freundebuch"
-      ]
+      ],
+      "Fahrrad"
     ],
     [
       "Lillifee von Feenland",
@@ -7850,7 +8167,8 @@
         "Zauberstab",
         "Feenstaub",
         "Krone"
-      ]
+      ],
+      ""
     ],
     [
       "Lois Griffin",
@@ -7872,7 +8190,8 @@
         "Einkaufstasche",
         "Kaffeetasse",
         "Telefon"
-      ]
+      ],
+      ""
     ],
     [
       "Betty Boop",
@@ -7894,7 +8213,8 @@
         "Kleid",
         "Haarreif",
         "Puppe"
-      ]
+      ],
+      ""
     ],
     [
       "Olive Oyl",
@@ -7917,7 +8237,8 @@
         "Olivenhut",
         "Kleid",
         "Handtasche"
-      ]
+      ],
+      ""
     ],
     [
       "Peggy Bundy",
@@ -7939,7 +8260,8 @@
         "Kaugummi",
         "Fernbedienung",
         "Haarspray"
-      ]
+      ],
+      ""
     ]
   ]
 }

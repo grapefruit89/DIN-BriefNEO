@@ -138,8 +138,8 @@ wenn eine Figur weder Alias noch Organisation hat.
 | Kennzahl | Wert |
 | :--- | :--- |
 | Figuren mit mindestens einem Hook | 349 von 351 (99,4 %) |
-| Hooks insgesamt | 891 |
-| Hooks je Figur | 2,54 im Schnitt |
+| Hooks insgesamt | 861 |
+| Hooks je Figur | 2,45 im Schnitt |
 
 Aufnahmeregel für neue Hooks: **nur konkrete Gegenstände** (Gegenstand, Werkzeug,
 Waffe, Fahrzeug, Artefakt, Tier, Kleidungsstück, Gericht). Keine Orte, keine
@@ -149,6 +149,20 @@ dort schief, und ein Hook mit Figurnamen macht `bezeichne()` kaputt.
 
 Zwei Figuren haben keine belegbaren Gegenstände (`Dele Adebayo`, `Krachbumm-Ente`).
 Sie können deshalb nicht Absender sein, wohl aber Empfänger oder Beteiligte.
+
+### 3.4 Eigene Spalte `fahrzeug`
+
+Das Tupel-Schema hat 15 Spalten; die letzte ist `fahrzeug`. Sie trägt
+Fahrzeuge, Raumschiffe, Fluggeräte und Reittiere, die zuvor als Hook geführt
+wurden (Batmobil, DeLorean, TARDIS, X-Wing, Pferd, Besen …), sowie eindeutige
+Fahrzeugnamen aus dem `hinweis` (Millennium Falcon, Black Pearl, USS
+Enterprise). 35 der 351 Figuren haben einen Eintrag.
+
+`resolveFahrzeug(char)` liest und bereinigt das Feld. `generateNerdText()` baut
+es als **zweiten Comedy-Anker** in `abmahnung`, `beschwerde`, `schadensersatz`,
+`auskunft` und `mahnung` ein: vorschriftswidriges Abstellen, fehlende
+Feinstaubplakette oder überfällige Hauptuntersuchung. In positiven Szenarien
+bleibt das Fahrzeug außen vor.
 
 ## 4. Betreff und Text
 
@@ -190,7 +204,7 @@ Testbriefs und behauptet nichts über die Figur.
 
 Der A-Tier-Score ist ein reiner Proxy aus dem `figuren.json`-Schema (max. 8):
 Alias +3, mindestens zwei Hooks +1, mindestens drei Hooks +1, Firma, Ort und
-bürgerlicher Name je +1. Ab 8 gilt eine Figur als Ikone (rund 100 der 351).
+bürgerlicher Name je +1. Ab 8 gilt eine Figur als Ikone (rund 90 der 351).
 Kleine Pools ohne A-Tier oder ohne fremdes Franchise fallen sauber auf die
 bisherigen Hook- und Identitätsfilter zurück.
 
@@ -232,6 +246,14 @@ für die Absender-PLZ.
 Die Marke fällt beim ersten echten `input`-Ereignis mit `isTrusted === true`
 wieder weg. Selbst getippte Adressen werden also weiterhin aufgelöst; nur die
 Eingaben des Generators bleiben unangetastet.
+
+Zwei Ergänzungen aus der 15-Spalten-Migration:
+
+- Weicht `buergerlicherName` von `name` ab, schreiben `fuelleBrief()` und
+  `buildAnschriftLines()` amtsförmig „Bruce Wayne, gen. „Batman““.
+- Fehlt `plz`, ist aber `ort` gesetzt, liefert `resolvePlz()` eine
+  deterministische Sektor-PLZ `9xxxx` (Hash aus dem Ort), gecacht in
+  `plzWahl`; ohne Ort bleibt die Zeile leer.
 
 ## 5. Testfälle (gemessen am Bestand vom 2026-11-08)
 

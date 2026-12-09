@@ -2,7 +2,7 @@
 // (Draft-Sanitizing/XSS) über die ECHTE Code-Route (localStorage → loadDraft),
 // plus Draft-Roundtrip und Undo/Redo. Kein Framework, keine Mocks.
 
-import { ALLTAGS_HOOKS, bekanntheitsScore, bezeichne, buildAnschriftLines, Figurenkatalog, FLOSKELN, floskele, franchiseKey, generateNerdText, generiereTestEmail, generiereTestTelefon, getCharHook, hatWonkaBezug, istATier, plzNeuWuerfeln, randomBetreff, resolveFahrzeug, resolvePlz, sindIdentisch, slugify, SZENARIEN, setField as setTestbriefField, toT9, waehleAnker, waehleBesetzung, waehleSzenario } from '../website/addons/testbrief/testbrief.js';
+import { ALLTAGS_HOOKS, bekanntheitsScore, bezeichne, buildAnschriftLines, expandText, Figurenkatalog, FLOSKELN, floskele, franchiseKey, generateNerdText, generiereTestEmail, generiereTestTelefon, getCharHook, hatWonkaBezug, istATier, plzNeuWuerfeln, randomBetreff, resolveFahrzeug, resolvePlz, sindIdentisch, slugify, SZENARIEN, setField as setTestbriefField, toT9, waehleAnker, waehleBesetzung, waehleSzenario } from '../website/addons/testbrief/testbrief.js';
 import { AddressData, AddressIntelligence, verkuerzeName, BUNDESLAENDER, buildFirmenIndex, buildOrtIndex, farbenFuerListe, flacheVorschlaege, getDistrict, GRUPPE_AB_PLZ, initSenderSync, normalizePostcode, ORT_FARBEN, resolveCity, resolvePostcode, ortsVorschlaege, istOrt } from '../website/js/address.js';
 import { adressRelevanz, ermittleGeoBias, GEO_BIAS_TTL_MS, strassenSuchPfad } from '../website/js/geoapify-addon.js';
 import { AddressData as AddressDataDirect, AddressIntelligence as AddressIntelligenceDirect, BUNDESLAENDER as BUNDESLAENDERDirect, buildFirmenIndex as buildFirmenIndexDirect, buildOrtIndex as buildOrtIndexDirect, getDistrict as getDistrictDirect, normalizePostcode as normalizePostcodeDirect, resolveCity as resolveCityDirect, resolvePostcode as resolvePostcodeDirect } from '../website/js/address-data.js';
@@ -4942,16 +4942,17 @@ describe('Testbrief: Thema, Besetzung und Szenario', () => {
     assertEqual(getCharHook({ name: 'Ohne Hook', alias: ['Anker'], franchise: 'Test' }, () => 0), 'Anker', 'ohne Hook greift der Anker');
   });
 
-  it('baut in foermlichen Szenarien einen Fahrzeug-Befund ein', () => {
+  it('baut Fahrzeug-Befunde und den Doppel-Fahrzeug-Clash ein', () => {
     const senderFigur = { name: 'Sender', buergerlicherName: 'Sender', anredePraefix: '', ort: 'Teststadt', fahrzeug: 'Batmobil' };
     const empfaenger = { name: 'Empfaenger', buergerlicherName: 'Empfaenger', anredePraefix: 'Frau', ort: 'Metropolis', fahrzeug: 'DeLorean' };
     const abmahnung = SZENARIEN.find((s) => s.id === 'abmahnung');
     assert(abmahnung, 'Abmahnungs-Szenario vorhanden');
-    const text = generateNerdText(senderFigur, empfaenger, [], 'Handtuch', abmahnung, () => 0);
-    assert(text.includes('DeLorean'), 'Empfaenger-Fahrzeug ist im Text');
-    assert(text.includes('Feinstaubplakette'), 'trockener Behoerden-Befund');
 
-    const ohneEmpfaengerFahrzeug = generateNerdText(
+    const clash = generateNerdText(senderFigur, empfaenger, [], 'Handtuch', abmahnung, () => 0);
+    assert(clash.includes('DeLorean') && clash.includes('Batmobil'), 'beide Fahrzeuge im Clash');
+    assert(clash.includes('Halteverbot') && clash.includes('Zufahrt'), 'Parkplatz-Konflikt ist formuliert');
+
+    const einzel = generateNerdText(
       senderFigur,
       { name: 'Ohne', buergerlicherName: 'Ohne', anredePraefix: '', ort: 'Teststadt' },
       [],
@@ -4959,12 +4960,57 @@ describe('Testbrief: Thema, Besetzung und Szenario', () => {
       abmahnung,
       () => 0
     );
-    assert(ohneEmpfaengerFahrzeug.includes('Batmobil'), 'Absender-Fahrzeug als Fallback');
+    assert(einzel.includes('Batmobil'), 'Absender-Fahrzeug als Fallback');
+    assert(einzel.includes('Feinstaubplakette'), 'trockener Behoerden-Befund beim Einzelfahrzeug');
 
     const positiv = SZENARIEN.find((s) => s.id === 'dankesschreiben');
     assert(positiv, 'Dankes-Szenario vorhanden');
-    const ohne = generateNerdText(senderFigur, empfaenger, [], 'Handtuch', positiv, () => 0);
-    assert(!ohne.includes('DeLorean'), 'kein Fahrzeug-Befund in positiven Szenarien');
+    const ohne = generateNerdText(
+      senderFigur,
+      { name: 'Ohne', buergerlicherName: 'Ohne', anredePraefix: '', ort: 'Teststadt' },
+      [],
+      'Handtuch',
+      positiv,
+      () => 0
+    );
+    assert(!ohne.includes('Batmobil'), 'kein Fahrzeug-Befund in positiven Szenarien');
+  });
+
+  it('ergaenzt bei gleichem Franchise einen Hausordnungs-Hinweis', () => {
+    const senderFigur = { name: 'Sender', buergerlicherName: 'Sender', anredePraefix: '', ort: 'Teststadt', franchise: 'Marvel' };
+    const empfaenger = { name: 'Empfaenger', buergerlicherName: 'Empfaenger', anredePraefix: 'Frau', ort: 'Metropolis', franchise: 'Marvel Comics' };
+    const abmahnung = SZENARIEN.find((s) => s.id === 'abmahnung');
+    assert(abmahnung, 'Abmahnungs-Szenario vorhanden');
+    const text = generateNerdText(senderFigur, empfaenger, [], 'Handtuch', abmahnung, () => 0);
+    assert(text.includes('Zuständigkeitsbereich'), 'Hinweis auf gemeinsames Universum fehlt');
+    assert(text.includes('Hausordnung') || text.includes('Geschäftsordnung'), 'Hausordnungs-Variante fehlt');
+  });
+
+  it('variiert die Rolle der Dritten per Grammatik', () => {
+    const senderFigur = { name: 'Sender', buergerlicherName: 'Sender', anredePraefix: '', ort: 'Teststadt', franchise: 'Marvel' };
+    const empfaenger = { name: 'Empfaenger', buergerlicherName: 'Empfaenger', anredePraefix: 'Frau', ort: 'Metropolis', franchise: 'DC Comics' };
+    const dritte = [{ name: 'Zeugin A' }, { name: 'Zeuge B' }];
+    const kooperation = SZENARIEN.find((s) => s.id === 'kooperation');
+    assert(kooperation, 'Kooperations-Szenario vorhanden');
+    const texte = [0, 0.3, 0.6, 0.9].map((wert) =>
+      generateNerdText(senderFigur, empfaenger, dritte, 'Handtuch', kooperation, () => wert)
+    );
+    assert(texte[0].includes('Durchschrift'), 'Rolle 1 fehlt');
+    assert(texte[1].includes('Protokollführung'), 'Rolle 2 fehlt');
+    assert(texte[2].includes('sachverständige Begutachtung'), 'Rolle 3 fehlt');
+    assert(texte[3].includes('Sammelakte'), 'Rolle 4 fehlt');
+    for (const text of texte) {
+      assert(text.includes('Zeugin A') && text.includes('Zeuge B'), 'Zeugen fehlen in der Rolle');
+    }
+  });
+
+  it('expandText loest Inline-Varianten, Tags und Zahlen-Generatoren rekursiv auf', () => {
+    assertEqual(expandText('[A|B|C]', {}, () => 0), 'A');
+    assertEqual(expandText('[A|B|C]', {}, () => 0.99), 'C');
+    assertEqual(expandText('{frist}', {}, () => 0), 'binnen 14 Tagen');
+    assertEqual(expandText('{zeugen}', { zeugen: 'A, B' }), 'A, B');
+    assertEqual(expandText('[§ {par_nr}|§ {abs_nr}]', {}, () => 0), '§ 1');
+    assertEqual(expandText('[A|[B|C]]', {}, () => 0.99), 'C');
   });
 
   it('bezeichne bleibt bei der Personenbezeichnung (Alias vor Hook)', () => {
@@ -5079,12 +5125,17 @@ describe('Testbrief: Thema, Besetzung und Szenario', () => {
       const szenario = waehleSzenario();
       ids.add(szenario.id);
       const betreff = randomBetreff('Handtuch', szenario);
-      const text = generateNerdText(batman, figur('B1', 'DC Comics'), [], 'Handtuch', szenario);
+      const kontext = {
+        sName: bezeichne(batman), sOrt: 'Gotham City', rName: 'B1', rOrt: 'Teststadt', thema: 'Handtuch'
+      };
+      const text = generateNerdText(batman, figur('B1', 'DC Comics'), [], 'Handtuch', szenario, () => 0);
       assert(betreff.includes('Handtuch'), 'Betreff ohne Thema');
       assert(text.includes('Handtuch'), 'Text ohne Thema');
-      assert(text.includes(szenario.text({
-        sName: bezeichne(batman), sOrt: 'Gotham City', rName: 'B1', rOrt: 'Teststadt', thema: 'Handtuch'
-      }).split('\n\n')[0]), 'Text stammt nicht aus dem gewuerfelten Szenario');
+      assert(!/[{}[\]]/.test(text), `unaufgeloeste Grammatik in ${szenario.id}`);
+      assert(
+        text.includes(expandText(szenario.text(kontext), kontext, () => 0).split('\n\n')[0]),
+        'Text stammt nicht aus dem gewuerfelten Szenario'
+      );
     }
     assertEqual(ids.size, 15, 'Alle 15 Szenarien müssen gewürfelt werden');
   });

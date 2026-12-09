@@ -519,6 +519,79 @@ export function floskele(text, opt = {}, rnd = Math.random) {
  */
 
 /**
+ * Deklarativer Baukasten für wiederkehrende Behörden-Versatzstücke.
+ * Werte dürfen Strings, Arrays (Zufallswahl) oder Funktionen
+ * `(kontext, rnd) => string` sein.
+ * @type {Record<string, string | string[] | ((kontext: any, rnd: () => number) => string)>}
+ */
+export const TEXT_BAUSTEINE = {
+  /** @param {any} _k @param {() => number} rnd */
+  par_nr: (_k, rnd) => String(1 + Math.floor(rnd() * 24)),
+  /** @param {any} _k @param {() => number} rnd */
+  abs_nr: (_k, rnd) => String(1 + Math.floor(rnd() * 9)),
+  frist: ['binnen 14 Tagen', 'binnen zehn Werktagen', 'bis Freitag, 12:00 Uhr', 'binnen 30 Tagen', 'binnen drei Monaten'],
+  anlage: ['Anlage 1', 'Anlage 2', 'Anlage 13', 'Anlage 14'],
+  formular: ['Formulars 12 b', 'Formulars 7 c', 'Formulars 3 a'],
+  zeugeRolle: [
+    'Eine gleichlautende Durchschrift dieses Vorgangs wird zur Kenntnisnahme an {zeugen} übermittelt.',
+    'Die Protokollführung im Nebenraum obliegt {zeugen}; eine Abschrift ergeht nachrichtlich.',
+    '{zeugen} werden als sachverständige Begutachtung des Vorgangs benannt.',
+    '{zeugen} erhalten Abdruck dieses Schreibens zur Ablage in der Sammelakte.'
+  ]
+};
+
+/**
+ * Loest `[A|B|C]`-Varianten und `{tag}`-Platzhalter rekursiv auf.
+ * Tags kommen aus `kontext` oder `TEXT_BAUSTEINE`; Zahlen-Generatoren
+ * (`{par_nr}`, `{abs_nr}`) bekommen dieselbe `rnd`-Quelle.
+ * @param {string} vorlage
+ * @param {Record<string, any>} [kontext]
+ * @param {() => number} [rnd]
+ * @returns {string}
+ */
+export function expandText(vorlage, kontext = {}, rnd = Math.random) {
+  let text = String(vorlage ?? '');
+  for (let runde = 0; runde < 12; runde++) {
+    text = text.replace(/\{([a-zA-Z0-9_]+)\}/g, (treffer, tag) => {
+      const wert = Object.hasOwn(kontext, tag) ? kontext[tag] : TEXT_BAUSTEINE[tag];
+      if (typeof wert === 'function') return String(wert(kontext, rnd) ?? '');
+      if (Array.isArray(wert)) return String(wert[Math.floor(rnd() * wert.length)] ?? '');
+      return wert == null ? treffer : String(wert);
+    });
+
+    const start = text.indexOf('[');
+    if (start === -1) return text;
+    let tiefe = 0;
+    let ende = -1;
+    for (let i = start; i < text.length; i++) {
+      if (text[i] === '[') tiefe++;
+      else if (text[i] === ']' && --tiefe === 0) {
+        ende = i;
+        break;
+      }
+    }
+    if (ende === -1) return text;
+    const varianten = [];
+    let aktuell = '';
+    tiefe = 0;
+    for (const zeichen of text.slice(start + 1, ende)) {
+      if (zeichen === '[') tiefe++;
+      if (zeichen === ']') tiefe--;
+      if (zeichen === '|' && tiefe === 0) {
+        varianten.push(aktuell);
+        aktuell = '';
+      } else {
+        aktuell += zeichen;
+      }
+    }
+    varianten.push(aktuell);
+    const wahl = varianten[Math.floor(rnd() * varianten.length)] ?? '';
+    text = `${text.slice(0, start)}${wahl}${text.slice(ende + 1)}`;
+  }
+  return text;
+}
+
+/**
  * Wählt eine Betreff-Variante.
  * @param {Array<(t: string) => string>} varianten
  * @param {string} thema
@@ -556,9 +629,9 @@ export const SZENARIEN = [
       (th) => `Kündigung, hilfsweise zum Monatsende, hauptsächlich sofort: ${th}`
     ], t, 'Außerordentliche Kündigung der Verwahrungsvereinbarung', rnd),
     text: (k) =>
-      `hiermit kündige ich die zwischen uns bestehende Verwahrungsvereinbarung außerordentlich, fristlos und – damit keine Auslegungsspielräume bleiben – mit sofortiger Wirkung. Aktenzeichen: ${aktenzeichen(k.thema)}.\n\n` +
-      `Verwahrt wurde bislang der Gegenstand „${k.thema}“. Absender dieses Schreibens: ${k.sName}; Standort: ${k.sOrt}. Die Verwahrung war als Übergangslösung gedacht, nicht als Dauerzustand mit eigener Postanschrift. Auf drei Aufforderungen, den ordnungsgemäßen Zustand herzustellen, haben Sie mit insgesamt null Stellungnahmen reagiert; ich verweise auf § 12 Abs. 1 Gegenstandsverwahrungs- und Rückgabeverordnung (GegaRüV), die diesen Fall nicht regelt, aber vortrefflich klingt.\n\n` +
-      `Entgegengenommen wurde der Gegenstand seinerzeit unter der Anschrift „${k.rOrt}“; federführend war damals: ${k.rName}. Ich verlange die Rückgabe binnen 14 Tagen, montags zwischen 9:00 und 9:15 Uhr, mit Zustandsprotokoll in dreifacher Ausfertigung. Eine Rückgabe an einem anderen Wochentag gilt als nicht erfolgt.`
+      `[hiermit|mit diesem Schreiben] kündige ich die zwischen uns bestehende Verwahrungsvereinbarung außerordentlich, fristlos und – damit keine Auslegungsspielräume bleiben – mit sofortiger Wirkung. Aktenzeichen: ${aktenzeichen(k.thema)}.\n\n` +
+      `Verwahrt wurde bislang der Gegenstand „${k.thema}“. Absender dieses Schreibens: ${k.sName}; Standort: ${k.sOrt}. Die Verwahrung war als Übergangslösung gedacht, nicht als Dauerzustand mit eigener Postanschrift. Auf drei Aufforderungen, den ordnungsgemäßen Zustand herzustellen, haben Sie mit insgesamt null Stellungnahmen reagiert; ich verweise auf § {par_nr} Abs. {abs_nr} Gegenstandsverwahrungs- und Rückgabeverordnung (GegaRüV), die diesen Fall nicht regelt, aber vortrefflich klingt.\n\n` +
+      `Entgegengenommen wurde der Gegenstand seinerzeit unter der Anschrift „${k.rOrt}“; federführend war damals: ${k.rName}. Ich verlange die Rückgabe {frist}, montags zwischen 9:00 und 9:15 Uhr, mit Zustandsprotokoll in [einfacher|dreifacher] Ausfertigung. Eine Rückgabe an einem anderen Wochentag gilt als nicht erfolgt.`
   },
   {
     id: 'beschwerde',
@@ -569,9 +642,9 @@ export const SZENARIEN = [
       (th) => `Beschwerde, hiermit ernsthaft: ${th}`
     ], t, 'Dienstaufsichtsbeschwerde wegen wiederholter Pflichtverletzung', rnd),
     text: (k) =>
-      `ich erhebe hiermit Beschwerde – nicht die kleine, die man nach drei Tagen vergisst, sondern die, die in der Akte bleibt.\n\n` +
-      `Anlass ist der Umgang Ihrer Dienststelle mit dem Gegenstand „${k.thema}“. Ich habe die Vorfälle nummeriert, weil man mir sonst nicht glaubt: Vorfall 1 war ärgerlich, Vorfall 2 war vermeidbar, Vorfall 3 wurde von Ihnen als „Vorfall 1“ bezeichnet. Sachbearbeitung: ${k.rName}; Dienstort: ${k.rOrt}. Absenderseitig: ${k.sName}; ansässig in ${k.sOrt}. Nach § 7 Abs. 4 Verwaltungsvereinfachungsverschlimmerungsgesetz (VVVG) ist eine Beschwerde erst zulässig, wenn sie zweimal nicht bearbeitet wurde – diese Voraussetzung ist erfüllt.\n\n` +
-      `Ich erwarte einen Maßnahmenkatalog bis Freitag, 12:00 Uhr, sowie die schriftliche Zusage, dass Vorfall 3 künftig als Vorfall 3 geführt wird.`
+      `ich erhebe [hiermit|mit diesem Schreiben] Beschwerde – nicht die kleine, die man nach drei Tagen vergisst, sondern die, die in der Akte bleibt.\n\n` +
+      `Anlass ist der Umgang Ihrer Dienststelle mit dem Gegenstand „${k.thema}“. Ich habe die Vorfälle nummeriert, weil man mir sonst nicht glaubt: Vorfall 1 war ärgerlich, Vorfall 2 war vermeidbar, Vorfall 3 wurde von Ihnen als „Vorfall 1“ bezeichnet. Sachbearbeitung: ${k.rName}; Dienstort: ${k.rOrt}. Absenderseitig: ${k.sName}; ansässig in ${k.sOrt}. Nach § {par_nr} Abs. {abs_nr} Verwaltungsvereinfachungsverschlimmerungsgesetz (VVVG) ist eine Beschwerde erst zulässig, wenn sie zweimal nicht bearbeitet wurde – diese Voraussetzung ist erfüllt.\n\n` +
+      `Ich erwarte einen Maßnahmenkatalog {frist}, sowie die schriftliche Zusage, dass Vorfall 3 künftig als Vorfall 3 geführt wird.`
   },
   {
     id: 'schadensersatz',
@@ -582,9 +655,9 @@ export const SZENARIEN = [
       (th) => `Zahlungsaufforderung mit Fristsetzung: ${th}`
     ], t, 'Geltendmachung von Ersatzansprüchen wegen Sachschadens', rnd),
     text: (k) =>
-      `hiermit mache ich Schadensersatz geltend und bedaure, dass es so weit kommen musste.\n\n` +
-      `Beschädigt wurde der Gegenstand „${k.thema}“ – nicht unerheblich, sondern so, dass ein Gutachten erforderlich wurde. Das Gutachten liegt bei (Anlage 1), das Gutachten über das Gutachten ebenfalls (Anlage 2), nachdem die erste Begutachtung zu dem Ergebnis kam, dass begutachtet werden müsse. Zustellanschrift der Gegenseite: „${k.rOrt}“; Zeichnung: ${k.rName}. Meine Wenigkeit: ${k.sName}; mein Standort: ${k.sOrt}. Der Schaden liegt deutlich über der Bagatellgrenze nach § 5 Abs. 3 Verordnung über die Ordnung des Sonstigen (SonstV).\n\n` +
-      `Ich fordere Regulierung binnen 30 Tagen. Nach Ablauf dieser Frist ergeht Mahnbescheid, und ich verspreche Ihnen jetzt schon, dass er sorgfältig formatiert sein wird.`
+      `[hiermit|mit diesem Schreiben] mache ich Schadensersatz geltend und bedaure, dass es so weit kommen musste.\n\n` +
+      `Beschädigt wurde der Gegenstand „${k.thema}“ – nicht unerheblich, sondern so, dass ein Gutachten erforderlich wurde. Das Gutachten liegt bei ({anlage}), das Gutachten über das Gutachten ebenfalls (Anlage 2), nachdem die erste Begutachtung zu dem Ergebnis kam, dass begutachtet werden müsse. Zustellanschrift der Gegenseite: „${k.rOrt}“; Zeichnung: ${k.rName}. Meine Wenigkeit: ${k.sName}; mein Standort: ${k.sOrt}. Der Schaden liegt deutlich über der Bagatellgrenze nach § {par_nr} Abs. {abs_nr} Verordnung über die Ordnung des Sonstigen (SonstV).\n\n` +
+      `Ich fordere Regulierung {frist}. Nach Ablauf dieser Frist ergeht Mahnbescheid, und ich verspreche Ihnen jetzt schon, dass er sorgfältig formatiert sein wird.`
   },
   {
     id: 'auskunft',
@@ -595,9 +668,9 @@ export const SZENARIEN = [
       (th) => `Amtliches Ersuchen um Auskunft, letztmalig höflich: ${th}`
     ], t, 'Auskunftsersuchen und Antrag auf Akteneinsicht', rnd),
     text: (k) =>
-      `ich bitte um Auskunft zum Verbleib des Gegenstands „${k.thema}“ – um eine vollständige, nicht um die übliche. Aktenzeichen: ${aktenzeichen(k.thema)}.\n\n` +
+      `ich bitte [hiermit|mit diesem Schreiben] um Auskunft zum Verbleib des Gegenstands „${k.thema}“ – um eine vollständige, nicht um die übliche. Aktenzeichen: ${aktenzeichen(k.thema)}.\n\n` +
       `Seit dem Vorfall fehlen Spur, Zwischenbericht und jeder Hinweis darauf, dass sich jemand zuständig gefühlt hätte. Auf Ihren Namen bin ich dabei gestoßen: ${k.rName}; Anschrift: ${k.rOrt}. Der Unterzeichnende – ${k.sName} – ist am Standort ${k.sOrt} erreichbar. Ich beantrage Akteneinsicht nach § 3 Abs. 11 Akteneinsichtsverwirrungsverordnung; die Verwaltungsgebühr von 12,50 € habe ich in Briefmarken beigelegt, da Ihr Formular keine anderen Zahlungswege vorsieht.\n\n` +
-      `Ich setze eine Frist von zehn Werktagen. Nach fruchtlosem Ablauf behalte ich mir vor, die Auskunft erneut zu beantragen, diesmal mit Anwalt und schlechter Laune.`
+      `Ich setze {frist}. Nach fruchtlosem Ablauf behalte ich mir vor, die Auskunft erneut zu beantragen, diesmal mit Anwalt und schlechter Laune.`
   },
   {
     id: 'abmahnung',
@@ -608,9 +681,9 @@ export const SZENARIEN = [
       (th) => `Letzte außergerichtliche Aufforderung – Vorgang: ${th}`
     ], t, 'Förmliche Abmahnung und Unterlassungsaufforderung', rnd),
     text: (k) =>
-      `hiermit mahne ich Sie ab – förmlich, schriftlich und mit dem Bedauern, das die Form verlangt.\n\n` +
+      `[hiermit|mit diesem Schreiben] mahne ich Sie ab – förmlich, schriftlich und mit dem Bedauern, das die Form verlangt.\n\n` +
       `Sie verwenden den Gegenstand „${k.thema}“ ohne Erlaubnis, ohne Anspruch und, soweit erkennbar, ohne Unrechtsbewusstsein. Festgestellt wurde das unter der Anschrift „${k.rOrt}“; verantwortlich zeichnet: ${k.rName}. Absender: ${k.sName}; Ort: ${k.sOrt}.\n\n` +
-      `Ich fordere Sie auf, bis Ende der Woche eine strafbewehrte Unterlassungserklärung zu unterzeichnen. Die Vertragsstrafe bemesse ich in Anlehnung an § 14 Abs. 2 Intergalaktische Lärmschutzverordnung (ILärmSchV) auf die durchschnittliche Monatsmiete eines Todessterns, zahlbar sofort und ohne Abzug. Kommen Sie der Aufforderung nicht nach, eskaliere ich ohne weitere Vorwarnung; Warnungen spreche ich grundsätzlich nur einmal aus, das ist für uns beide effizienter.`
+      `Ich fordere Sie auf, {frist} eine strafbewehrte Unterlassungserklärung zu unterzeichnen. Die Vertragsstrafe bemesse ich in Anlehnung an § {par_nr} Abs. {abs_nr} Intergalaktische Lärmschutzverordnung (ILärmSchV) auf die durchschnittliche Monatsmiete eines Todessterns, zahlbar sofort und ohne Abzug. Kommen Sie der Aufforderung nicht nach, eskaliere ich ohne weitere Vorwarnung; Warnungen spreche ich grundsätzlich nur einmal aus, das ist für uns beide effizienter.`
   },
   {
     id: 'kooperation',
@@ -621,9 +694,9 @@ export const SZENARIEN = [
       (th) => `Kooperation statt weiterer Schreiben: ${th}`
     ], t, 'Vorschlag einer gemeinsamen Klärung', rnd),
     text: (k) =>
-      `ich wende mich mit einem Vorschlag an Sie, der für beide Seiten unangenehm, aber machbar ist.\n\n` +
+      `ich wende mich [hiermit|mit diesem Schreiben] mit einem Vorschlag an Sie, der für beide Seiten unangenehm, aber machbar ist.\n\n` +
       `Seit geraumer Zeit beschäftigt uns der sachgerechte Umgang mit „${k.thema}“, und ich bin ehrlich genug zuzugeben, dass auch ich nicht mehr weiß, wer wem wann was zugesagt hat. Ihre Seite erreiche ich unter der Anschrift „${k.rOrt}“; als Zuständigen hat man mir dort genannt: ${k.rName}. Absender: ${k.sName}; Ort: ${k.sOrt}. Statt weiterer Schreiben schlage ich ein Gespräch vor: 45 Minuten, eine Tagesordnung, zwei Stühle, kein Beamer.\n\n` +
-      `Als Termin schlage ich einen Dienstag in den kommenden zwei Wochen vor. Sollten Sie an einem Dienstag verhindert sein, schlage ich einen anderen Dienstag vor.`
+      `Als Termin schlage ich [einen Dienstag|einen Montag|einen Donnerstag] in den kommenden zwei Wochen vor. Sollten Sie an einem Dienstag verhindert sein, schlage ich einen anderen Dienstag vor.`
   },
   {
     id: 'angebot',
@@ -634,9 +707,9 @@ export const SZENARIEN = [
       (th) => `Angebot, freibleibend und ehrlich gemeint: ${th}`
     ], t, 'Unverbindliches Angebot über Dienstleistungen', rnd),
     text: (k) =>
-      `gerne unterbreite ich Ihnen ein Angebot, das ich vorsorglich als unverbindlich bezeichne, damit wir beide etwas haben, worauf wir uns später nicht berufen können.\n\n` +
+      `[hiermit|mit diesem Schreiben] unterbreite ich Ihnen ein Angebot, das ich vorsorglich als unverbindlich bezeichne, damit wir beide etwas haben, worauf wir uns später nicht berufen können.\n\n` +
       `Gegenstand ist die Bereitstellung von „${k.thema}“ für Ihre Stelle unter der Anschrift „${k.rOrt}“, zu Händen von: ${k.rName}. Anbieter: ${k.sName}; Ort: ${k.sOrt}. Das Angebot umfasst drei Pakete: Paket A (Gegenstand, wie er ist), Paket B (Gegenstand, gereinigt) und Paket C (Gegenstand mit Bedienungsanleitung, die erfahrungsgemäß nicht gelesen wird). In allen drei Paketen ist eine Rechnung enthalten, die pünktlich kommt.\n\n` +
-      `Das Angebot gilt vier Wochen. Danach gilt es weiter, allerdings mit dem Gesichtsverlust, den eine Nachfrage mit sich bringt.`
+      `Das Angebot gilt [vier Wochen|sechs Wochen|bis zum Ende des Quartals]. Danach gilt es weiter, allerdings mit dem Gesichtsverlust, den eine Nachfrage mit sich bringt.`
   },
   {
     id: 'bestellung',
@@ -647,9 +720,9 @@ export const SZENARIEN = [
       (th) => `Bestellung, hiermit rechtsverbindlich: ${th}`
     ], t, 'Verbindliche Bestellung gemäß Vereinbarung', rnd),
     text: (k) =>
-      `hiermit bestelle ich verbindlich, unwiderruflich und in der Menge, die ich für angemessen halte.\n\n` +
+      `[hiermit|mit diesem Schreiben] bestelle ich verbindlich, unwiderruflich und in der Menge, die ich für angemessen halte.\n\n` +
       `Bestellt wird: 1 × „${k.thema}“, Lieferung an meinen Standort ${k.sOrt}, Rechnung an dieselbe Anschrift. Besteller: ${k.sName}. Die Bestellspezifikation liegt als Anlage bei; sie umfasst vier Seiten, von denen drei die Verpackung betreffen. Ihre Niederlassung unter der Anschrift „${k.rOrt}“ – Sachbearbeitung: ${k.rName} – bestätigt bitte schriftlich, dass sie lieferfähig ist. Nicht, dass sie liefern wird; dass sie könnte.\n\n` +
-      `Ich erwarte eine Auftragsbestätigung binnen fünf Werktagen. Ohne Bestätigung gehe ich davon aus, dass die Bestellung erledigt ist – rechtlich falsch, praktisch bequem.`
+      `Ich erwarte eine Auftragsbestätigung {frist}. Ohne Bestätigung gehe ich davon aus, dass die Bestellung erledigt ist – rechtlich falsch, praktisch bequem.`
   },
   {
     id: 'mahnung',
@@ -660,8 +733,8 @@ export const SZENARIEN = [
       (th) => `Letzte Zahlungsaufforderung vor der zweiten: ${th}`
     ], t, 'Erste Mahnung wegen Zahlungsverzugs', rnd),
     text: (k) =>
-      `bei Durchsicht meiner Unterlagen musste ich feststellen, dass ich die Unterlagen bereits dreimal durchgesehen habe und der Posten weiterhin offen ist.\n\n` +
-      `Offen ist die Vergütung für die Überlassung von „${k.thema}“. Die Rechnung ging an Ihre Stelle unter der Anschrift „${k.rOrt}“, Bearbeitung: ${k.rName}. Gläubiger: ${k.sName}; Ort: ${k.sOrt}. Ich habe die Buchhaltung eingeschaltet; sie hat den Vorgang geprüft, für korrekt befunden und anschließend vergessen. Ich bitte daher um Begleichung binnen zehn Tagen auf das bekannte Konto, dessen Nummer Sie besser kennen als ich.\n\n` +
+      `[bei Durchsicht meiner Unterlagen|anlässlich der wiederholten Prüfung meiner Unterlagen] musste ich feststellen, dass ich die Unterlagen bereits dreimal durchgesehen habe und der Posten weiterhin offen ist.\n\n` +
+      `Offen ist die Vergütung für die Überlassung von „${k.thema}“. Die Rechnung ging an Ihre Stelle unter der Anschrift „${k.rOrt}“, Bearbeitung: ${k.rName}. Gläubiger: ${k.sName}; Ort: ${k.sOrt}. Ich habe die Buchhaltung eingeschaltet; sie hat den Vorgang geprüft, für korrekt befunden und anschließend vergessen. Ich bitte daher um Begleichung {frist} auf das bekannte Konto, dessen Nummer Sie besser kennen als ich.\n\n` +
       `Sollte sich dieses Schreiben mit Ihrer Zahlung überschnitten haben, betrachten Sie es als gegenstandslos und mich als erleichtert.`
   },
   {
@@ -673,8 +746,8 @@ export const SZENARIEN = [
       (th) => `Rechtsbehelf, form- und fristgerecht: ${th}`
     ], t, 'Förmlicher Widerspruch gegen den Bescheid', rnd),
     text: (k) =>
-      `gegen den Bescheid im Vorgang „${k.thema}“ lege ich hiermit Widerspruch ein – formgerecht, fristgerecht und mit der gebotenen Missbilligung. Aktenzeichen: ${aktenzeichen(k.thema)}.\n\n` +
-      `Der Bescheid stützt sich auf Ermittlungen, die keine waren: Zeugen wurden nicht vernommen, Unterlagen nicht gelesen, Rückfragen nicht gestellt. Zwei der Zeugen sind im Übrigen Drachen und standen die ganze Zeit daneben. Erlassen wurde der Bescheid unter der Anschrift „${k.rOrt}“; gezeichnet: ${k.rName}. Widerspruchsführer: ${k.sName}; Ort: ${k.sOrt}. Ich berufe mich auf § 22 Abs. 9 Bürokratieabbau-Bürokratieverordnung (BBV), die zur Vereinfachung die Vorlage des Formulars 12 b verlangt – beiliegend.\n\n` +
+      `gegen den Bescheid im Vorgang „${k.thema}“ lege ich [hiermit|mit diesem Schreiben] Widerspruch ein – formgerecht, fristgerecht und mit der gebotenen Missbilligung. Aktenzeichen: ${aktenzeichen(k.thema)}.\n\n` +
+      `Der Bescheid stützt sich auf Ermittlungen, die keine waren: Zeugen wurden nicht vernommen, Unterlagen nicht gelesen, Rückfragen nicht gestellt. Zwei der Zeugen sind im Übrigen Drachen und standen die ganze Zeit daneben. Erlassen wurde der Bescheid unter der Anschrift „${k.rOrt}“; gezeichnet: ${k.rName}. Widerspruchsführer: ${k.sName}; Ort: ${k.sOrt}. Ich berufe mich auf § {par_nr} Abs. {abs_nr} Bürokratieabbau-Bürokratieverordnung (BBV), die zur Vereinfachung die Vorlage des {formular} verlangt – beiliegend.\n\n` +
       `Ich beantrage die Aussetzung der Vollziehung und die Aufhebung des Bescheids. Hilfsweise beantrage ich einen verständlichen Bescheid; auch das wäre eine Verbesserung.`
   },
   {
@@ -686,9 +759,9 @@ export const SZENARIEN = [
       (th) => `Förmlicher Antrag, vollständig und hoffentlich ausreichend: ${th}`
     ], t, 'Antrag auf behördliche Genehmigung', rnd),
     text: (k) =>
-      `hiermit beantrage ich die behördliche Genehmigung für „${k.thema}“ und versichere, alle zumutbaren Anstrengungen unternommen zu haben, das richtige Formular zu finden.\n\n` +
-      `Antragsteller: ${k.sName}; Ort: ${k.sOrt}. Zuständig ist Ihre Stelle unter der Anschrift „${k.rOrt}“, nach eigener Auskunft: ${k.rName}. Die Unterlagen liegen bei: Anlage 1 bis 12; Anlage 13 fehlt, weil sie von Ihrer Stelle stammt; Anlage 14 ist ein Foto, das Anlage 13 zeigt, solange sie noch da war. Die gesetzlichen Voraussetzungen sind erfüllt – ich verweise auf § 19 Abs. 3 Zuständigkeitsvermutungsvermutung, wonach Zuständigkeit vermutet wird, solange sie nicht bestritten ist.\n\n` +
-      `Ich ersuche um einen rechtsmittelfähigen Bescheid binnen drei Monaten. Ich bin in der Lage, drei Monate zu warten – aber nicht gern.`
+      `[hiermit|mit diesem Schreiben] beantrage ich die behördliche Genehmigung für „${k.thema}“ und versichere, alle zumutbaren Anstrengungen unternommen zu haben, das richtige Formular zu finden.\n\n` +
+      `Antragsteller: ${k.sName}; Ort: ${k.sOrt}. Zuständig ist Ihre Stelle unter der Anschrift „${k.rOrt}“, nach eigener Auskunft: ${k.rName}. Die Unterlagen liegen bei: Anlage 1 bis 12; Anlage 13 fehlt, weil sie von Ihrer Stelle stammt; Anlage 14 ist ein Foto, das Anlage 13 zeigt, solange sie noch da war. Die gesetzlichen Voraussetzungen sind erfüllt – ich verweise auf § {par_nr} Abs. {abs_nr} Zuständigkeitsvermutungsvermutung, wonach Zuständigkeit vermutet wird, solange sie nicht bestritten ist.\n\n` +
+      `Ich ersuche um einen rechtsmittelfähigen Bescheid {frist}. Ich bin in der Lage, drei Monate zu warten – aber nicht gern.`
   },
   {
     id: 'bewerbung',
@@ -699,8 +772,8 @@ export const SZENARIEN = [
       (th) => `Interessenbekundung, ernst gemeint: ${th}`
     ], t, 'Initiativbewerbung und Interessenbekundung', rnd),
     text: (k) =>
-      `mit großem Interesse verfolge ich seit einiger Zeit, wie Ihre Stelle mit „${k.thema}“ umgeht, und ich bin überzeugt: Es braucht jemanden, der das anders macht.\n\n` +
-      `Bewerber: ${k.sName}; Ort: ${k.sOrt}. Ich bringe Erfahrung im Umgang mit dem Gegenstand mit, Geduld im Umgang mit Formularen und die Bereitschaft, an Besprechungen teilzunehmen, deren Zweck sich erst in der vierten Stunde erschließt. Ihre Stelle unter der Anschrift „${k.rOrt}“ – Ansprechperson: ${k.rName} – würde von dieser Mischung profitieren, spätestens nach der Probezeit. Meine Gehaltsvorstellung orientiert sich an § 14 Abs. 2 Intergalaktische Lärmschutzverordnung, also an Ortsüblichkeit plus Zuschlag.\n\n` +
+      `[mit großem Interesse|mit anhaltendem Interesse] verfolge ich seit einiger Zeit, wie Ihre Stelle mit „${k.thema}“ umgeht, und ich bin überzeugt: Es braucht jemanden, der das anders macht.\n\n` +
+      `Bewerber: ${k.sName}; Ort: ${k.sOrt}. Ich bringe Erfahrung im Umgang mit dem Gegenstand mit, Geduld im Umgang mit Formularen und die Bereitschaft, an Besprechungen teilzunehmen, deren Zweck sich erst in der vierten Stunde erschließt. Ihre Stelle unter der Anschrift „${k.rOrt}“ – Ansprechperson: ${k.rName} – würde von dieser Mischung profitieren, spätestens nach der Probezeit. Meine Gehaltsvorstellung orientiert sich an § {par_nr} Abs. {abs_nr} Intergalaktische Lärmschutzverordnung, also an Ortsüblichkeit plus Zuschlag.\n\n` +
       `Über ein Gespräch freue ich mich. Kommt keines zustande, betrachte ich diese Bewerbung als Aktenbestand und mich als weiterhin interessiert.`
   },
   {
@@ -712,9 +785,9 @@ export const SZENARIEN = [
       (th) => `Ein Lob, das Sie sich verdient haben: ${th}`
     ], t, 'Herzlichen Dank für die angenehme Zusammenarbeit', rnd),
     text: (k) =>
-      `ich möchte die Gelegenheit nutzen, um mich zu bedanken – ausdrücklich, schriftlich und ohne Hintergedanken, was in dieser Korrespondenz eine Seltenheit ist.\n\n` +
+      `ich möchte [hiermit|mit diesem Schreiben] die Gelegenheit nutzen, um mich zu bedanken – ausdrücklich, schriftlich und ohne Hintergedanken, was in dieser Korrespondenz eine Seltenheit ist.\n\n` +
       `Ihr Umgang mit „${k.thema}“ war so sorgfältig, dass ich zunächst einen Fehler vermutete. Ihre Stelle unter der Anschrift „${k.rOrt}“ hat den Vorgang bearbeitet, ohne ihn zu verlegen, zu verlieren oder an jemand anderen abzugeben; dafür gebührt Lob, und zwar zu Protokoll. Dankender: ${k.sName}; Ort: ${k.sOrt}. Namentlich gilt der Dank: ${k.rName} – offenbar hat dort jemand die Sache nicht als Zuständigkeitsfrage verstanden, sondern als Aufgabe.\n\n` +
-      `Ich habe eine Urkunde in dreifacher Ausfertigung beigelegt: eine für Sie, eine für die Akte und eine für den Fall, dass die Akte verloren geht.`
+      `Ich habe eine Urkunde in [einfacher|dreifacher] Ausfertigung beigelegt: eine für Sie, eine für die Akte und eine für den Fall, dass die Akte verloren geht.`
   },
   {
     id: 'einladung',
@@ -725,9 +798,9 @@ export const SZENARIEN = [
       (th) => `Sie sind eingeladen, und zwar persönlich: ${th}`
     ], t, 'Förmliche Einladung zur Fachtagung', rnd),
     text: (k) =>
-      `es ist mir eine Freude, Sie einzuladen, und eine besondere Freude, Ihnen die Tagesordnung vorab zuzusenden.\n\n` +
+      `[hiermit|mit diesem Schreiben] ist es mir eine Freude, Sie einzuladen, und eine besondere Freude, Ihnen die Tagesordnung vorab zuzusenden.\n\n` +
       `Die Tagung widmet sich dem Gegenstand „${k.thema}“ in ganzer Breite. Gastgeber: ${k.sName}; Tagungsort: ${k.sOrt}. Anmeldung bitte bei mir, nicht bei der Stelle unter der Anschrift „${k.rOrt}“, die erfahrungsgemäß weiterleitet; dort ist ${k.rName} für die Weiterleitung zuständig, was dort auch gern bestätigt wird. Tagesordnung: TOP 1 Begrüßung, TOP 2 Vortrag, TOP 3 Aussprache, TOP 4 Kaffeepause, TOP 5 Fortsetzung der Kaffeepause, TOP 6 Schlusswort.\n\n` +
-      `Bitte teilen Sie mir bis Monatsende mit, ob Sie teilnehmen. Wer nicht absagt, gilt als angemeldet; wer absagt, erhält die Unterlagen trotzdem.`
+      `Bitte teilen Sie mir {frist} mit, ob Sie teilnehmen. Wer nicht absagt, gilt als angemeldet; wer absagt, erhält die Unterlagen trotzdem.`
   },
   {
     id: 'beschwerde_aufsicht',
@@ -738,9 +811,9 @@ export const SZENARIEN = [
       (th) => `Anzeige einer Anzeige: ${th}`
     ], t, 'Eskalationsanzeige an die zuständige Fachaufsicht', rnd),
     text: (k) =>
-      `hiermit zeige ich an, dass ich anzeige – und zwar aus einem Grund, der sich in einem Satz zusammenfassen lässt: Es passiert nichts. Aktenzeichen: ${aktenzeichen(k.thema)}.\n\n` +
-      `Im Vorgang „${k.thema}“ wurden drei Hinweise eingereicht, zweimal weitergeleitet und einmal als „erledigt“ vermerkt, ohne dass etwas erledigt worden wäre. Die Stelle unter der Anschrift „${k.rOrt}“ hat den Vorgang zuletzt an sich selbst verwiesen; gezeichnet: ${k.rName}. Anzeigender: ${k.sName}; Ort: ${k.sOrt}. Ich verweise auf § 88 Abs. 1 Satz 2 Formularvordruckverordnung (FVV), nach der ein Vorgang erst als ruhend gilt, wenn niemand mehr weiß, wo er liegt.\n\n` +
-      `Ich fordere Abhilfe binnen fünf Werktagen sowie eine schriftliche Mitteilung darüber, wer ab wann zuständig war. Bleibt beides aus, fasse ich das als Zuständigkeit auf.`
+      `[hiermit|mit diesem Schreiben] zeige ich an, dass ich anzeige – und zwar aus einem Grund, der sich in einem Satz zusammenfassen lässt: Es passiert nichts. Aktenzeichen: ${aktenzeichen(k.thema)}.\n\n` +
+      `Im Vorgang „${k.thema}“ wurden drei Hinweise eingereicht, zweimal weitergeleitet und einmal als „erledigt“ vermerkt, ohne dass etwas erledigt worden wäre. Die Stelle unter der Anschrift „${k.rOrt}“ hat den Vorgang zuletzt an sich selbst verwiesen; gezeichnet: ${k.rName}. Anzeigender: ${k.sName}; Ort: ${k.sOrt}. Ich verweise auf § {par_nr} Abs. {abs_nr} Satz 2 Formularvordruckverordnung (FVV), nach der ein Vorgang erst als ruhend gilt, wenn niemand mehr weiß, wo er liegt.\n\n` +
+      `Ich fordere Abhilfe {frist} sowie eine schriftliche Mitteilung darüber, wer ab wann zuständig war. Bleibt beides aus, fasse ich das als Zuständigkeit auf.`
   }
 ];
 
@@ -859,7 +932,7 @@ export function generateNerdText(sender, recipient, dritte, themenHook, szenario
     rOrt: resolveOrt(recipient) || 'Ihrem Zuständigkeitsbereich',
     thema: themenHook
   };
-  let text = szenario.text(kontext);
+  let text = expandText(szenario.text(kontext), kontext, rnd);
 
   // Floskeln einstreuen (~40% Chance bei formellen Tonalitäten)
   const isFormell = szenario.kategorie !== 'positiv' && szenario.kategorie !== 'kooperativ';
@@ -871,19 +944,41 @@ export function generateNerdText(sender, recipient, dritte, themenHook, szenario
     }
   }
 
-  /* Zweiter, eigenstaendiger Comedy-Anker: das Dienstfahrzeug der Beteiligten
-     taucht nur in foermlichen Szenarien als Behoerden-Befund auf. */
-  if (FAHRZEUG_SZENARIEN.has(szenario.id)) {
-    const fahrzeug = resolveFahrzeug(recipient) || resolveFahrzeug(sender);
+  const sFahrzeug = resolveFahrzeug(sender);
+  const rFahrzeug = resolveFahrzeug(recipient);
+
+  /* Doppel-Fahrzeug-Clash: beide Seiten bringen ein Fortbewegungsmittel mit. */
+  if (sFahrzeug && rFahrzeug) {
+    const clash =
+      sFahrzeug === rFahrzeug
+        ? `Ihr ${rFahrzeug} und mein ${sFahrzeug} teilen sich seit Dienstag denselben Besucherparkplatz; [eine Reservierung|eine Sondergenehmigung] ist nicht aktenkundig.`
+        : `Während Ihr ${rFahrzeug} die Zufahrt blockiert, musste mein ${sFahrzeug} im Halteverbot abgestellt werden; [eine Freigabe|eine Sondergenehmigung] liegt nicht vor.`;
+    text = `${text}\n\n${expandText(clash, kontext, rnd)}`;
+  } else if (FAHRZEUG_SZENARIEN.has(szenario.id)) {
+    /* Einzelnes Dienstfahrzeug: nur in foermlichen Szenarien als Befund. */
+    const fahrzeug = rFahrzeug || sFahrzeug;
     if (fahrzeug) {
       const befund = FAHRZEUG_BEFUNDE[Math.floor(rnd() * FAHRZEUG_BEFUNDE.length)] ?? FAHRZEUG_BEFUNDE[0];
       text = `${text}\n\n${befund(fahrzeug)}`;
     }
   }
 
+  /* Gleiches Universum: gemeinsame Hausordnung statt Fremd-Franchise-Brief. */
+  const eigenesFranchise = franchiseKey(sender);
+  if (eigenesFranchise && eigenesFranchise === franchiseKey(recipient)) {
+    const hinweis = expandText(
+      'Beide Seiten gehören zum selben Zuständigkeitsbereich „{franchise}“; [die gemeinsame Hausordnung|die dortige Geschäftsordnung] sieht für derartige Vorgänge eine gemeinsame Aktenführung vor.',
+      { ...kontext, franchise: String(sender?.franchise ?? '').trim() },
+      rnd
+    );
+    text = `${text}\n\n${hinweis}`;
+  }
+
   const beteiligte = (dritte || []).map((d) => String(d?.name ?? '').trim()).filter(Boolean);
   if (beteiligte.length === 0) return text;
-  return `${text}\n\nEine gleichlautende Durchschrift dieses Vorgangs wird zur Kenntnisnahme an ${beteiligte.join(', ')} übermittelt.`;
+  const rollen = /** @type {string[]} */ (TEXT_BAUSTEINE.zeugeRolle);
+  const vorlage = rollen[Math.floor(rnd() * rollen.length)] ?? rollen[0];
+  return `${text}\n\n${expandText(vorlage, { zeugen: beteiligte.join(', ') }, rnd)}`;
 }
 
 export class Figurenkatalog {

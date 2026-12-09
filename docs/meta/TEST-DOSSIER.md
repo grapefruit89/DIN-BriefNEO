@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 433 Fälle abdecken"
+title: "Test-Dossier: was die 436 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 433 Fälle in 115 Gruppen.
+**Zahl:** 436 Fälle in 115 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -34,8 +34,8 @@ dick** ein Bereich abgedeckt ist.
 | Gruppe | Fälle |
 |---|---:|
 | PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill) | 45 |
+| Testbrief: Thema, Besetzung und Szenario | 19 |
 | Import/Export: DIN-Brief-JSON-Payload (pure Funktionen) | 16 |
-| Testbrief: Thema, Besetzung und Szenario | 16 |
 | PLZ-Vorschlaege: Ausklappen ab 8, Ortsfarben (2026-11-13) | 10 |
 | State: reine Funktionen & Wire-Roundtrip (D1 Stufe 1) | 10 |
 | 51-storage: Primitive KISS Funktionen & STORAGE_KEYS | 9 |

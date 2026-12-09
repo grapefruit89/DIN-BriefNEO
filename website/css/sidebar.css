@@ -1651,6 +1651,11 @@ aside select {
   list-style: none;
 }
 
+.debug-zoom-zeile > li,
+.debug-knoepfe > li {
+  display: contents;
+}
+
 .debug-zoom-zeile {
   display: flex;
   gap: var(--space-xs);

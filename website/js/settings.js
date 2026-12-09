@@ -11,10 +11,8 @@
 import { toggleAddon } from './addons.js';
 import { wendeGespeicherteAnsicht } from './ansicht.js';
 import { Events, eventBus, transitionOn } from './core.js';
-import { aufKanalStatus, kanalOffen, kanalStarten, kanalStoppen, kanalVerbunden, verbindungsText } from './live-bridge.js';
 import { DEFAULT_SETTINGS, istAn, loadJSON, STORAGE_KEYS, saveJSON } from './persistence.js';
 import { applyValue } from './state-binding.js';
-import { werkzeugListe } from './werkzeuge.js';
 
 export { FONT_PRESETS } from './font-feature.js';
 
@@ -363,23 +361,42 @@ function agentenEinstellungen() {
   );
 }
 
+/** @type {typeof import('./live-bridge.js') | null} */
+let liveBridge = null;
+/** @type {number} */
+let werkzeugAnzahl = 0;
+
+/** @returns {Promise<typeof import('./live-bridge.js')>} */
+async function ladeLiveBridge() {
+  liveBridge ??= await import('./live-bridge.js');
+  return liveBridge;
+}
+
+/** @returns {Promise<void>} */
+async function ladeWerkzeugAnzahl() {
+  if (werkzeugAnzahl) return;
+  const { werkzeugListe } = await import('./werkzeuge.js');
+  werkzeugAnzahl = werkzeugListe().length;
+}
+
+const kanalOffen = () => liveBridge?.kanalOffen() ?? false;
+const kanalVerbunden = () => liveBridge?.kanalVerbunden() ?? false;
+
 /**
  * Schaltet den Kanal ein und startet ihn. Kein Token mehr: der Dienst prüft
  * den Origin der Seite, nicht ein Geheimnis (siehe live-bridge.js).
- * @returns {void}
+ * @returns {Promise<typeof import('./live-bridge.js')>}
  */
-function agentenKanalEinschalten() {
+async function agentenKanalEinschalten() {
   const einstellungen = agentenEinstellungen();
   if (einstellungen.agentKanal !== true) {
     saveJSON(STORAGE_KEYS.settings, { ...einstellungen, agentKanal: true });
   }
-  if (!kanalOffen()) kanalStarten();
+  const bridge = await ladeLiveBridge();
+  if (!bridge.kanalOffen()) bridge.kanalStarten();
+  return bridge;
 }
 
-/**
- * Füllt den Agenten-Abschnitt: Status und Kanal-Schalter.
- * @returns {void}
- */
 /**
  * Text für den Local-Network-Access-Hinweis im Agenten-Block.
  * `granted` und unbekannte Zustände ergeben keinen Hinweis.
@@ -403,8 +420,6 @@ export function initAgentenHilfe() {
   const knopfLive = /** @type {HTMLButtonElement | null} */ (document.getElementById('btn-agent-konfig'));
   if (!status) return;
 
-  const anzahl = werkzeugListe().length;
-
   /** @type {(stand: { verbunden: boolean }) => void} */
   /* Der Schalter zeigt die ABSICHT des Nutzers (gespeicherte Einstellung),
      nicht den Verbindungszustand. Vorher setzte `kanalOffen()` den Haken: ein
@@ -424,12 +439,38 @@ export function initAgentenHilfe() {
             : 'aus';
     }
     status.textContent = [
-      `${anzahl} Werkzeuge`,
+      werkzeugAnzahl ? `${werkzeugAnzahl} Werkzeuge` : 'Werkzeuge',
       agentenEinstellungen().agentKanal === true ? 'Zugriff erlaubt' : 'kein Zugriff'
     ].join(' · ');
   };
 
-  aufKanalStatus(zeigeKanal);
+  let statusAbonniert = false;
+  /** @param {typeof import('./live-bridge.js') | null} m */
+  const abonniereStatus = (m) => {
+    if (!m || statusAbonniert) return;
+    m.aufKanalStatus(zeigeKanal);
+    statusAbonniert = true;
+  };
+  /* Die Zahl steht im Info-Popover. Sie wird erst beim Öffnen (oder wenn der
+     Kanal ohnehin läuft) aus der Registry geholt — sonst zöge `werkzeuge.js`
+     wieder in den Boot. */
+  const ladeAnzahl = () =>
+    ladeWerkzeugAnzahl()
+      .catch(() => {})
+      .then(() => zeigeKanal({ verbunden: kanalVerbunden() }));
+
+  const info = document.getElementById('agenten-info');
+  info?.addEventListener('toggle', (ev) => {
+    if (/** @type {any} */ (ev).newState === 'open') void ladeAnzahl();
+  });
+
+  if (agentenEinstellungen().agentKanal === true) {
+    void ladeLiveBridge().then((m) => {
+      abonniereStatus(m);
+      void ladeAnzahl();
+      zeigeKanal({ verbunden: m.kanalVerbunden() });
+    });
+  }
   zeigeKanal({ verbunden: false });
 
   /* Chromes Local Network Access: Ohne erteilte Berechtigung bleibt jede
@@ -453,7 +494,11 @@ export function initAgentenHilfe() {
         status.addEventListener('change', () => {
           void zeigeNetzHinweis();
           if (status.state === 'granted' && agentenEinstellungen().agentKanal === true && !kanalOffen()) {
-            kanalStarten();
+            void ladeLiveBridge().then((m) => {
+              abonniereStatus(m);
+              m.kanalStarten();
+              zeigeKanal({ verbunden: m.kanalVerbunden() });
+            });
           }
         });
       }
@@ -470,12 +515,15 @@ export function initAgentenHilfe() {
   schalter?.addEventListener('change', () => {
     const einstellungen = agentenEinstellungen();
     if (schalter.checked) {
-      agentenKanalEinschalten();
-      zeigeKanal({ verbunden: kanalVerbunden() });
-      void zeigeNetzHinweis();
+      void agentenKanalEinschalten().then((m) => {
+        abonniereStatus(m);
+        void ladeAnzahl();
+        zeigeKanal({ verbunden: m.kanalVerbunden() });
+        void zeigeNetzHinweis();
+      });
     } else {
       saveJSON(STORAGE_KEYS.settings, { ...einstellungen, agentKanal: false });
-      kanalStoppen();
+      liveBridge?.kanalStoppen();
       zeigeKanal({ verbunden: false });
     }
   });
@@ -506,18 +554,19 @@ export function initAgentenHilfe() {
   /* Ein Klick: Kanal einschalten und die Anleitung in die Zwischenablage.
      Der Text nennt Endpunkt, Werkzeuge und den haeufigsten Fehlerfall. */
   knopfLive?.addEventListener('click', async () => {
-    agentenKanalEinschalten();
-    zeigeKanal({ verbunden: kanalVerbunden() });
-    await kopiere(knopfLive, () => verbindungsText());
+    const m = await agentenKanalEinschalten();
+    abonniereStatus(m);
+    void ladeAnzahl();
+    zeigeKanal({ verbunden: m.kanalVerbunden() });
+    await kopiere(knopfLive, () => m.verbindungsText());
   });
 
   window.addEventListener('storage', (ereignis) => {
     if (ereignis.key === STORAGE_KEYS.settings) {
       const akt = agentenEinstellungen();
-      if (!akt.agentKanal && kanalOffen()) {
-        kanalStoppen();
+      if (!akt.agentKanal && liveBridge?.kanalOffen()) {
+        liveBridge.kanalStoppen();
       }
     }
   });
 }
-

@@ -889,21 +889,55 @@ export function buildAnschriftLines(figur) {
 let figurenkatalogCache = null;
 
 /**
- * Lädt die 297 konsolidierten Figuren einmalig asynchron (Lazy Load beim ersten Klick).
+ * Merged Basis- und Zusatz-Katalog. Dedupliziert über `name` (case-insensitiv),
+ * die Basis gewinnt. Reine Funktion, damit der Merge testbar ist.
+ * @param {{ _meta: { schema: string[] }, figuren: any[][] }} basis
+ * @param {{ figuren?: any[][] } | null} [extra]
+ * @returns {{ _meta: { schema: string[] }, figuren: any[][] }}
+ */
+export function mergeFiguren(basis, extra) {
+  if (!basis?._meta?.schema || !Array.isArray(basis.figuren)) {
+    throw new Error('figuren.json ohne schema');
+  }
+  const namensIndex = basis._meta.schema.indexOf('name');
+  const gesehen = new Set();
+  /** @type {any[][]} */
+  const figuren = [];
+  /** @param {any[]} row */
+  const push = (row) => {
+    const k = String(row?.[namensIndex] ?? '').trim().toLowerCase();
+    if (k && !gesehen.has(k)) {
+      gesehen.add(k);
+      figuren.push(row);
+    }
+  };
+  basis.figuren.forEach(push);
+  if (Array.isArray(extra?.figuren)) extra.figuren.forEach(push);
+  return { _meta: basis._meta, figuren };
+}
+
+/**
+ * Lädt Basis- und Zusatz-Katalog einmalig asynchron (Lazy Load beim ersten Klick).
+ * `figuren-extra.json` ist optional: fehlt sie (404), bleibt es beim Basis-Katalog.
  * @returns {Promise<any[] | null>}
  */
 async function loadHeroes() {
   if (heroesCache) return heroesCache;
   try {
-    const res = await fetch(new URL('./figuren.json', import.meta.url));
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    if (data._meta?.schema && Array.isArray(data.figuren)) {
-      figurenkatalogCache = new Figurenkatalog(data);
-      heroesCache = Array.from({ length: figurenkatalogCache.count }, (_, i) => figurenkatalogCache?.get(i));
-    } else {
-      heroesCache = Array.isArray(data) ? data : (data.figuren || []);
+    /** @param {string} name */
+    const laden = async (name) => {
+      const res = await fetch(new URL(name, import.meta.url));
+      return res.ok ? res.json() : null;
+    };
+    const [basis, extra] = await Promise.all([
+      laden('./figuren.json'),
+      laden('./figuren-extra.json')
+    ]);
+    if (!basis?._meta?.schema || !Array.isArray(basis.figuren)) {
+      throw new Error('figuren.json ohne schema');
     }
+    figurenkatalogCache = new Figurenkatalog(mergeFiguren(basis, extra));
+    heroesCache = Array.from({ length: figurenkatalogCache.count }, (_, i) => figurenkatalogCache?.get(i));
     return heroesCache;
   } catch (err) {
     console.error('[TestData] Fehler beim Laden der Figuren:', err);

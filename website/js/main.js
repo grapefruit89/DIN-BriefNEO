@@ -13,9 +13,8 @@ import { Field } from './field.js';
 import { FontFeature } from './font-feature.js';
 import { applyLetterDate, formatTelefonnummer } from './format.js';
 import { initGeoapifyAddon } from './geoapify-addon.js';
-import { initLiveBridge } from './live-bridge.js';
 import { installiereLog } from './log.js';
-import { initImportExport, MetadataService, requestPersistentStorage } from './persistence.js';
+import { initImportExport, loadJSON, MetadataService, requestPersistentStorage, STORAGE_KEYS } from './persistence.js';
 import { SalutationFeature } from './salutation.js';
 import { initAgentenHilfe, SettingsManager } from './settings.js';
 import { SignatureFeature } from './signature.js';
@@ -189,9 +188,14 @@ function initApp() {
   bootStep('Datums-Kalender', () => initDatePicker());
   bootStep('Tab-Sperre', () => initTabLock());
   bootStep('Agenten-API', () => initApi());
-  /* Nur aktiv, wenn die URL #agent=<token> trägt: dann wählt sich die Seite
-     bei tools/mcp-live.mjs ein (ohne Flag, ohne Debug-Port). */
-  bootStep('Agenten-Kanal', () => initLiveBridge());
+  /* Default aus: live-bridge.js und die Werkzeug-Registry werden gar nicht
+     erst heruntergeladen. Der Hash #agent=<token>@<port> wählt nur den Port;
+     eingeschaltet wird der Kanal über die Einstellung. */
+  bootStep('Agenten-Kanal', () => {
+    const gespeichert = /** @type {{ agentKanal?: boolean }} */ (loadJSON(STORAGE_KEYS.settings, {}));
+    if (gespeichert.agentKanal !== true) return;
+    void import('./live-bridge.js').then((m) => m.initLiveBridge());
+  });
   bootStep('Agenten-Hilfe', () => initAgentenHilfe());
   bootStep('Import/Export', () => initImportExport({
     collectDraft: () => toWire(letterState),

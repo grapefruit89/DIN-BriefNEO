@@ -1060,12 +1060,27 @@ export function ortsVorschlaege(raw, max = 24, { nurOrte = false } = {}) {
 }
 
 /**
- * Startet den Offline-Kern: Daten laden, Felder verdrahten. Kein Netz —
- * Geoapify lebt getrennt in `geoapify-addon.js`.
+ * Felder, deren erster Fokus die Offline-Datensätze nachlädt. `wireDOM()`
+ * braucht keine Daten und läuft sofort; `init()` ist idempotent (#initPromise)
+ * und wird von `werkzeuge.js` bei Bedarf ohnehin selbst abgewartet.
+ */
+const ADRESS_FELDER = [
+  'empfaenger-ort',
+  'absender-ort',
+  'empfaenger-strasse',
+  'absender-strasse',
+  'empfaenger-firma'
+];
+
+/**
+ * Startet den Offline-Kern: Listener sofort, Daten erst beim ersten Fokus
+ * (spart 131 KiB beim Default-Start). Kein Netz — Geoapify lebt getrennt in
+ * `geoapify-addon.js`.
  */
 export function initOfflineAddresses() {
-  void (async () => {
-    await AddressIntelligence.init();
-    AddressIntelligence.wireDOM();
-  })();
+  AddressIntelligence.wireDOM();
+  const beiFokus = () => void AddressIntelligence.init();
+  for (const id of ADRESS_FELDER) {
+    document.getElementById(id)?.addEventListener('focus', beiFokus, { once: true, passive: true });
+  }
 }

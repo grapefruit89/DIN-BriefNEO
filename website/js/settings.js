@@ -57,6 +57,9 @@ export class SettingsManager {
     this.btnMarksSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-falzmarken'));
     this.debugSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-debug'));
     this.pluginGeschaeftSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('plugin-geschaeftsangaben'));
+    this.pluginGiroSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('plugin-girocode'));
+    this.pluginFensterSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('plugin-brieffenster'));
+    this.pluginFristSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('plugin-fristenrechner'));
     this.btnFokusSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-fokus-modus'));
 
     this.isReady = false;
@@ -90,6 +93,9 @@ export class SettingsManager {
     setzeSchalter(/** @type {HTMLInputElement | null} */ (this.btnMarksSwitch), istAn(this.settings.marks));
     setzeSchalter(/** @type {HTMLInputElement | null} */ (this.debugSwitch), this.settings.debugPanel === true);
     setzeSchalter(/** @type {HTMLInputElement | null} */ (this.pluginGeschaeftSwitch), this.settings.pluginGeschaeftsangaben === true);
+    setzeSchalter(/** @type {HTMLInputElement | null} */ (this.pluginGiroSwitch), this.settings.pluginGirocode === true);
+    setzeSchalter(/** @type {HTMLInputElement | null} */ (this.pluginFensterSwitch), this.settings.pluginBrieffenster === true);
+    setzeSchalter(/** @type {HTMLInputElement | null} */ (this.pluginFristSwitch), this.settings.pluginFristenrechner === true);
 
     /* Unterrand 20/30mm: steuert --rand-u, das im Druck das padding-bottom
      * von #kern setzt. Nur zwei Werte — alles andere faellt auf DIN 5008
@@ -130,6 +136,9 @@ export class SettingsManager {
       this.settings.pluginGeschaeftsangaben === true ? 'true' : 'false',
     );
     document.documentElement.setAttribute('data-plugin-multipage', 'true');
+    document.documentElement.setAttribute('data-plugin-girocode', this.settings.pluginGirocode === true ? 'true' : 'false');
+    document.documentElement.setAttribute('data-plugin-brieffenster', this.settings.pluginBrieffenster === true ? 'true' : 'false');
+    document.documentElement.setAttribute('data-plugin-fristenrechner', this.settings.pluginFristenrechner === true ? 'true' : 'false');
 
     const fokusGespeichert = Boolean(this.settings.fokusModus && this.settings.fokusModus !== 'aus');
     if (this.btnFokusSwitch) {
@@ -141,6 +150,11 @@ export class SettingsManager {
         await invokeAddon('fokusmodus', 'setFokus', true);
       });
     }
+    /* Persistierte Plugin-Schalter auch nach einem Reload anwenden: sonst
+     * zeigt der Schalter „an", aber das Addon fehlt bis zum nächsten Klick. */
+    if (this.settings.pluginGirocode === true) void toggleAddon('girocode', true);
+    if (this.settings.pluginBrieffenster === true) void toggleAddon('brieffenster', true);
+    if (this.settings.pluginFristenrechner === true) void toggleAddon('fristenrechner', true);
   }
 
   #spiegleLayoutFlags() {
@@ -327,6 +341,36 @@ export class SettingsManager {
         eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: true });
         /* Addon über zentralen AddonManager aktivieren/deaktivieren */
         void toggleAddon('geschaeftsangaben', pluginGeschaeft.checked);
+      });
+    }
+
+    const pluginGiro = this.pluginGiroSwitch;
+    if (pluginGiro) {
+      pluginGiro.addEventListener('change', () => {
+        if (!this.isReady) return;
+        this.settings.pluginGirocode = pluginGiro.checked;
+        this.updateSettings();
+        void toggleAddon('girocode', pluginGiro.checked);
+      });
+    }
+
+    const pluginFenster = this.pluginFensterSwitch;
+    if (pluginFenster) {
+      pluginFenster.addEventListener('change', () => {
+        if (!this.isReady) return;
+        this.settings.pluginBrieffenster = pluginFenster.checked;
+        this.updateSettings();
+        void toggleAddon('brieffenster', pluginFenster.checked);
+      });
+    }
+
+    const pluginFrist = this.pluginFristSwitch;
+    if (pluginFrist) {
+      pluginFrist.addEventListener('change', () => {
+        if (!this.isReady) return;
+        this.settings.pluginFristenrechner = pluginFrist.checked;
+        this.updateSettings();
+        void toggleAddon('fristenrechner', pluginFrist.checked);
       });
     }
 

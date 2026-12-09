@@ -1,0 +1,44 @@
+/* website/addons/brieffenster/brieffenster.css
+ * DIN-5008-Sichtfenster (Form A/B) als reines Röntgen-Overlay.
+ * pointer-events: none; im Druck vollständig ausgeblendet.
+ */
+
+.brieffenster-overlay {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px dashed color-mix(in oklch, currentColor 55%, transparent);
+  border-radius: 1mm;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.brieffenster-trenn {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed color-mix(in oklch, currentColor 40%, transparent);
+}
+
+.brieffenster-badge {
+  position: absolute;
+  left: 0;
+  bottom: -6mm;
+  padding: 0.8mm 1.6mm;
+  border-radius: 1mm;
+  background: oklch(0.72 0.16 70 / 0.92);
+  color: oklch(0.18 0.02 70);
+  font-size: 6.5pt;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 0 0 0.3mm oklch(1 0 0 / 0.4);
+}
+
+.brieffenster-badge[hidden] {
+  display: none;
+}
+
+@media print {
+  .brieffenster-overlay {
+    display: none;
+  }
+}

@@ -31,6 +31,9 @@ export const ADDON_REGISTRY = /** @type {const} */ ({
   testbrief: () => import('../addons/testbrief/testbrief.js'),
   geschaeftsangaben: () => import('../addons/geschaeftsangaben/geschaeftsangaben.js'),
   fokusmodus: () => import('../addons/fokusmodus/fokusmodus.js'),
+  girocode: () => import('../addons/girocode/girocode.js'),
+  brieffenster: () => import('../addons/brieffenster/brieffenster.js'),
+  fristenrechner: () => import('../addons/fristenrechner/fristenrechner.js'),
 });
 
 /** @typedef {keyof typeof ADDON_REGISTRY} AddonId */

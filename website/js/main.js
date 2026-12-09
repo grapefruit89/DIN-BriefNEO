@@ -5,7 +5,7 @@
 import { initAddonDispatcher } from './addons.js';
 import { AddressIntelligence, initOfflineAddresses, initSenderSync } from './address.js';
 import { initApi } from './api.js';
-import { debugLog, Events, eventBus, initToastSystem } from './core.js';
+import { debugLog, Events, eventBus, initToastSystem, installiereLog } from './core.js';
 import { initDatePicker } from './date-picker.js';
 import { initFormatSync, toggleBlockquote, toggleInlineFormat, UIProtections } from './document.js';
 import { DraftManager } from './draft-manager.js';
@@ -13,7 +13,6 @@ import { Field } from './field.js';
 import { FontFeature } from './font-feature.js';
 import { applyLetterDate, formatTelefonnummer } from './format.js';
 import { initGeoapifyAddon } from './geoapify-addon.js';
-import { installiereLog } from './log.js';
 import { initImportExport, loadJSON, MetadataService, requestPersistentStorage, STORAGE_KEYS } from './persistence.js';
 import { SalutationFeature } from './salutation.js';
 import { initAgentenHilfe, SettingsManager } from './settings.js';

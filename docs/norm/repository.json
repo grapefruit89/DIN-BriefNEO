@@ -38,7 +38,7 @@
       "file": "js/core.js",
       "adr": "ADR-JS, ADR-EVENT-DRIVEN-ARCHITECTURE, ADR-TOAST-SYSTEM",
       "guide": "din-5008-css-architektur",
-      "desc": "eventBus, Events, Constants, showToast"
+      "desc": "eventBus, Events, Constants, showToast, Fehler-Ringpuffer"
     },
     {
       "file": "js/main.js",

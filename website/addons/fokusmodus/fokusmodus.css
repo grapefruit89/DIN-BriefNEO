@@ -3,16 +3,14 @@
  * Fokus-Modus & Zen-Modus Addon
  *
  * Herkunft & Vorbilder (Provenienz):
- * - iA Writer (Information Architects): Absatz- und Satz-Fokus zur Vermeidung
+ * - iA Writer (Information Architects): Absatz-Fokus zur Vermeidung
  *   von vorzeitigem Korrekturwahn und Förderung des kontinuierlichen Schreibflusses.
  * - Ghostwriter (KDE) & Apostrophe (GNOME): Reduktion auf den aktiven Textblock.
- * - W3C CSS Custom Highlight API (Chrome 105+ Baseline): Satz-Hervorhebung
- *   ohne DOM-Mutationen oder Cursor-Störungen (Highlight-Registry).
  *
  * Farbregeln:
  * - Kein Textmarker-Effekt! Keine braune oder gelbe Hintergrundsuppe.
  * - Inaktiver Text wird sauber gedimmt (Transparenz/Mix).
- * - Aktiver Satz / Absatz bleibt 100% tiefschwarz und gestochen scharf.
+ * - Aktiver Absatz bleibt 100% tiefschwarz und gestochen scharf.
  * ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -67,7 +65,7 @@ din-blatt[data-fokus="absatz"]:has(#text:focus-within) #text > *.fokus-aktiv {
 
 
 /* --------------------------------------------------------------------------
- * 5. FOKUS-SCHREIBMODUS (SEITENLEISTE WIRD GEBLURT)
+ * 4. FOKUS-SCHREIBMODUS (SEITENLEISTE WIRD GEBLURT)
  * Die Seitenleiste wird NUR DANN sanft weichgezeichnet und ausgeblendet,
  * wenn der Fokus-Modus aktiv ist UND sich der Cursor im Fließtext (#text)
  * befindet. In allen anderen Feldern (Empfänger, Absender, Betreff etc.)
@@ -79,17 +77,15 @@ din-blatt[data-fokus="absatz"]:has(#text:focus-within) #text > *.fokus-aktiv {
   transition: filter 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-:is(body[data-fokus-aktiv="true"], body[data-zen="true"]):has(#text:focus-within) #seitenleiste:hover,
-:is(body[data-fokus-aktiv="true"], body[data-zen="true"]):has(#text:focus-within) #seitenleiste:focus-within {
-  filter: blur(0);
-  opacity: 1;
-}
-
 :is(body[data-fokus-aktiv="true"], body[data-zen="true"]).is-typing:has(#text:focus-within) #seitenleiste {
   filter: blur(8px);
   opacity: 0.06;
 }
 
+/* Hover/Fokus holt die Leiste in beiden Zustaenden zurueck (blur(4) und
+   blur(8)); die Regel steht bewusst NACH der Typing-Dimmung. */
+:is(body[data-fokus-aktiv="true"], body[data-zen="true"]):has(#text:focus-within) #seitenleiste:hover,
+:is(body[data-fokus-aktiv="true"], body[data-zen="true"]):has(#text:focus-within) #seitenleiste:focus-within,
 :is(body[data-fokus-aktiv="true"], body[data-zen="true"]).is-typing:has(#text:focus-within) #seitenleiste:hover,
 :is(body[data-fokus-aktiv="true"], body[data-zen="true"]).is-typing:has(#text:focus-within) #seitenleiste:focus-within {
   filter: blur(0);

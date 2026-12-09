@@ -6,12 +6,10 @@
  * =============================================================================
  * Fokus-Modus & Zen-Modus Addon (iA-Writer-Philosophie)
  *
- * Drei wählbare Stufen:
+ * Zwei wählbare Stufen:
  * 1. "aus": Keine visuellen Eingriffe.
  * 2. "absatz": Nur der aktuell bearbeitete Absatz / Block leuchtet mit 100%,
  *    alle anderen Absätze treten sanft in den Hintergrund (28% Opacity).
- * 3. "zeile": Hebt zusätzlich den aktuellen Satz per nativer CSS Custom Highlight
- *    API hervor, ohne jemals den DOM oder Cursor-Positionen zu verändern.
  * Sowie optional Zen-Modus: Seitenleiste verblasst beim Tippen dezent.
  * =============================================================================
  */
@@ -33,7 +31,7 @@ function ensureStylesheet() {
   const link = document.createElement('link');
   link.id = LINK_ID;
   link.rel = 'stylesheet';
-  link.href = './addons/fokusmodus/fokusmodus.css';
+  link.href = new URL('./fokusmodus.css', import.meta.url).href;
   document.head.appendChild(link);
 }
 
@@ -81,27 +79,51 @@ function updateParagraphFocus() {
 }
 
 /**
+ * Schreibt den aktuellen Modus ins DOM: `din-blatt[data-fokus]`,
+ * `body[data-fokus-aktiv]`, `body[data-zen]`, `is-typing` und die
+ * `.fokus-aktiv`-Klasse. Einzige Stelle, die diese Zustände setzt oder
+ * entfernt; die Aufrufer aendern nur `currentMode`/`zenEnabled`.
+ * @param {{ reset?: boolean }} [optionen] reset entfernt alles (dispose).
+ */
+function applyState({ reset = false } = {}) {
+  const fokusAktiv = !reset && currentMode !== 'aus';
+  const zenAktiv = !reset && zenEnabled;
+
+  const blatt = document.querySelector('din-blatt');
+  if (blatt) {
+    if (fokusAktiv) blatt.setAttribute('data-fokus', currentMode);
+    else blatt.removeAttribute('data-fokus');
+  }
+
+  if (fokusAktiv) document.body.setAttribute('data-fokus-aktiv', 'true');
+  else document.body.removeAttribute('data-fokus-aktiv');
+
+  if (zenAktiv) document.body.setAttribute('data-zen', 'true');
+  else document.body.removeAttribute('data-zen');
+
+  /* is-typing gehoert zum Zen-Tippen. Ohne Fokus oder ohne Zen darf der
+     Blur nicht weiterlaufen (die alten Resets entfernten es dort). */
+  if (!fokusAktiv || !zenAktiv) document.body.classList.remove('is-typing');
+
+  const textContainer = document.getElementById('text');
+  if (textContainer) {
+    textContainer.querySelectorAll('.fokus-aktiv').forEach((el) => {
+      el.classList.remove('fokus-aktiv');
+    });
+  }
+  if (fokusAktiv) updateParagraphFocus();
+}
+
+/**
  * Aktiviert das Addon mit sauberem Lebenszyklus.
  * @param {{ signal?: AbortSignal }} [ctx]
  * @returns {Promise<() => void>}
  */
 export async function activate(ctx = {}) {
   ensureStylesheet();
+  applyState();
 
-  // Alte Highlights sofort rückstandslos entfernen
-  if (typeof CSS !== 'undefined' && 'highlights' in CSS) {
-    // @ts-ignore
-    CSS.highlights.delete('fokus-satz');
-  }
-
-  const blatt = document.querySelector('din-blatt');
-  if (blatt && currentMode !== 'aus') {
-    blatt.setAttribute('data-fokus', currentMode);
-    document.body.setAttribute('data-fokus-aktiv', 'true');
-  }
-  if (zenEnabled) {
-    document.body.setAttribute('data-zen', 'true');
-  }
+  const seitenleiste = document.getElementById('seitenleiste');
 
   // Zen-Modus Listener
   /** @param {Event} e */
@@ -117,14 +139,8 @@ export async function activate(ctx = {}) {
     }
   };
 
-  /** @param {MouseEvent} e */
-  const onMouseMove = (e) => {
-    const target = /** @type {Element | null} */ (e.target);
-    if (target?.closest?.('#seitenleiste')) {
-      if (document.body.classList.contains('is-typing')) {
-        document.body.classList.remove('is-typing');
-      }
-    }
+  const onPointerEnter = () => {
+    document.body.classList.remove('is-typing');
   };
 
   const onSelectionChange = () => {
@@ -133,31 +149,18 @@ export async function activate(ctx = {}) {
 
   window.addEventListener('keydown', onUserTyping, { passive: true });
   window.addEventListener('input', onUserTyping, { passive: true });
-  window.addEventListener('mousemove', onMouseMove, { passive: true });
+  seitenleiste?.addEventListener('pointerenter', onPointerEnter, { passive: true });
   document.addEventListener('selectionchange', onSelectionChange, { passive: true });
   document.addEventListener('click', onSelectionChange, { passive: true });
 
   const dispose = () => {
     window.removeEventListener('keydown', onUserTyping);
     window.removeEventListener('input', onUserTyping);
-    window.removeEventListener('mousemove', onMouseMove);
+    seitenleiste?.removeEventListener('pointerenter', onPointerEnter);
     document.removeEventListener('selectionchange', onSelectionChange);
     document.removeEventListener('click', onSelectionChange);
     if (typingTimer) clearTimeout(typingTimer);
-    document.body.classList.remove('is-typing');
-    document.body.removeAttribute('data-fokus-aktiv');
-    document.body.removeAttribute('data-zen');
-    if (blatt) blatt.removeAttribute('data-fokus');
-    const textContainer = document.getElementById('text');
-    if (textContainer) {
-      textContainer.querySelectorAll('.fokus-aktiv').forEach((el) => {
-        el.classList.remove('fokus-aktiv');
-      });
-    }
-    if (typeof CSS !== 'undefined' && 'highlights' in CSS) {
-      // @ts-ignore
-      CSS.highlights.delete('fokus-satz');
-    }
+    applyState({ reset: true });
     removeStylesheet();
   };
 
@@ -180,68 +183,22 @@ export async function run(action, arg, _ctx = {}) {
     const aktiv = Boolean(arg);
     currentMode = aktiv ? 'absatz' : 'aus';
     zenEnabled = aktiv;
-    const blatt = document.querySelector('din-blatt');
-    if (blatt) {
-      if (!aktiv) {
-        blatt.removeAttribute('data-fokus');
-        document.body.removeAttribute('data-fokus-aktiv');
-        document.body.removeAttribute('data-zen');
-        document.body.classList.remove('is-typing');
-        const textContainer = document.getElementById('text');
-        if (textContainer) {
-          textContainer.querySelectorAll('.fokus-aktiv').forEach((el) => {
-            el.classList.remove('fokus-aktiv');
-          });
-        }
-      } else {
-        ensureStylesheet();
-        blatt.setAttribute('data-fokus', 'absatz');
-        document.body.setAttribute('data-fokus-aktiv', 'true');
-        document.body.setAttribute('data-zen', 'true');
-        updateParagraphFocus();
-      }
-    }
-    if (typeof CSS !== 'undefined' && 'highlights' in CSS) {
-      // @ts-ignore
-      CSS.highlights.delete('fokus-satz');
-    }
+    if (aktiv) ensureStylesheet();
+    applyState();
     return aktiv;
   }
 
   if (action === 'setMode') {
     currentMode = arg === 'aus' ? 'aus' : 'absatz';
-    const blatt = document.querySelector('din-blatt');
-    if (blatt) {
-      if (currentMode === 'aus') {
-        blatt.removeAttribute('data-fokus');
-        const textContainer = document.getElementById('text');
-        if (textContainer) {
-          textContainer.querySelectorAll('.fokus-aktiv').forEach((el) => {
-            el.classList.remove('fokus-aktiv');
-          });
-        }
-        if (typeof CSS !== 'undefined' && 'highlights' in CSS) {
-          // @ts-ignore
-          CSS.highlights.delete('fokus-satz');
-        }
-      } else {
-        ensureStylesheet();
-        blatt.setAttribute('data-fokus', currentMode);
-        updateParagraphFocus();
-      }
-    }
+    if (currentMode !== 'aus') ensureStylesheet();
+    applyState();
     return currentMode;
   }
 
   if (action === 'setZen') {
     zenEnabled = Boolean(arg);
-    if (zenEnabled) {
-      ensureStylesheet();
-      document.body.setAttribute('data-zen', 'true');
-    } else {
-      document.body.removeAttribute('data-zen');
-      document.body.classList.remove('is-typing');
-    }
+    if (zenEnabled) ensureStylesheet();
+    applyState();
     return zenEnabled;
   }
 

@@ -2,6 +2,7 @@
 // @adr [[ADR-JS]]
 
 import { infoLog } from '../../js/core.js';
+import { feldWert } from '../../js/field.js';
 
 /* addons/geschaeftsangaben/geschaeftsangaben.js
  * Geschäftsangaben auf Geschäftsbriefen (§ 35a GmbHG) und Bankdaten
@@ -15,7 +16,7 @@ import { infoLog } from '../../js/core.js';
  * Was hier drin ist:
  * - **IBAN prüfen** (Mod-97-Prüfsumme, Länge 15–34, Ländercode)
  * - **IBAN formatieren** (Vierergruppen)
- * - **BIC formal prüfen** (8 oder 11 Stellen, Muster der ISO 13616)
+ * - **BIC formal prüfen** (8 oder 11 Stellen, Muster der ISO 9362)
  * - **§ 35a-Pflichtangaben** prüfen: Firma, Sitz, Registergericht,
  *   Registernummer, Vertretungsberechtigte mit Namensangabe
  *
@@ -37,7 +38,25 @@ import { infoLog } from '../../js/core.js';
 /** @typedef {{ ok: boolean, fehler?: string }} Pruefung */
 
 /**
- * Prüft eine IBAN nach ISO 13616 (Mod-97).
+ * Mod-97-Prüfsumme einer IBAN (ISO 7064 MOD 97-10), ohne Formatprüfung.
+ * Kanonische Rechnung für Addon und Werkzeug-Schicht.
+ * @param {string} iban
+ * @returns {boolean}
+ */
+export function ibanGueltig(iban) {
+  const s = String(iban || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  if (s.length < 15 || s.length > 34) return false;
+  const umgestellt = s.slice(4) + s.slice(0, 4);
+  let rest = 0;
+  for (const zeichen of umgestellt) {
+    const wert = zeichen >= 'A' ? String(zeichen.charCodeAt(0) - 55) : zeichen;
+    for (const ziffer of wert) rest = (rest * 10 + Number(ziffer)) % 97;
+  }
+  return rest === 1;
+}
+
+/**
+ * Prüft eine IBAN nach ISO 13616: Ländercode/Format plus Mod-97.
  * @param {string} iban
  * @returns {Pruefung}
  */
@@ -47,14 +66,7 @@ export function pruefeIban(iban) {
   if (!/^[A-Z]{2}[0-9A-Z]{13,32}$/.test(roh)) {
     return { ok: false, fehler: 'Format: 2 Buchstaben Land, dann 13–32 Zeichen' };
   }
-  const land = roh.slice(0, 2);
-  if (!/^[A-Z]{2}$/.test(land)) return { ok: false, fehler: 'Ländercode fehlt' };
-  /* Erste vier Zeichen ans Ende, Buchstaben -> 10..35, dann Mod 97. */
-  const umgestellt = roh.slice(4) + roh.slice(0, 4);
-  const ziffern = umgestellt.replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55));
-  let rest = 0;
-  for (const ziffer of ziffern) rest = (rest * 10 + Number(ziffer)) % 97;
-  return rest === 1 ? { ok: true } : { ok: false, fehler: 'Prüfsumme falsch' };
+  return ibanGueltig(roh) ? { ok: true } : { ok: false, fehler: 'Prüfsumme falsch' };
 }
 
 /**
@@ -113,25 +125,14 @@ export function fehlendeAngaben(werte) {
  */
 export function aktiviere() {
   if (typeof document === 'undefined') return;
-  const feld = (/** @type {string} */ id) => {
-    const el = document.getElementById(id);
-    if (!el) return '';
-    return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
-      ? el.value
-      : el.textContent || '';
-  };
-  const iban = feld('fuss-iban');
-  const bic = feld('fuss-bic');
+  const iban = String(feldWert('fuss-iban') ?? '');
+  const bic = String(feldWert('fuss-bic') ?? '');
   const pruefungen = {
     iban: iban.trim() === '' ? null : pruefeIban(iban),
     bic: bic.trim() === '' ? null : pruefeBic(bic),
-    angaben: fehlendeAngaben({
-      'fuss-firma': feld('fuss-firma'),
-      'fuss-sitz': feld('fuss-sitz'),
-      'fuss-gericht': feld('fuss-gericht'),
-      'fuss-hrb': feld('fuss-hrb'),
-      'fuss-vorstand': feld('fuss-vorstand'),
-    }),
+    angaben: fehlendeAngaben(
+      Object.fromEntries(PFLICHTANGABEN.map((a) => [a.key, String(feldWert(a.key) ?? '')]))
+    ),
   };
   /* Kein stiller Fehlschlag: das Ergebnis steht im Konsolen-Log, sichtbar für
    * den, der es sucht, ohne den Brief anzufassen. */

@@ -201,7 +201,7 @@ Drift-Wächter (Tests) und Grundlage des Kaltstart-Restores.
 Testsuite:        222 Fälle
 Antipattern:      48 Regeln (4 base + 7 web + 37 project), Ratsche aktiv
 Fitness:          100.0 % (clean)
-Figurenkatalog:   297 Figuren, 729 Hooks, Tupel-Schema 2.1
+Figurenkatalog:   351 Figuren, 891 Hooks, Tupel-Schema 2.1
 Schriften:        Aptos, Inter 18pt (regular/bold), Michelangelus als WOFF2 gebündelt
 Stillgelegt:      Einzelseiten-Modus — sheet.css entfernt
                   (ADR-EINSEITEN-STILLGELEGT)

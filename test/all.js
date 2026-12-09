@@ -2,7 +2,7 @@
 // (Draft-Sanitizing/XSS) über die ECHTE Code-Route (localStorage → loadDraft),
 // plus Draft-Roundtrip und Undo/Redo. Kein Framework, keine Mocks.
 
-import { bezeichne, buildAnschriftLines, Figurenkatalog, FLOSKELN, floskele, franchiseKey, generateNerdText, generiereTestEmail, generiereTestTelefon, getCharHook, hatWonkaBezug, mergeFiguren, randomBetreff, sindIdentisch, slugify, SZENARIEN, setField as setTestbriefField, toT9, waehleAnker, waehleBesetzung, waehleSzenario } from '../website/addons/testbrief/testbrief.js';
+import { bezeichne, buildAnschriftLines, Figurenkatalog, FLOSKELN, floskele, franchiseKey, generateNerdText, generiereTestEmail, generiereTestTelefon, getCharHook, hatWonkaBezug, randomBetreff, sindIdentisch, slugify, SZENARIEN, setField as setTestbriefField, toT9, waehleAnker, waehleBesetzung, waehleSzenario } from '../website/addons/testbrief/testbrief.js';
 import { AddressData, AddressIntelligence, verkuerzeName, BUNDESLAENDER, buildFirmenIndex, buildOrtIndex, farbenFuerListe, flacheVorschlaege, getDistrict, GRUPPE_AB_PLZ, initSenderSync, normalizePostcode, ORT_FARBEN, resolveCity, resolvePostcode, ortsVorschlaege, istOrt } from '../website/js/address.js';
 import { adressRelevanz, ermittleGeoBias, GEO_BIAS_TTL_MS, strassenSuchPfad } from '../website/js/geoapify-addon.js';
 import { AddressData as AddressDataDirect, AddressIntelligence as AddressIntelligenceDirect, BUNDESLAENDER as BUNDESLAENDERDirect, buildFirmenIndex as buildFirmenIndexDirect, buildOrtIndex as buildOrtIndexDirect, getDistrict as getDistrictDirect, normalizePostcode as normalizePostcodeDirect, resolveCity as resolveCityDirect, resolvePostcode as resolvePostcodeDirect } from '../website/js/address-data.js';
@@ -5097,9 +5097,9 @@ describe('Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples)', () => {
     const json = await res.json();
     const katalog = new Figurenkatalog(json);
 
-    assertEqual(katalog.count, 297, 'Katalog muss exakt 297 Figuren enthalten');
+    assertEqual(katalog.count, 351, 'Katalog muss exakt 351 Figuren enthalten');
 
-    // Invarianz-Prüfung über alle 297 Figuren
+    // Invarianz-Prüfung über alle 351 Figuren
     for (let i = 0; i < katalog.count; i++) {
       const f = katalog.get(i);
       assert(f !== null, `Figur ${i} darf nicht null sein`);
@@ -5119,23 +5119,17 @@ describe('Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples)', () => {
     }
   });
 
-  it('mergt figuren-extra.json ohne Namensduplikate und schema-konform', async () => {
-    const [basisRes, extraRes] = await Promise.all([
-      fetch('../website/addons/testbrief/figuren.json'),
-      fetch('../website/addons/testbrief/figuren-extra.json')
-    ]);
+  it('figuren.json ist schema-konform, duplikatfrei und vollstaendig', async () => {
+    const basisRes = await fetch('../website/addons/testbrief/figuren.json');
     assert(basisRes.ok, 'figuren.json konnte nicht geladen werden');
-    assert(extraRes.ok, 'figuren-extra.json konnte nicht geladen werden');
-    const basis = await basisRes.json();
-    const extra = await extraRes.json();
-    const merged = mergeFiguren(basis, extra);
-    const schemaLaenge = basis._meta.schema.length;
+    const json = await basisRes.json();
+    const schemaLaenge = json._meta.schema.length;
     assertEqual(schemaLaenge, 14, 'Schema hat 14 Felder');
-    assertEqual(merged.figuren.length, 297 + 54, '351 Figuren ohne Namensduplikate');
-    assertEqual(mergeFiguren(basis, null).figuren.length, 297, 'fehlende Extra-Datei = Basis');
+    assertEqual(json._meta.figuren, json.figuren.length, 'Meta-Zaehler passt zur Liste');
+    assertEqual(json.figuren.length, 351, '351 Figuren im konsolidierten Katalog');
 
     const namen = new Set();
-    for (const row of merged.figuren) {
+    for (const row of json.figuren) {
       assertEqual(row.length, schemaLaenge, 'jede Figur ist ein 14-Tupel');
       const name = String(row[0]).trim().toLowerCase();
       assert(name.length > 0, 'Name ist nicht leer');

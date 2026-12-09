@@ -2,8 +2,8 @@
   "_meta": {
     "version": "2.1",
     "name": "Figurenkatalog",
-    "stand": "2026-11-09",
-    "figuren": 297,
+    "stand": "2026-12-09",
+    "figuren": 351,
     "schema": [
       "name",
       "buergerlicherName",
@@ -20,7 +20,7 @@
       "quellenAnzahl",
       "hooks"
     ],
-    "herkunft": "Kuratiert aus 325 Rohfiguren der Sammel-Pipeline: 25 ohne belegbare Anschrift entfernt, 3 ergaenzt, alle Adressen gegen Quellen geprueft.",
+    "herkunft": "Kuratiert aus 325 Rohfiguren der Sammel-Pipeline: 25 ohne belegbare Anschrift entfernt, 3 ergaenzt, alle Adressen gegen Quellen geprueft. Am 2026-12-09 um 54 Figuren aus dem Zusatz-Katalog ergaenzt (Mainstream-Film-Luecke, Geschlechterbalance); diese Zusatz-Figuren sind Demo/kuratiert (quellenAnzahl 1), nicht quellenbelegt.",
     "marker": "keine feste Anschrift",
     "hinweis": "plz traegt echte Postleitzahlen je Stadt; mehrere belegte Werte sind mit | getrennt und werden pro Brief neu gewuerfelt. Postlagernd und das Zeichen U+2105 (care of) sind gueltige Zustellwege.",
     "hooksRegel": "Nur konkrete Gegenstände (kein Ort, kein Konzept, keine Attacke), 2 bis 3 je Figur, ikonischster zuerst. Im Brief als Doppelpunkt-Nachtrag.",
@@ -6731,6 +6731,1214 @@
       [
         "Hund",
         "Kleid"
+      ]
+    ],
+    [
+      "John McClane",
+      "John McClane",
+      [
+        "McClane"
+      ],
+      "m",
+      "NYPD",
+      "Nakatomi Plaza, 2121 Avenue of the Stars, Apt. 30F",
+      "90067",
+      "Los Angeles",
+      "Stirb langsam",
+      "Film",
+      "Protagonist",
+      "NYPD-Detective, der einen Wolkenkratzer von Terroristen befreit.",
+      1,
+      [
+        "Zippo-Feuerzeug",
+        "Schmutziges Unterhemd",
+        "Dienstwaffe"
+      ]
+    ],
+    [
+      "Rocky Balboa",
+      "Robert Balboa",
+      [
+        "Rocky",
+        "The Italian Stallion"
+      ],
+      "m",
+      "Mighty Mick's Gym",
+      "1818 E Tusculum Street",
+      "19134",
+      "Philadelphia",
+      "Rocky",
+      "Film",
+      "Protagonist",
+      "Boxer aus Philadelphia, der gegen sich selbst und die Welt kämpft.",
+      1,
+      [
+        "Boxhandschuhe",
+        "Springseil",
+        "Fleischerhaken"
+      ]
+    ],
+    [
+      "Kyle Reese",
+      "Kyle Reese",
+      [
+        "Reese"
+      ],
+      "m",
+      "",
+      "400 Mission Road",
+      "90033",
+      "Los Angeles",
+      "Terminator",
+      "Film",
+      "Protagonist",
+      "Zeitreisender Soldat, der Sarah Connor beschützt.",
+      1,
+      [
+        "Phased-Plasma-Rifle",
+        "Foto von Sarah",
+        "Trenchcoat"
+      ]
+    ],
+    [
+      "Indiana Jones",
+      "Henry Walton Jones Jr.",
+      [
+        "Indy",
+        "Dr. Jones"
+      ],
+      "m",
+      "Marshall College",
+      "Marshall College, 1 College Way",
+      "06810",
+      "Bedford, Connecticut",
+      "Indiana Jones",
+      "Film",
+      "Protagonist",
+      "Archäologe und Abenteurer auf Schatzsuche.",
+      1,
+      [
+        "Peitsche",
+        "Filzhut",
+        "Umhängetasche"
+      ]
+    ],
+    [
+      "John Rambo",
+      "John James Rambo",
+      [
+        "Rambo"
+      ],
+      "m",
+      "",
+      "12 Trapline Road",
+      "98544",
+      "Hope, Washington",
+      "Rambo",
+      "Film",
+      "Protagonist",
+      "Vietnam-Veteran mit Überlebensinstinkt und Jagdgeschick.",
+      1,
+      [
+        "Jagdmesser",
+        "Pfeil und Bogen",
+        "Rote Stirnbinde"
+      ]
+    ],
+    [
+      "John Wick",
+      "Jardani Jovonovich",
+      [
+        "Baba Yaga"
+      ],
+      "m",
+      "The Continental",
+      "The Continental, 1 Wall Street, Suite 818",
+      "10005",
+      "New York City",
+      "John Wick",
+      "Film",
+      "Protagonist",
+      "Auftragskiller im Ruhestand, der Rache für seinen Hund nimmt.",
+      1,
+      [
+        "Bleistift",
+        "1911 Pistole",
+        "Münze des Continental"
+      ]
+    ],
+    [
+      "E.T.",
+      "E.T.",
+      [
+        "Der Außerirdische"
+      ],
+      "d",
+      "",
+      "7517 Lonetree Avenue",
+      "91324",
+      "Northridge, Kalifornien",
+      "E.T.",
+      "Film",
+      "Protagonist",
+      "Gestrandeter Außerirdischer, der nach Hause telefonieren will.",
+      1,
+      [
+        "Leuchtender Finger",
+        "Reese's Pieces",
+        "Telefon aus Wegwerfartikeln"
+      ]
+    ],
+    [
+      "Jeffrey Lebowski",
+      "Jeffrey Lebowski",
+      [
+        "His Dudeness",
+        "Der Dude",
+        "The Dude"
+      ],
+      "m",
+      "",
+      "1714 Venice Boulevard",
+      "90034",
+      "Los Angeles",
+      "The Big Lebowski",
+      "Film",
+      "Protagonist",
+      "Cineastischer Faulenzer, der einem Teppich nachtrauert.",
+      1,
+      [
+        "Bademantel",
+        "Weißer Russian",
+        "Teppich"
+      ]
+    ],
+    [
+      "Pete Mitchell",
+      "Pete Mitchell",
+      [
+        "Maverick"
+      ],
+      "m",
+      "U.S. Navy",
+      "Naval Air Station North Island, Hangar Road 1",
+      "92135",
+      "San Diego",
+      "Top Gun",
+      "Film",
+      "Protagonist",
+      "Kampfpilot mit Hang zum Grenzflug.",
+      1,
+      [
+        "Fliegerbrille",
+        "Lederjacke",
+        "Kawasaki Ninja"
+      ]
+    ],
+    [
+      "Ferris Bueller",
+      "Ferris Bueller",
+      [
+        "Ferris"
+      ],
+      "m",
+      "",
+      "4160 Country Club Drive",
+      "60601",
+      "Chicago",
+      "Ferris macht blau",
+      "Film",
+      "Protagonist",
+      "Schulschwänzer mit Talent für Inszenierung.",
+      1,
+      [
+        "Röhrenfernseher",
+        "Ferrari 250 GT California",
+        "Saxophon"
+      ]
+    ],
+    [
+      "Furiosa Voss",
+      "Furiosa Voss",
+      [
+        "Furiosa",
+        "Imperator Furiosa"
+      ],
+      "f",
+      "Citadel",
+      "Citadel, Rig Road 1",
+      "2880",
+      "Silverton, New South Wales",
+      "Mad Max",
+      "Film",
+      "Protagonist",
+      "Kriegskapitänin, die eine Gruppe Gefangener befreit.",
+      1,
+      [
+        "Prothesenarm",
+        "Kriegsrig",
+        "Samenkapsel"
+      ]
+    ],
+    [
+      "Beatrix Kiddo",
+      "Beatrix Kiddo",
+      [
+        "The Bride",
+        "Schwarze Mamba"
+      ],
+      "f",
+      "Deadly Viper Assassination Squad",
+      "The Two Pines Chapel, Route 66",
+      "79901",
+      "El Paso, Texas",
+      "Kill Bill",
+      "Film",
+      "Protagonist",
+      "Auftragskillerin auf einem Rachefeldzug.",
+      1,
+      [
+        "Hattori-Hanzo-Schwert",
+        "Gelber Trainingsanzug",
+        "Augenklappe"
+      ]
+    ],
+    [
+      "Mia Wallace",
+      "Mia Wallace",
+      [
+        "Mia"
+      ],
+      "f",
+      "",
+      "9841 Summit Boulevard",
+      "90069",
+      "Los Angeles",
+      "Pulp Fiction",
+      "Film",
+      "Nebenfigur",
+      "Gangsterbraut mit einer berüchtigten Tanzszene.",
+      1,
+      [
+        "Roter Lippenstift",
+        "Milkshake",
+        "Adrenalin-Spritze"
+      ]
+    ],
+    [
+      "Clarice Starling",
+      "Clarice Starling",
+      [
+        "Starling"
+      ],
+      "f",
+      "FBI",
+      "FBI Academy, Quantico Road 1",
+      "22134",
+      "Quantico, Virginia",
+      "Das Schweigen der Lämmer",
+      "Film",
+      "Protagonist",
+      "FBI-Azubi, die mit Hannibal Lecter verhandelt.",
+      1,
+      [
+        "FBI-Ausweis",
+        "Aktenordner",
+        "Nachtsichtgerät"
+      ]
+    ],
+    [
+      "Elle Woods",
+      "Elle Woods",
+      [
+        "Elle"
+      ],
+      "f",
+      "Harvard Law School",
+      "1545 Massachusetts Avenue",
+      "02138",
+      "Cambridge, Massachusetts",
+      "Natürlich blond",
+      "Film",
+      "Protagonist",
+      "Modestudentin, die Jura studiert und einen Fall gewinnt.",
+      1,
+      [
+        "Pinker Anzug",
+        "Chihuahua",
+        "Laptop"
+      ]
+    ],
+    [
+      "Erin Brockovich",
+      "Erin Brockovich",
+      [
+        "Erin"
+      ],
+      "f",
+      "Masry & Vititoe",
+      "12100 Hinkley Road",
+      "92347",
+      "Hinkley, Kalifornien",
+      "Erin Brockovich",
+      "Film",
+      "Protagonist",
+      "Anwaltsgehilfin, die einen Umweltskandal aufdeckt.",
+      1,
+      [
+        "Aktenkoffer",
+        "Wasserproben",
+        "Telefon"
+      ]
+    ],
+    [
+      "Trinity Anderson",
+      "Trinity Anderson",
+      [
+        "Trinity"
+      ],
+      "f",
+      "",
+      "1 Hardline Avenue",
+      "10001",
+      "New York City",
+      "Matrix",
+      "Film",
+      "Protagonist",
+      "Hackerin und Verbündete von Neo.",
+      1,
+      [
+        "Sonnenbrille",
+        "Lederanzug",
+        "Telefonzelle"
+      ]
+    ],
+    [
+      "Fa Mulan",
+      "Fa Mulan",
+      [
+        "Mulan"
+      ],
+      "f",
+      "Kaiserliche Armee",
+      "Kaiserpalast, Hofgasse 1",
+      "100000",
+      "Peking",
+      "Mulan",
+      "Film",
+      "Protagonist",
+      "Tochter, die als Mann verkleidet in den Krieg zieht.",
+      1,
+      [
+        "Schwert",
+        "Haarbinde",
+        "Pferd Khan"
+      ]
+    ],
+    [
+      "Gamora Zen-Whoberi",
+      "Gamora Zen-Whoberi",
+      [
+        "Gamora"
+      ],
+      "f",
+      "Guardians of the Galaxy",
+      "Knowhere, Docking Way 7",
+      "00001",
+      "Knowhere",
+      "Marvel",
+      "Film",
+      "Antiheld",
+      "Kriegerin und Adoptivtochter von Thanos.",
+      1,
+      [
+        "Doppelklingen",
+        "Cyber-Implantate",
+        "Kampfanzug"
+      ]
+    ],
+    [
+      "Jyn Erso",
+      "Jyn Erso",
+      [
+        "Jyn"
+      ],
+      "f",
+      "Rebellenallianz",
+      "Rebellenbasis, Hangarweg 4",
+      "00002",
+      "Yavin 4",
+      "Star Wars",
+      "Film",
+      "Protagonist",
+      "Rebellin, die die Pläne des Todessterns stiehlt.",
+      1,
+      [
+        "Kyberkristall",
+        "Blaster",
+        "Trenchcoat"
+      ]
+    ],
+    [
+      "Alice Liddell",
+      "Alice Liddell",
+      [
+        "Alice Liddell"
+      ],
+      "f",
+      "",
+      "Kaninchenbau 1",
+      "00001",
+      "Wunderland",
+      "Alice im Wunderland",
+      "Buch",
+      "Protagonist",
+      "Mädchen, das einem Kaninchen ins Wunderland folgt.",
+      1,
+      [
+        "Tränkefläschchen",
+        "Kuchenstück",
+        "Taschenuhr"
+      ]
+    ],
+    [
+      "Maria Weiß",
+      "Maria Weiß",
+      [
+        "Snow White",
+        "Schneewittchen"
+      ],
+      "f",
+      "",
+      "Zwergenweg 7",
+      "12345",
+      "Märchenwald",
+      "Schneewittchen",
+      "Film",
+      "Protagonist",
+      "Prinzessin, die vor ihrer Stiefmutter flieht.",
+      1,
+      [
+        "Apfel",
+        "Spiegel",
+        "Zwergenmütze"
+      ]
+    ],
+    [
+      "Ella Aschenbrödel",
+      "Ella Aschenbrödel",
+      [
+        "Cinderella",
+        "Aschenputtel"
+      ],
+      "f",
+      "",
+      "Schlossgasse 3",
+      "12345",
+      "Märchenkönigreich",
+      "Aschenputtel",
+      "Film",
+      "Protagonist",
+      "Mädchen, das dank Feen hilfe zum Ball geht.",
+      1,
+      [
+        "Gläserner Schuh",
+        "Kürbis",
+        "Perlenkette"
+      ]
+    ],
+    [
+      "Aurora von Dornberg",
+      "Aurora von Dornberg",
+      [
+        "Aurora",
+        "Dornröschen"
+      ],
+      "f",
+      "",
+      "Schloss Dornberg, Schlossallee 1",
+      "12345",
+      "Dornberg",
+      "Dornröschen",
+      "Film",
+      "Protagonist",
+      "Prinzessin, die von einer Spindel in Schlaf fällt.",
+      1,
+      [
+        "Spindel",
+        "Rosen",
+        "Dornenhecke"
+      ]
+    ],
+    [
+      "Arielle von Atlantika",
+      "Arielle von Atlantika",
+      [
+        "Ariel",
+        "Arielle"
+      ],
+      "f",
+      "",
+      "Muschelweg 12",
+      "12345",
+      "Atlantika",
+      "Arielle, die Meerjungfrau",
+      "Film",
+      "Protagonist",
+      "Meerjungfrau, die an Land leben will.",
+      1,
+      [
+        "Gabel",
+        "Muschelkette",
+        "Stimmfläschchen"
+      ]
+    ],
+    [
+      "Belle Moreau",
+      "Belle Moreau",
+      [
+        "Belle"
+      ],
+      "f",
+      "",
+      "Dorfstraße 8",
+      "12345",
+      "Provenzalisches Dorf",
+      "Die Schöne und das Biest",
+      "Film",
+      "Protagonist",
+      "Bücherliebende Tochter, die ein Biest zähmt.",
+      1,
+      [
+        "Rose",
+        "Bücher",
+        "Handspiegel"
+      ]
+    ],
+    [
+      "Elsa von Arendelle",
+      "Elsa von Arendelle",
+      [
+        "Elsa"
+      ],
+      "f",
+      "",
+      "Schloss Arendelle, Schlossallee 1",
+      "12345",
+      "Arendelle",
+      "Die Eiskönigin",
+      "Film",
+      "Protagonist",
+      "Königin mit Eis- und Schneekräften.",
+      1,
+      [
+        "Eiskristall",
+        "Schneekleid",
+        "Handschuhe"
+      ]
+    ],
+    [
+      "Anna von Arendelle",
+      "Anna von Arendelle",
+      [
+        "Anna"
+      ],
+      "f",
+      "",
+      "Schloss Arendelle, Schlossallee 2",
+      "12345",
+      "Arendelle",
+      "Die Eiskönigin",
+      "Film",
+      "Protagonist",
+      "Jüngere Schwester, die ihre Schwester rettet.",
+      1,
+      [
+        "Wintermantel",
+        "Schneeball",
+        "Handschuhe"
+      ]
+    ],
+    [
+      "Merida von DunBroch",
+      "Merida von DunBroch",
+      [
+        "Merida"
+      ],
+      "f",
+      "",
+      "Burg DunBroch, Burgweg 1",
+      "12345",
+      "DunBroch",
+      "Merida – Legende der Highlands",
+      "Film",
+      "Protagonist",
+      "Königstochter mit Bogen und eigenem Kopf.",
+      1,
+      [
+        "Bogen",
+        "Pfeile",
+        "Locken"
+      ]
+    ],
+    [
+      "Vaiana Waialiki",
+      "Vaiana Waialiki",
+      [
+        "Vaiana",
+        "Moana"
+      ],
+      "f",
+      "",
+      "Hüttendorf 3",
+      "96799",
+      "Motunui",
+      "Vaiana",
+      "Film",
+      "Protagonist",
+      "Tochter eines Häuptlings, die übers Meer segelt.",
+      1,
+      [
+        "Paddel",
+        "Herz von Te Fiti",
+        "Muschelkette"
+      ]
+    ],
+    [
+      "Rapunzel von Corona",
+      "Rapunzel von Corona",
+      [
+        "Rapunzel"
+      ],
+      "f",
+      "",
+      "Turmschloss, Turmweg 1",
+      "12345",
+      "Corona",
+      "Rapunzel – Neu verföhnt",
+      "Film",
+      "Protagonist",
+      "Prinzessin mit magisch langen Haaren.",
+      1,
+      [
+        "Lange Haare",
+        "Pfanne",
+        "Laterne"
+      ]
+    ],
+    [
+      "Jasmin von Agrabah",
+      "Jasmin von Agrabah",
+      [
+        "Prinzessin Jasmin",
+        "Jasmin"
+      ],
+      "f",
+      "",
+      "Sultanspalast, Palaststraße 1",
+      "12345",
+      "Agrabah",
+      "Aladdin",
+      "Film",
+      "Protagonist",
+      "Prinzessin, die ihr Leben selbst bestimmen will.",
+      1,
+      [
+        "Wunderlampe",
+        "Teppich",
+        "Armreif"
+      ]
+    ],
+    [
+      "Matoaka Pocahontas",
+      "Matoaka Pocahontas",
+      [
+        "Pocahontas"
+      ],
+      "f",
+      "",
+      "1 Powhatan Trail",
+      "23081",
+      "Jamestown, Virginia",
+      "Pocahontas",
+      "Film",
+      "Protagonist",
+      "Tochter eines Häuptlings, die zwischen den Fronten vermittelt.",
+      1,
+      [
+        "Federschmuck",
+        "Kanu",
+        "Kompass"
+      ]
+    ],
+    [
+      "Tiana Dubois",
+      "Tiana Dubois",
+      [
+        "Tiana"
+      ],
+      "f",
+      "",
+      "Kochstraße 5",
+      "70112",
+      "New Orleans",
+      "Küss den Frosch",
+      "Film",
+      "Protagonist",
+      "Köchin, die sich in einen Frosch verwandelt.",
+      1,
+      [
+        "Frosch",
+        "Kochlöffel",
+        "Buchweizen"
+      ]
+    ],
+    [
+      "Scarlett O'Hara",
+      "Scarlett O'Hara",
+      [
+        "Scarlett"
+      ],
+      "f",
+      "",
+      "Tara, Peachtree Road 1",
+      "30303",
+      "Atlanta, Georgia",
+      "Vom Winde verweht",
+      "Buch",
+      "Protagonist",
+      "Südstaaten-Tochter, die um Tara und ihre Liebe kämpft.",
+      1,
+      [
+        "Grüner Samtvorhang",
+        "Hut",
+        "Fächer"
+      ]
+    ],
+    [
+      "Holly Golightly",
+      "Holly Golightly",
+      [
+        "Holly"
+      ],
+      "f",
+      "",
+      "169 East 71st Street",
+      "10021",
+      "New York City",
+      "Frühstück bei Tiffany",
+      "Film",
+      "Protagonist",
+      "Elegante New Yorkerin mit Hang zum Glamour.",
+      1,
+      [
+        "Sonnenbrille",
+        "Kleines Schwarzes",
+        "Perlenkette"
+      ]
+    ],
+    [
+      "Maria von Trapp",
+      "Maria von Trapp",
+      [
+        "Maria"
+      ],
+      "f",
+      "",
+      "Nonnberg 1",
+      "5020",
+      "Salzburg",
+      "The Sound of Music",
+      "Film",
+      "Protagonist",
+      "Novizin, die eine kinderreiche Familie lehrt und liebt.",
+      1,
+      [
+        "Gitarre",
+        "Dirndl",
+        "Pfeife"
+      ]
+    ],
+    [
+      "Miranda Priestly",
+      "Miranda Priestly",
+      [
+        "Miranda"
+      ],
+      "f",
+      "Runway",
+      "4 Times Square, 21st Floor",
+      "10036",
+      "New York City",
+      "Der Teufel trägt Prada",
+      "Film",
+      "Antagonist",
+      "Chefredakteurin eines Modemagazins mit eiserner Hand.",
+      1,
+      [
+        "Sonnenbrille",
+        "Pelzmantel",
+        "Kaffeebecher"
+      ]
+    ],
+    [
+      "Carol Danvers",
+      "Carol Danvers",
+      [
+        "Captain Marvel",
+        "Carol Danvers"
+      ],
+      "f",
+      "U.S. Air Force",
+      "1 Hangar Way",
+      "10001",
+      "New York City",
+      "Marvel",
+      "Film",
+      "Protagonist",
+      "Pilotin mit Kree-Kräften, die die Erde beschützt.",
+      1,
+      [
+        "Kree-Anzug",
+        "Fliegerjacke",
+        "Pager"
+      ]
+    ],
+    [
+      "Selina Kyle",
+      "Selina Kyle",
+      [
+        "Catwoman",
+        "Selina Kyle"
+      ],
+      "f",
+      "",
+      "24 Cat Alley",
+      "00001",
+      "Gotham City",
+      "DC Comics",
+      "Film",
+      "Antiheld",
+      "Diebin in Katzengestalt mit eigenem Kodex.",
+      1,
+      [
+        "Peitsche",
+        "Katzenmaske",
+        "Diamant"
+      ]
+    ],
+    [
+      "Kara Danvers",
+      "Kara Danvers",
+      [
+        "Supergirl",
+        "Kara Danvers",
+        "Kara Zor-El"
+      ],
+      "f",
+      "",
+      "1 National Boulevard",
+      "00002",
+      "National City",
+      "DC Comics",
+      "Film",
+      "Protagonist",
+      "Kryptonierin mit übermenschlichen Kräften.",
+      1,
+      [
+        "Umhang",
+        "Brille",
+        "S-Kristall"
+      ]
+    ],
+    [
+      "Padmé Amidala",
+      "Padmé Amidala",
+      [
+        "Padmé"
+      ],
+      "f",
+      "Galaktischer Senat",
+      "Senatspalast, Kuppelallee 1",
+      "00003",
+      "Naboo",
+      "Star Wars",
+      "Film",
+      "Nebenfigur",
+      "Senatorin von Naboo und heimliche Liebe Anakins.",
+      1,
+      [
+        "Königinnengewand",
+        "Blaster",
+        "Diplomatenrobe"
+      ]
+    ],
+    [
+      "Frieda Hex",
+      "Frieda Hex",
+      [
+        "Die kleine Hexe"
+      ],
+      "f",
+      "",
+      "Hexenweg 7",
+      "12345",
+      "Hexendorf",
+      "Die kleine Hexe",
+      "Buch",
+      "Protagonist",
+      "Junge Hexe, die heimlich hexen lernt.",
+      1,
+      [
+        "Besen",
+        "Hexenhut",
+        "Zauberbuch"
+      ]
+    ],
+    [
+      "Bibi Blocksberg",
+      "Bibi Blocksberg",
+      [
+        "Bibi"
+      ],
+      "f",
+      "",
+      "Hexenbesenweg 3",
+      "12345",
+      "Neustadt",
+      "Bibi Blocksberg",
+      "Buch",
+      "Protagonist",
+      "Hexenmädchen mit eigenem Besen und viel Unsinn.",
+      1,
+      [
+        "Besen",
+        "Hexenbuch",
+        "Kaugummi"
+      ]
+    ],
+    [
+      "Heidi Alp",
+      "Heidi Alp",
+      [
+        "Heidi"
+      ],
+      "f",
+      "",
+      "Almhütte 1",
+      "7304",
+      "Maienfeld, Schweiz",
+      "Heidi",
+      "Buch",
+      "Protagonist",
+      "Mädchen, das bei seinem Großvater in den Alpen lebt.",
+      1,
+      [
+        "Ziegenmilch",
+        "Käse",
+        "Almhütte"
+      ]
+    ],
+    [
+      "Ronja Mattisdotter",
+      "Ronja Mattisdotter",
+      [
+        "Ronja",
+        "Ronja Räubertochter"
+      ],
+      "f",
+      "",
+      "Mattisburg, Räuberweg 1",
+      "12345",
+      "Mattisburg",
+      "Ronja Räubertochter",
+      "Buch",
+      "Protagonist",
+      "Räubertochter, die den Wald und die Freiheit liebt.",
+      1,
+      [
+        "Messer",
+        "Umhang",
+        "Waldkarte"
+      ]
+    ],
+    [
+      "Rothild Käppchen",
+      "Rothild Käppchen",
+      [
+        "Little Red Riding Hood",
+        "Rotkäppchen"
+      ],
+      "f",
+      "",
+      "Waldweg 7",
+      "12345",
+      "Märchenwald",
+      "Rotkäppchen",
+      "Buch",
+      "Protagonist",
+      "Mädchen, das mit einem Korb zur Großmutter geht.",
+      1,
+      [
+        "Roter Umhang",
+        "Korb",
+        "Großmutters Haube"
+      ]
+    ],
+    [
+      "Hulda Holle",
+      "Hulda Holle",
+      [
+        "Frau Holle"
+      ],
+      "f",
+      "",
+      "Wolkenstraße 1",
+      "12345",
+      "Wolkenreich",
+      "Frau Holle",
+      "Buch",
+      "Protagonist",
+      "Märchenfigur, die beim Bettenaufschütteln Schnee macht.",
+      1,
+      [
+        "Bettdecke",
+        "Schneeflocken",
+        "Ofen"
+      ]
+    ],
+    [
+      "Conni Klawitter",
+      "Conni Klawitter",
+      [
+        "Conni"
+      ],
+      "f",
+      "",
+      "Kinderstraße 5",
+      "12345",
+      "Neustadt",
+      "Conni",
+      "Buch",
+      "Protagonist",
+      "Kind, das den Alltag mit Neugier meistert.",
+      1,
+      [
+        "Rucksack",
+        "Fahrrad",
+        "Freundebuch"
+      ]
+    ],
+    [
+      "Lillifee von Feenland",
+      "Lillifee von Feenland",
+      [
+        "Prinzessin Lillifee",
+        "Lillifee"
+      ],
+      "f",
+      "",
+      "Feenschloss 1",
+      "12345",
+      "Feenreich",
+      "Prinzessin Lillifee",
+      "Buch",
+      "Protagonist",
+      "Kleine Fee, die im Feenreich für Ordnung sorgt.",
+      1,
+      [
+        "Zauberstab",
+        "Feenstaub",
+        "Krone"
+      ]
+    ],
+    [
+      "Lois Griffin",
+      "Lois Griffin",
+      [
+        "Lois"
+      ],
+      "f",
+      "",
+      "31 Spooner Street",
+      "02860",
+      "Quahog",
+      "Family Guy",
+      "Cartoon",
+      "Nebenfigur",
+      "Familienmutter mit ausgeprägtem Gerechtigkeitssinn.",
+      1,
+      [
+        "Einkaufstasche",
+        "Kaffeetasse",
+        "Telefon"
+      ]
+    ],
+    [
+      "Betty Boop",
+      "Betty Boop",
+      [
+        "Betty Boop"
+      ],
+      "f",
+      "",
+      "100 Broadway",
+      "10001",
+      "New York City",
+      "Betty Boop",
+      "Cartoon",
+      "Protagonist",
+      "Zeichentrick-Ikone mit Locken und Kleid.",
+      1,
+      [
+        "Kleid",
+        "Haarreif",
+        "Puppe"
+      ]
+    ],
+    [
+      "Olive Oyl",
+      "Olive Oyl",
+      [
+        "Olive Oyl",
+        "Olivia Öl"
+      ],
+      "f",
+      "",
+      "12 Anchor Street",
+      "04530",
+      "Sweethaven",
+      "Popeye",
+      "Cartoon",
+      "Nebenfigur",
+      "Schlanke Dame, um die Popeye und Bluto streiten.",
+      1,
+      [
+        "Olivenhut",
+        "Kleid",
+        "Handtasche"
+      ]
+    ],
+    [
+      "Peggy Bundy",
+      "Margaret Bundy",
+      [
+        "Peggy"
+      ],
+      "f",
+      "",
+      "9674 Jeep Road",
+      "60601",
+      "Chicago",
+      "Eine schrecklich nette Familie",
+      "Serie",
+      "Nebenfigur",
+      "Hausfrau mit Vorliebe für Kaugummi und Fernsehen.",
+      1,
+      [
+        "Kaugummi",
+        "Fernbedienung",
+        "Haarspray"
       ]
     ]
   ]

@@ -14,7 +14,7 @@
 
 import { feld } from './address.js';
 import { AddressIntelligence } from './address-data.js';
-import { Events, eventBus } from './core.js';
+import { debugLog, Events, eventBus } from './core.js';
 import { Field } from './field.js';
 import { geoCacheHole, geoCacheSetze, geoCacheZaehle } from './geo-cache.js';
 import { load, loadJSON, STORAGE_KEYS, save, saveJSON } from './persistence.js';
@@ -416,7 +416,7 @@ export function initGeoapifyAddon() {
             if (result?.lat && result?.lon) {
               saveJSON(STORAGE_KEYS.senderCoords, { lat: result.lat, lon: result.lon });
             }
-          })().catch(console.debug);
+          })().catch((err) => debugLog('[Address]', err));
         }
       }, 500);
     });
@@ -488,7 +488,7 @@ export function initGeoapifyAddon() {
       } catch (err) {
         /* Abbruch ist kein Fehler: der naechste Tastendruck fragt neu. */
         if (/** @type {Error} */ (err)?.name !== 'AbortError') {
-          console.debug('[Address] Strassen-Vorschlaege fehlgeschlagen:', err);
+          debugLog('[Address] Strassen-Vorschlaege fehlgeschlagen:', err);
         }
         return [];
       }

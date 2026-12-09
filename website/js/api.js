@@ -19,10 +19,13 @@
 import { Events, eventBus } from './core.js';
 import { collectDraft, draftFieldIds } from './document.js';
 import { stripHtmlToPlaintext } from './draft-model.js';
+import { feldWert } from './field.js';
 import { formatDatum } from './format.js';
 import { buildDINLetterJSON } from './persistence.js';
 import { SALUTATION_TONES, SalutationEngine, salutationVarianten } from './salutation.js';
 import { applyValue } from './state-binding.js';
+
+export { feldWert };
 
 /** Felder, die die API beschreiben darf (Reihenfolge = Briefablauf). */
 export const API_FELDER = [
@@ -134,19 +137,8 @@ function grenze(id, text) {
 
 /**
  * Wert eines Feldes (Input/Textarea oder contenteditable).
- * @param {string} id
- * @returns {string | boolean | null}
+ * Kanonische Implementierung: `feldWert` in field.js (Element oder ID).
  */
-export function feldWert(id) {
-  const el = element(id);
-  if (!el) return null;
-  if (el instanceof HTMLInputElement) {
-    if (el.type === 'checkbox') return el.checked;
-    return el.value;
-  }
-  if (el instanceof HTMLTextAreaElement) return el.value;
-  return (el.textContent || '').trim();
-}
 
 /** Eine Version für Hilfe-Antwort und `window.dinApi`. */
 const API_VERSION = '1.0';

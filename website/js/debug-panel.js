@@ -21,6 +21,7 @@ import { ortsVorschlaege } from './address.js';
 import { AddressIntelligence } from './address-data.js';
 import { BREITE_MAX, BREITE_ORIGINAL, nachtCss, nachtKontrastMin, passendeBreite, speichereAnsicht, wendeBlattBreite, wendeNachtpalette } from './ansicht.js';
 import { collectDraft } from './document.js';
+import { feldWert } from './field.js';
 import { aktuelleStunde, formatZahl } from './format.js';
 import { geoCacheGroesse } from './geo-cache.js';
 import { strassenSuchPfad } from './geoapify-addon.js';
@@ -39,13 +40,6 @@ function speicherBytes() {
     summe += (schluessel.length + (localStorage.getItem(schluessel) || '').length) * 2;
   }
   return summe;
-}
-
-/** @param {string} id @returns {string} */
-function feldWert(id) {
-  const el = document.getElementById(id);
-  if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) return el.value.trim();
-  return (el?.textContent || '').trim();
 }
 
 /** @type {ReturnType<typeof setInterval> | null} */
@@ -544,7 +538,7 @@ export function aktualisiere() {
     ['rucksendeangabe', 'Rücksendezeile']
   ];
   for (const [id, label] of namen) {
-    const wert = feldWert(id);
+    const wert = String(feldWert(id) ?? '').trim();
     if (wert) zeile(label, wert);
   }
 

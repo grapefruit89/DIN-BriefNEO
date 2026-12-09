@@ -39,14 +39,26 @@ Nach dem Boot steht `window.dinApi` bereit (kein Flag, kein Zusatzmodul):
 - `dinApi.exportieren()` — der Brief als DIN-Letter-JSON
 
 Dieselben Fähigkeiten liegen als Werkzeuge vor (Name, Beschreibung,
-JSON-Schema): `brief_hilfe`, `brief_lesen`, `brief_setzen`,
-`brief_adresse_setzen`, `brief_anrede_setzen`, `brief_datum_setzen`,
-`brief_tonalitaet_setzen` (Tonalität + Stilvertrag), `brief_fuss_setzen`
-(§ 35a in einem Aufruf), `brief_seiten` (Seitenzahl, Zeilen pro Seite, Warnung
-bei fast leeren Seiten), `brief_layout_setzen` (Form A/B — Faustregel: ab zwei
-Seiten Form A, bei einer Seite Form B), `brief_ort_pruefen`,
-`brief_strasse_suchen` (nur mit Key), `brief_pruefen` (Befunde statt Daumen
-hoch), `brief_schreiben` (kompletter Brief in einem Aufruf), `brief_exportieren`.
+JSON-Schema). Die Liste kommt aus `website/js/werkzeuge.js`:
+
+<!-- WERKZEUGE:START (generiert aus website/js/werkzeuge.js) -->
+- `brief_hilfe` — Zeigt den Feldkatalog (was gehört in welches Feld, Pflicht, Beispiel, maxlength), die Schalter und die Funktionssignaturen. Immer zuerst aufrufen, wenn unklar ist, wohin ein Wert gehört.
+- `brief_lesen` — Liest alle Feldwerte des aktuellen Briefs (Empfänger, Absender, Datum, Betreff, Anrede, Text, Grußformel, Fußzeile) und den Stand der Schalter.
+- `brief_setzen` — Schreibt genau ein Feld oder einen Schalter. Feld-IDs liefert brief_hilfe; Schalter sind toggle-anlagen, toggle-fuss, toggle-falzmarken, toggle-fokus-modus und erwarten einen booleschen wert. Text wird als reiner Text geschrieben (HTML-Tags werden entfernt).
+- `brief_adresse_setzen` — Setzt den Empfänger- oder Absenderblock. Leere Angaben werden übersprungen, vorhandene Werte bleiben stehen.
+- `brief_anrede_setzen` — Wählt Anrede und Grußformel passend zu Name, Firma und Tonalität (formal, polite, casual) und schreibt beide Felder.
+- `brief_datum_setzen` — Schreibt das Briefdatum in deutscher Langform. Akzeptiert ISO (2026-11-23), 23.11.2026 oder bereits 23. November 2026.
+- `brief_seiten` — Liefert Seitenzahl, Zeilen pro Seite und Warnungen bei fast leeren Seiten (etwa „nur 2 Zeilen auf Seite 2"). Bildschirm-Näherung des Umbruchs, nicht das PDF.
+- `brief_layout_setzen` — Schaltet das DIN-5008-Formular um: form-a (hoher Briefkopf, 27 mm, mehr Textfläche) oder form-b (tiefer Briefkopf, 45 mm, wirkt luftiger). Faustregel: ab zwei Seiten form-a, bei einer Seite form-b. Ändert die Seitenzahl — danach brief_seiten lesen.
+- `brief_tonalitaet_setzen` — Setzt die Tonalität des Briefs (formal, polite, casual): Anrede und Grußformel werden passend gewählt, und der Stilvertrag für den Text kommt zurück. Ohne name wird nur der Vertrag geliefert — gut vor dem Schreiben des Textes.
+- `brief_fuss_setzen` — Setzt den §-35a-Fuß in einem Aufruf (Firma, Sitz, Gericht, HRB, Vorstand, Geschäftsführung, Steuernummer, USt-IdNr., Bank, IBAN, BIC, Anschrift) und schaltet die Fußzeile ein. Die IBAN wird formatiert.
+- `brief_ort_pruefen` — Prüft eine Postleitzahl gegen das lokale Verzeichnis (10.184 Orte, keine Netzverbindung) und optional, ob der Ort dazu passt.
+- `brief_strasse_suchen` — Sucht Straßen über Geoapify (nur wenn ein Key in den Einstellungen hinterlegt ist). Liefert Straße, PLZ, Ort und den formatierten Treffer; schreibt nichts.
+- `brief_pruefen` — Prüft den Brief und liefert Befunde statt eines Daumen hoch: Pflichtfelder, Datumsformat, PLZ/Ort, IBAN-Prüfsumme, BIC-Form, Anrede/Grußformel, Tonalität gegen den Text, fast leere Folgeseiten.
+- `brief_schreiben` — Schreibt einen vollständigen Brief in einem Aufruf: Empfänger, Absender, Datum, Anrede, Betreff, Text, Grußformel, Unterschrift, Anlagen. Der bevorzugte Einstieg für "schreib einen Brief an …".
+- `brief_exportieren` — Gibt den Brief als DIN-Letter-JSON zurück — dieselbe Struktur wie die Datei aus "Speichern (.json)".
+<!-- WERKZEUGE:END -->
+
 Aufruf ausschließlich über den Live-Kanal (Abschnitt unten): `GET /api`
 liefert die Werkzeugliste, `POST /api/<name>` führt aus.
 

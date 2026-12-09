@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 431 Fälle abdecken"
+title: "Test-Dossier: was die 427 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 431 Fälle in 115 Gruppen.
+**Zahl:** 427 Fälle in 115 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -44,7 +44,6 @@ dick** ein Bereich abgedeckt ist.
 | SalutationEngine: Anrede-Ableitung (pure Funktion & KISS) | 9 |
 | Geo-Cache: Ringspeicher im localStorage (2026-11-22) | 8 |
 | PLZ-Daten-Integration (Teil 1: echte Datensätze) | 7 |
-| Rücksendezeile — Spiegelung mit Initialen | 7 |
 | Anschriftfeld — DIN-Zone reserviert | 6 |
 | applyMicroTypography & formatElementMicroTypography (DIN 5008 § 7.2 & § 8.2 — Plan 10) | 6 |
 | FontFeature: Minimalistischer 2-Zustände Font-Button & Kaskade | 6 |
@@ -54,6 +53,7 @@ dick** ein Bereich abgedeckt ist.
 | Betreff — unter Falzmarke 1 (DIN 20.9.2) | 5 |
 | Caret in nativen Feldern (Befund B12) | 5 |
 | parseDinLetterPayload — Schema-Reihenfolge | 5 |
+| SettingsManager: Drill-Down Modus-Umschaltung (Seitenleiste) | 5 |
 | Straßen-Nähe: woher der Bias kommt (2026-11-22) | 5 |
 | Strukturvertrag liegt nicht in der Design-Schicht (Befund B15) | 5 |
 | AddressDomain: Reine PLZ- und Adressauflösung (Phase 3) | 4 |
@@ -65,11 +65,12 @@ dick** ein Bereich abgedeckt ist.
 | DraftManager: EventBus Save-Integration (Phase 4) | 4 |
 | Druck — Unterrand und Fußzeile | 4 |
 | EventBus: Entkoppelte Pub/Sub-Kommunikation (Zero-Dependency) | 4 |
+| Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples) | 4 |
 | formatDatum (DIN 5008 § 11.4) | 4 |
+| Markdown-Export (B80, 2026-12-07) | 4 |
 | Popover: geschlossene Overlays blockieren keine Klickfläche | 4 |
 | Ratsche P38: contenteditable auf offenen Feldern | 4 |
 | sanitizeRichText — Kursiv | 4 |
-| SettingsManager: Drill-Down Modus-Umschaltung (Seitenleiste) | 4 |
 | Toast-System: EventBus-Anbindung (Phase 2) | 4 |
 | toggleInlineFormat — Bold | 4 |
 | toggleInlineFormat — Italic | 4 |
@@ -83,14 +84,11 @@ dick** ein Bereich abgedeckt ist.
 | Druck: A4-Seite ohne Ueberlauf (Print-CSS-Vertrag) | 3 |
 | Ein Blatt ist ganz sichtbar, ab zwei Blaettern darf gescrollt werden (2026-12-03) | 3 |
 | Einstellungs-Modus ist strukturell geschlossen (Befund B14) | 3 |
-| Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples) | 3 |
-| formatGeldbetrag (DIN 5008 § 6.6 / § 11.2) | 3 |
 | formatIban (DIN 5008 § 11.3.1) | 3 |
-| formatPostfach (DIN 5008 § 11.3.4) | 3 |
-| formatUhrzeit (DIN 5008 § 11.5) | 3 |
 | ortsVorschlaege: eine Wahrheit fuer Feld und Debug (2026-11-22) | 3 |
 | Schalter-Semantik: eine Regel statt drei (B65) | 3 |
 | Strassen-Autovervollstaendigung (Geoapify) | 3 |
+| Tab-Sperre (B81, 2026-12-07) | 3 |
 | Textfelder sind native Felder (Migration 2026-11-12) | 3 |
 | Tote Zustaende bleiben weg (Issue #17, 2026-11-14) | 3 |
 | Variable Font: eine Datei fuer 400/600/700 | 3 |
@@ -110,6 +108,7 @@ dick** ein Bereich abgedeckt ist.
 | Init degradiert statt abzubrechen (Invariante 2026-11-22) | 2 |
 | Jedes Fokusziel hat eine benannte Gruppe (B75) | 2 |
 | Layout Stability / Zero CLS | 2 |
+| Local-Network-Hinweis im Agenten-Block (2026-12-07) | 2 |
 | Nachtpalette: Text fix, Flaechen abgeleitet (kein Invertieren) | 2 |
 | Nutzer-Gesetze (G4, G5): nichts abschalten, was niemand bestellt hat | 2 |
 | Ortssuche: Stadt schlaegt Ortsteil (2026-11-22) | 2 |
@@ -141,6 +140,7 @@ dick** ein Bereich abgedeckt ist.
 | E1: Herkunft der Rücksendezeile gehört in den Entwurf | 1 |
 | Ein/Aus-Schalter bleiben Haken, keine gestreckte Pille (2026-11-13) | 1 |
 | Empfaengerzeilen — DIN-Raster 4,23 mm | 1 |
+| feldWert: kanonischer Feldwert-Leser (field.js) | 1 |
 | Import ist atomar (Befund B13) | 1 |
 | initSenderSync: Nutzertext überlebt Undo/Restore | 1 |
 | Popover-Anker (Ratsche gegen CSS-Kollateralschaden, 2026-11-22) | 1 |

@@ -15,7 +15,7 @@ import { ausfuehren, WERKZEUGE, werkzeugListe } from '../website/js/werkzeuge.js
 import { initLiveBridge, livePort, verbindungsText } from '../website/js/live-bridge.js';
 import { collectDraft, EDITABLE_FIELD_SELECTOR, formatElementMicroTypography, getCaretCharacterOffset, sanitizeRichText, setCaretCharacterOffset, syncFormatState, toggleBlockquote, toggleInlineFormat, UIProtections } from '../website/js/document.js';
 import { applyDraftValues, clearBootFingerprint, publishBootFingerprint, readBootFingerprint } from '../website/js/draft-model.js';
-import { Field } from '../website/js/field.js';
+import { Field, feldWert } from '../website/js/field.js';
 import { DraftManager } from '../website/js/draft-manager.js';
 import { FONT_PRESETS, FontFeature } from '../website/js/font-feature.js';
 import { applyMicroTypography, formatDatum, formatIban, formatTelefonnummer, formatZahl } from '../website/js/format.js';
@@ -6462,6 +6462,32 @@ describe('Nutzer-Gesetze (G4, G5): nichts abschalten, was niemand bestellt hat',
     assert(/<option value="">[^<]*kein[^<]*<\/option>/.test(optionen), 'Default ist „kein Postvermerk"');
     const css = await (await fetch('/website/css/sidebar.css')).text();
     assert(!/seitenleiste-details/.test(css), 'keine Accordion-Regeln mehr');
+  });
+});
+
+describe('feldWert: kanonischer Feldwert-Leser (field.js)', () => {
+  it('liest Element und ID, Checkbox, Textarea, contenteditable und fehlendes Feld', () => {
+    const input = document.createElement('input');
+    input.id = 'feldwert-test-input';
+    input.value = '  roh  ';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = true;
+    const area = document.createElement('textarea');
+    area.value = 'a\nb';
+    const div = document.createElement('div');
+    div.textContent = '  text  ';
+    document.body.append(input, box, area, div);
+    try {
+      assertEqual(feldWert(input), '  roh  ', 'Element: roher value');
+      assertEqual(feldWert('feldwert-test-input'), '  roh  ', 'ID: gleicher Wert');
+      assertEqual(feldWert(box), true, 'Checkbox: checked');
+      assertEqual(feldWert(area), 'a\nb', 'Textarea: value');
+      assertEqual(feldWert(div), 'text', 'contenteditable: getrimmt');
+      assertEqual(feldWert('feldwert-gibt-es-nicht'), null, 'fehlend: null');
+    } finally {
+      input.remove(); box.remove(); area.remove(); div.remove();
+    }
   });
 });
 

@@ -257,7 +257,7 @@ export function transitionOn(target, fn) {
   try {
     target.startViewTransition(fn).finished.catch(() => {});
   } catch (err) {
-    console.debug('[ViewTransition] übersprungen:', err instanceof Error ? err.name : err);
+    debugLog('[ViewTransition] übersprungen:', err instanceof Error ? err.name : err);
     fn();
   }
 }
@@ -284,6 +284,36 @@ export function hidePopoverSafe(el) {
   const popover = /** @type {HTMLElement & { hidePopover: () => void } | null} */ (el ?? null);
   if (!popover) return;
   if (popover.matches(':popover-open')) popover.hidePopover();
+}
+
+/**
+ * Ist das Debug-Panel in `din_settings` aktiv? Liest localStorage bewusst
+ * direkt, damit der Helfer ohne Importe in jedem Modul nutzbar ist.
+ * @returns {boolean}
+ */
+export function debugAktiv() {
+  try {
+    const roh = localStorage.getItem('din_settings');
+    if (!roh) return false;
+    const einstellungen = JSON.parse(roh);
+    return einstellungen?.debugPanel === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Nur bei aktivem Debug-Panel. `console.warn`/`console.error` bleiben für echte
+ * Fehlerpfade immer sichtbar.
+ * @param {...unknown} args
+ */
+export function debugLog(...args) {
+  if (debugAktiv()) console.debug(...args);
+}
+
+/** Wie `debugLog`, aber auf info-Niveau. @param {...unknown} args */
+export function infoLog(...args) {
+  if (debugAktiv()) console.info(...args);
 }
 
 /**

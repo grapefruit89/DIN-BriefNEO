@@ -5,7 +5,7 @@
 import { initAddonDispatcher } from './addons.js';
 import { AddressIntelligence, initOfflineAddresses, initSenderSync } from './address.js';
 import { initApi } from './api.js';
-import { Events, eventBus, initToastSystem } from './core.js';
+import { debugLog, Events, eventBus, initToastSystem } from './core.js';
 import { initDatePicker } from './date-picker.js';
 import { initFormatSync, toggleBlockquote, toggleInlineFormat, UIProtections } from './document.js';
 import { DraftManager } from './draft-manager.js';
@@ -114,6 +114,25 @@ function kritischerWert(name, fn) {
   }
 }
 
+/**
+ * Kippt der Brief auf Seite 2? Gleiche Formel wie
+ * `multipage-controller.js#aktualisieren` (N Seiten = N × (seite + luecke) − luecke),
+ * bewusst lokal: der Controller soll im Ein-Seiten-Fall gar nicht geladen werden.
+ * @returns {boolean}
+ */
+function brauchtMehrseiten() {
+  const kern = document.getElementById('kern');
+  const probe = document.getElementById('probe');
+  if (!kern || !probe) return false;
+  const mm = probe.getBoundingClientRect().height / 1000;
+  if (mm <= 0) return false;
+  const cs = getComputedStyle(document.documentElement);
+  const seite = Number.parseFloat(cs.getPropertyValue('--seite')) || 297;
+  const luecke = Number.parseFloat(cs.getPropertyValue('--luecke')) || 8;
+  const hoeheMm = kern.getBoundingClientRect().height / mm;
+  return Math.max(1, Math.round((hoeheMm + luecke) / (seite + luecke))) > 1;
+}
+
 function initApp() {
   // Kritische Barriere: ohne Briefblatt und Betreff ist nichts benutzbar.
   bootStep('DOM-Grundgerüst', () => {
@@ -169,12 +188,26 @@ function initApp() {
   let fontFeature = null;
 
   bootStep('Plugins', () => {
-    // Mehrseiten-Modus ist fest eingeschaltet ([[ADR-EINSEITEN-STILLGELEGT]]).
-    // Kein Umschalt-Signal mehr: der Controller wird genau einmal gemountet.
-    void (async () => {
-      const m = await import('./multipage-controller.js');
-      m.mountMultipage();
-    })().catch((err) => console.error('[Plugins] Mehrseiten-Start fehlgeschlagen:', err));
+    /* Mehrseiten-Modus ist fest eingeschaltet ([[ADR-EINSEITEN-STILLGELEGT]]),
+       der Controller wird aber erst geladen, wenn #kern tatsaechlich ueber
+       Seite 1 hinauswaechst. ResizeObserver deckt Tippen, Einfügen, Import und
+       Font-Load ab; nach dem Mount uebernimmt der Controller selbst. */
+    const kern = document.getElementById('kern');
+    if (!kern) return;
+    let gestartet = false;
+    /** @type {ResizeObserver | null} */
+    let beobachter = null;
+    const pruefe = () => {
+      if (gestartet || !brauchtMehrseiten()) return;
+      gestartet = true;
+      beobachter?.disconnect();
+      void import('./multipage-controller.js')
+        .then((m) => m.mountMultipage())
+        .catch((err) => console.error('[Plugins] Mehrseiten-Start fehlgeschlagen:', err));
+    };
+    beobachter = new ResizeObserver(pruefe);
+    beobachter.observe(kern);
+    requestAnimationFrame(pruefe);
   });
 
   /* Kritisch: hier entsteht der Listener input -> Speichern. Faellt er aus,
@@ -232,7 +265,7 @@ function initApp() {
       void (async () => {
         const m = await import('./debug-panel.js');
         m.initDebugPanel();
-      })().catch((err) => console.debug('[Debug-panel] konnte nicht laden:', err));
+      })().catch((err) => debugLog('[Debug-panel] konnte nicht laden:', err));
     };
     if (schalter.checked) laden();
     schalter.addEventListener('change', () => {

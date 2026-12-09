@@ -10,6 +10,7 @@
  * 4. generateDossier: Test-Dossier generieren & prüfen (`docs/meta/TEST-DOSSIER.md`)
  * 5. queryFeature: Chrome Platform Status & MDN BCD Upstream Ground-Truth Abfrage
  * 6. checkAdr: Präventiver ADR-Drift-Wächter (Bijektion, Annotation, Zähler, Assets)
+ * 7. syncToolDocs: Werkzeugliste in `website/llms.txt` aus `WERKZEUGE` generieren
  *
  * Nutzung:
  *   node tools/content.mjs plz [--download] [--neu]
@@ -22,9 +23,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import zlib from 'node:zlib';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
+const LLMS_PATH = path.join(REPO_ROOT, 'website', 'llms.txt');
+const WERKZEUGE_PATH = path.join(REPO_ROOT, 'website', 'js', 'werkzeuge.js');
+const TOOLS_START = '<!-- WERKZEUGE:START (generiert aus website/js/werkzeuge.js) -->';
+const TOOLS_END = '<!-- WERKZEUGE:END -->';
 
 // ============================================================================
 // 1. PLZ & STATES PIPELINE (Data-as-Code)
@@ -391,7 +397,12 @@ export function syncBacklog(argv = process.argv.slice(2)) {
   const CHECK = argv.includes('--check');
 
   const text = fs.readFileSync(BACKLOG_DATEI, 'utf-8');
-  const eintraege = [...text.matchAll(/^### (B\d+) · (.+?) · \*\*([SMLN])\*\* · (⭐+)/gm)]
+  /* "Eingefroren — Feature-Stopp" ist kein offener Punkt: die Eintraege dort
+     bleiben absichtlich liegen, bis der Nutzer sie freigibt. Nur was davor
+     steht, zaehlt in der Uebersicht. */
+  const einfrierStart = text.search(/^## 🧊 Eingefroren/m);
+  const offenText = einfrierStart === -1 ? text : text.slice(0, einfrierStart);
+  const eintraege = [...offenText.matchAll(/^### (B\d+) · (.+?) · \*\*([SMLN])\*\* · (⭐+)/gm)]
     .map(([, nr, titel, aufwand, roi]) => ({ nr, titel, aufwand, roi }))
     .sort((a, b) => Number(a.nr.slice(1)) - Number(b.nr.slice(1)));
 
@@ -909,6 +920,48 @@ Optionen:
 }
 
 // ============================================================================
+// 7. WERKZEUG-DOKU (Single Source: website/js/werkzeuge.js)
+// ============================================================================
+
+/** @param {string} text */
+function reEscape(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Schreibt die 15 Werkzeugnamen und -beschreibungen aus der Registry in den
+ * markierten Block von `website/llms.txt`. Kein zweiter Katalog, keine Drift.
+ * @param {string[]} [args]
+ * @returns {Promise<number>}
+ */
+async function syncToolDocs(args = []) {
+  const check = args.includes('--check');
+  const { WERKZEUGE } = await import(pathToFileURL(WERKZEUGE_PATH).href);
+  const zeilen = WERKZEUGE.map((/** @type {any} */ werkzeug) =>
+    `- \`${werkzeug.name}\` — ${String(werkzeug.description || '').replace(/\s+/g, ' ').trim()}`
+  );
+  const block = [TOOLS_START, ...zeilen, TOOLS_END].join('\n');
+  const alt = fs.readFileSync(LLMS_PATH, 'utf8');
+  const muster = new RegExp(`${reEscape(TOOLS_START)}[\\s\\S]*?${reEscape(TOOLS_END)}`);
+  if (!muster.test(alt)) {
+    console.error('llms.txt: Werkzeug-Marker fehlen (WERKZEUGE:START/END).');
+    return 1;
+  }
+  const neu = alt.replace(muster, block);
+  if (check) {
+    if (neu !== alt) {
+      console.error('llms.txt driftet gegen WERKZEUGE. Neu schreiben: npm run docs:tools');
+      return 1;
+    }
+    console.log(`llms.txt: ${WERKZEUGE.length} Werkzeuge aktuell.`);
+    return 0;
+  }
+  fs.writeFileSync(LLMS_PATH, neu);
+  console.log(`llms.txt: ${WERKZEUGE.length} Werkzeuge aus der Registry geschrieben.`);
+  return 0;
+}
+
+// ============================================================================
 // CLI DISPATCHER
 // ============================================================================
 
@@ -926,6 +979,8 @@ Befehle:
                Optionen: --check (prüft auf Drift)
   tests        Erzeugt docs/meta/TEST-DOSSIER.md aus test/all.js
                Optionen: --check (prüft auf Drift)
+  tools        Schreibt die Werkzeugliste in website/llms.txt aus WERKZEUGE
+               Optionen: --check (prüft auf Drift)
   feature      Fragt chromestatus.com nach Feature-Status ab
                Optionen: <name>, --milestone <version>
   adr          Führt den präventiven ADR-Drift-Check aus
@@ -935,6 +990,7 @@ Beispiele:
   node tools/content.mjs plz
   node tools/content.mjs backlog --check
   node tools/content.mjs tests --check
+  node tools/content.mjs tools --check
   node tools/content.mjs feature popover
   node tools/content.mjs adr
 `);
@@ -962,6 +1018,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
       case 'tests':
       case 'dossier':
         process.exitCode = generateDossier(args);
+        break;
+      case 'tools':
+        process.exitCode = await syncToolDocs(args);
         break;
       case 'feature':
         process.exitCode = await queryFeature(args);

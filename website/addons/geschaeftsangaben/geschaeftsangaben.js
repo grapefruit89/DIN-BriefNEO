@@ -1,6 +1,8 @@
 // @ts-check
 // @adr [[ADR-JS]]
 
+import { infoLog } from '../../js/core.js';
+
 /* addons/geschaeftsangaben/geschaeftsangaben.js
  * Geschäftsangaben auf Geschäftsbriefen (§ 35a GmbHG) und Bankdaten
  * (IBAN/BIC) — als Addon, weil der Kern ohne das nichts anderes tut.
@@ -133,7 +135,7 @@ export function aktiviere() {
   };
   /* Kein stiller Fehlschlag: das Ergebnis steht im Konsolen-Log, sichtbar für
    * den, der es sucht, ohne den Brief anzufassen. */
-  console.info('[Geschäftsangaben] Prüfung:', pruefungen);
+  infoLog('[Geschäftsangaben] Prüfung:', pruefungen);
   return () => {
     const fussSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-fuss'));
     if (fussSwitch?.checked) {

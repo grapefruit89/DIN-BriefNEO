@@ -695,16 +695,30 @@ function renderUniversalSuggestions(matches, totalCount, ortEl, firmaEl, strasse
 
     /* Bundesland nur, wenn es die Zeile von den anderen desselben Namens
        unterscheidet: bei "frankfurt am main" sind 114 Zeilen Hessen, zwei
-       tragen faelschlich NW — nur die beiden bekommen den Zusatz. */
+       tragen faelschlich NW — nur die beiden bekommen den Zusatz.
+       Namen, die in dieser Liste in MEHREREN Kreisen vorkommen: nur dort zeigt
+       die Zeile den Landkreis ("Neustadt (Landkreis Kelheim)"). Kommt der Name
+       mehrfach im selben Kreis vor (Bonn, Troisdorf: eine Stadt, viele PLZ),
+       bleibt die gewohnte Ortsteil-/Bundesland-Anzeige. Beide Zaehlungen in
+       einem Durchlauf. */
     /** @type {Map<string, Map<string, number>>} */
     const staatenJeName = new Map();
+    /** @type {Map<string, Set<string>>} */
+    const kreiseJeName = new Map();
     for (const e of eintraege) {
       const n = e.name || e.city || '';
       const st = e.state || '';
-      if (!st) continue;
-      let m = staatenJeName.get(n);
-      if (!m) { m = new Map(); staatenJeName.set(n, m); }
-      m.set(st, (m.get(st) || 0) + 1);
+      if (st) {
+        let m = staatenJeName.get(n);
+        if (!m) { m = new Map(); staatenJeName.set(n, m); }
+        m.set(st, (m.get(st) || 0) + 1);
+      }
+      let set = kreiseJeName.get(n);
+      if (!set) {
+        set = new Set();
+        kreiseJeName.set(n, set);
+      }
+      set.add(e.plz ? AddressIntelligence.getKreisKey(e.plz) || '' : '');
     }
     /** @param {any} e @param {string} st */
     const zeigeStaat = (e, st) => {
@@ -715,20 +729,6 @@ function renderUniversalSuggestions(matches, totalCount, ortEl, firmaEl, strasse
       return (m.get(st) || 0) < max;
     };
     const farben = farbenFuerListe(eintraege, (e) => (e.plz ? AddressIntelligence.getKreisKey(e.plz) : ''));
-    /* Namen, die in dieser Liste in MEHREREN Kreisen vorkommen: nur dort zeigt
-       die Zeile den Landkreis ("Neustadt (Landkreis Kelheim)"). Kommt der Name
-       mehrfach im selben Kreis vor (Bonn, Troisdorf: eine Stadt, viele PLZ),
-       bleibt die gewohnte Ortsteil-/Bundesland-Anzeige. */
-    const kreiseJeName = new Map();
-    for (const e of eintraege) {
-      const n = e.name || e.city || '';
-      let set = kreiseJeName.get(n);
-      if (!set) {
-        set = new Set();
-        kreiseJeName.set(n, set);
-      }
-      set.add(e.plz ? AddressIntelligence.getKreisKey(e.plz) || '' : '');
-    }
 
     eintraege.forEach((item, index) => {
       const li = document.createElement('li');

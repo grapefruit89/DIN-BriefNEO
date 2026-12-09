@@ -320,28 +320,28 @@ export function buildFirmenIndex(grosskundenMap) {
     const name = info.name || '';
     const city = info.city || '';
     const typ = info.typ || 'Firma';
+    const normName = normalizeText(name);
 
-    const item = { plz, name, city, typ, normName: normalizeText(name) };
+    const item = { plz, name, city, typ, normName };
     entries.push(item);
 
-    const normKey = normalizeText(name);
-    let list = mapByName.get(normKey);
+    let list = mapByName.get(normName);
     if (!list) {
       list = [];
-      mapByName.set(normKey, list);
+      mapByName.set(normName, list);
     }
     list.push(item);
 
     if (Array.isArray(info.all_names)) {
       for (const alt of info.all_names) {
         if (alt && alt !== name) {
-          const altItem = { plz, name: alt, city, typ, normName: normalizeText(alt) };
+          const altNorm = normalizeText(alt);
+          const altItem = { plz, name: alt, city, typ, normName: altNorm };
           entries.push(altItem);
-          const altNormKey = normalizeText(alt);
-          let aList = mapByName.get(altNormKey);
+          let aList = mapByName.get(altNorm);
           if (!aList) {
             aList = [];
-            mapByName.set(altNormKey, aList);
+            mapByName.set(altNorm, aList);
           }
           aList.push(altItem);
         }
@@ -407,9 +407,6 @@ export function lowerBound(arr, target) {
 export class AddressIntelligence {
   /** @type {Map<string, string>} */
   static plzToCity = new Map();
-
-  /** @type {Map<string, string[]>} */
-  static cityToPlz = new Map();
 
   /** @type {Map<string, GrosskundeEntry>} */
   static grosskunden = new Map();
@@ -574,15 +571,6 @@ export class AddressIntelligence {
           if (kr) AddressIntelligence.kreis.set(p, kr);
           const krk = kreisKeyArr[i];
           if (krk) AddressIntelligence.kreisKey.set(p, krk);
-
-          // Build reverse City -> PLZ index
-          const normCity = city.toLowerCase().trim();
-          let list = AddressIntelligence.cityToPlz.get(normCity);
-          if (!list) {
-            list = [];
-            AddressIntelligence.cityToPlz.set(normCity, list);
-          }
-          list.push(p);
         }
 
         // Build Großempfänger index (Columnar oder Legacy-KV)
@@ -644,16 +632,6 @@ export class AddressIntelligence {
    */
   static lookupPlz(plz) {
     return resolvePostcode(plz, AddressIntelligence.plzToCity, AddressIntelligence.grosskunden, AddressIntelligence.states);
-  }
-
-  /**
-   * Reverse City lookup (City name -> list of postal codes).
-   * @param {string} query
-   * @param {number} [limit=30]
-   * @returns {{ plz: string, city: string, district?: string }[]}
-   */
-  static lookupCity(query, limit = 30) {
-    return resolveCity(query, AddressIntelligence.cityToPlz, AddressIntelligence.plzToCity, limit, AddressIntelligence.districts, AddressIntelligence.grosskunden);
   }
 
   /**
@@ -878,9 +856,12 @@ export class AddressIntelligence {
 
     // Plausibilitäts-Check: Ermittle dominante Leitbereich-Ziffer der Stadt
     const digitCounts = new Map();
+    const distinctStates = new Set();
     for (const p of allPlzs) {
       const d = p[0];
       digitCounts.set(d, (digitCounts.get(d) || 0) + 1);
+      const st = AddressIntelligence.states.get(p);
+      if (st) distinctStates.add(st);
     }
     let dominantD = '';
     let maxCount = 0;
@@ -892,7 +873,6 @@ export class AddressIntelligence {
     }
 
     // Prüfe, ob es sich um gleichnamige Orte in unterschiedlichen Bundesländern handelt (z. B. Neustadt)
-    const distinctStates = new Set(allPlzs.map(p => AddressIntelligence.states.get(p)).filter(Boolean));
     const isMultiStateHomonym = distinctStates.size > 1;
 
     const plausibel = allPlzs.filter(p => {
@@ -1005,7 +985,6 @@ export class AddressIntelligence {
     // 2. Fall: Reiner Text (z. B. "bonn", "bonnd", "bon")
     let nq = normalizeText(text);
     let exactCity = findeStadt(text);
-    let matchingCities = AddressIntelligence.ortList.filter(c => normalizeText(c).startsWith(nq));
     let suchtext = text;
 
     /* Umlaut-Schreibweise (B8-Review 2026-11-12): `normalizeText` faltet ä/ö/ü,
@@ -1030,13 +1009,11 @@ export class AddressIntelligence {
         suchtext = mitUmlaut;
         nq = nqUmlaut;
         exactCity = exactUmlaut;
-        matchingCities = [exactUmlaut];
-      } else if (!exactCity && matchingCities.length === 0) {
+      } else if (!exactCity && !AddressIntelligence.ortList.some((c) => normalizeText(c).startsWith(nq))) {
         const prefixUmlaut = AddressIntelligence.ortList.filter(c => normalizeText(c).startsWith(nqUmlaut));
         if (prefixUmlaut.length > 0) {
           suchtext = mitUmlaut;
           nq = nqUmlaut;
-          matchingCities = prefixUmlaut;
         }
       }
     }

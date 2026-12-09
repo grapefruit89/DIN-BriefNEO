@@ -110,7 +110,7 @@ es wirklich um Optik geht — dann `take_screenshot` mit `uid` (Element) statt
 website/js/boot.js               FOUC-Guard, blockierend im <head>, VOR dem DOM
 website/js/boot-state.js         UI-Zustand (Form, Postvermerk) als Modul vor main.js, VOR dem ersten Paint
 website/js/main.js               Orchestrator: bootStep()-Kette, verdrahtet alle Module
-website/js/core.js               EventBus + Hinweise + Constants. KEINE Fachlogik.
+website/js/core.js               EventBus + Hinweise + Constants + Fehler-Ringpuffer. KEINE Fachlogik.
 website/js/schema.js             Kanonische Feld-Reihenfolge (Schema v5), reine Daten
 website/js/draft-model.js        Gemeinsamer Feld-Kern: Selektor, Sanitizer, istAn, ein Wert-Schreiber
 website/js/state.js              Briefzustand im RAM (werte/meta/rev/ids) + Patch-API
@@ -134,7 +134,6 @@ website/js/live-bridge.js     Agenten-Kanal ohne Debug-Port: Seite wählt sich p
 website/js/date-picker.js      Datumsfeld: nativer Chrome-Dialog über showPicker(); Feld bleibt deutsches Langformat
 website/js/export-markdown.js   Brief als Markdown-Datei (.md): reine Umwandlung + Blob-Download
 website/js/tab-lock.js          Genau ein Tab pro Profil (Web Locks + BroadcastChannel-Übergabe)
-website/js/log.js               Ringpuffer der letzten 50 Fehler/Warnungen (Debug-Panel)
 website/js/format.js             Reine DIN-5008-Formatter + Mikro-Typografie
 website/js/signature.js          Unterschrift-Upload, Kompression, Drag/Rotate
 website/js/font-feature.js       Font-Presets, Upload, FontFace + IndexedDB

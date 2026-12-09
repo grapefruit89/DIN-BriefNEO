@@ -20,12 +20,12 @@
 import { ortsVorschlaege } from './address.js';
 import { AddressIntelligence } from './address-data.js';
 import { BREITE_MAX, BREITE_ORIGINAL, nachtCss, nachtKontrastMin, passendeBreite, speichereAnsicht, wendeBlattBreite, wendeNachtpalette } from './ansicht.js';
+import { holeLog } from './core.js';
 import { collectDraft } from './document.js';
 import { feldWert } from './field.js';
 import { aktuelleStunde, formatZahl } from './format.js';
 import { geoCacheGroesse } from './geo-cache.js';
 import { strassenSuchPfad } from './geoapify-addon.js';
-import { holeLog } from './log.js';
 import { buildDINLetterJSON, DEFAULT_SETTINGS, load, loadJSON, STORAGE_KEYS } from './persistence.js';
 import { aktuelleTonalitaet, SALUTATION_TONES, salutationVarianten } from './salutation.js';
 

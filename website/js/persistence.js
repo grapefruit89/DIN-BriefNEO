@@ -14,7 +14,7 @@
  *  4. ImportExport (ehem. 52-import-export.js): JSON-Export/Import mit Metadaten-Header und Validierung.
  */
 
-import { Constants, notify } from './core.js';
+import { Constants, debugLog, notify } from './core.js';
 import { exportiereMarkdown } from './export-markdown.js';
 import { Field } from './field.js';
 import { currentISODate } from './format.js';
@@ -203,7 +203,7 @@ export function saveJSON(key, value) {
 export function requestPersistentStorage() {
   if (typeof navigator === 'undefined' || !navigator.storage?.persist) return;
   const anfragen = () => {
-    navigator.storage.persist().catch((err) => console.debug('[Storage]', err));
+    navigator.storage.persist().catch((err) => debugLog('[Storage]', err));
   };
   if (typeof requestIdleCallback === 'function') {
     requestIdleCallback(anfragen, { timeout: 3000 });

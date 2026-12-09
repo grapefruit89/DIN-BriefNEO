@@ -11,8 +11,12 @@
  *  4. AddressIntelligence (Kern-Datenspeicher und Offline-Lookup-Engine).
  *  5. AddressData (Unveränderliche Fassade für entkoppelten Zugriff).
  *
- * Garantiert 100 % DOM- und import-frei (kann in Web-Workern, Node.js und Headless-Tools laufen).
+ * Garantiert frei von DOM-Aufrufen und von Seiteneffekten beim Import (kann in
+ * Web-Workern, Node.js und Headless-Tools laufen). Der gemeinsame Feldwert-Leser
+ * `feldWert` wird aus `field.js` übernommen und nur mit vorhandenem Element benutzt.
  */
+
+import { feldWert } from './field.js';
 
 /**
  * Statisches Lookup-Objekt für deutsche Bundesländer (ISO-3166-2:DE -> Vollname).
@@ -228,16 +232,6 @@ function schreibeFeld(el, text) {
   if (!el) return;
   if ('value' in el) el.value = text;
   else el.textContent = text;
-}
-
-/**
- * Liest den sichtbaren Wert eines Feldes (<input> oder contenteditable).
- * @param {any} el
- * @returns {string}
- */
-function feldWert(el) {
-  if (!el) return '';
-  return String(('value' in el ? el.value : el.textContent) ?? '').trim();
 }
 
 /**
@@ -1128,7 +1122,7 @@ export class AddressIntelligence {
       schreibeFeld(firmaEl, item.name);
       auto.push('empfaenger-firma');
     }
-    if (strasseEl && !feldWert(strasseEl)) {
+    if (strasseEl && !String(feldWert(strasseEl) ?? '').trim()) {
       strasseEl.setAttribute?.('data-placeholder', '(Großempfänger – Straße entfällt)');
     }
     return { auto };

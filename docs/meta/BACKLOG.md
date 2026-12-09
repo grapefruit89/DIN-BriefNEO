@@ -50,6 +50,12 @@ Nicht normativ — die **Regeln** stehen in [[AGENTS]] §5, die **Begründungen*
 **Erledigte und abgelehnte Einträge** stehen in [[BACKLOG-ARCHIV]] — mit
 denselben IDs, damit Verweise (z. B. `B7`) weiter auflösen.
 
+## Übersicht
+
+0 offene Punkte. Details unterhalb, nach Art gruppiert.
+
+| Nr | Aufgabe | Aufwand | Nutzen |
+|---|---|:---:|:---:|
 ## 🏗️ Architektur & Technik
 
 Schulden, Gates, Messbarkeit. Diese Punkte ändern, **wie** die App gebaut ist.

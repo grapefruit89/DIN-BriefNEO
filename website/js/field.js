@@ -30,3 +30,22 @@ export const Field = {
     }
   }
 };
+
+/**
+ * Kanonischer Feldwert-Leser für alle Schichten: akzeptiert ein Element oder
+ * eine Element-ID. Checkboxen liefern boolean, native Textfelder ihren rohen
+ * `value` (Trimmen entscheidet der Aufrufer), alles andere den getrimmten
+ * `textContent`. Fehlt das Feld, kommt `null`.
+ * @param {string | Element | { textContent?: string | null } | null | undefined} ziel
+ * @returns {string | boolean | null}
+ */
+export function feldWert(ziel) {
+  const el = typeof ziel === 'string' ? document.getElementById(ziel) : ziel;
+  if (!el) return null;
+  if (el instanceof HTMLInputElement) {
+    if (el.type === 'checkbox') return el.checked;
+    return el.value;
+  }
+  if (el instanceof HTMLTextAreaElement) return el.value;
+  return (/** @type {{ textContent?: string | null }} */ (el).textContent || '').trim();
+}

@@ -19,7 +19,8 @@
     "build:data": "node tools/content.mjs plz",
     "docs:backlog": "node tools/content.mjs backlog",
     "docs:tests": "node tools/content.mjs tests",
-    "docs:all": "npm run docs:backlog && npm run docs:tests"
+    "docs:tools": "node tools/content.mjs tools",
+    "docs:all": "npm run docs:backlog && npm run docs:tests && npm run docs:tools"
   },
   "keywords": [
     "din-5008",

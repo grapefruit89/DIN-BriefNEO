@@ -549,7 +549,7 @@ export const WERKZEUGE = [
   {
     name: 'brief_seiten',
     description:
-      'Liefert Seitenzahl, Zeilen pro Seite, womit jede Seite beginnt und endet, plus Warnungen bei fast leeren Seiten (etwa „nur 2 Zeilen auf Seite 2"). Bildschirm-Näherung des Umbruchs, nicht das PDF.',
+      'Liefert Seitenzahl, Zeilen pro Seite und Warnungen bei fast leeren Seiten (etwa „nur 2 Zeilen auf Seite 2"). Bildschirm-Näherung des Umbruchs, nicht das PDF.',
     nurLesen: true,
     ausfuehren: seitenInfo,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false }

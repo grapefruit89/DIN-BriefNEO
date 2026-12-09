@@ -889,54 +889,18 @@ export function buildAnschriftLines(figur) {
 let figurenkatalogCache = null;
 
 /**
- * Merged Basis- und Zusatz-Katalog. Dedupliziert über `name` (case-insensitiv),
- * die Basis gewinnt. Reine Funktion, damit der Merge testbar ist.
- * @param {{ _meta: { schema: string[] }, figuren: any[][] }} basis
- * @param {{ figuren?: any[][] } | null} [extra]
- * @returns {{ _meta: { schema: string[] }, figuren: any[][] }}
- */
-export function mergeFiguren(basis, extra) {
-  if (!basis?._meta?.schema || !Array.isArray(basis.figuren)) {
-    throw new Error('figuren.json ohne schema');
-  }
-  const namensIndex = basis._meta.schema.indexOf('name');
-  const gesehen = new Set();
-  /** @type {any[][]} */
-  const figuren = [];
-  /** @param {any[]} row */
-  const push = (row) => {
-    const k = String(row?.[namensIndex] ?? '').trim().toLowerCase();
-    if (k && !gesehen.has(k)) {
-      gesehen.add(k);
-      figuren.push(row);
-    }
-  };
-  basis.figuren.forEach(push);
-  if (Array.isArray(extra?.figuren)) extra.figuren.forEach(push);
-  return { _meta: basis._meta, figuren };
-}
-
-/**
- * Lädt Basis- und Zusatz-Katalog einmalig asynchron (Lazy Load beim ersten Klick).
- * `figuren-extra.json` ist optional: fehlt sie (404), bleibt es beim Basis-Katalog.
+ * Lädt den Figurenkatalog einmalig asynchron (Lazy Load beim ersten Klick).
  * @returns {Promise<any[] | null>}
  */
 async function loadHeroes() {
   if (heroesCache) return heroesCache;
   try {
-    /** @param {string} name */
-    const laden = async (name) => {
-      const res = await fetch(new URL(name, import.meta.url));
-      return res.ok ? res.json() : null;
-    };
-    const [basis, extra] = await Promise.all([
-      laden('./figuren.json'),
-      laden('./figuren-extra.json')
-    ]);
-    if (!basis?._meta?.schema || !Array.isArray(basis.figuren)) {
+    const res = await fetch(new URL('./figuren.json', import.meta.url));
+    const json = res.ok ? await res.json() : null;
+    if (!json?._meta?.schema || !Array.isArray(json.figuren)) {
       throw new Error('figuren.json ohne schema');
     }
-    figurenkatalogCache = new Figurenkatalog(mergeFiguren(basis, extra));
+    figurenkatalogCache = new Figurenkatalog(json);
     heroesCache = Array.from({ length: figurenkatalogCache.count }, (_, i) => figurenkatalogCache?.get(i));
     return heroesCache;
   } catch (err) {
@@ -1304,9 +1268,9 @@ function figurenName(c) {
 
 /**
  * Zuletzt gezogene Figuren meiden, damit sich der Testbrief nicht wiederholt.
- * Reines Math.random() liefert zwar gleichverteilte Namen (gemessen: 183 von
- * 297 in 300 Ziehungen), aber dieselbe Figur zweimal in Folge wirkt wie ein
- * Fehler. Faellt der Pool leer aus, gilt die ungefilterte Liste.
+ * Reines Math.random() liefert zwar gleichverteilte Namen, aber dieselbe
+ * Figur zweimal in Folge wirkt wie ein Fehler. Faellt der Pool leer aus, gilt
+ * die ungefilterte Liste.
  * @param {any[]} liste
  * @param {string[]} vermeide
  * @returns {any[]}

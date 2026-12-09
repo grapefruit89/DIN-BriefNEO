@@ -122,18 +122,18 @@ Ein Alias, der nur den eigenen Namen wiederholt (`Ron` für *Ron Weasley*,
 
 ### 3.2 Warum `alias` in der Personenbezeichnung vorn bleibt
 
-`alias` ist bei 296 von 297 Figuren gefüllt, `hooks` bei 295. Für die
+`alias` ist bei 350 von 351 Figuren gefüllt, `hooks` bei 349. Für die
 Personenbezeichnung ist der Alias die belastbarere Aussage: Er ist ein Name,
 keine Deutung. Ein Hook als Zusatz („bekannt für …") wird nur noch verwendet,
 wenn eine Figur weder Alias noch Organisation hat.
 
-### 3.3 Bestand der Hooks (Stand 2026-11-08)
+### 3.3 Bestand der Hooks (Stand 2026-12-09)
 
 | Kennzahl | Wert |
 | :--- | :--- |
-| Figuren mit mindestens einem Hook | 295 von 297 (99,3 %) |
-| Hooks insgesamt | 729 |
-| Hooks je Figur | 2,45 im Schnitt |
+| Figuren mit mindestens einem Hook | 349 von 351 (99,4 %) |
+| Hooks insgesamt | 891 |
+| Hooks je Figur | 2,54 im Schnitt |
 
 Aufnahmeregel für neue Hooks: **nur konkrete Gegenstände** (Gegenstand, Werkzeug,
 Waffe, Fahrzeug, Artefakt, Tier, Kleidungsstück, Gericht). Keine Orte, keine

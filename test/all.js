@@ -2,7 +2,7 @@
 // (Draft-Sanitizing/XSS) über die ECHTE Code-Route (localStorage → loadDraft),
 // plus Draft-Roundtrip und Undo/Redo. Kein Framework, keine Mocks.
 
-import { bezeichne, buildAnschriftLines, Figurenkatalog, FLOSKELN, floskele, franchiseKey, generateNerdText, generiereTestEmail, generiereTestTelefon, getCharHook, hatWonkaBezug, randomBetreff, sindIdentisch, slugify, SZENARIEN, setField as setTestbriefField, toT9, waehleAnker, waehleBesetzung, waehleSzenario } from '../website/addons/testbrief/testbrief.js';
+import { bezeichne, buildAnschriftLines, Figurenkatalog, FLOSKELN, floskele, franchiseKey, generateNerdText, generiereTestEmail, generiereTestTelefon, getCharHook, hatWonkaBezug, mergeFiguren, randomBetreff, sindIdentisch, slugify, SZENARIEN, setField as setTestbriefField, toT9, waehleAnker, waehleBesetzung, waehleSzenario } from '../website/addons/testbrief/testbrief.js';
 import { AddressData, AddressIntelligence, verkuerzeName, BUNDESLAENDER, buildFirmenIndex, buildOrtIndex, farbenFuerListe, flacheVorschlaege, getDistrict, GRUPPE_AB_PLZ, initSenderSync, normalizePostcode, ORT_FARBEN, resolveCity, resolvePostcode, ortsVorschlaege, istOrt } from '../website/js/address.js';
 import { adressRelevanz, ermittleGeoBias, GEO_BIAS_TTL_MS, strassenSuchPfad } from '../website/js/geoapify-addon.js';
 import { AddressData as AddressDataDirect, AddressIntelligence as AddressIntelligenceDirect, BUNDESLAENDER as BUNDESLAENDERDirect, buildFirmenIndex as buildFirmenIndexDirect, buildOrtIndex as buildOrtIndexDirect, getDistrict as getDistrictDirect, normalizePostcode as normalizePostcodeDirect, resolveCity as resolveCityDirect, resolvePostcode as resolvePostcodeDirect } from '../website/js/address-data.js';
@@ -4611,6 +4611,28 @@ describe('SettingsManager: Drill-Down Modus-Umschaltung (Seitenleiste)', () => {
     assertEqual(istAn('false'), false, 'String "false" schaltet aus (Handeditat)');
   });
 
+  it('boot.js-Defaults stimmen mit DEFAULT_SETTINGS überein (D2)', async () => {
+    const res = await fetch('../website/js/boot.js');
+    assert(res.ok, 'boot.js ist ladbar');
+    const src = await res.text();
+    const block = src.match(/const defaults = \{([\s\S]*?)\n  \};/);
+    if (!block) throw new Error('defaults-Block in boot.js nicht gefunden');
+
+    /* Bewusst dieselbe Liste wie im Dossier: nur die Werte, die boot.js fuer
+       den FOUC-Schutz braucht, muessen mit der kanonischen Quelle uebereinstimmen. */
+    const geteilt = ['theme', 'layout', 'marks', 'pluginTestbrief', 'pluginGeschaeftsangaben', 'randU', 'nachtHelligkeit', 'blattBreitePx'];
+    for (const key of geteilt) {
+      const treffer = block[1].match(new RegExp(`\\b${key}\\s*:\\s*([^,\\n]+)`));
+      if (!treffer) throw new Error(`${key} fehlt in boot.js`);
+      const roh = treffer[1].trim();
+      const wert = roh === 'true' ? true
+        : roh === 'false' ? false
+          : (roh.startsWith("'") || roh.startsWith('"')) ? roh.slice(1, -1)
+            : Number(roh);
+      assertEqual(wert, DEFAULT_SETTINGS[key], `${key} hat denselben Default`);
+    }
+  });
+
   it('setzt data-plugin-testbrief, haelt data-plugin-multipage aber fest auf true', () => {
     const sm = new SettingsManager();
     sm.isReady = true;
@@ -5094,6 +5116,31 @@ describe('Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples)', () => {
       assert(typeof f.strasse === 'string', `Figur ${i} strasse muss String sein`);
       assert(typeof f.plz === 'string', `Figur ${i} plz muss String sein`);
       assert(typeof f.ort === 'string', `Figur ${i} ort muss String sein`);
+    }
+  });
+
+  it('mergt figuren-extra.json ohne Namensduplikate und schema-konform', async () => {
+    const [basisRes, extraRes] = await Promise.all([
+      fetch('../website/addons/testbrief/figuren.json'),
+      fetch('../website/addons/testbrief/figuren-extra.json')
+    ]);
+    assert(basisRes.ok, 'figuren.json konnte nicht geladen werden');
+    assert(extraRes.ok, 'figuren-extra.json konnte nicht geladen werden');
+    const basis = await basisRes.json();
+    const extra = await extraRes.json();
+    const merged = mergeFiguren(basis, extra);
+    const schemaLaenge = basis._meta.schema.length;
+    assertEqual(schemaLaenge, 14, 'Schema hat 14 Felder');
+    assertEqual(merged.figuren.length, 297 + 54, '351 Figuren ohne Namensduplikate');
+    assertEqual(mergeFiguren(basis, null).figuren.length, 297, 'fehlende Extra-Datei = Basis');
+
+    const namen = new Set();
+    for (const row of merged.figuren) {
+      assertEqual(row.length, schemaLaenge, 'jede Figur ist ein 14-Tupel');
+      const name = String(row[0]).trim().toLowerCase();
+      assert(name.length > 0, 'Name ist nicht leer');
+      assert(!namen.has(name), `doppelter Name: ${name}`);
+      namen.add(name);
     }
   });
 

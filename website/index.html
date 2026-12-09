@@ -16,12 +16,12 @@
     <meta property="og:title" content="DIN-BriefNEO | Normgerechter DIN-5008-Briefgenerator">
     <meta property="og:description" content="Normgerechter, datenschutzfreundlicher Brief-Editor nach DIN 5008 für geschäftliche und private Korrespondenz.">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="https://grapefruit89.github.io/DIN-BriefNEO/website/og-image.png">
+    <meta property="og:image" content="https://grapefruit89.github.io/DIN-BriefNEO/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="DIN-BriefNEO – Brief-Editor nach DIN 5008">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://grapefruit89.github.io/DIN-BriefNEO/website/og-image.png">
+    <meta name="twitter:image" content="https://grapefruit89.github.io/DIN-BriefNEO/og-image.png">
     <!-- CSP: keine 'unsafe-inline'/'unsafe-eval'. Es gibt kein layers.css;
          alle Styles kommen aus den vier externen Dateien unter css/. Der Boot
          ist ein externes Classic-Script (js/boot.js), daher braucht die CSP
@@ -368,7 +368,7 @@
             </seitenleiste-agent>
 
             <!-- Overlay: natives Popover (Top-Layer, Escape/Klick daneben schliesst) -->
-            <div id="agenten-info" popover class="agenten-popover" aria-labelledby="agenten-info-titel">
+            <div id="agenten-info" popover class="agenten-popover" role="dialog" aria-labelledby="agenten-info-titel">
               <h4 id="agenten-info-titel">Agent verbinden</h4>
               <p>Die Seite beschreibt ihre Fähigkeiten als <strong>15 Werkzeuge</strong> —
                  Brief lesen und schreiben, Anrede, Datum, Fuß, Prüfung, Seiten, Export.</p>
@@ -444,7 +444,7 @@
               <input type="text" id="absender-ort" data-atom class="single-line" placeholder="PLZ und Ort" aria-label="Postleitzahl und Ort" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" maxlength="50">
               <input type="tel" id="absender-tel" data-atom class="single-line" placeholder="Telefon (optional)" aria-label="Telefonnummer" autocomplete="off" inputmode="tel" spellcheck="false" enterkeyhint="next" maxlength="50">
               <input type="email" id="absender-mail" data-atom class="single-line" placeholder="E-Mail (optional)" aria-label="E-Mail-Adresse" autocomplete="off" inputmode="email" autocapitalize="none" spellcheck="false" enterkeyhint="done" maxlength="50">
-              <input type="text" id="datum" data-atom data-font="10" class="single-line" data-feldtyp="systemwert" placeholder="2. September 2026" aria-label="Datum" autocomplete="off" spellcheck="false" enterkeyhint="done" maxlength="30" aria-haspopup="dialog">
+              <input type="text" id="datum" data-atom data-font="10" class="single-line" data-feldtyp="systemwert" placeholder="2. September 2026" aria-label="Datum" autocomplete="off" spellcheck="false" enterkeyhint="done" maxlength="30">
               <!-- Nativer Datumsdialog (date-picker.js): unsichtbar am Feld
                    verankert, öffnet per showPicker() aus dem Klick, schreibt
                    das Ergebnis ins Textfeld zurück. Erscheint nie im Druck. -->
@@ -496,7 +496,7 @@
               <din-seitennummerierung id="seitennummerierung" hidden></din-seitennummerierung>
             </din-geschaeftsangaben>
             <div id="unterschriftsbild-container">
-              <div class="unterschriftsbild-rahmen" id="unterschriftsbild-box" tabindex="0" aria-label="Unterschrift verschieben und skalieren">
+              <div class="unterschriftsbild-rahmen" id="unterschriftsbild-box">
                 <div class="unterschriftsbild-griff bottom-right" data-aktion="resize"></div>
                 <div class="unterschriftsbild-drehgriff" data-aktion="rotate"></div>
                 <img id="unterschriftsbild-vorschau" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'/%3E" alt="Unterschrift" draggable="false">
@@ -514,18 +514,18 @@
       <span id="hinweis-message"></span>
       <button type="button" id="hinweis-close" aria-label="Schließen" popovertarget="hinweis-v4" popovertargetaction="hide">×</button>
     </div>
-    <dialog id="reset-dialog" class="glass-dialog nicht-drucken" closedby="any">
+    <dialog id="reset-dialog" class="glass-dialog nicht-drucken" closedby="any" aria-labelledby="reset-dialog-text">
       <form method="dialog">
-        <p>Möchtest du alle Texte wirklich zurücksetzen?</p>
+        <p id="reset-dialog-text">Möchtest du alle Texte wirklich zurücksetzen?</p>
         <div class="dialog-actions">
           <button value="cancel" class="btn">Abbrechen</button>
           <button value="confirm" class="btn danger">Zurücksetzen</button>
         </div>
       </form>
     </dialog>
-    <dialog id="import-dialog" class="glass-dialog nicht-drucken" closedby="any">
+    <dialog id="import-dialog" class="glass-dialog nicht-drucken" closedby="any" aria-labelledby="import-dialog-text">
       <form method="dialog">
-        <p>Diesen Brief importieren und den aktuellen Inhalt ersetzen?</p>
+        <p id="import-dialog-text">Diesen Brief importieren und den aktuellen Inhalt ersetzen?</p>
         <p class="import-file-name" id="import-file-name"></p>
         <div class="dialog-actions">
           <button value="cancel" class="btn">Abbrechen</button>
@@ -583,7 +583,7 @@
           <header class="debug-block-kopf">
             <strong>Palette (Vorschau)</strong>
           </header>
-          <select id="dbg-palette" class="seitenleiste-select">
+          <select id="dbg-palette" class="seitenleiste-select" aria-label="Palette">
             <option value="">Standard (Slate / Blau)</option>
             <option value="slate-indigo">Slate / Indigo</option>
             <option value="slate-teal">Slate / Teal</option>
@@ -602,16 +602,16 @@
             <strong>Blattgröße</strong>
           </header>
           <menu class="debug-zoom-zeile">
-            <button type="button" id="dbg-breite-minus" class="btn" aria-label="Blatt kleiner">−</button>
-            <button type="button" id="dbg-einheit-px" class="btn" aria-pressed="true">px</button>
-            <button type="button" id="dbg-einheit-prozent" class="btn" aria-pressed="false">%</button>
-            <button type="button" id="dbg-breite-plus" class="btn" aria-label="Blatt größer">+</button>
+            <li><button type="button" id="dbg-breite-minus" class="btn" aria-label="Blatt kleiner">−</button></li>
+            <li><button type="button" id="dbg-einheit-px" class="btn" aria-pressed="true">px</button></li>
+            <li><button type="button" id="dbg-einheit-prozent" class="btn" aria-pressed="false">%</button></li>
+            <li><button type="button" id="dbg-breite-plus" class="btn" aria-label="Blatt größer">+</button></li>
           </menu>
           <output id="dbg-breite-wert">900 px</output>
           <menu class="debug-zoom-zeile">
-            <button type="button" id="dbg-breite-einpassen" class="btn">Einpassen</button>
-            <button type="button" id="dbg-breite-original" class="btn" hidden
-                    title="Auf Standardgröße zurücksetzen" aria-label="Auf Standardgröße zurücksetzen">↺</button>
+            <li><button type="button" id="dbg-breite-einpassen" class="btn">Einpassen</button></li>
+            <li><button type="button" id="dbg-breite-original" class="btn" hidden
+                    title="Auf Standardgröße zurücksetzen" aria-label="Auf Standardgröße zurücksetzen">↺</button></li>
           </menu>
           <small>−/+ gedrückt halten läuft weiter. ↺ erscheint, sobald der Standard (900 px) verstellt ist.</small>
         </section>
@@ -635,8 +635,8 @@
           </header>
         </section>
         <menu class="debug-knoepfe">
-          <button type="button" class="btn" id="dbg-copy-json" title="Debug-Werte, Brief-JSON und Fehler als JSON in die Zwischenablage"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg> Zustand (.json)</button>
-          <button type="button" class="btn" id="dbg-copy-log" title="Nur die Fehler und Warnungen in die Zwischenablage"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg> Fehler (.txt)</button>
+          <li><button type="button" class="btn" id="dbg-copy-json" title="Debug-Werte, Brief-JSON und Fehler als JSON in die Zwischenablage"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg> Zustand (.json)</button></li>
+          <li><button type="button" class="btn" id="dbg-copy-log" title="Nur die Fehler und Warnungen in die Zwischenablage"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg> Fehler (.txt)</button></li>
         </menu>
       </section>
 

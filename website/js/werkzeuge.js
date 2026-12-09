@@ -170,23 +170,6 @@ const STIL_VERTRAG = Object.freeze({
   }
 });
 
-/**
- * IBAN-Prüfsumme (ISO 7064 MOD 97-10).
- * @param {string} iban
- * @returns {boolean}
- */
-function ibanGueltig(iban) {
-  const s = String(iban || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-  if (s.length < 15 || s.length > 34) return false;
-  const umgestellt = s.slice(4) + s.slice(0, 4);
-  let rest = 0;
-  for (const zeichen of umgestellt) {
-    const wert = zeichen >= 'A' ? String(zeichen.charCodeAt(0) - 55) : zeichen;
-    for (const ziffer of wert) rest = (rest * 10 + Number(ziffer)) % 97;
-  }
-  return rest === 1;
-}
-
 /** § 35a-Felder: Werkzeugname → Feld-ID im Brief. */
 const FUSS_FELDER = Object.freeze({
   firma: 'fuss-firma',
@@ -809,7 +792,12 @@ export const WERKZEUGE = [
       }
 
       const iban = String(werte['fuss-iban'] ?? '').trim();
-      if (iban && !ibanGueltig(iban)) befund('fehler', 'fuss-iban', 'IBAN-Prüfsumme stimmt nicht.');
+      if (iban) {
+        /* Kanonische Mod-97-Rechnung des IBAN-Addons; dynamisch, damit die
+           Werkzeug-Schicht schlank bleibt und das Addon nicht doppelt prueft. */
+        const { ibanGueltig } = await import('../addons/geschaeftsangaben/geschaeftsangaben.js');
+        if (!ibanGueltig(iban)) befund('fehler', 'fuss-iban', 'IBAN-Prüfsumme stimmt nicht.');
+      }
       const bic = String(werte['fuss-bic'] ?? '').trim().toUpperCase();
       if (bic && !/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(bic)) {
         befund('fehler', 'fuss-bic', `BIC „${bic}" hat nicht die Form AAAA DE MM (8 oder 11 Zeichen).`);

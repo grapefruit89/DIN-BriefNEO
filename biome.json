@@ -11,7 +11,9 @@
 			"website/js/**",
 			"website/addons/**",
 			"test/**",
-			"tools/*.mjs"
+			"tools/*.mjs",
+			"!website/addons/girocode/qrcodegen.js",
+			"!website/addons/girocode/qrcodegen.d.ts"
 		]
 	},
 	"formatter": {

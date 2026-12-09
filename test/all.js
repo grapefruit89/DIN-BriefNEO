@@ -30,6 +30,8 @@ import { BLATTRAND_PX, satzspiegelHoehe } from '../website/js/suggestion-list.js
 import { geoCacheGroesse, geoCacheHash, geoCacheHole, geoCacheLeeren, geoCacheNutzung, geoCacheSetze, geoCacheZaehle, RING_MAX_BYTES } from '../website/js/geo-cache.js';
 import { assert, assertEqual, describe, it, run } from './runner.js';
 import { baueEpcPayload, erzeugeQrMatrix, normalisiereBetrag, renderQrSvg } from '../website/addons/girocode/girocode.js';
+import { Ecc, QrCode } from '../website/addons/girocode/qrcodegen.js';
+import { ibanGueltig } from '../website/addons/geschaeftsangaben/geschaeftsangaben.js';
 import { fensterGeometrie, pruefeFensterPassung, activate as fensterActivate, dispose as fensterDispose } from '../website/addons/brieffenster/brieffenster.js';
 import { berechneFrist, feiertage, feiertagName, fristSatz, naechsterWerktag, activate as fristActivate, dispose as fristDispose } from '../website/addons/fristenrechner/fristenrechner.js';
 import { activate as giroActivate, dispose as giroDispose } from '../website/addons/girocode/girocode.js';
@@ -6681,40 +6683,63 @@ describe('GiroCode-Addon (EPC069-12, offline)', () => {
     assertEqual(normalisiereBetrag('abc'), '');
   });
 
-  it('erzeugt eine deterministische QR-Matrix (ECC M, Maske 0)', () => {
-    const payload = baueEpcPayload({
-      name: 'Muster GmbH',
+  it('begrenzt Name (70) und Verwendungszweck (140) und prüft die IBAN', () => {
+    const zeilen = baueEpcPayload({
+      name: 'N'.repeat(100),
       iban: 'DE89370400440532013000',
-      bic: 'COBADEFFXXX',
-      betrag: '12,34',
-      verwendungszweck: 'Rechnung 42'
-    });
-    const matrix = erzeugeQrMatrix(payload);
-    assertEqual(matrix.length, 37, '84 Byte Payload passt in Version 5 (37 Module)');
-    assert(matrix.every((zeile) => zeile.length === matrix.length), 'Matrix ist quadratisch');
-    let dunkel = 0;
-    for (const zeile of matrix) for (const modul of zeile) if (modul) dunkel++;
-    assertEqual(dunkel, 674, 'goldene Modulzahl (gegen Referenzencoder geprüft)');
-    assertEqual(matrix[0][0], true, 'Finder-Muster oben links beginnt dunkel');
-    assertEqual(matrix[6][6], true, 'Taktmuster bei (6,6) dunkel');
+      verwendungszweck: 'Z'.repeat(200)
+    }).split('\n');
+    assertEqual(zeilen[5].length, 70, 'Name auf 70 Zeichen begrenzt');
+    assertEqual(zeilen[9].length, 140, 'Verwendungszweck auf 140 Zeichen begrenzt');
+    assertEqual(ibanGueltig('DE89 3704 0044 0532 0130 00'), true, 'gültige IBAN');
+    assertEqual(ibanGueltig('DE89370400440532013001'), false, 'falsche Prüfsumme');
   });
 
-  it('rendert ein scharfes SVG mit Ruhezone und verweigert Überlänge', () => {
-    const matrix = erzeugeQrMatrix('BCD\n002\n1\nSCT\n\nA\nDE89370400440532013000\nEUR1.00\n\nX\n\n');
-    const svg = renderQrSvg(matrix, { pixel: 120, margin: 4 });
+  it('kodiert kurze Payloads (< 50 Byte) mit intakter Matrix', () => {
+    const kurz = 'BCD\n002\n1\nSCT\n\nA\nDE89370400440532013000\n\n\nX\n\n';
+    assert(new TextEncoder().encode(kurz).length < 50, 'Testpayload bleibt unter 50 Byte');
+    const qr = QrCode.encodeText(kurz, Ecc.MEDIUM);
+    assertEqual(qr.size, 21 + (qr.version - 1) * 4, 'Modulzahl folgt der Version');
+    assert(qr.version >= 1 && qr.version <= 4, `kurzer Payload bleibt klein (Version ${qr.version})`);
+    for (let i = 0; i < 7; i++) {
+      assertEqual(qr.getModule(i, 0), true, `Finder-Rand oben (${i})`);
+      assertEqual(qr.getModule(0, i), true, `Finder-Rand links (${i})`);
+    }
+    assertEqual(qr.getModule(1, 1), false, 'Finder-Ring hell');
+    assertEqual(qr.getModule(3, 3), true, 'Finder-Kern dunkel');
+    assertEqual(qr.getModule(6, 8), true, 'Taktmuster gerade dunkel');
+    assertEqual(qr.getModule(6, 9), false, 'Taktmuster ungerade hell');
+    assertEqual(qr.getModule(8, qr.size - 8), true, 'Dark Module vorhanden');
+
+    const matrix = erzeugeQrMatrix(kurz);
+    assertEqual(matrix.length, qr.size, 'Wrapper liefert dieselbe Kantenlaenge');
+    let abweichungen = 0;
+    for (let y = 0; y < qr.size; y++) {
+      for (let x = 0; x < qr.size; x++) if (matrix[y][x] !== qr.getModule(x, y)) abweichungen++;
+    }
+    assertEqual(abweichungen, 0, 'Wrapper und Referenzmatrix sind identisch');
+  });
+
+  it('kodiert den maximalen EPC-Payload (> 120 Byte) ohne künstliches Limit', () => {
+    const payload = baueEpcPayload({
+      name: 'M'.repeat(70),
+      iban: 'DE89370400440532013000',
+      bic: 'COBADEFFXXX',
+      betrag: '1234,56',
+      verwendungszweck: 'V'.repeat(140)
+    });
+    const bytes = new TextEncoder().encode(payload).length;
+    assert(bytes > 120, `Payload ist ${bytes} Byte lang`);
+    const qr = QrCode.encodeText(payload, Ecc.MEDIUM);
+    assert(qr.version >= 7, `Version ${qr.version} liegt ueber dem alten 106-Byte-Limit`);
+    assertEqual(qr.size, 21 + (qr.version - 1) * 4, 'Modulzahl folgt der Version');
+    const matrix = erzeugeQrMatrix(payload);
+    const svg = renderQrSvg(matrix, { pixel: 240, margin: 4 });
     assert(svg.startsWith('<svg '), 'SVG-Wurzel');
     assert(svg.includes('shape-rendering="crispEdges"'), 'scharfe Kanten');
     assert(svg.includes(`viewBox="0 0 ${matrix.length + 8} ${matrix.length + 8}"`), '4 Module Ruhezone');
     assert(/<path d="M\d+ \d+h1v1h-1z/.test(svg), 'Module als Vektorpfad');
     assert(!svg.includes('undefined'), 'keine Platzhalter im SVG');
-
-    let fehler = '';
-    try {
-      erzeugeQrMatrix('X'.repeat(107));
-    } catch (err) {
-      fehler = err instanceof Error ? err.message : String(err);
-    }
-    assert(fehler.includes('Version 1–6'), 'Obergrenze wird klar gemeldet');
   });
 });
 

@@ -154,7 +154,13 @@
       "file": "addons/girocode/girocode.js",
       "adr": "ADR-JS",
       "guide": "",
-      "desc": "GiroCode-Plugin (EPC069-12, eigener Byte-Mode-QR-Encoder, Vektor-SVG, offline)"
+      "desc": "GiroCode-Plugin (EPC069-12, EPC-Payload, SVG; QR aus vendored Nayuki qrcodegen.js)"
+    },
+    {
+      "file": "addons/girocode/qrcodegen.js",
+      "adr": "",
+      "guide": "",
+      "desc": "Vendored Project-Nayuki-QR-Encoder (MIT, Version 1-40; Typen in qrcodegen.d.ts)"
     },
     {
       "file": "addons/brieffenster/brieffenster.js",

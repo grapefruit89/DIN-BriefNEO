@@ -309,14 +309,6 @@ AddressIntelligence.wireDOM = function wireDOM() {
   trackManualInput(empfOrtEl);
   if (empfFirmaEl) trackManualInput(empfFirmaEl);
 
-  /* Tab/Blur schliesst die Liste. Hover ist kein Zustand: ohne Fokus hat die
-     Liste nichts mehr anzuzeigen (gemeldet 2026-11-22). Mousedown auf einen
-     Eintrag ruft preventDefault, deshalb bleibt der Fokus beim Klick erhalten. */
-  for (const el of [empfOrtEl, empfFirmaEl]) {
-    if (!el) continue;
-    el.addEventListener('blur', () => hidePopoverSafe(suggestionsPopover));
-  }
-
   // Eingabe im Ort-Feld (Case A & B & Universelles Suchfeld)
   empfOrtEingabe = wireOrtEingabe(empfOrtEl, {
     autofillAus: true,
@@ -406,7 +398,6 @@ AddressIntelligence.wireDOM = function wireDOM() {
         }
       );
 
-    absOrtEl.addEventListener('blur', () => hidePopoverSafe(suggestionsPopover));
     /* Wie beim Empfaenger: Loeschen ist Nutzerabsicht. Ohne diese Spur hat der
        5-Ziffern-Zweig den Ort nach dem Loeschen sofort wieder eingesetzt
        ("53111 B" -> "53111" -> "53111 Bonn", gemeldet 2026-11-22). */
@@ -486,11 +477,15 @@ AddressIntelligence.wireDOM = function wireDOM() {
     }
   };
 
-  empfOrtEl.addEventListener('keydown', handleKeyNav);
-  if (empfFirmaEl) empfFirmaEl.addEventListener('keydown', handleKeyNav);
-  /* Beide Ortfelder fuellen dasselbe Popover - ohne diese Zeile reagierte die
-     Absender-Liste nicht auf Pfeile/Enter (gemessen 2026-11-22). */
-  if (absOrtEl) absOrtEl.addEventListener('keydown', handleKeyNav);
+  /* Alle drei Felder fuellen dasselbe Popover: Tab/Blur schliesst die Liste
+     (Hover ist kein Zustand, gemeldet 2026-11-22), keydown navigiert sie.
+     Ohne den keydown hier reagierte die Absender-Liste nicht auf Pfeile/Enter
+     (gemessen 2026-11-22). */
+  for (const el of [empfOrtEl, empfFirmaEl, absOrtEl]) {
+    if (!el) continue;
+    el.addEventListener('blur', () => hidePopoverSafe(suggestionsPopover));
+    el.addEventListener('keydown', handleKeyNav);
+  }
 };
 
 /**
@@ -622,6 +617,18 @@ function renderUniversalSuggestions(matches, totalCount, ortEl, firmaEl, strasse
   const render = () => {
     popoverEl.replaceChildren();
 
+    /**
+     * @param {string} cls
+     * @param {string} text
+     * @returns {HTMLSpanElement}
+     */
+    const span = (cls, text) => {
+      const s = document.createElement('span');
+      s.className = cls;
+      Field.setValue(s, text);
+      return s;
+    };
+
     /** @param {any} item */
     const selectItem = (item) => {
       /* Eigene Auswahl (Absender-Ort): der Aufrufer entscheidet, was mit dem
@@ -750,31 +757,19 @@ function renderUniversalSuggestions(matches, totalCount, ortEl, firmaEl, strasse
 
       // PLZ falls vorhanden
       if (item.plz) {
-        const plzSpan = document.createElement('span');
-        plzSpan.className = 'plz-val';
-        Field.setValue(plzSpan, item.plz);
-        leftWrapper.appendChild(plzSpan);
+        leftWrapper.appendChild(span('plz-val', item.plz));
         leftWrapper.appendChild(document.createTextNode(' '));
       }
 
       // Name
-      const nameSpan = document.createElement('span');
-      nameSpan.className = 'city-val';
-      Field.setValue(nameSpan, verkuerzeName(item.name));
-      leftWrapper.appendChild(nameSpan);
+      leftWrapper.appendChild(span('city-val', verkuerzeName(item.name)));
 
       /* Kein [Firma]/[Behörde]-Badge mehr: der Typ steckt in der Farbe des
          Balkens und der Schrift (CSS, data-typ). Die Stadt steht als Zusatz. */
       if (item.typ && item.typ !== 'Stadt') {
-        const citySub = document.createElement('span');
-        citySub.className = 'city-sub';
-        Field.setValue(citySub, `· ${item.city}`);
-        leftWrapper.appendChild(citySub);
+        leftWrapper.appendChild(span('city-sub', `· ${item.city}`));
       } else if (!item.isSinglePlz && (item.plzCount || 0) > 1) {
-        const countSub = document.createElement('span');
-        countSub.className = 'city-sub';
-        Field.setValue(countSub, `· ${formatZahl(item.plzCount)} PLZs`);
-        leftWrapper.appendChild(countSub);
+        leftWrapper.appendChild(span('city-sub', `· ${formatZahl(item.plzCount)} PLZs`));
       }
 
       li.appendChild(leftWrapper);
@@ -817,10 +812,7 @@ function renderUniversalSuggestions(matches, totalCount, ortEl, firmaEl, strasse
       }
       if (extraText) {
         li.appendChild(document.createTextNode(' '));
-        const districtSpan = document.createElement('span');
-        districtSpan.className = 'district-val';
-        Field.setValue(districtSpan, extraText);
-        li.appendChild(districtSpan);
+        li.appendChild(span('district-val', extraText));
       }
 
       li.dataset.index = String(index);
@@ -970,24 +962,31 @@ export function initSenderSync() {
     if (unterschriftModus === 'auto' && jetzt !== name) schreibe(unterschrift, name);
   };
 
-  infoName?.addEventListener('input', () => {
-    spiegleFeld(0, lies(infoName));
-    spiegleUnterschrift();
-  });
-  infoStreet?.addEventListener('input', () => spiegleFeld(1, lies(infoStreet)));
-  infoCity?.addEventListener('input', () => spiegleFeld(2, lies(infoCity)));
+  /* Quelle -> Segment in einer Tabelle: input-Listener und das
+     DOCUMENT_CHANGED-Update benutzen dieselbe Zuordnung. */
+  /** @type {Array<[string, HTMLElement | null, number]>} */
+  const quellfelder = [
+    ['absender-name', infoName, 0],
+    ['absender-strasse', infoStreet, 1],
+    ['absender-ort', infoCity, 2]
+  ];
+
+  for (const [, el, i] of quellfelder) {
+    el?.addEventListener('input', () => {
+      spiegleFeld(i, lies(el));
+      if (i === 0) spiegleUnterschrift();
+    });
+  }
 
   eventBus.subscribe(Events.DOCUMENT_CHANGED, (/** @type {any} */ payload) => {
     /* Undo/Redo/Reset: Segmente aus dem Zustand neu lesen.
        Auswahl aus einer Vorschlagsliste (payload.feld): NUR dieses Segment
        nachziehen - sonst blieb die Zeile beim getippten Fragment stehen
        (gemeldet 2026-11-22: "Kettelers" statt "Kettelerstrasse"). */
-    if (payload?.feld === 'absender-name') {
-      spiegleFeld(0, lies(infoName));
-    } else if (payload?.feld === 'absender-strasse') {
-      spiegleFeld(1, lies(infoStreet));
-    } else if (payload?.feld === 'absender-ort') {
-      spiegleFeld(2, lies(infoCity));
+    const quelle = quellfelder.find(([id]) => id === payload?.feld);
+    if (quelle) {
+      const [, el, i] = quelle;
+      spiegleFeld(i, lies(el));
     } else {
       setzeSegmente(lies(absender));
     }

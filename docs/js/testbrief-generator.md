@@ -164,6 +164,23 @@ es als **zweiten Comedy-Anker** in `abmahnung`, `beschwerde`, `schadensersatz`,
 Feinstaubplakette oder überfällige Hauptuntersuchung. In positiven Szenarien
 bleibt das Fahrzeug außen vor.
 
+### 3.5 Text-Grammatik (`expandText`)
+
+Die Szenariotexte enthalten eine kleine Tracery-Grammatik:
+
+- `[Variante A|Variante B]` wählt inline eine Variante.
+- `{tag}` löst einen Eintrag aus `TEXT_BAUSTEINE` auf; `{par_nr}` und
+  `{abs_nr}` sind deterministische Zahlen-Generatoren (1–24 bzw. 1–9).
+- `expandText(vorlage, kontext, rnd)` arbeitet rekursiv, sodass Tags wieder
+  Varianten und Varianten wieder Tags enthalten dürfen.
+
+`generateNerdText()` ergänzt zusätzlich drei lebendige Einschübe: den
+Doppel-Fahrzeug-Clash (beide Seiten haben ein Fahrzeug), einen
+Hausordnungs-Hinweis bei gleichem Franchise und wechselnde Rollen für die
+Dritten (Durchschrift, Protokollführung, sachverständige Begutachtung,
+Sammelakte). Alle Zufallsentscheidungen laufen über die optionale
+`rnd`-Quelle und sind damit testbar.
+
 ## 4. Betreff und Text
 
 Der Betreff setzt das Thema als Nachtrag hinter einen Doppelpunkt. Es gibt sechs

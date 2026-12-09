@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 448 Fälle abdecken"
+title: "Test-Dossier: was die 449 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 448 Fälle in 119 Gruppen.
+**Zahl:** 449 Fälle in 119 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -53,6 +53,7 @@ dick** ein Bereich abgedeckt ist.
 | window.dinApi: Brief-Schnittstelle für Agenten (2026-11-22) | 6 |
 | Betreff — unter Falzmarke 1 (DIN 20.9.2) | 5 |
 | Caret in nativen Feldern (Befund B12) | 5 |
+| GiroCode-Addon (EPC069-12, offline) | 5 |
 | parseDinLetterPayload — Schema-Reihenfolge | 5 |
 | SettingsManager: Drill-Down Modus-Umschaltung (Seitenleiste) | 5 |
 | Straßen-Nähe: woher der Bias kommt (2026-11-22) | 5 |
@@ -67,7 +68,6 @@ dick** ein Bereich abgedeckt ist.
 | Druck — Unterrand und Fußzeile | 4 |
 | EventBus: Entkoppelte Pub/Sub-Kommunikation (Zero-Dependency) | 4 |
 | formatDatum (DIN 5008 § 11.4) | 4 |
-| GiroCode-Addon (EPC069-12, offline) | 4 |
 | Markdown-Export (B80, 2026-12-07) | 4 |
 | Popover: geschlossene Overlays blockieren keine Klickfläche | 4 |
 | Ratsche P38: contenteditable auf offenen Feldern | 4 |

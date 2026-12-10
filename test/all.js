@@ -28,6 +28,7 @@ import { netzHinweisText, SettingsManager } from '../website/js/settings.js';
 import { SignatureFeature } from '../website/js/signature.js';
 import { BLATTRAND_PX, satzspiegelHoehe } from '../website/js/suggestion-list.js';
 import { geoCacheGroesse, geoCacheHash, geoCacheHole, geoCacheLeeren, geoCacheNutzung, geoCacheSetze, geoCacheZaehle, RING_MAX_BYTES } from '../website/js/geo-cache.js';
+import { blockText } from '../website/js/debug-panel.js';
 import { assert, assertEqual, describe, it, run } from './runner.js';
 import { baueEpcPayload, erzeugeQrMatrix, normalisiereBetrag, renderQrSvg } from '../website/addons/girocode/girocode.js';
 import { Ecc, QrCode } from '../website/addons/girocode/qrcodegen.js';
@@ -2485,6 +2486,40 @@ describe('WYSIWYG — Bildschirm und Druck gleich', () => {
 describe('Debug-Panel ist standardmaessig aus (2026-11-22)', () => {
   it('debugPanel ist ein Schalter mit Default false', () => {
     assertEqual(DEFAULT_SETTINGS.debugPanel, false, 'Standard: aus');
+  });
+});
+
+describe('Debug-Copy: PLZ-Rohdatensatz (2026-12-10)', () => {
+  it('haengt die Rohfelder unter die sichtbare Zeile', () => {
+    const txt = blockText({
+      id: 'empfaenger-ort',
+      aktuell: '538',
+      werte: [
+        {
+          zeile: '53840 Troisdorf · Troisdorf-Mitte',
+          felder: {
+            plz: '53840',
+            ags: '05382068',
+            isKreisstadt: '0 (ortStufe leicht)',
+            quelle: 'openplz'
+          }
+        }
+      ]
+    }).join('\n');
+    assert(txt.includes('  - 53840 Troisdorf · Troisdorf-Mitte   <- aktuell'), 'Kopfzeile bleibt');
+    assert(txt.includes('      ags: 05382068'), 'AGS wird gedruckt');
+    assert(txt.includes('      isKreisstadt: 0 (ortStufe leicht)'), 'Stufe wird gedruckt');
+    assert(txt.includes('      quelle: openplz'), 'Herkunft wird gedruckt');
+  });
+
+  it('Textlisten behalten das alte Format', () => {
+    const txt = blockText({
+      id: 'grussformel',
+      aktuell: 'Mit',
+      werte: ['Mit freundlichen Grüßen', 'Mit besten Grüßen']
+    }).join('\n');
+    assert(txt.includes('  - Mit freundlichen Grüßen   <- aktuell'), 'Markierung bleibt');
+    assert(!txt.includes('      '), 'kein Feldblock bei reinen Textlisten');
   });
 });
 

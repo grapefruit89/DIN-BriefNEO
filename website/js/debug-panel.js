@@ -87,7 +87,10 @@ function biasText() {
  * aktuellem Wert und allen Angeboten, damit eine KI die Ausgabe einer Instanz
  * zuordnen kann (Vorgabe 2026-11-22).
  *
- * @typedef {{ id: string, aktuell: string, werte: string[], grund?: 'kurz' | 'kein-key' | 'keine-treffer' }} DropdownInhalt
+ * Eine Zeile ist entweder reiner Text (Anrede, Gruesse, Strassen) oder ein
+ * Ortsvorschlag mit Rohfeldern (`zeile` + `felder`).
+ * @typedef {{ zeile: string, felder: Record<string, string> }} OrtsDumpZeile
+ * @typedef {{ id: string, aktuell: string, werte: Array<string | OrtsDumpZeile>, grund?: 'kurz' | 'kein-key' | 'keine-treffer' }} DropdownInhalt
  * @param {string} art
  * @returns {Promise<DropdownInhalt | null>}
  */
@@ -137,14 +140,10 @@ async function dropdownInhalt(art) {
       id,
       aktuell: eingabe,
       grund: nurOrte.length ? undefined : ortsGrund,
-      /* Wie im Dropdown: nur der ERSTE Stadtteil (die Spalte enthaelt bei
-         manchen PLZ mehrere). */
-      werte: nurOrte.slice(0, 40).map((i) => {
-        /* Derselbe Zusatz wie in der Zeile: Stadtteil, sonst Grossempfaenger,
-           sonst Landkreis. */
-        const zusatz = vorschlagZusatz(i);
-        return `${i.plz ? `${i.plz} ` : ''}${i.city || i.name || ''}${zusatz ? ` · ${zusatz}` : ''}`;
-      })
+      /* Kopf = sichtbare Zeile, darunter der komplette Rohdatensatz
+         (2026-12-10): PLZ, AGS, Kreis, Ortsteile, Grosskunde und Herkunft.
+         Nur so laesst sich eine auffaellige Zeile bis zur Quelle verfolgen. */
+      werte: nurOrte.slice(0, 40).map((i) => ortsDump(i))
     };
   }
 
@@ -172,12 +171,52 @@ async function dropdownInhalt(art) {
 }
 
 /**
+ * Kopfzeile eines Ortsvorschlags plus alle Rohfelder aus AddressIntelligence.
+ * Die sichtbare Zeile bleibt der Kopf; darunter stehen die Felder, die die
+ * Zeile erzeugt haben - inklusive Herkunft (openplz, grosskunde, legacy).
+ * @param {any} i Vorschlag aus `ortsVorschlaege`
+ * @returns {{ zeile: string, felder: Record<string, string> }}
+ */
+function ortsDump(i) {
+  const ai = AddressIntelligence;
+  const plz = String(i.plz || '');
+  const zusatz = vorschlagZusatz(i);
+  const zeile = `${plz ? `${plz} ` : ''}${i.city || i.name || ''}${zusatz ? ` · ${zusatz}` : ''}`;
+
+  const gk = plz ? ai.grosskunden.get(plz) : null;
+  const ags = String(i.ags || '');
+  const isKreisstadt = typeof i.kreisstadt === 'boolean' ? i.kreisstadt : null;
+  /* Rohspalte, nicht getDistrict(): der liefert fuer reine Grossempfaenger
+     den Platzhalter "Grossempfaenger" statt der gespeicherten Ortsteile. */
+  const district = plz ? String(ai.districts.get(plz) || '') : '';
+  const ortImDatensatz = plz ? String(ai.plzToCity.get(plz) || '') : '';
+  const zeilenOrt = String(i.city || i.name || '');
+
+  /** @type {Record<string, string>} */
+  const felder = {
+    plz: plz || '—',
+    ort: ortImDatensatz || zeilenOrt || '—',
+    ags: ags || '—',
+    kreis: plz ? ai.getKreis(plz) || '—' : '—',
+    kreisKey: plz ? ai.getKreisKey(plz) || '—' : '—',
+    isKreisstadt: isKreisstadt === null ? '—' : isKreisstadt ? '1 (ortStufe voll)' : '0 (ortStufe leicht)',
+    state: plz ? ai.getState(plz) || '—' : '—',
+    district: district || '—',
+    grosskunde: gk ? JSON.stringify(gk) : '—',
+    quelle: ags ? 'openplz' : gk ? 'grosskunde' : 'legacy'
+  };
+  /* Namensdrift sichtbar machen: Anzeige kann vom Roh-ort abweichen. */
+  if (zeilenOrt && ortImDatensatz && zeilenOrt !== ortImDatensatz) felder.gemeinde = zeilenOrt;
+  return { zeile, felder };
+}
+
+/**
  * Maschinenlesbarer Block: Feld-ID, aktueller Wert, Angebote. Der aktuelle
  * Wert wird in der Liste markiert, damit sichtbar ist, was zusammenpasst.
  * @param {DropdownInhalt} inhalt
  * @returns {string[]}
  */
-function blockText(inhalt) {
+export function blockText(inhalt) {
   const zeilen = [
     `feld id: ${inhalt.id}`,
     `aktueller wert: ${inhalt.aktuell || '(leer)'}`,
@@ -198,9 +237,16 @@ function blockText(inhalt) {
   const aktuell = inhalt.aktuell.toLowerCase();
   let markiert = false;
   for (const eintrag of inhalt.werte) {
-    const passt = !markiert && aktuell && eintrag.toLowerCase().startsWith(aktuell);
+    const text = typeof eintrag === 'string' ? eintrag : eintrag.zeile;
+    const passt = !markiert && aktuell && text.toLowerCase().startsWith(aktuell);
     if (passt) markiert = true;
-    zeilen.push(`  - ${eintrag}${passt ? '   <- aktuell' : ''}`);
+    zeilen.push(`  - ${text}${passt ? '   <- aktuell' : ''}`);
+    /* Vollstaendiger Rohdatensatz (nur Ortslisten liefern `felder`). */
+    if (typeof eintrag === 'object' && eintrag?.felder) {
+      for (const [schluessel, wert] of Object.entries(eintrag.felder)) {
+        zeilen.push(`      ${schluessel}: ${wert}`);
+      }
+    }
   }
   return zeilen;
 }

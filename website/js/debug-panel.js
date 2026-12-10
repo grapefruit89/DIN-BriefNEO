@@ -42,6 +42,42 @@ function speicherBytes() {
   return summe;
 }
 
+
+/**
+ * Was das Ortsfeld gerade anbietet — gleiche Funktion wie das Popover
+ * (`ortsVorschlaege`), damit die kopierte Liste exakt der sichtbaren
+ * Auswahl entspricht. Bewusst auch nach dem Schliessen des Popovers:
+ * der Feldwert bleibt stehen, die Liste bleibt rekonstruierbar.
+ * @returns {{ label: string, wert: string, items: any[] }[]}
+ */
+function plzAuswahl() {
+  /** @type {{ label: string, wert: string, items: any[] }[]} */
+  const bloecke = [];
+  for (const [id, label] of [['empfaenger-ort', 'Empfänger'], ['absender-ort', 'Absender']]) {
+    const wert = String(feldWert(id) ?? '').trim();
+    if (wert.length < 3) continue;
+    const res = ortsVorschlaege(wert, 24, { nurOrte: false });
+    const items = res.items || [];
+    if (items.length) bloecke.push({ label, wert, items });
+  }
+  return bloecke;
+}
+
+/** @param {any} item @returns {string} */
+function auswahlZeile(item) {
+  if (!item.plz) return `${item.city || item.name || ''} (${formatZahl(item.plzCount || 0)} PLZs)`;
+  const ort = item.city || item.name || '';
+  const zusatz = String(item.district || '').split(',')[0].trim();
+  return `${item.plz} ${ort}${zusatz && zusatz !== ort ? ` · ${zusatz}` : ''}`;
+}
+
+/** @returns {string} */
+function plzAuswahlText() {
+  const bloecke = plzAuswahl();
+  if (!bloecke.length) return 'PLZ-Auswahl\n(kein Ortsfeld mit mindestens 3 Zeichen)';
+  return ['PLZ-Auswahl', ...bloecke.flatMap((b) => [`${b.label}: ${b.wert}`, ...b.items.map(auswahlZeile), ''])].join('\n').trimEnd();
+}
+
 /** @type {ReturnType<typeof setInterval> | null} */
 let timer = null;
 
@@ -265,6 +301,10 @@ function verdrahteKnoepfe() {
         strassen: { titel: 'Straßen (Absender & Empfänger)', arten: ['strasse-abs', 'strasse-empf'] },
         orte: { titel: 'PLZ + Ort (Absender & Empfänger)', arten: ['ort-abs', 'ort-empf'] }
       };
+      if (art === 'plz-auswahl') {
+        await navigator.clipboard.writeText(plzAuswahlText());
+        return;
+      }
       const gruppe = gruppen[art];
       if (gruppe) {
         const bloecke = await Promise.all(gruppe.arten.map((a) => dropdownInhalt(a)));
@@ -540,6 +580,16 @@ export function aktualisiere() {
   for (const [id, label] of namen) {
     const wert = String(feldWert(id) ?? '').trim();
     if (wert) zeile(label, wert);
+  }
+
+  /* PLZ-Auswahl sichtbar und kopierbar machen (auch nach dem Schliessen
+     des Popovers, weil der Feldwert die Liste rekonstruiert). */
+  const auswahlEl = document.getElementById('dbg-plz-auswahl');
+  if (auswahlEl) {
+    const bloecke = plzAuswahl();
+    auswahlEl.textContent = bloecke.length
+      ? bloecke.map((b) => `${b.label}: ${b.wert}\n${b.items.map(auswahlZeile).join('\n')}`).join('\n\n')
+      : '– (kein Ortsfeld mit mindestens 3 Zeichen)';
   }
 
   const popover = document.querySelector('[popover]:popover-open');

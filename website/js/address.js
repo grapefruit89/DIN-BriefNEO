@@ -201,8 +201,10 @@ function wireOrtEingabe(el, hooks) {
         timer = null;
         if (Field.getValue(el).trim() !== raw) return;
         const treffer = AddressIntelligence.lookupPlz(plz[1]);
-        if (treffer && !userEditing) hooks.nachPlz(treffer);
-        hooks.beiKurz();
+        /* `nachPlz` meldet mit `true`, dass es eine Auswahlliste geoeffnet hat
+           (PLZ mit mehreren Gemeinden) - die darf nicht sofort geleert werden. */
+        const listeOffen = treffer && !userEditing ? hooks.nachPlz(treffer) : false;
+        if (!listeOffen) hooks.beiKurz();
       }, 180);
       return;
     }
@@ -316,6 +318,14 @@ AddressIntelligence.wireDOM = function wireDOM() {
     textNurOhneZiffer: true,
     beiKurz: clearPopover,
     nachPlz: (res) => {
+      /* Mehrere amtliche Gemeinden an dieser PLZ (01945: elf) sind eine
+         Auswahl, kein Autofill (Vorgabe 2026-12-10). */
+      const gemeinden = AddressIntelligence.gemeindenFuer(res.plz);
+      if (gemeinden.length > 1) {
+        const zeilen = AddressIntelligence.zeilenFuerPlz(res.plz, res.city);
+        renderUniversalSuggestions(zeilen, zeilen.length, empfOrtEl, empfFirmaEl, empfStrasseEl, suggestionsPopover, null, true);
+        return true;
+      }
       const completed = `${res.plz} ${res.city}`;
       applyValue('empfaenger-ort', completed, 'auto');
       AddressIntelligence.targetLock = { plz: res.plz, city: res.city };
@@ -401,7 +411,14 @@ AddressIntelligence.wireDOM = function wireDOM() {
     wireOrtEingabe(absOrtEl, {
       verzoegerungMs: 120,
       beiKurz: () => hidePopoverSafe(suggestionsPopover),
-      nachPlz: (res) => schreibeAbsender(res.plz, res.city),
+      nachPlz: (res) => {
+        const gemeinden = AddressIntelligence.gemeindenFuer(res.plz);
+        if (gemeinden.length > 1) {
+          zeichneAbsender(AddressIntelligence.zeilenFuerPlz(res.plz, res.city), true);
+          return true;
+        }
+        schreibeAbsender(res.plz, res.city);
+      },
       nachPraefix: (matches) => {
         const isPlzList = matches.every((m) => m.isSinglePlz && m.plz);
         zeichneAbsender(matches, isPlzList);
@@ -525,7 +542,9 @@ export function flacheVorschlaege(liste, limit = Number.POSITIVE_INFINITY) {
     const plzAnzahl = item.plzCount || 0;
     const ausklappen = item.typ === 'Stadt' && !item.isSinglePlz && plzAnzahl > 1 && plzAnzahl < GRUPPE_AB_PLZ;
     for (const eintrag of ausklappen ? AddressIntelligence.lookupCityPlzs(item.city) : [item]) {
-      const schluessel = `${eintrag.typ || ''}|${eintrag.plz || eintrag.name || ''}`;
+      /* PLZ + Gemeinde: mehrere Gemeinden an einer PLZ (01945) sind eigene
+         Zeilen, keine Dubletten (2026-12-10). */
+      const schluessel = `${eintrag.typ || ''}|${eintrag.plz || ''}|${eintrag.city || eintrag.name || ''}`;
       if (gesehen.has(schluessel)) continue;
       gesehen.add(schluessel);
       out.push(eintrag);
@@ -583,7 +602,10 @@ export function farbenFuerListe(eintraege, kreisVon) {
   let naechste = 1;
   return eintraege.map((eintrag) => {
     const kreis = eintrag.kreisKey || (kreisVon ? kreisVon(eintrag) : '') || '';
-    const ort = `${eintrag.city || eintrag.name || ''}|${eintrag.state || ''}|${kreis}`;
+    /* Ein Ton je Kreis: alle Gemeinden eines Landkreises teilen ihn, die
+       Kreisstadt traegt ihn voll, die uebrigen abgeschwaecht (data-ort-stufe).
+       Ohne Kreis (Altbestand) bleibt der Ortsname der Schluessel. */
+    const ort = kreis || `${eintrag.city || eintrag.name || ''}|${eintrag.state || ''}`;
     if (!jeOrt.has(ort)) {
       jeOrt.set(ort, String(naechste));
       naechste = (naechste % ORT_FARBEN) + 1;
@@ -609,7 +631,8 @@ export function vorschlagZusatz(item) {
   const plz = item.plz ? String(item.plz) : '';
   if (!plz) return '';
   const name = AddressIntelligence.grosskunden.get(plz)?.name;
-  if (name) return name;
+  /* "53859 Niederkassel · Niederkassel" (Stadtverwaltung) sagt nichts. */
+  if (name && name.trim().toLowerCase() !== city.toLowerCase()) return name;
   return AddressIntelligence.getKreis(plz) || '';
 }
 
@@ -756,6 +779,11 @@ function renderUniversalSuggestions(matches, totalCount, ortEl, firmaEl, strasse
       // Typ als Datum ins Markup; das Aussehen entscheidet das CSS (beide Listen).
       const typLower = (item.typ || '').toLowerCase();
       li.dataset.typ = typLower === 'behörde' ? 'behoerde' : typLower || 'city';
+      /* Kreisstadt = voller Ton, uebrige Gemeinden desselben Kreises = leicht.
+         Ohne amtliche Gemeinde (Altbestand) bleibt es beim bisherigen Vollton. */
+      if ((item.typ || 'Stadt') === 'Stadt' && typeof item.kreisstadt === 'boolean') {
+        li.dataset.ortStufe = item.kreisstadt ? 'voll' : 'leicht';
+      }
 
       const leftWrapper = document.createElement('span');
       leftWrapper.className = 'suggestion-main';

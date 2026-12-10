@@ -1396,6 +1396,13 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
 .vorschlag-liste .suggestion-item[data-ort-farbe="19"] { --ort-ton: var(--ort-ton-19); }
 .vorschlag-liste .suggestion-item[data-ort-farbe="20"] { --ort-ton: var(--ort-ton-20); }
 
+/* Kreisgemeinde: gleicher Ton wie die Kreisstadt, aber abgeschwaecht —
+   Balken zur Karte hin ausgeduennt, Flaeche 7 % statt 13 % (2026-12-10). */
+.vorschlag-liste .suggestion-item[data-ort-stufe="leicht"] {
+  border-left-color: color-mix(in oklch, var(--ort-ton) 55%, var(--bg-card));
+  background: color-mix(in oklch, var(--ort-ton) 7%, transparent);
+}
+
 .vorschlag-liste .city-sub {
   font-size: var(--text-ui-sm);
   color: var(--text-muted);

@@ -21,22 +21,29 @@ jobs:
         with:
           node-version: '22'
 
+      # `plz --download` holt OpenPLZ (PLZ + Gemeinden) und Wikidata (Kreissitz),
+      # schreibt beide Caches unter tools/data/ erst nach vollstaendigem Abruf
+      # und bricht bei Netzfehlern ab, ohne den alten Stand zu ueberschreiben.
       - name: Build Columnar PLZ & Grosskunden Datasets
         run: |
           node tools/content.mjs plz --download
           node tools/content.mjs grosskunden
 
+      - name: Provide Biome (Version from biome.json)
+        run: npm install --global @biomejs/biome@2.6.3
+
       - name: Run Integrity Gates
         run: |
           npm test
-          node tools/fitness.mjs -q
+          npm run check
+          npm run check:fitness
 
       - name: Commit and push changes if data updated
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet website/data/; then
-            git add website/data/orte.json.gz website/data/grosskunden.json.gz
+          if ! git diff --quiet website/data/ tools/data/; then
+            git add website/data/ tools/data/
             git commit -m "chore(data): automated quarterly update of German PLZ datasets [skip ci]"
             git push
           else

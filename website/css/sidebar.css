@@ -1105,7 +1105,8 @@ input[type="checkbox"]:checked + .btn-latch .btn-latch-led {
 }
 
 .vorschlag-liste:popover-open {
-  display: block;
+  /* Grid, damit PLZ | Ort | Zusatz ueber alle Zeilen fluchten (subgrid). */
+  display: grid;
   opacity: 1;
 }
 
@@ -1289,22 +1290,13 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
    Zeile hart ab ("Hamburg, Freie und Hansestadt"). */
 .vorschlag-liste .city-sub {
   min-width: 0;
-  flex: 0 1 auto;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.vorschlag-liste .suggestion-main {
-  display: flex;
-  gap: var(--space-sm);
-  align-items: baseline;
-  /* Schrumpfen statt ueberlaufen, aber nicht wachsen: der Zusatz bleibt
-     direkt hinter dem Namen (gemessen 2026-11-22). */
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-}
+/* .suggestion-main ist `display: contents` (siehe Grid-Regeln oben); die
+   Ausrichtung uebernehmen die Spalten, nicht mehr ein Flex-Container. */
 
 .vorschlag-liste .plz-val {
   font-weight: 700;
@@ -1371,6 +1363,48 @@ body:has(#absender-ort:focus) #plz-suggestions-popover {
   padding-inline-start: calc(var(--space-lg) - 3px);
   background: color-mix(in oklch, var(--ort-ton) 13%, transparent);
 }
+/* Tabellarische Fluchtlinien (2026-12-10): PLZ | Ort | Zusatz stehen in drei
+   festen Spalten. Das Grid liegt auf der LISTE, jede Zeile erbt die Spalten
+   per `subgrid` - nur so fluchten die Spalten ueber alle Zeilen. `city-sub`
+   und `district-val` teilen sich Spalte 3 (der Renderer setzt nie beide).
+   `.suggestion-main` wird `display: contents`, damit seine Kinder Grid-Items
+   sind; Balken, Padding, Ellipsis und Einzeiligkeit bleiben unveraendert. */
+/* Kein `display` im Grundzustand: geschlossene Popover muessen `display:none`
+   der UA-Regel behalten. Grid gibt es nur im offenen Zustand (unten). */
+.vorschlag-liste {
+  grid-template-columns: max-content minmax(7ch, 1fr) minmax(0, max-content);
+  align-content: start;
+}
+.vorschlag-liste .suggestion-item,
+.vorschlag-liste .suggestion-hint {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  /* Ort behaelt mindestens 7 Zeichen; der Zusatz darf bis max-content wachsen
+     und kuerzt in schmalen Listen selbst (beide mit Ellipsis). */
+  column-gap: var(--space-sm);
+  align-items: baseline;
+}
+.vorschlag-liste .suggestion-main { display: contents; }
+.vorschlag-liste .plz-val { grid-column: 1; }
+.vorschlag-liste .city-val {
+  grid-column: 2;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vorschlag-liste .city-sub,
+.vorschlag-liste .district-val { grid-column: 3; margin-inline-start: 0; }
+
+/* Ohne PLZ (Strasse, Anrede, Gruss) gibt es keine erste Spalte: Name links,
+   Zusatz an einer gemeinsamen Kante (breitester Name der Liste). */
+.vorschlag-liste:not(:has(.plz-val)) {
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+}
+.vorschlag-liste:not(:has(.plz-val)) .city-val { grid-column: 1; }
+.vorschlag-liste:not(:has(.plz-val)) .city-sub { grid-column: 2; }
+
 /* Zwoelf Toene im Goldwinkel-Abstand (137,5 Grad): benachbarte Eintraege liegen
    weit auseinander, gleiche Stadt behaelt ihren Ton (Vergabe in address.js). */
 /* 0 = kein Ort (Großempfänger/Behörde): neutraler Balken, ruhige Zeile. */

@@ -70,19 +70,20 @@ const MESSUNG = `(() => {
   if (!vp || !b) return null;
   return {
     breite: Math.round(b.getBoundingClientRect().width),
+    links: Math.round(b.getBoundingClientRect().left * 10) / 10,
     clientH: Math.round(vp.clientHeight),
     scrollH: Math.round(vp.scrollHeight),
     scrollt: vp.scrollHeight > vp.clientHeight + 1,
   };
 })()`;
 
-/** @type {{ schritt: string, breite: number, scrollt: boolean, soll: boolean, ok: boolean }[]} */
+/** @type {{ schritt: string, breite: number, links: number, scrollt: boolean, soll: boolean, ok: boolean }[]} */
 const schritte = [];
 
 const pruefe = async (schritt, sollScrollen) => {
   const m = await cdp.evaluate(MESSUNG);
   const ok = Boolean(m) && m.breite === ERWARTETE_BREITE && m.scrollt === sollScrollen;
-  schritte.push({ schritt, breite: m?.breite ?? 0, scrollt: m?.scrollt ?? false, soll: sollScrollen, ok });
+  schritte.push({ schritt, breite: m?.breite ?? 0, links: m?.links ?? 0, scrollt: m?.scrollt ?? false, soll: sollScrollen, ok });
 };
 
 await pruefe('eine Seite', false);
@@ -118,6 +119,7 @@ const gezoomt = await cdp.evaluate(MESSUNG);
 schritte.push({
   schritt: 'gezoomt (1200 px)',
   breite: gezoomt?.breite ?? 0,
+  links: gezoomt?.links ?? 0,
   scrollt: gezoomt?.scrollt ?? false,
   soll: true,
   ok: Boolean(gezoomt) && gezoomt.breite === 1200 && gezoomt.scrollt === true,
@@ -129,8 +131,15 @@ await statik.close();
 
 const verletzt = schritte.filter((s) => !s.ok);
 
+/* Kein seitlicher Shift (Nutzerbefund 2026-12-10): Scrollbar-Gutter reserviert
+   symmetrisch, damit das zentrierte Blatt beim Wechsel 1 <-> 3 Seiten an
+   derselben x-Position bleibt. Der Zoom-Schritt hat eine andere Blattbreite
+   und bleibt deshalb aussen vor. */
+const seitenLinks = schritte.filter((s) => s.schritt !== 'gezoomt (1200 px)').map((s) => s.links);
+const seitenStabil = new Set(seitenLinks).size === 1;
+
 if (alsJson) {
-  process.stdout.write(`${JSON.stringify({ ok: verletzt.length === 0, fenster: FENSTER, schritte }, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify({ ok: verletzt.length === 0 && seitenStabil, fenster: FENSTER, seitenLinks, schritte }, null, 2)}\n`);
 } else {
   console.log(`Blatt-Gate G1/G7 (${FENSTER[0]}x${FENSTER[1]}, Blatt ${ERWARTETE_BREITE} px)`);
   for (const s of schritte) {
@@ -141,9 +150,13 @@ if (alsJson) {
   }
   if (verletzt.length) {
     console.error('\nFEHLER: G1 (Blatt 900 px) oder G7 (Scrollen nur mehrseitig/gezoomt) verletzt.');
-  } else {
-    console.log('\nok: Blatt 900 px in jedem Zustand; Scrollen nur mehrseitig oder bewusst gezoomt.');
+  }
+  if (!seitenStabil) {
+    console.error(`FEHLER: Blatt springt seitlich (left: ${seitenLinks.join(' / ')} px) — Scrollbar-Gutter fehlt.`);
+  }
+  if (!verletzt.length && seitenStabil) {
+    console.log('\nok: Blatt 900 px in jedem Zustand; linker Rand stabil; Scrollen nur mehrseitig oder bewusst gezoomt.');
   }
 }
 
-process.exit(verletzt.length ? 1 : 0);
+process.exit(verletzt.length || !seitenStabil ? 1 : 0);

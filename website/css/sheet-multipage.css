@@ -126,6 +126,14 @@ din-blatt {
      unberuehrt — es wird nichts skaliert, nur der leere Rand ist weg.
      Seitlich bleibt 20 px fuer die Zentrierung. */
   padding: 0 20px !important;
+  /* Scrollbar-Gutter (2026-12-10): Der 900-px-Block ist 1273 px hoch und
+     passt im Vollbild bei einer Seite knapp, ab zwei Seiten erscheint die
+     schmale Scrollleiste. Ohne reservierten Raum schrumpft die Innenbreite
+     um 10 px und das zentrierte Blatt springt 5 px nach links — genau der
+     gemeldete seitliche Shift beim Wechsel "Langer Text" <-> "1 Seite".
+     `both-edges` reserviert symmetrisch, damit die Mitte in beiden
+     Zustaenden identisch bleibt. */
+  scrollbar-gutter: stable both-edges;
 }
 
 #brief-ansicht {

@@ -17,7 +17,7 @@
  * Bewusst NICHT: eigene Sonden, Zähler im Produktivpfad, Diagramme.
  */
 
-import { ortsVorschlaege, vorschlagZusatz } from './address.js';
+import { flacheVorschlaege, ortsVorschlaege, vorschlagZusatz } from './address.js';
 import { AddressIntelligence } from './address-data.js';
 import { BREITE_MAX, BREITE_ORIGINAL, nachtCss, nachtKontrastMin, passendeBreite, speichereAnsicht, wendeBlattBreite, wendeNachtpalette } from './ansicht.js';
 import { holeLog } from './core.js';
@@ -89,7 +89,7 @@ function biasText() {
  *
  * Eine Zeile ist entweder reiner Text (Anrede, Gruesse, Strassen) oder ein
  * Ortsvorschlag mit Rohfeldern (`zeile` + `felder`).
- * @typedef {{ zeile: string, felder: Record<string, string> }} OrtsDumpZeile
+ * @typedef {{ zeile: string, felder: string }} OrtsDumpZeile
  * @typedef {{ id: string, aktuell: string, werte: Array<string | OrtsDumpZeile>, grund?: 'kurz' | 'kein-key' | 'keine-treffer' }} DropdownInhalt
  * @param {string} art
  * @returns {Promise<DropdownInhalt | null>}
@@ -131,11 +131,22 @@ async function dropdownInhalt(art) {
        Kopie fuer "537" null Treffer, waehrend das Feld fuenf zeigt. */
     /* Dieselbe Orts-Regel wie das Feld (istOrt): Grossempfaenger-PLZ wie
        53840 Troisdorf bleibt ein Ort, auch wenn dort ein Betrieb sitzt. */
-    const res = ortsVorschlaege(eingabe, 24, { nurOrte: true });
-    const nurOrte = res.items || [];
+    const nurOrte = ortsTreffer(eingabe);
     /* Das Ortsverzeichnis ist lokal - hier ist weder ein Key noch ein Netz im
        Spiel. Die fruehere Sammelmeldung "kein Key" war hier schlicht falsch. */
     const ortsGrund = eingabe.length < 3 ? 'kurz' : 'keine-treffer';
+    /** @type {Map<string, Set<string>>} */
+    const kreiseJeName = new Map();
+    for (const eintrag of nurOrte) {
+      const n = eintrag.name || eintrag.city || '';
+      if (!n) continue;
+      let set = kreiseJeName.get(n);
+      if (!set) {
+        set = new Set();
+        kreiseJeName.set(n, set);
+      }
+      set.add(eintrag.plz ? AddressIntelligence.getKreisKey(eintrag.plz) || '' : '');
+    }
     return {
       id,
       aktuell: eingabe,
@@ -143,7 +154,10 @@ async function dropdownInhalt(art) {
       /* Kopf = sichtbare Zeile, darunter der komplette Rohdatensatz
          (2026-12-10): PLZ, AGS, Kreis, Ortsteile, Grosskunde und Herkunft.
          Nur so laesst sich eine auffaellige Zeile bis zur Quelle verfolgen. */
-      werte: nurOrte.slice(0, 40).map((i) => ortsDump(i))
+      werte: nurOrte.slice(0, 40).map((i) => {
+        const mehrereKreise = (kreiseJeName.get(i.name || i.city || '')?.size || 0) > 1;
+        return ortsDump(i, mehrereKreise);
+      })
     };
   }
 
@@ -171,42 +185,52 @@ async function dropdownInhalt(art) {
 }
 
 /**
- * Kopfzeile eines Ortsvorschlags plus alle Rohfelder aus AddressIntelligence.
- * Die sichtbare Zeile bleibt der Kopf; darunter stehen die Felder, die die
- * Zeile erzeugt haben - inklusive Herkunft (openplz, grosskunde, legacy).
- * @param {any} i Vorschlag aus `ortsVorschlaege`
- * @returns {{ zeile: string, felder: Record<string, string> }}
+ * Trefferliste wie im sichtbaren Dropdown (Vorgabe 2026-12-10):
+ *  - 5 Ziffern (auch nach Autofill "53840 Troisdorf") -> `zeilenFuerPlz`,
+ *    damit Mehrfach-Gemeinden wie 56581 alle Zeilen zeigen;
+ *  - 3-4 Ziffern -> `lookupPrefix(…, 15)` wie `wireOrtEingabe`;
+ *  - Text -> `ortsVorschlaege` (nur Orte).
+ * Danach dieselbe Verdichtung wie der Renderer (`flacheVorschlaege`).
+ * @param {string} eingabe
+ * @returns {any[]}
  */
-function ortsDump(i) {
+function ortsTreffer(eingabe) {
+  const ai = AddressIntelligence;
+  const text = String(eingabe || '').trim();
+  /** @type {any[]} */
+  let items = [];
+  const mitPlz = text.match(/^(\d{5})\b/);
+  if (mitPlz) {
+    items = ai.zeilenFuerPlz(mitPlz[1], ai.plzToCity.get(mitPlz[1]) || '');
+  } else if (/^\d{3,4}$/.test(text)) {
+    items = ai.lookupPrefix(text, 15);
+  } else if (text.length >= 3) {
+    items = ortsVorschlaege(text, 24, { nurOrte: true }).items || [];
+  }
+  const istPlzListe = items.length > 0 && items.every((i) => i.isSinglePlz && i.plz);
+  return flacheVorschlaege(items, istPlzListe ? Number.POSITIVE_INFINITY : 24);
+}
+
+/**
+ * Kopfzeile eines Ortsvorschlags plus kompakte Rohdaten
+ * (ags, kreis, kreisKey, stufe). Der Kreis erscheint als Zusatz nur, wenn der
+ * Name in der Liste mehrdeutig ist - genau wie im Dropdown.
+ * @param {any} i Vorschlag aus `ortsTreffer`
+ * @param {boolean} mehrereKreise
+ * @returns {{ zeile: string, felder: string }}
+ */
+function ortsDump(i, mehrereKreise) {
   const ai = AddressIntelligence;
   const plz = String(i.plz || '');
-  const zusatz = vorschlagZusatz(i);
+  const zusatz = vorschlagZusatz(i, { mehrereKreise });
   const zeile = `${plz ? `${plz} ` : ''}${i.city || i.name || ''}${zusatz ? ` · ${zusatz}` : ''}`;
-
-  const gk = plz ? ai.grosskunden.get(plz) : null;
-  const ags = String(i.ags || '');
-  const isKreisstadt = typeof i.kreisstadt === 'boolean' ? i.kreisstadt : null;
-  /* Rohspalte, nicht getDistrict(): der liefert fuer reine Grossempfaenger
-     den Platzhalter "Grossempfaenger" statt der gespeicherten Ortsteile. */
-  const district = plz ? String(ai.districts.get(plz) || '') : '';
-  const ortImDatensatz = plz ? String(ai.plzToCity.get(plz) || '') : '';
-  const zeilenOrt = String(i.city || i.name || '');
-
-  /** @type {Record<string, string>} */
-  const felder = {
-    plz: plz || '—',
-    ort: ortImDatensatz || zeilenOrt || '—',
-    ags: ags || '—',
-    kreis: plz ? ai.getKreis(plz) || '—' : '—',
-    kreisKey: plz ? ai.getKreisKey(plz) || '—' : '—',
-    isKreisstadt: isKreisstadt === null ? '—' : isKreisstadt ? '1 (ortStufe voll)' : '0 (ortStufe leicht)',
-    state: plz ? ai.getState(plz) || '—' : '—',
-    district: district || '—',
-    grosskunde: gk ? JSON.stringify(gk) : '—',
-    quelle: ags ? 'openplz' : gk ? 'grosskunde' : 'legacy'
-  };
-  /* Namensdrift sichtbar machen: Anzeige kann vom Roh-ort abweichen. */
-  if (zeilenOrt && ortImDatensatz && zeilenOrt !== ortImDatensatz) felder.gemeinde = zeilenOrt;
+  const stufe = typeof i.kreisstadt === 'boolean' ? (i.kreisstadt ? 'voll' : 'leicht') : '—';
+  const felder = [
+    `ags=${String(i.ags || '—')}`,
+    `kreis=${plz ? ai.getKreis(plz) || '—' : '—'}`,
+    `kreisKey=${plz ? ai.getKreisKey(plz) || '—' : '—'}`,
+    `stufe=${stufe}`
+  ].join(' · ');
   return { zeile, felder };
 }
 
@@ -243,9 +267,7 @@ export function blockText(inhalt) {
     zeilen.push(`  - ${text}${passt ? '   <- aktuell' : ''}`);
     /* Vollstaendiger Rohdatensatz (nur Ortslisten liefern `felder`). */
     if (typeof eintrag === 'object' && eintrag?.felder) {
-      for (const [schluessel, wert] of Object.entries(eintrag.felder)) {
-        zeilen.push(`      ${schluessel}: ${wert}`);
-      }
+      zeilen.push(`      ${eintrag.felder}`);
     }
   }
   return zeilen;

@@ -482,6 +482,9 @@ export class AddressIntelligence {
   /** @type {Map<string, string[]>} Amtliche Gemeinden (AGS) je PLZ. */
   static plzGemeinden = new Map();
 
+  /** @type {Map<string, boolean>} Ist dieser Ortsname Kreisstadt? (fuer Sammelzeilen) */
+  static kreisstadtJeName = new Map();
+
   /** @type {Map<string, string[]>} */
   static ortIndex = new Map();
   /** @type {Map<string, Array<{ plz: string, city: string, name: string }>> | null} Lazy: erst beim ersten Ortsteil-Lookup gebaut. */
@@ -583,6 +586,21 @@ export class AddressIntelligence {
   }
 
   /**
+   * Farbstufe einer Zeile: Kreisstadt/kreisfrei = true, sonst false.
+   * Legacy-PLZ ohne amtliche Gemeinde sind bewusst `false` (leicht), damit
+   * nur die echte Kreisstadt den vollen Balken traegt (Vorgabe 2026-12-10).
+   * @param {string} plz
+   * @param {string} [name]
+   * @returns {boolean}
+   */
+  static ortStufe(plz, name = '') {
+    const gemeinden = AddressIntelligence.gemeindenFuer(plz);
+    if (!gemeinden.length) return false;
+    const treffer = gemeinden.find((g) => g.name === name) || gemeinden[0];
+    return Boolean(treffer?.kreisstadt);
+  }
+
+  /**
    * Vorschlagszeilen einer PLZ: eine je amtlicher Gemeinde, Primaergemeinde
    * zuerst. Ohne amtliche Gemeinde (Postfach/Grosskunde) genau eine Zeile mit
    * dem Bestandsnamen. `district` haengt an der PLZ und steht nur in der
@@ -599,7 +617,7 @@ export class AddressIntelligence {
     if (!gemeinden.length) {
       const name = (primaerName || AddressIntelligence.plzToCity.get(p) || '').trim();
       if (!name) return [];
-      return [{ plz: p, name, city: name, typ: 'Stadt', district, state, plzCount: 1, isSinglePlz: true }];
+      return [{ plz: p, name, city: name, typ: 'Stadt', kreisstadt: false, district, state, plzCount: 1, isSinglePlz: true }];
     }
     gemeinden.sort((a, b) => (a.name === primaerName ? -1 : b.name === primaerName ? 1 : a.name.localeCompare(b.name, 'de')));
     return gemeinden.map((g, index) => ({
@@ -715,6 +733,10 @@ export class AddressIntelligence {
             kreisstadt: stadt === 1 || stadt === true
           });
         }
+        for (const g of AddressIntelligence.gemeinden.values()) {
+          const bisher = AddressIntelligence.kreisstadtJeName.get(g.name);
+          AddressIntelligence.kreisstadtJeName.set(g.name, Boolean(bisher) || g.kreisstadt);
+        }
         const plzGem = Array.isArray(plzData.plzGemeinden) ? plzData.plzGemeinden : [];
         for (let i = 0; i < plzGem.length && i < len; i++) {
           const liste = plzGem[i];
@@ -828,7 +850,7 @@ export class AddressIntelligence {
    * - Bei > 15 Treffern: Stadt-Zusammenfassung mit Anzahl ("Stadt (N PLZs)") nach Häufigkeit.
    * @param {string} prefix 3-4 digits
    * @param {number} [limit=15]
-   * @returns {Array<{ plz?: string, name: string, city: string, typ: string, district?: string, state?: string, plzCount: number, isSinglePlz: boolean }>}
+   * @returns {Array<{ plz?: string, name: string, city: string, typ: string, district?: string, state?: string, plzCount: number, isSinglePlz: boolean, ags?: string, kreisstadt?: boolean }>}
    */
   static lookupPrefix(prefix, limit = 15) {
     const p = String(prefix || '').trim();
@@ -890,6 +912,9 @@ export class AddressIntelligence {
         name: city,
         city,
         typ: 'Stadt',
+        kreisstadt: einer
+          ? AddressIntelligence.ortStufe(einer, city)
+          : Boolean(AddressIntelligence.kreisstadtJeName.get(city)),
         district: einer ? AddressIntelligence.echterStadtteil(einer) : '',
         state: einer ? AddressIntelligence.getState(einer) : '',
         plzCount: plzs.length,
@@ -916,7 +941,7 @@ export class AddressIntelligence {
    * Regel: Städte immer zuerst, Firmen danach.
    * @param {string} query
    * @param {number} [limit=12]
-   * @returns {{ totalCount: number, items: Array<{ plz?: string, name: string, city: string, typ: string, district?: string, state?: string, isSinglePlz?: boolean, plzCount?: number }> }}
+   * @returns {{ totalCount: number, items: Array<{ plz?: string, name: string, city: string, typ: string, district?: string, state?: string, isSinglePlz?: boolean, plzCount?: number, ags?: string, kreisstadt?: boolean }> }}
    */
   static lookupUniversal(query, limit = 12) {
     const rawQ = String(query || '').trim();
@@ -926,7 +951,7 @@ export class AddressIntelligence {
     // Exakter Prefix-Match auf den tatsächlich eingegebenen String
     const searchPrefix = nq;
 
-    /** @type {Array<{ plz?: string, name: string, city: string, typ: string, district?: string, state?: string, isSinglePlz?: boolean, plzCount?: number }>} */
+    /** @type {Array<{ plz?: string, name: string, city: string, typ: string, district?: string, state?: string, isSinglePlz?: boolean, plzCount?: number, ags?: string, kreisstadt?: boolean }>} */
     const cityItems = [];
 
     // 1. Städte-Suche (Praefix per lowerBound statt 11.000-facher Normalisierung)
@@ -942,6 +967,7 @@ export class AddressIntelligence {
           name: city,
           city: city,
           typ: 'Stadt',
+          kreisstadt: AddressIntelligence.ortStufe(singlePlz, city),
           district: AddressIntelligence.getDistrict(singlePlz),
           state: AddressIntelligence.getState(singlePlz),
           isSinglePlz: true,
@@ -952,6 +978,7 @@ export class AddressIntelligence {
           name: city,
           city: city,
           typ: 'Stadt',
+          kreisstadt: Boolean(AddressIntelligence.kreisstadtJeName.get(city)),
           district: '',
           isSinglePlz: false,
           plzCount: plzs.length
@@ -1131,7 +1158,7 @@ export class AddressIntelligence {
         name: treffer?.name || canonicalCity,
         city: treffer?.name || canonicalCity,
         typ: 'Stadt',
-        ...(treffer ? { ags: treffer.ags, kreisstadt: treffer.kreisstadt } : {}),
+        ...(treffer ? { ags: treffer.ags, kreisstadt: treffer.kreisstadt } : { kreisstadt: false }),
         district: AddressIntelligence.echterStadtteil(plz),
         state: AddressIntelligence.getState(plz),
         isSinglePlz: true

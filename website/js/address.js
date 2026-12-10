@@ -623,17 +623,27 @@ export function farbenFuerListe(eintraege, kreisVon) {
  * @param {any} item Vorschlag (braucht `district`, `plz`, `typ`)
  * @returns {string} Zusatz ohne fuehrendes "·", leer wenn nichts passt
  */
-export function vorschlagZusatz(item) {
+export function vorschlagZusatz(item, { mehrereKreise = false } = {}) {
   if (!item || (item.typ && item.typ !== 'Stadt')) return '';
   const city = String(item.city || item.name || '').trim();
   const stadtteil = ersterStadtteil(item.district, city);
   if (stadtteil) return stadtteil;
-  const plz = item.plz ? String(item.plz) : '';
-  if (!plz) return '';
-  const name = AddressIntelligence.grosskunden.get(plz)?.name;
-  /* "53859 Niederkassel · Niederkassel" (Stadtverwaltung) sagt nichts. */
-  if (name && name.trim().toLowerCase() !== city.toLowerCase()) return name;
-  return AddressIntelligence.getKreis(plz) || '';
+  /* Der Kreis ist reine Disambiguierung: nur wenn derselbe Ortsname in dieser
+     Liste in mehreren Kreisen vorkommt (Neustadt), nie pauschal und nie bei
+     kreisfreien Staedten - dort waere "Kreisfreie Stadt Bonn" nur die Stadt
+     selbst (Vorgabe 2026-12-10). Betriebsnamen erscheinen hier nicht mehr. */
+  if (!mehrereKreise || !item.plz) return '';
+  const kreis = AddressIntelligence.getKreis(item.plz) || '';
+  if (!kreis || istKreisfreierKreis(kreis)) return '';
+  return kreis;
+}
+
+/** @param {string} kreis @returns {boolean} */
+function istKreisfreierKreis(kreis) {
+  return (
+    /^(Kreisfreie Stadt|Stadtkreis|Landeshauptstadt|Hansestadt|Freie und Hansestadt)\b/i.test(kreis) ||
+    /,\s*(?:kreisfreie Stadt|Stadt|Freie und Hansestadt)\s*$/i.test(kreis)
+  );
 }
 
 /**
@@ -765,6 +775,21 @@ function renderUniversalSuggestions(matches, totalCount, ortEl, firmaEl, strasse
        Regionen - dort bleibt der Name mehrdeutig. */
     const farben = farbenFuerListe(eintraege, (e) => (e.plz ? AddressIntelligence.getKreisKey(e.plz) : ''));
 
+    /* Kommt ein Ortsname in dieser Liste in mehreren Kreisen vor? Nur dann
+       zeigt die Zusatzspalte den Kreis. */
+    /** @type {Map<string, Set<string>>} */
+    const kreiseJeName = new Map();
+    for (const e of eintraege) {
+      const n = e.name || e.city || '';
+      if (!n) continue;
+      let set = kreiseJeName.get(n);
+      if (!set) {
+        set = new Set();
+        kreiseJeName.set(n, set);
+      }
+      set.add(e.plz ? AddressIntelligence.getKreisKey(e.plz) || '' : '');
+    }
+
     eintraege.forEach((item, index) => {
       const li = document.createElement('li');
       li.className = 'suggestion-item';
@@ -810,7 +835,8 @@ function renderUniversalSuggestions(matches, totalCount, ortEl, firmaEl, strasse
       /* Zusatz in fester Rangfolge: Stadtteil, sonst Grossempfaenger-Name,
          sonst Landkreis (siehe vorschlagZusatz). Nur Anzeige - der Klick
          fuellt weiterhin allein das Ortsfeld. */
-      const zusatz = vorschlagZusatz(item);
+      const mehrereKreise = (kreiseJeName.get(item.name || item.city || '')?.size || 0) > 1;
+      const zusatz = vorschlagZusatz(item, { mehrereKreise });
       const extraText = zusatz ? `· ${zusatz}` : '';
       /* WCAG 1.4.1 ("Farbe nie als einziges Mittel"): Bei Firmen, Behoerden und
          Gerichten steckt der Typ sonst NUR in der Farbe (data-typ -> color).

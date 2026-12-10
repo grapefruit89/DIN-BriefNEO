@@ -285,6 +285,39 @@ function schreibeCaches(openplz, wikidata) {
   console.log(`      Caches geschrieben: ${openplz.length} Gemeinden, ${Object.keys(wikidata).length} Kreisschluessel.`);
 }
 
+/* Reine Behoerden-/Firmennamen im ort-Feld (Legacy-Zeilen ohne amtliche
+   Gemeinde). Nur diese Muster werden bereinigt - Ortsnamen wie "Kassel"
+   bleiben unangetastet. */
+const INSTITUTION = /(GmbH|mbH|\bAG\b|\bKG\b|\be\.\s?V\.|Klinikum|Bibliothek|Universität|Hochschule|Jobcenter|Landratsamt|Stadtverwaltung|Versicherung|Sparkasse|Verlag|BKK|IKK|AOK|Feldpost|Bundesamt|Bundesanstalt|Ministerium|Stiftung|Institut|Kundenservice|Zentrale|Anstalt|Verkehrsbetriebe|Wasserbetriebe|Bundeswehrverband|Post AG|Telekom|Rundfunk|Leitstelle|Bastel-Service|Gesellschaft)/;
+
+/**
+ * Zieht einen echten Ortsnamen aus einem Behoerdentitel
+ * ("Feldpostleitstelle Mechernich" -> "Mechernich"), aber nur wenn das Wort
+ * eine amtliche Gemeinde desselben Kreises ist. Sonst ''.
+ * @param {string} name
+ * @param {string[]} gemeinden Namen im Kreis
+ * @returns {string}
+ */
+/** Name einer kreisfreien Stadt aus ihrem Kreis-Namen ("Berlin, Stadt"). */
+function kreisfreieStadt(kreis) {
+  const k = String(kreis || '').trim();
+  const m = /^(?:Kreisfreie Stadt|Stadtkreis|Landeshauptstadt|Hansestadt|Freie und Hansestadt)\s+(.+)$/i.exec(k)
+    || /^(.+?),\s*(?:Stadt|kreisfreie Stadt|Freie und Hansestadt)$/i.exec(k);
+  return m ? m[1].trim() : '';
+}
+
+function ortAusName(name, gemeinden) {
+  const tokens = String(name).toLowerCase().split(/[^a-zäöüß]+/i).filter((t) => t.length >= 4);
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    const treffer = gemeinden.find((g) => {
+      const n = normalisiereGemeinde(g).toLowerCase();
+      return n === tokens[i] || basisName(g) === tokens[i];
+    });
+    if (treffer) return normalisiereGemeinde(treffer);
+  }
+  return '';
+}
+
 export async function buildPlzData(argv = process.argv.slice(2)) {
   console.log('===========================================================');
   console.log('DIN-BriefNEO: Kanonischer Columnar-PLZ & State Pipeline');
@@ -381,7 +414,19 @@ export async function buildPlzData(argv = process.argv.slice(2)) {
   const allePlz = new Set([...jePlz.keys(), ...alt.keys()]);
   const sortiert = [...allePlz].sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
 
-  let neuOhneAlt = 0, nurAlt = 0, nurGrosskunde = 0;
+  let neuOhneAlt = 0, nurAlt = 0, nurGrosskunde = 0, umbenannt = 0;
+  /** @type {Set<string>} Legacy-Zeilen ohne echten Ortsnamen (bewusst entfernt). */
+  const verworfen = new Set();
+
+  /* Gemeinden je Kreis: Grundlage fuer die Ableitung "Feldpostleitstelle
+     Mechernich -> Mechernich" und fuer kreisfreie Staedte (eine Gemeinde). */
+  /** @type {Map<string, Set<string>>} */
+  const gemeindenJeKreis = new Map();
+  for (const e of openplzRoh) {
+    if (!e.kreisKey || !e.name) continue;
+    if (!gemeindenJeKreis.has(e.kreisKey)) gemeindenJeKreis.set(e.kreisKey, new Set());
+    gemeindenJeKreis.get(e.kreisKey).add(e.name);
+  }
 
   /* Amtlicher Name vs. gewohnte Kurzform: "Bonndorf im Schwarzwald" traegt
      den Bestandsnamen "Bonndorf" (Praefix-Treffer), "(Landkreis X)" den
@@ -426,11 +471,28 @@ export async function buildPlzData(argv = process.argv.slice(2)) {
       for (const ags of new Set(agsListe)) plzJeAgs.set(ags, (plzJeAgs.get(ags) || 0) + 1);
       agsListe.sort((x, y) => (x === prim.ags ? -1 : y === prim.ags ? 1 : (gemeindeMeta.get(x)?.name || '').localeCompare(gemeindeMeta.get(y)?.name || '', 'de')));
     } else {
-      const gkStadt = grosskundenStadt.get(plz);
-      ort = (gkStadt || a?.ort || '').trim();
+      const gkStadt = (grosskundenStadt.get(plz) || '').trim();
+      const bestand = (a?.ort || '').trim();
+      /* Grosskunden-city nur uebernehmen, wenn sie selbst ein Ortsname ist -
+         dort steht oft derselbe Behoerdenname noch einmal. */
+      ort = gkStadt && !INSTITUTION.test(gkStadt) ? gkStadt : bestand;
       if (!a) nurGrosskunde++;
       else nurAlt++;
       if (!ort) continue;
+      if (INSTITUTION.test(ort)) {
+        const kk = a?.kreisKey || '';
+        const liste = [...(gemeindenJeKreis.get(kk) || [])];
+        const ausName = ortAusName(ort, liste);
+        /* Kreis mit genau einer Gemeinde = kreisfreie Stadt: die ist der Ort. */
+        const einzige = !ausName && liste.length === 1 ? normalisiereGemeinde(liste[0]) : '';
+        /* Ohne amtliche Gemeindeliste (z. B. Berlin) traegt der Kreisname
+           selbst die Stadt ("Berlin, Stadt" -> Berlin). */
+        const ausKreis = !liste.length ? kreisfreieStadt(a?.kreis) : '';
+        const neu = ausName || einzige || ausKreis;
+        if (!neu) { verworfen.add(plz); continue; }
+        ort = neu;
+        umbenannt++;
+      }
     }
 
     if (!ort) continue;
@@ -521,8 +583,11 @@ export async function buildPlzData(argv = process.argv.slice(2)) {
   /* ------------------------------------------------- Pruefungen */
   console.log('[5/6] Führe normative Invarianz-Prüfungen durch...');
   const FEHLT = [];
-  for (const plz of alt.keys()) if (!zeilen.has(plz)) FEHLT.push(plz);
+  for (const plz of alt.keys()) if (!zeilen.has(plz) && !verworfen.has(plz)) FEHLT.push(plz);
   if (FEHLT.length) throw new Error(`Normverletzung: ${FEHLT.length} Alt-PLZ verloren (${FEHLT.slice(0, 5).join(', ')})`);
+  if (umbenannt || verworfen.size) {
+    console.log(`      Ortsnamen bereinigt: ${umbenannt} aus Behoerdentitel abgeleitet, ${verworfen.size} reine Behoerdenzeilen entfernt`);
+  }
 
   const t44 = columnar.plz.indexOf('53844');
   if (!columnar.district[t44]?.includes('Sieglar') || !columnar.district[t44]?.includes('Bergheim')) {

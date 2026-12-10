@@ -2497,19 +2497,15 @@ describe('Debug-Copy: PLZ-Rohdatensatz (2026-12-10)', () => {
       werte: [
         {
           zeile: '53840 Troisdorf · Troisdorf-Mitte',
-          felder: {
-            plz: '53840',
-            ags: '05382068',
-            isKreisstadt: '0 (ortStufe leicht)',
-            quelle: 'openplz'
-          }
+          felder: 'ags=05382068 · kreis=Rhein-Sieg-Kreis · kreisKey=05382 · stufe=leicht'
         }
       ]
     }).join('\n');
     assert(txt.includes('  - 53840 Troisdorf · Troisdorf-Mitte   <- aktuell'), 'Kopfzeile bleibt');
-    assert(txt.includes('      ags: 05382068'), 'AGS wird gedruckt');
-    assert(txt.includes('      isKreisstadt: 0 (ortStufe leicht)'), 'Stufe wird gedruckt');
-    assert(txt.includes('      quelle: openplz'), 'Herkunft wird gedruckt');
+    assert(
+      txt.includes('      ags=05382068 · kreis=Rhein-Sieg-Kreis · kreisKey=05382 · stufe=leicht'),
+      'Rohdaten kompakt unter der Zeile'
+    );
   });
 
   it('Textlisten behalten das alte Format', () => {
@@ -3090,28 +3086,32 @@ describe('ortsVorschlaege: eine Wahrheit fuer Feld und Debug (2026-11-22)', () =
     assertEqual(ge?.district, '', 'Platzhalter "Grossempfaenger" ist kein Stadtteil');
   });
 
-  it('Zusatztext: Stadtteil, sonst Grossempfaenger, sonst Landkreis', async () => {
+  it('Zusatztext: Stadtteil, Kreis nur bei mehrdeutigem Namen', async () => {
     await AddressIntelligence.init();
     const { items } = ortsVorschlaege('538', 24, { nurOrte: true });
     /** @param {string} plz @returns {any} */
     const von = (plz) => items.find((i) => i.plz === plz);
 
-    assertEqual(vorschlagZusatz(von('53842')), 'Altenrath', 'Stadtteil zuerst');
+    assertEqual(vorschlagZusatz(von('53842')), 'Altenrath', 'echter Stadtteil bleibt');
 
+    /* Keine Firmennamen mehr in der Zusatzspalte (Vorgabe 2026-12-10). */
     const euskirchen = AddressIntelligence.lookupCityPlzs('Euskirchen');
     const pg = euskirchen.find((i) => i.plz === '53877');
-    assertEqual(vorschlagZusatz(pg), 'P & G Manufacturing GmbH', 'sonst der Betrieb');
+    assertEqual(vorschlagZusatz(pg), '', 'kein Betriebsname');
 
+    /* Landkreis nur, wenn derselbe Name in der Liste mehrfach vorkommt. */
     const neuwied = AddressIntelligence.lookupCityPlzs('Neuwied');
     const stadt = neuwied.find((i) => i.plz === '56564');
-    assertEqual(vorschlagZusatz(stadt), 'Landkreis Neuwied', 'sonst der Landkreis');
-    const platzhalter = neuwied.find((i) => i.plz === '56562');
-    assert(!/^Grossempf|^Großempf/.test(vorschlagZusatz(platzhalter)), 'Platzhalter nie als Zusatz');
-    assertEqual(vorschlagZusatz(platzhalter), 'Agentur für Arbeit Neuwied', 'dort der Betrieb');
+    assertEqual(vorschlagZusatz(stadt), '', 'Landkreis nicht pauschal');
+    assertEqual(vorschlagZusatz(stadt, { mehrereKreise: true }), 'Landkreis Neuwied', 'nur bei Mehrdeutigkeit');
+
+    /* Nie bei kreisfreien Staedten - dort ist der Kreis die Stadt selbst. */
+    const bonn = AddressIntelligence.lookupCityPlzs('Bonn').find((i) => i.plz === '53103');
+    assertEqual(vorschlagZusatz(bonn, { mehrereKreise: true }), '', 'nie bei kreisfreien Staedten');
 
     /* Die Daten-Spalte wiederholt bei kleinen Gemeinden nur den Ortsnamen
        ("53804 Much" -> district "Much"); das ist kein Stadtteil. */
-    assertEqual(vorschlagZusatz(von('53804')), 'Rhein-Sieg-Kreis', 'Ortsname nicht als Stadtteil');
+    assertEqual(vorschlagZusatz(von('53804')), '', 'Ortsname nicht als Stadtteil');
 
     /* "Bornheim (Roisdorf, Hersel, ...)" -> der Klammerinhalt ist der Stadtteil. */
     const bornheim = AddressIntelligence.lookupCityPlzs('Bornheim');
@@ -3151,7 +3151,8 @@ describe('Amtliche Gemeinden je PLZ (OpenPLZ, 2026-12-10)', () => {
     assertEqual(new Set(zeilen.map((z) => z.city)).size, 11, 'elf verschiedene Namen');
     assert(zeilen.every((z) => z.typ === 'Stadt'), 'alle als Stadt (Klick fuellt nur den Ort)');
     const ruhland = zeilen.find((z) => z.city === 'Ruhland');
-    assertEqual(vorschlagZusatz(ruhland), 'Landkreis Oberspreewald-Lausitz', 'Zusatz: Landkreis');
+    assertEqual(vorschlagZusatz(ruhland), '', 'eindeutiger Ort: keine Zusatzspalte');
+    assertEqual(vorschlagZusatz(ruhland, { mehrereKreise: true }), 'Landkreis Oberspreewald-Lausitz', 'Kreis nur bei Mehrdeutigkeit');
   });
 
   it('jede Zeile kennt ihre Gemeinde (AGS)', async () => {
@@ -4207,15 +4208,17 @@ describe('PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill)', () =>
     assertEqual(forwardCount, backwardCount, `boch vorwärts (${forwardCount}) === rückwärts (${backwardCount})`);
   });
 
-  it('Test 32: Auto-Fill User-Editing-Guard: Backspace von "53884 Feldpostleitstelle Mechernich" auf "53884" füllt nicht erneut', async () => {
+  it('Test 32: Auto-Fill User-Editing-Guard: Backspace von "53884 Mechernich" auf "53884" füllt nicht erneut', async () => {
     AddressIntelligence.wireDOM();
     const ortEl = /** @type {HTMLElement} */ (document.getElementById('empfaenger-ort'));
 
+    /* 53884 trug frueher den Behoerdentitel "Feldpostleitstelle Mechernich";
+       seit der Bereinigung (2026-12-10) steht dort der echte Ort. */
     const fixture = [
-      { text: '53884', expectValue: '53884 Feldpostleitstelle Mechernich', userEditing: false },
-      { text: '53884 Feldpostleitstelle Mechernic', expectValue: '53884 Feldpostleitstelle Mechernic', isDelete: true },
-      { text: '53884 Feldpostleitstelle', expectValue: '53884 Feldpostleitstelle', isDelete: true },
-      { text: '53884 Feld', expectValue: '53884 Feld', isDelete: true },
+      { text: '53884', expectValue: '53884 Mechernich', userEditing: false },
+      { text: '53884 Mechernic', expectValue: '53884 Mechernic', isDelete: true },
+      { text: '53884 Mecher', expectValue: '53884 Mecher', isDelete: true },
+      { text: '53884 Mec', expectValue: '53884 Mec', isDelete: true },
       { text: '53884', expectValue: '53884', isDelete: true },  // KEIN Re-Fill!
       { text: '5388', expectValue: '5388', isDelete: true },
       { text: '538', expectValue: '538', isDelete: true },
@@ -4244,7 +4247,7 @@ describe('PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill)', () =>
       data: '4'
     }));
     await new Promise(r => setTimeout(r, 220));
-    assertEqual(ortEl.textContent, '53884 Feldpostleitstelle Mechernich', 'Frisch getipptes 53884 füllt wieder');
+    assertEqual(ortEl.textContent, '53884 Mechernich', 'Frisch getipptes 53884 füllt wieder');
   });
 
   it('Test 30: Sortierung Städte vor Firmen: "bon" liefert Städte (Bonn...) vor Firmen (BonusCard)', () => {

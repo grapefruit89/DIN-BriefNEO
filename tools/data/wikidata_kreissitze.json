@@ -1,0 +1,4181 @@
+{
+ "quelle": "https://query.wikidata.org/sparql (P440 = Kreisschluessel, P36 = Verwaltungssitz)",
+ "lizenz": "CC0",
+ "erzeugt": "2026-12-10T14:52:56.158Z",
+ "kreise": {
+  "10031": {
+   "sitz": [
+    "Homburg"
+   ],
+   "kreis": "Landkreis Homburg"
+  },
+  "10034": {
+   "sitz": [
+    "Saarbrücken"
+   ],
+   "kreis": "Landkreis Saarbrücken"
+  },
+  "10036": {
+   "sitz": [
+    "St. Ingbert"
+   ],
+   "kreis": "Landkreis Sankt Ingbert"
+  },
+  "10041": {
+   "sitz": [
+    "Saarbrücken"
+   ],
+   "kreis": "Regionalverband Saarbrücken"
+  },
+  "10042": {
+   "sitz": [
+    "Merzig"
+   ],
+   "kreis": "Landkreis Merzig-Wadern"
+  },
+  "10043": {
+   "sitz": [
+    "Neunkirchen",
+    "Ottweiler"
+   ],
+   "kreis": "Landkreis Neunkirchen"
+  },
+  "10044": {
+   "sitz": [
+    "Saarlouis"
+   ],
+   "kreis": "Landkreis Saarlouis"
+  },
+  "10045": {
+   "sitz": [
+    "Homburg"
+   ],
+   "kreis": "Saarpfalz-Kreis"
+  },
+  "10046": {
+   "sitz": [
+    "St. Wendel"
+   ],
+   "kreis": "Landkreis St. Wendel"
+  },
+  "11000": {
+   "sitz": [],
+   "kreis": "Berlin"
+  },
+  "12011": {
+   "sitz": [
+    "Angermünde"
+   ],
+   "kreis": "Kreis Angermünde"
+  },
+  "12051": {
+   "sitz": [],
+   "kreis": "Brandenburg an der Havel"
+  },
+  "12052": {
+   "sitz": [],
+   "kreis": "Cottbus"
+  },
+  "12053": {
+   "sitz": [],
+   "kreis": "Frankfurt (Oder)"
+  },
+  "12054": {
+   "sitz": [],
+   "kreis": "Potsdam"
+  },
+  "12060": {
+   "sitz": [
+    "Eberswalde"
+   ],
+   "kreis": "Landkreis Barnim"
+  },
+  "12061": {
+   "sitz": [
+    "Lübben"
+   ],
+   "kreis": "Landkreis Dahme-Spreewald"
+  },
+  "12062": {
+   "sitz": [
+    "Herzberg (Elster)"
+   ],
+   "kreis": "Landkreis Elbe-Elster"
+  },
+  "12063": {
+   "sitz": [
+    "Rathenow"
+   ],
+   "kreis": "Landkreis Havelland"
+  },
+  "12064": {
+   "sitz": [
+    "Seelow"
+   ],
+   "kreis": "Landkreis Märkisch-Oderland"
+  },
+  "12065": {
+   "sitz": [
+    "Oranienburg"
+   ],
+   "kreis": "Landkreis Oberhavel"
+  },
+  "12066": {
+   "sitz": [
+    "Senftenberg"
+   ],
+   "kreis": "Landkreis Oberspreewald-Lausitz"
+  },
+  "12067": {
+   "sitz": [
+    "Beeskow"
+   ],
+   "kreis": "Landkreis Oder-Spree"
+  },
+  "12068": {
+   "sitz": [
+    "Neuruppin"
+   ],
+   "kreis": "Landkreis Ostprignitz-Ruppin"
+  },
+  "12069": {
+   "sitz": [
+    "Bad Belzig"
+   ],
+   "kreis": "Landkreis Potsdam-Mittelmark"
+  },
+  "12070": {
+   "sitz": [
+    "Perleberg"
+   ],
+   "kreis": "Landkreis Prignitz"
+  },
+  "12071": {
+   "sitz": [
+    "Forst (Lausitz)"
+   ],
+   "kreis": "Landkreis Spree-Neiße"
+  },
+  "12072": {
+   "sitz": [
+    "Luckenwalde"
+   ],
+   "kreis": "Landkreis Teltow-Fläming"
+  },
+  "12073": {
+   "sitz": [
+    "Prenzlau"
+   ],
+   "kreis": "Landkreis Uckermark"
+  },
+  "13003": {
+   "sitz": [],
+   "kreis": "Rostock"
+  },
+  "13004": {
+   "sitz": [],
+   "kreis": "Schwerin"
+  },
+  "13051": {
+   "sitz": [
+    "Bad Doberan"
+   ],
+   "kreis": "Landkreis Bad Doberan"
+  },
+  "13052": {
+   "sitz": [
+    "Demmin"
+   ],
+   "kreis": "Landkreis Demmin"
+  },
+  "13053": {
+   "sitz": [
+    "Güstrow"
+   ],
+   "kreis": "Landkreis Güstrow"
+  },
+  "13054": {
+   "sitz": [
+    "Ludwigslust"
+   ],
+   "kreis": "Landkreis Ludwigslust"
+  },
+  "13055": {
+   "sitz": [
+    "Neustrelitz"
+   ],
+   "kreis": "Landkreis Mecklenburg-Strelitz"
+  },
+  "13056": {
+   "sitz": [
+    "Waren"
+   ],
+   "kreis": "Landkreis Müritz"
+  },
+  "13057": {
+   "sitz": [
+    "Grimmen"
+   ],
+   "kreis": "Landkreis Nordvorpommern"
+  },
+  "13059": {
+   "sitz": [
+    "Anklam"
+   ],
+   "kreis": "Landkreis Ostvorpommern"
+  },
+  "13060": {
+   "sitz": [
+    "Parchim"
+   ],
+   "kreis": "Landkreis Parchim"
+  },
+  "13061": {
+   "sitz": [
+    "Bergen auf Rügen"
+   ],
+   "kreis": "Landkreis Rügen"
+  },
+  "13062": {
+   "sitz": [
+    "Pasewalk"
+   ],
+   "kreis": "Landkreis Uecker-Randow"
+  },
+  "13071": {
+   "sitz": [
+    "Neubrandenburg"
+   ],
+   "kreis": "Landkreis Mecklenburgische Seenplatte"
+  },
+  "13072": {
+   "sitz": [
+    "Güstrow"
+   ],
+   "kreis": "Landkreis Rostock"
+  },
+  "13073": {
+   "sitz": [
+    "Stralsund"
+   ],
+   "kreis": "Landkreis Vorpommern-Rügen"
+  },
+  "13074": {
+   "sitz": [
+    "Wismar"
+   ],
+   "kreis": "Landkreis Nordwestmecklenburg"
+  },
+  "13075": {
+   "sitz": [
+    "Greifswald"
+   ],
+   "kreis": "Landkreis Vorpommern-Greifswald"
+  },
+  "13076": {
+   "sitz": [
+    "Parchim"
+   ],
+   "kreis": "Landkreis Ludwigslust-Parchim"
+  },
+  "14017": {
+   "sitz": [
+    "Brand-Erbisdorf"
+   ],
+   "kreis": "Landkreis Brand-Erbisdorf"
+  },
+  "14018": {
+   "sitz": [
+    "Chemnitz"
+   ],
+   "kreis": "Landkreis Chemnitz"
+  },
+  "14023": {
+   "sitz": [
+    "Eilenburg"
+   ],
+   "kreis": "Landkreis Eilenburg"
+  },
+  "14024": {
+   "sitz": [
+    "Flöha"
+   ],
+   "kreis": "Landkreis Flöha"
+  },
+  "14026": {
+   "sitz": [
+    "Freital"
+   ],
+   "kreis": "Landkreis Freital"
+  },
+  "14032": {
+   "sitz": [
+    "Hainichen"
+   ],
+   "kreis": "Landkreis Hainichen"
+  },
+  "14033": {
+   "sitz": [
+    "Hohenstein-Ernstthal"
+   ],
+   "kreis": "Landkreis Hohenstein-Ernstthal"
+  },
+  "14039": {
+   "sitz": [
+    "Marienberg"
+   ],
+   "kreis": "Kreis Marienberg"
+  },
+  "14048": {
+   "sitz": [
+    "Rochlitz"
+   ],
+   "kreis": "Landkreis Rochlitz"
+  },
+  "14054": {
+   "sitz": [
+    "Werdau"
+   ],
+   "kreis": "Landkreis Werdau"
+  },
+  "14057": {
+   "sitz": [
+    "Zschopau"
+   ],
+   "kreis": "Landkreis Zschopau"
+  },
+  "14171": {
+   "sitz": [
+    "Annaberg-Buchholz"
+   ],
+   "kreis": "Landkreis Annaberg"
+  },
+  "14173": {
+   "sitz": [
+    "Glauchau"
+   ],
+   "kreis": "Landkreis Chemnitzer Land"
+  },
+  "14177": {
+   "sitz": [
+    "Freiberg"
+   ],
+   "kreis": "Landkreis Freiberg"
+  },
+  "14181": {
+   "sitz": [
+    "Marienberg"
+   ],
+   "kreis": "Mittlerer Erzgebirgskreis"
+  },
+  "14182": {
+   "sitz": [
+    "Mittweida"
+   ],
+   "kreis": "Landkreis Mittweida"
+  },
+  "14188": {
+   "sitz": [
+    "Stollberg/Erzgeb."
+   ],
+   "kreis": "Landkreis Stollberg"
+  },
+  "14191": {
+   "sitz": [
+    "Aue"
+   ],
+   "kreis": "Landkreis Aue-Schwarzenberg"
+  },
+  "14193": {
+   "sitz": [
+    "Werdau"
+   ],
+   "kreis": "Landkreis Zwickauer Land"
+  },
+  "14272": {
+   "sitz": [
+    "Bautzen"
+   ],
+   "kreis": "Landkreis Bautzen"
+  },
+  "14280": {
+   "sitz": [
+    "Meißen"
+   ],
+   "kreis": "Landkreis Meißen"
+  },
+  "14284": {
+   "sitz": [
+    "Niesky"
+   ],
+   "kreis": "Niederschlesischer Oberlausitzkreis"
+  },
+  "14285": {
+   "sitz": [
+    "Großenhain"
+   ],
+   "kreis": "Landkreis Riesa-Großenhain"
+  },
+  "14286": {
+   "sitz": [
+    "Zittau"
+   ],
+   "kreis": "Landkreis Löbau-Zittau"
+  },
+  "14287": {
+   "sitz": [
+    "Pirna"
+   ],
+   "kreis": "Landkreis Sächsische Schweiz"
+  },
+  "14290": {
+   "sitz": [
+    "Dippoldiswalde"
+   ],
+   "kreis": "Weißeritzkreis"
+  },
+  "14292": {
+   "sitz": [
+    "Kamenz"
+   ],
+   "kreis": "Landkreis Kamenz"
+  },
+  "14294": {
+   "sitz": [
+    "Dresden"
+   ],
+   "kreis": "Kreis Dresden-Land"
+  },
+  "14374": {
+   "sitz": [
+    "Delitzsch"
+   ],
+   "kreis": "Landkreis Delitzsch"
+  },
+  "14375": {
+   "sitz": [
+    "Döbeln"
+   ],
+   "kreis": "Landkreis Döbeln"
+  },
+  "14379": {
+   "sitz": [
+    "Borna"
+   ],
+   "kreis": "Landkreis Leipziger Land"
+  },
+  "14383": {
+   "sitz": [
+    "Grimma"
+   ],
+   "kreis": "Muldentalkreis"
+  },
+  "14389": {
+   "sitz": [
+    "Torgau"
+   ],
+   "kreis": "Landkreis Torgau-Oschatz"
+  },
+  "14511": {
+   "sitz": [],
+   "kreis": "Chemnitz"
+  },
+  "14521": {
+   "sitz": [
+    "Annaberg-Buchholz"
+   ],
+   "kreis": "Erzgebirgskreis"
+  },
+  "14522": {
+   "sitz": [
+    "Freiberg"
+   ],
+   "kreis": "Landkreis Mittelsachsen"
+  },
+  "14523": {
+   "sitz": [
+    "Plauen"
+   ],
+   "kreis": "Vogtlandkreis"
+  },
+  "14524": {
+   "sitz": [
+    "Zwickau"
+   ],
+   "kreis": "Landkreis Zwickau"
+  },
+  "14612": {
+   "sitz": [],
+   "kreis": "Dresden"
+  },
+  "14625": {
+   "sitz": [
+    "Bautzen"
+   ],
+   "kreis": "Landkreis Bautzen"
+  },
+  "14626": {
+   "sitz": [
+    "Görlitz"
+   ],
+   "kreis": "Landkreis Görlitz"
+  },
+  "14627": {
+   "sitz": [
+    "Meißen"
+   ],
+   "kreis": "Landkreis Meißen"
+  },
+  "14628": {
+   "sitz": [
+    "Pirna"
+   ],
+   "kreis": "Landkreis Sächsische Schweiz-Osterzgebirge"
+  },
+  "14713": {
+   "sitz": [],
+   "kreis": "Leipzig"
+  },
+  "14729": {
+   "sitz": [
+    "Borna"
+   ],
+   "kreis": "Landkreis Leipzig"
+  },
+  "14730": {
+   "sitz": [
+    "Torgau"
+   ],
+   "kreis": "Landkreis Nordsachsen"
+  },
+  "15001": {
+   "sitz": [],
+   "kreis": "Dessau-Roßlau"
+  },
+  "15002": {
+   "sitz": [],
+   "kreis": "Halle (Saale)"
+  },
+  "15003": {
+   "sitz": [],
+   "kreis": "Magdeburg"
+  },
+  "15081": {
+   "sitz": [
+    "Salzwedel"
+   ],
+   "kreis": "Altmarkkreis Salzwedel"
+  },
+  "15082": {
+   "sitz": [
+    "Köthen"
+   ],
+   "kreis": "Landkreis Anhalt-Bitterfeld"
+  },
+  "15083": {
+   "sitz": [
+    "Haldensleben"
+   ],
+   "kreis": "Landkreis Börde"
+  },
+  "15084": {
+   "sitz": [
+    "Naumburg (Saale)"
+   ],
+   "kreis": "Burgenlandkreis"
+  },
+  "15085": {
+   "sitz": [
+    "Halberstadt"
+   ],
+   "kreis": "Landkreis Harz"
+  },
+  "15086": {
+   "sitz": [
+    "Burg"
+   ],
+   "kreis": "Landkreis Jerichower Land"
+  },
+  "15087": {
+   "sitz": [
+    "Sangerhausen"
+   ],
+   "kreis": "Landkreis Mansfeld-Südharz"
+  },
+  "15088": {
+   "sitz": [
+    "Merseburg"
+   ],
+   "kreis": "Saalekreis"
+  },
+  "15089": {
+   "sitz": [
+    "Bernburg"
+   ],
+   "kreis": "Salzlandkreis"
+  },
+  "15090": {
+   "sitz": [
+    "Stendal"
+   ],
+   "kreis": "Landkreis Stendal"
+  },
+  "15091": {
+   "sitz": [
+    "Lutherstadt Wittenberg"
+   ],
+   "kreis": "Landkreis Wittenberg"
+  },
+  "15151": {
+   "sitz": [
+    "Zerbst/Anhalt"
+   ],
+   "kreis": "Landkreis Anhalt-Zerbst"
+  },
+  "15153": {
+   "sitz": [
+    "Bernburg"
+   ],
+   "kreis": "Landkreis Bernburg"
+  },
+  "15154": {
+   "sitz": [
+    "Bitterfeld"
+   ],
+   "kreis": "Landkreis Bitterfeld"
+  },
+  "15159": {
+   "sitz": [
+    "Köthen"
+   ],
+   "kreis": "Landkreis Köthen"
+  },
+  "15256": {
+   "sitz": [
+    "Naumburg (Saale)"
+   ],
+   "kreis": "Burgenlandkreis"
+  },
+  "15260": {
+   "sitz": [
+    "Eisleben"
+   ],
+   "kreis": "Landkreis Mansfelder Land"
+  },
+  "15261": {
+   "sitz": [
+    "Merseburg"
+   ],
+   "kreis": "Landkreis Merseburg-Querfurt"
+  },
+  "15265": {
+   "sitz": [
+    "Halle (Saale)"
+   ],
+   "kreis": "Saalkreis"
+  },
+  "15339": {
+   "sitz": [
+    "Staßfurt"
+   ],
+   "kreis": "Landkreis Staßfurt"
+  },
+  "15352": {
+   "sitz": [
+    "Aschersleben"
+   ],
+   "kreis": "Landkreis Aschersleben-Staßfurt"
+  },
+  "15355": {
+   "sitz": [
+    "Oschersleben"
+   ],
+   "kreis": "Bördekreis"
+  },
+  "15357": {
+   "sitz": [
+    "Halberstadt"
+   ],
+   "kreis": "Landkreis Halberstadt"
+  },
+  "15362": {
+   "sitz": [
+    "Haldensleben"
+   ],
+   "kreis": "Ohrekreis"
+  },
+  "15364": {
+   "sitz": [
+    "Quedlinburg"
+   ],
+   "kreis": "Landkreis Quedlinburg"
+  },
+  "16011": {
+   "sitz": [
+    "Altenburg"
+   ],
+   "kreis": "Kreis Altenburg"
+  },
+  "16051": {
+   "sitz": [],
+   "kreis": "Erfurt"
+  },
+  "16052": {
+   "sitz": [],
+   "kreis": "Gera"
+  },
+  "16053": {
+   "sitz": [],
+   "kreis": "Jena"
+  },
+  "16054": {
+   "sitz": [],
+   "kreis": "Suhl"
+  },
+  "16055": {
+   "sitz": [],
+   "kreis": "Weimar"
+  },
+  "16061": {
+   "sitz": [
+    "Heilbad Heiligenstadt"
+   ],
+   "kreis": "Landkreis Eichsfeld"
+  },
+  "16062": {
+   "sitz": [
+    "Nordhausen"
+   ],
+   "kreis": "Landkreis Nordhausen"
+  },
+  "16063": {
+   "sitz": [
+    "Bad Salzungen"
+   ],
+   "kreis": "Wartburgkreis"
+  },
+  "16064": {
+   "sitz": [
+    "Mühlhausen/Thüringen"
+   ],
+   "kreis": "Unstrut-Hainich-Kreis"
+  },
+  "16065": {
+   "sitz": [
+    "Sondershausen"
+   ],
+   "kreis": "Kyffhäuserkreis"
+  },
+  "16066": {
+   "sitz": [
+    "Meiningen"
+   ],
+   "kreis": "Landkreis Schmalkalden-Meiningen"
+  },
+  "16067": {
+   "sitz": [
+    "Gotha"
+   ],
+   "kreis": "Landkreis Gotha"
+  },
+  "16068": {
+   "sitz": [
+    "Sömmerda"
+   ],
+   "kreis": "Landkreis Sömmerda"
+  },
+  "16069": {
+   "sitz": [
+    "Hildburghausen"
+   ],
+   "kreis": "Landkreis Hildburghausen"
+  },
+  "16070": {
+   "sitz": [
+    "Arnstadt"
+   ],
+   "kreis": "Ilm-Kreis"
+  },
+  "16071": {
+   "sitz": [
+    "Apolda"
+   ],
+   "kreis": "Landkreis Weimarer Land"
+  },
+  "16072": {
+   "sitz": [
+    "Sonneberg"
+   ],
+   "kreis": "Landkreis Sonneberg"
+  },
+  "16073": {
+   "sitz": [
+    "Saalfeld/Saale"
+   ],
+   "kreis": "Landkreis Saalfeld-Rudolstadt"
+  },
+  "16074": {
+   "sitz": [
+    "Eisenberg"
+   ],
+   "kreis": "Saale-Holzland-Kreis"
+  },
+  "16075": {
+   "sitz": [
+    "Schleiz"
+   ],
+   "kreis": "Saale-Orla-Kreis"
+  },
+  "16076": {
+   "sitz": [
+    "Greiz"
+   ],
+   "kreis": "Landkreis Greiz"
+  },
+  "16077": {
+   "sitz": [
+    "Altenburg"
+   ],
+   "kreis": "Landkreis Altenburger Land"
+  },
+  "05314": {
+   "sitz": [],
+   "kreis": "Bonn"
+  },
+  "09362": {
+   "sitz": [],
+   "kreis": "Regensburg"
+  },
+  "09663": {
+   "sitz": [],
+   "kreis": "Würzburg"
+  },
+  "03103": {
+   "sitz": [],
+   "kreis": "Wolfsburg"
+  },
+  "05120": {
+   "sitz": [],
+   "kreis": "Remscheid"
+  },
+  "03102": {
+   "sitz": [],
+   "kreis": "Salzgitter"
+  },
+  "01001": {
+   "sitz": [],
+   "kreis": "Flensburg"
+  },
+  "03401": {
+   "sitz": [],
+   "kreis": "Delmenhorst"
+  },
+  "09461": {
+   "sitz": [],
+   "kreis": "Bamberg"
+  },
+  "03360": {
+   "sitz": [
+    "Uelzen"
+   ],
+   "kreis": "Landkreis Uelzen"
+  },
+  "03459": {
+   "sitz": [
+    "Osnabrück"
+   ],
+   "kreis": "Landkreis Osnabrück"
+  },
+  "03461": {
+   "sitz": [
+    "Brake"
+   ],
+   "kreis": "Landkreis Wesermarsch"
+  },
+  "05754": {
+   "sitz": [
+    "Gütersloh"
+   ],
+   "kreis": "Kreis Gütersloh"
+  },
+  "05166": {
+   "sitz": [
+    "Viersen"
+   ],
+   "kreis": "Kreis Viersen"
+  },
+  "05162": {
+   "sitz": [
+    "Neuss"
+   ],
+   "kreis": "Rhein-Kreis Neuss"
+  },
+  "07311": {
+   "sitz": [],
+   "kreis": "Frankenthal"
+  },
+  "09361": {
+   "sitz": [],
+   "kreis": "Amberg"
+  },
+  "06535": {
+   "sitz": [
+    "Lauterbach"
+   ],
+   "kreis": "Vogelsbergkreis"
+  },
+  "06533": {
+   "sitz": [
+    "Limburg an der Lahn"
+   ],
+   "kreis": "Landkreis Limburg-Weilburg"
+  },
+  "06433": {
+   "sitz": [
+    "Groß-Gerau"
+   ],
+   "kreis": "Landkreis Groß-Gerau"
+  },
+  "08226": {
+   "sitz": [
+    "Heidelberg"
+   ],
+   "kreis": "Rhein-Neckar-Kreis"
+  },
+  "08237": {
+   "sitz": [
+    "Freudenstadt"
+   ],
+   "kreis": "Landkreis Freudenstadt"
+  },
+  "07141": {
+   "sitz": [
+    "Bad Ems"
+   ],
+   "kreis": "Rhein-Lahn-Kreis"
+  },
+  "09372": {
+   "sitz": [
+    "Cham"
+   ],
+   "kreis": "Landkreis Cham"
+  },
+  "09575": {
+   "sitz": [
+    "Neustadt an der Aisch"
+   ],
+   "kreis": "Landkreis Neustadt an der Aisch-Bad Windsheim"
+  },
+  "09672": {
+   "sitz": [
+    "Bad Kissingen"
+   ],
+   "kreis": "Landkreis Bad Kissingen"
+  },
+  "09181": {
+   "sitz": [
+    "Landsberg am Lech"
+   ],
+   "kreis": "Landkreis Landsberg am Lech"
+  },
+  "09190": {
+   "sitz": [
+    "Weilheim in Oberbayern"
+   ],
+   "kreis": "Landkreis Weilheim-Schongau"
+  },
+  "06139": {
+   "sitz": [
+    "Friedberg"
+   ],
+   "kreis": "Landkreis Friedberg"
+  },
+  "08147": {
+   "sitz": [
+    "Ulm"
+   ],
+   "kreis": "Landkreis Ulm"
+  },
+  "06239": {
+   "sitz": [
+    "Marburg"
+   ],
+   "kreis": "Landkreis Marburg"
+  },
+  "05737": {
+   "sitz": [
+    "Lemgo"
+   ],
+   "kreis": "Kreis Lemgo"
+  },
+  "09337": {
+   "sitz": [
+    "Nabburg"
+   ],
+   "kreis": "Landkreis Nabburg"
+  },
+  "05733": {
+   "sitz": [
+    "Detmold"
+   ],
+   "kreis": "Kreis Detmold"
+  },
+  "08334": {
+   "sitz": [
+    "Freiburg im Breisgau"
+   ],
+   "kreis": "Landkreis Freiburg"
+  },
+  "09131": {
+   "sitz": [
+    "Aichach"
+   ],
+   "kreis": "Landkreis Aichach"
+  },
+  "03536": {
+   "sitz": [
+    "Meppen"
+   ],
+   "kreis": "Landkreis Meppen"
+  },
+  "06133": {
+   "sitz": [
+    "Biedenkopf"
+   ],
+   "kreis": "Kreis Biedenkopf"
+  },
+  "05839": {
+   "sitz": [
+    "Siegen"
+   ],
+   "kreis": "Kreis Siegen"
+  },
+  "08232": {
+   "sitz": [
+    "Buchen"
+   ],
+   "kreis": "Landkreis Buchen"
+  },
+  "06136": {
+   "sitz": [
+    "Dieburg"
+   ],
+   "kreis": "Landkreis Dieburg"
+  },
+  "03133": {
+   "sitz": [
+    "Rinteln"
+   ],
+   "kreis": "Landkreis Grafschaft Schaumburg"
+  },
+  "08340": {
+   "sitz": [
+    "Titisee-Neustadt"
+   ],
+   "kreis": "Landkreis Hochschwarzwald"
+  },
+  "09238": {
+   "sitz": [
+    "Bad Kötzting"
+   ],
+   "kreis": "Landkreis Kötzting"
+  },
+  "08339": {
+   "sitz": [
+    "Müllheim im Markgräflerland"
+   ],
+   "kreis": "Landkreis Müllheim"
+  },
+  "09344": {
+   "sitz": [
+    "Q503693"
+   ],
+   "kreis": "Landkreis Riedenburg"
+  },
+  "03538": {
+   "sitz": [
+    "Wittlage"
+   ],
+   "kreis": "Landkreis Wittlage"
+  },
+  "07538": {
+   "sitz": [
+    "Ludwigshafen am Rhein"
+   ],
+   "kreis": "Landkreis Ludwigshafen am Rhein"
+  },
+  "05315": {
+   "sitz": [],
+   "kreis": "Köln"
+  },
+  "02000": {
+   "sitz": [],
+   "kreis": "Hamburg"
+  },
+  "05913": {
+   "sitz": [],
+   "kreis": "Dortmund"
+  },
+  "01002": {
+   "sitz": [],
+   "kreis": "Kiel"
+  },
+  "06414": {
+   "sitz": [],
+   "kreis": "Wiesbaden"
+  },
+  "06412": {
+   "sitz": [],
+   "kreis": "Frankfurt am Main"
+  },
+  "08222": {
+   "sitz": [],
+   "kreis": "Mannheim"
+  },
+  "05119": {
+   "sitz": [],
+   "kreis": "Oberhausen"
+  },
+  "06611": {
+   "sitz": [],
+   "kreis": "Kassel"
+  },
+  "03403": {
+   "sitz": [],
+   "kreis": "Oldenburg"
+  },
+  "05316": {
+   "sitz": [],
+   "kreis": "Leverkusen"
+  },
+  "01055": {
+   "sitz": [
+    "Eutin"
+   ],
+   "kreis": "Kreis Ostholstein"
+  },
+  "07111": {
+   "sitz": [],
+   "kreis": "Koblenz"
+  },
+  "03351": {
+   "sitz": [
+    "Celle"
+   ],
+   "kreis": "Landkreis Celle"
+  },
+  "03357": {
+   "sitz": [
+    "Rotenburg"
+   ],
+   "kreis": "Landkreis Rotenburg (Wümme)"
+  },
+  "03356": {
+   "sitz": [
+    "Osterholz-Scharmbeck"
+   ],
+   "kreis": "Landkreis Osterholz"
+  },
+  "03462": {
+   "sitz": [
+    "Wittmund"
+   ],
+   "kreis": "Landkreis Wittmund"
+  },
+  "03456": {
+   "sitz": [
+    "Nordhorn"
+   ],
+   "kreis": "Landkreis Grafschaft Bentheim"
+  },
+  "03460": {
+   "sitz": [
+    "Vechta"
+   ],
+   "kreis": "Landkreis Vechta"
+  },
+  "03453": {
+   "sitz": [
+    "Cloppenburg"
+   ],
+   "kreis": "Landkreis Cloppenburg"
+  },
+  "03458": {
+   "sitz": [
+    "Wildeshausen"
+   ],
+   "kreis": "Landkreis Oldenburg"
+  },
+  "03251": {
+   "sitz": [
+    "Diepholz"
+   ],
+   "kreis": "Landkreis Diepholz"
+  },
+  "03254": {
+   "sitz": [
+    "Hildesheim"
+   ],
+   "kreis": "Landkreis Hildesheim"
+  },
+  "03155": {
+   "sitz": [
+    "Northeim"
+   ],
+   "kreis": "Landkreis Northeim"
+  },
+  "05158": {
+   "sitz": [
+    "Mettmann"
+   ],
+   "kreis": "Kreis Mettmann"
+  },
+  "05358": {
+   "sitz": [
+    "Düren"
+   ],
+   "kreis": "Kreis Düren"
+  },
+  "05374": {
+   "sitz": [
+    "Gummersbach"
+   ],
+   "kreis": "Oberbergischer Kreis"
+  },
+  "09263": {
+   "sitz": [],
+   "kreis": "Straubing"
+  },
+  "06635": {
+   "sitz": [
+    "Korbach"
+   ],
+   "kreis": "Landkreis Waldeck-Frankenberg"
+  },
+  "06436": {
+   "sitz": [
+    "Hofheim am Taunus"
+   ],
+   "kreis": "Main-Taunus-Kreis"
+  },
+  "06440": {
+   "sitz": [
+    "Friedberg"
+   ],
+   "kreis": "Wetteraukreis"
+  },
+  "06432": {
+   "sitz": [
+    "Darmstadt"
+   ],
+   "kreis": "Landkreis Darmstadt-Dieburg"
+  },
+  "08315": {
+   "sitz": [
+    "Freiburg im Breisgau"
+   ],
+   "kreis": "Landkreis Breisgau-Hochschwarzwald"
+  },
+  "08326": {
+   "sitz": [
+    "Villingen-Schwenningen"
+   ],
+   "kreis": "Schwarzwald-Baar-Kreis"
+  },
+  "08327": {
+   "sitz": [
+    "Tuttlingen"
+   ],
+   "kreis": "Landkreis Tuttlingen"
+  },
+  "08426": {
+   "sitz": [
+    "Biberach an der Riß"
+   ],
+   "kreis": "Landkreis Biberach"
+  },
+  "08128": {
+   "sitz": [
+    "Tauberbischofsheim"
+   ],
+   "kreis": "Main-Tauber-Kreis"
+  },
+  "08126": {
+   "sitz": [
+    "Künzelsau"
+   ],
+   "kreis": "Hohenlohekreis"
+  },
+  "08119": {
+   "sitz": [
+    "Waiblingen"
+   ],
+   "kreis": "Rems-Murr-Kreis"
+  },
+  "07334": {
+   "sitz": [
+    "Germersheim"
+   ],
+   "kreis": "Landkreis Germersheim"
+  },
+  "07235": {
+   "sitz": [
+    "Trier"
+   ],
+   "kreis": "Landkreis Trier-Saarburg"
+  },
+  "07135": {
+   "sitz": [
+    "Cochem"
+   ],
+   "kreis": "Landkreis Cochem-Zell"
+  },
+  "07132": {
+   "sitz": [
+    "Altenkirchen"
+   ],
+   "kreis": "Landkreis Altenkirchen"
+  },
+  "09777": {
+   "sitz": [
+    "Marktoberdorf"
+   ],
+   "kreis": "Landkreis Ostallgäu"
+  },
+  "09775": {
+   "sitz": [
+    "Neu-Ulm"
+   ],
+   "kreis": "Landkreis Neu-Ulm"
+  },
+  "09374": {
+   "sitz": [
+    "Neustadt an der Waldnaab"
+   ],
+   "kreis": "Landkreis Neustadt an der Waldnaab"
+  },
+  "09572": {
+   "sitz": [
+    "Erlangen"
+   ],
+   "kreis": "Landkreis Erlangen-Höchstadt"
+  },
+  "09577": {
+   "sitz": [
+    "Weißenburg in Bayern"
+   ],
+   "kreis": "Landkreis Weißenburg-Gunzenhausen"
+  },
+  "09573": {
+   "sitz": [
+    "Zirndorf"
+   ],
+   "kreis": "Landkreis Fürth"
+  },
+  "09271": {
+   "sitz": [
+    "Deggendorf"
+   ],
+   "kreis": "Landkreis Deggendorf"
+  },
+  "09272": {
+   "sitz": [
+    "Freyung"
+   ],
+   "kreis": "Landkreis Freyung-Grafenau"
+  },
+  "09186": {
+   "sitz": [
+    "Pfaffenhofen an der Ilm"
+   ],
+   "kreis": "Landkreis Pfaffenhofen an der Ilm"
+  },
+  "09182": {
+   "sitz": [
+    "Miesbach"
+   ],
+   "kreis": "Landkreis Miesbach"
+  },
+  "09189": {
+   "sitz": [
+    "Traunstein"
+   ],
+   "kreis": "Landkreis Traunstein"
+  },
+  "09177": {
+   "sitz": [
+    "Erding"
+   ],
+   "kreis": "Landkreis Erding"
+  },
+  "09463": {
+   "sitz": [],
+   "kreis": "Coburg"
+  },
+  "09537": {
+   "sitz": [
+    "Gunzenhausen"
+   ],
+   "kreis": "Landkreis Gunzenhausen"
+  },
+  "05731": {
+   "sitz": [
+    "Bielefeld"
+   ],
+   "kreis": "Kreis Bielefeld"
+  },
+  "09251": {
+   "sitz": [
+    "Wegscheid"
+   ],
+   "kreis": "Landkreis Wegscheid"
+  },
+  "01046": {
+   "sitz": [
+    "Meldorf"
+   ],
+   "kreis": "Kreis Süderdithmarschen"
+  },
+  "03731": {
+   "sitz": [
+    "Braunlage"
+   ],
+   "kreis": "Landkreis Blankenburg"
+  },
+  "09345": {
+   "sitz": [
+    "Roding"
+   ],
+   "kreis": "Landkreis Roding"
+  },
+  "06137": {
+   "sitz": [
+    "Dillenburg"
+   ],
+   "kreis": "Dillkreis"
+  },
+  "09650": {
+   "sitz": [
+    "Ochsenfurt"
+   ],
+   "kreis": "Landkreis Ochsenfurt"
+  },
+  "03733": {
+   "sitz": [
+    "Bad Gandersheim"
+   ],
+   "kreis": "Landkreis Gandersheim"
+  },
+  "06147": {
+   "sitz": [
+    "Weilburg"
+   ],
+   "kreis": "Oberlahnkreis"
+  },
+  "03131": {
+   "sitz": [
+    "Diepholz"
+   ],
+   "kreis": "Landkreis Grafschaft Diepholz"
+  },
+  "05337": {
+   "sitz": [
+    "Siegburg"
+   ],
+   "kreis": "Siegkreis"
+  },
+  "08341": {
+   "sitz": [
+    "Offenburg"
+   ],
+   "kreis": "Landkreis Offenburg"
+  },
+  "06148": {
+   "sitz": [
+    "Bad Homburg vor der Höhe"
+   ],
+   "kreis": "Obertaunuskreis"
+  },
+  "05233": {
+   "sitz": [
+    "Geldern"
+   ],
+   "kreis": "Kreis Geldern"
+  },
+  "06134": {
+   "sitz": [
+    "Büdingen"
+   ],
+   "kreis": "Landkreis Büdingen"
+  },
+  "08346": {
+   "sitz": [
+    "Villingen-Schwenningen"
+   ],
+   "kreis": "Landkreis Villingen"
+  },
+  "05738": {
+   "sitz": [
+    "Lübbecke"
+   ],
+   "kreis": "Kreis Lübbecke"
+  },
+  "05837": {
+   "sitz": [
+    "Meschede"
+   ],
+   "kreis": "Kreis Meschede"
+  },
+  "03233": {
+   "sitz": [
+    "Einbeck"
+   ],
+   "kreis": "Landkreis Einbeck"
+  },
+  "01052": {
+   "sitz": [
+    "Flensburg"
+   ],
+   "kreis": "Kreis Flensburg-Land"
+  },
+  "01036": {
+   "sitz": [
+    "Husum"
+   ],
+   "kreis": "Kreis Husum"
+  },
+  "05435": {
+   "sitz": [
+    "Monschau"
+   ],
+   "kreis": "Kreis Monschau"
+  },
+  "09246": {
+   "sitz": [
+    "Q170243"
+   ],
+   "kreis": "Landkreis Rottenburg an der Laaber"
+  },
+  "03432": {
+   "sitz": [
+    "Otterndorf"
+   ],
+   "kreis": "Landkreis Land Hadeln"
+  },
+  "08131": {
+   "sitz": [
+    "Q3951"
+   ],
+   "kreis": "Landkreis Aalen"
+  },
+  "06131": {
+   "sitz": [
+    "Alsfeld"
+   ],
+   "kreis": "Landkreis Alsfeld"
+  },
+  "09635": {
+   "sitz": [
+    "Bad Brückenau"
+   ],
+   "kreis": "Landkreis Bad Brückenau"
+  },
+  "07531": {
+   "sitz": [
+    "Bad Bergzabern"
+   ],
+   "kreis": "Landkreis Bergzabern"
+  },
+  "09333": {
+   "sitz": [
+    "Burglengenfeld"
+   ],
+   "kreis": "Landkreis Burglengenfeld"
+  },
+  "08332": {
+   "sitz": [
+    "Donaueschingen"
+   ],
+   "kreis": "Landkreis Donaueschingen"
+  },
+  "09436": {
+   "sitz": [
+    "Höchstadt an der Aisch"
+   ],
+   "kreis": "Landkreis Höchstadt an der Aisch"
+  },
+  "09336": {
+   "sitz": [
+    "Kemnath"
+   ],
+   "kreis": "Landkreis Kemnath"
+  },
+  "07537": {
+   "sitz": [
+    "Landau in der Pfalz"
+   ],
+   "kreis": "Landkreis Landau in der Pfalz"
+  },
+  "03534": {
+   "sitz": [
+    "Lingen"
+   ],
+   "kreis": "Landkreis Lingen"
+  },
+  "06240": {
+   "sitz": [
+    "Melsungen"
+   ],
+   "kreis": "Landkreis Melsungen"
+  },
+  "09441": {
+   "sitz": [
+    "Münchberg"
+   ],
+   "kreis": "Landkreis Münchberg"
+  },
+  "03136": {
+   "sitz": [
+    "Neustadt am Rübenberge"
+   ],
+   "kreis": "Landkreis Neustadt am Rübenberge"
+  },
+  "07539": {
+   "sitz": [
+    "Neustadt an der Weinstraße"
+   ],
+   "kreis": "Landkreis Neustadt an der Weinstraße"
+  },
+  "03138": {
+   "sitz": [
+    "Stadthagen"
+   ],
+   "kreis": "Landkreis Schaumburg-Lippe"
+  },
+  "08238": {
+   "sitz": [
+    "Sinsheim"
+   ],
+   "kreis": "Landkreis Sinsheim"
+  },
+  "09248": {
+   "sitz": [
+    "Viechtach"
+   ],
+   "kreis": "Landkreis Viechtach"
+  },
+  "06154": {
+   "sitz": [
+    "Wetzlar"
+   ],
+   "kreis": "Landkreis Wetzlar"
+  },
+  "07433": {
+   "sitz": [
+    "Mainz"
+   ],
+   "kreis": "Landkreis Mainz"
+  },
+  "03452": {
+   "sitz": [
+    "Aurich"
+   ],
+   "kreis": "Landkreis Aurich"
+  },
+  "08236": {
+   "sitz": [
+    "Pforzheim"
+   ],
+   "kreis": "Enzkreis"
+  },
+  "09371": {
+   "sitz": [
+    "Amberg"
+   ],
+   "kreis": "Landkreis Amberg-Sulzbach"
+  },
+  "09539": {
+   "sitz": [
+    "Hilpoltstein"
+   ],
+   "kreis": "Landkreis Hilpoltstein"
+  },
+  "05736": {
+   "sitz": [
+    "Höxter"
+   ],
+   "kreis": "Kreis Höxter"
+  },
+  "09637": {
+   "sitz": [
+    "Gemünden am Main"
+   ],
+   "kreis": "Landkreis Gemünden am Main"
+  },
+  "08111": {
+   "sitz": [],
+   "kreis": "Stuttgart"
+  },
+  "05113": {
+   "sitz": [],
+   "kreis": "Essen"
+  },
+  "05112": {
+   "sitz": [],
+   "kreis": "Duisburg"
+  },
+  "05911": {
+   "sitz": [],
+   "kreis": "Bochum"
+  },
+  "05914": {
+   "sitz": [],
+   "kreis": "Hagen"
+  },
+  "05122": {
+   "sitz": [],
+   "kreis": "Solingen"
+  },
+  "06411": {
+   "sitz": [],
+   "kreis": "Darmstadt"
+  },
+  "09661": {
+   "sitz": [],
+   "kreis": "Aschaffenburg"
+  },
+  "09261": {
+   "sitz": [],
+   "kreis": "Landshut"
+  },
+  "05974": {
+   "sitz": [
+    "Soest"
+   ],
+   "kreis": "Kreis Soest"
+  },
+  "03257": {
+   "sitz": [
+    "Stadthagen"
+   ],
+   "kreis": "Landkreis Schaumburg"
+  },
+  "05970": {
+   "sitz": [
+    "Siegen"
+   ],
+   "kreis": "Kreis Siegen-Wittgenstein"
+  },
+  "03159": {
+   "sitz": [
+    "Göttingen"
+   ],
+   "kreis": "Landkreis Göttingen"
+  },
+  "03153": {
+   "sitz": [
+    "Goslar"
+   ],
+   "kreis": "Landkreis Goslar"
+  },
+  "03158": {
+   "sitz": [
+    "Wolfenbüttel"
+   ],
+   "kreis": "Landkreis Wolfenbüttel"
+  },
+  "05566": {
+   "sitz": [
+    "Steinfurt"
+   ],
+   "kreis": "Kreis Steinfurt"
+  },
+  "05170": {
+   "sitz": [
+    "Wesel"
+   ],
+   "kreis": "Kreis Wesel"
+  },
+  "05366": {
+   "sitz": [
+    "Euskirchen"
+   ],
+   "kreis": "Kreis Euskirchen"
+  },
+  "05362": {
+   "sitz": [
+    "Bergheim"
+   ],
+   "kreis": "Rhein-Erft-Kreis"
+  },
+  "07318": {
+   "sitz": [],
+   "kreis": "Q6829"
+  },
+  "06633": {
+   "sitz": [
+    "Kassel"
+   ],
+   "kreis": "Landkreis Kassel"
+  },
+  "06634": {
+   "sitz": [
+    "Homberg (Efze)"
+   ],
+   "kreis": "Schwalm-Eder-Kreis"
+  },
+  "06636": {
+   "sitz": [
+    "Eschwege"
+   ],
+   "kreis": "Werra-Meißner-Kreis"
+  },
+  "06632": {
+   "sitz": [
+    "Bad Hersfeld"
+   ],
+   "kreis": "Landkreis Hersfeld-Rotenburg"
+  },
+  "08225": {
+   "sitz": [
+    "Mosbach"
+   ],
+   "kreis": "Neckar-Odenwald-Kreis"
+  },
+  "08325": {
+   "sitz": [
+    "Rottweil"
+   ],
+   "kreis": "Landkreis Rottweil"
+  },
+  "08437": {
+   "sitz": [
+    "Sigmaringen"
+   ],
+   "kreis": "Landkreis Sigmaringen"
+  },
+  "07340": {
+   "sitz": [
+    "Pirmasens"
+   ],
+   "kreis": "Landkreis Südwestpfalz"
+  },
+  "07338": {
+   "sitz": [
+    "Ludwigshafen am Rhein"
+   ],
+   "kreis": "Rhein-Pfalz-Kreis"
+  },
+  "07332": {
+   "sitz": [
+    "Bad Dürkheim"
+   ],
+   "kreis": "Landkreis Bad Dürkheim"
+  },
+  "07333": {
+   "sitz": [
+    "Kirchheimbolanden"
+   ],
+   "kreis": "Donnersbergkreis"
+  },
+  "07134": {
+   "sitz": [
+    "Birkenfeld"
+   ],
+   "kreis": "Landkreis Birkenfeld"
+  },
+  "07233": {
+   "sitz": [
+    "Daun"
+   ],
+   "kreis": "Landkreis Vulkaneifel"
+  },
+  "07231": {
+   "sitz": [
+    "Wittlich"
+   ],
+   "kreis": "Landkreis Bernkastel-Wittlich"
+  },
+  "07138": {
+   "sitz": [
+    "Neuwied"
+   ],
+   "kreis": "Landkreis Neuwied"
+  },
+  "09776": {
+   "sitz": [
+    "Lindau"
+   ],
+   "kreis": "Landkreis Lindau"
+  },
+  "09780": {
+   "sitz": [
+    "Sonthofen"
+   ],
+   "kreis": "Landkreis Oberallgäu"
+  },
+  "09778": {
+   "sitz": [
+    "Mindelheim"
+   ],
+   "kreis": "Landkreis Unterallgäu"
+  },
+  "09774": {
+   "sitz": [
+    "Günzburg"
+   ],
+   "kreis": "Landkreis Günzburg"
+  },
+  "09772": {
+   "sitz": [
+    "Augsburg"
+   ],
+   "kreis": "Landkreis Augsburg"
+  },
+  "09771": {
+   "sitz": [
+    "Aichach"
+   ],
+   "kreis": "Landkreis Aichach-Friedberg"
+  },
+  "09773": {
+   "sitz": [
+    "Dillingen an der Donau"
+   ],
+   "kreis": "Landkreis Dillingen an der Donau"
+  },
+  "09377": {
+   "sitz": [
+    "Tirschenreuth"
+   ],
+   "kreis": "Landkreis Tirschenreuth"
+  },
+  "09376": {
+   "sitz": [
+    "Schwandorf"
+   ],
+   "kreis": "Landkreis Schwandorf"
+  },
+  "09373": {
+   "sitz": [
+    "Neumarkt in der Oberpfalz"
+   ],
+   "kreis": "Landkreis Neumarkt in der Oberpfalz"
+  },
+  "09375": {
+   "sitz": [
+    "Regensburg"
+   ],
+   "kreis": "Landkreis Regensburg"
+  },
+  "09475": {
+   "sitz": [
+    "Hof"
+   ],
+   "kreis": "Landkreis Hof"
+  },
+  "09479": {
+   "sitz": [
+    "Wunsiedel"
+   ],
+   "kreis": "Landkreis Wunsiedel i. Fichtelgebirge"
+  },
+  "09476": {
+   "sitz": [
+    "Kronach"
+   ],
+   "kreis": "Landkreis Kronach"
+  },
+  "09477": {
+   "sitz": [
+    "Kulmbach"
+   ],
+   "kreis": "Landkreis Kulmbach"
+  },
+  "09472": {
+   "sitz": [
+    "Bayreuth"
+   ],
+   "kreis": "Landkreis Bayreuth"
+  },
+  "09473": {
+   "sitz": [
+    "Coburg"
+   ],
+   "kreis": "Landkreis Coburg"
+  },
+  "09471": {
+   "sitz": [],
+   "kreis": "Landkreis Bamberg"
+  },
+  "09474": {
+   "sitz": [
+    "Forchheim"
+   ],
+   "kreis": "Landkreis Forchheim"
+  },
+  "09574": {
+   "sitz": [
+    "Lauf an der Pegnitz"
+   ],
+   "kreis": "Landkreis Nürnberger Land"
+  },
+  "09576": {
+   "sitz": [
+    "Roth"
+   ],
+   "kreis": "Landkreis Roth"
+  },
+  "09571": {
+   "sitz": [
+    "Ansbach"
+   ],
+   "kreis": "Landkreis Ansbach"
+  },
+  "09679": {
+   "sitz": [
+    "Würzburg"
+   ],
+   "kreis": "Landkreis Würzburg"
+  },
+  "09675": {
+   "sitz": [
+    "Kitzingen"
+   ],
+   "kreis": "Landkreis Kitzingen"
+  },
+  "09678": {
+   "sitz": [
+    "Schweinfurt"
+   ],
+   "kreis": "Landkreis Schweinfurt"
+  },
+  "09279": {
+   "sitz": [
+    "Dingolfing"
+   ],
+   "kreis": "Landkreis Dingolfing-Landau"
+  },
+  "09278": {
+   "sitz": [
+    "Straubing"
+   ],
+   "kreis": "Landkreis Straubing-Bogen"
+  },
+  "09180": {
+   "sitz": [
+    "Garmisch-Partenkirchen"
+   ],
+   "kreis": "Landkreis Garmisch-Partenkirchen"
+  },
+  "09236": {
+   "sitz": [
+    "Bad Griesbach im Rottal"
+   ],
+   "kreis": "Landkreis Griesbach im Rottal"
+  },
+  "06144": {
+   "sitz": [
+    "Lauterbach"
+   ],
+   "kreis": "Landkreis Lauterbach"
+  },
+  "05536": {
+   "sitz": [
+    "Münster"
+   ],
+   "kreis": "Landkreis Münster"
+  },
+  "09740": {
+   "sitz": [
+    "Krumbach"
+   ],
+   "kreis": "Landkreis Krumbach (Schwaben)"
+  },
+  "03253": {
+   "sitz": [
+    "Hannover"
+   ],
+   "kreis": "Landkreis Hannover"
+  },
+  "08143": {
+   "sitz": [
+    "Nürtingen"
+   ],
+   "kreis": "Landkreis Nürtingen"
+  },
+  "09540": {
+   "sitz": [
+    "Lauf an der Pegnitz"
+   ],
+   "kreis": "Landkreis Lauf an der Pegnitz"
+  },
+  "06152": {
+   "sitz": [
+    "Bad Schwalbach"
+   ],
+   "kreis": "Untertaunuskreis"
+  },
+  "09135": {
+   "sitz": [
+    "Berchtesgaden"
+   ],
+   "kreis": "Landkreis Berchtesgaden"
+  },
+  "08331": {
+   "sitz": [
+    "Bühl"
+   ],
+   "kreis": "Landkreis Bühl"
+  },
+  "03331": {
+   "sitz": [
+    "Burgdorf"
+   ],
+   "kreis": "Landkreis Burgdorf"
+  },
+  "06153": {
+   "sitz": [
+    "Usingen"
+   ],
+   "kreis": "Landkreis Usingen"
+  },
+  "09144": {
+   "sitz": [
+    "Laufen"
+   ],
+   "kreis": "Landkreis Laufen"
+  },
+  "07237": {
+   "sitz": [
+    "Wittlich"
+   ],
+   "kreis": "Landkreis Wittlich"
+  },
+  "01032": {
+   "sitz": [
+    "Tönning"
+   ],
+   "kreis": "Kreis Eiderstedt"
+  },
+  "06145": {
+   "sitz": [
+    "Limburg an der Lahn"
+   ],
+   "kreis": "Kreis Limburg"
+  },
+  "01041": {
+   "sitz": [
+    "Rendsburg"
+   ],
+   "kreis": "Kreis Rendsburg"
+  },
+  "07432": {
+   "sitz": [
+    "Bingen am Rhein"
+   ],
+   "kreis": "Landkreis Bingen"
+  },
+  "06231": {
+   "sitz": [
+    "Eschwege"
+   ],
+   "kreis": "Landkreis Eschwege"
+  },
+  "06140": {
+   "sitz": [
+    "Gelnhausen"
+   ],
+   "kreis": "Landkreis Gelnhausen"
+  },
+  "06143": {
+   "sitz": [
+    "Hanau"
+   ],
+   "kreis": "Landkreis Hanau"
+  },
+  "09640": {
+   "sitz": [
+    "Haßfurt"
+   ],
+   "kreis": "Landkreis Haßfurt"
+  },
+  "06236": {
+   "sitz": [
+    "Hofgeismar"
+   ],
+   "kreis": "Landkreis Hofgeismar"
+  },
+  "06237": {
+   "sitz": [
+    "Hünfeld"
+   ],
+   "kreis": "Landkreis Hünfeld"
+  },
+  "07535": {
+   "sitz": [
+    "Kirchheimbolanden"
+   ],
+   "kreis": "Landkreis Kirchheimbolanden"
+  },
+  "08140": {
+   "sitz": [
+    "Leonberg"
+   ],
+   "kreis": "Landkreis Leonberg"
+  },
+  "09542": {
+   "sitz": [
+    "Nürnberg"
+   ],
+   "kreis": "Landkreis Nürnberg"
+  },
+  "09649": {
+   "sitz": [
+    "Obernburg am Main"
+   ],
+   "kreis": "Landkreis Obernburg am Main"
+  },
+  "09342": {
+   "sitz": [
+    "Parsberg"
+   ],
+   "kreis": "Landkreis Parsberg"
+  },
+  "03338": {
+   "sitz": [
+    "Soltau"
+   ],
+   "kreis": "Landkreis Soltau"
+  },
+  "06242": {
+   "sitz": [
+    "Korbach"
+   ],
+   "kreis": "Landkreis Waldeck"
+  },
+  "09154": {
+   "sitz": [
+    "Wasserburg am Inn"
+   ],
+   "kreis": "Landkreis Wasserburg am Inn"
+  },
+  "08348": {
+   "sitz": [
+    "Wolfach"
+   ],
+   "kreis": "Landkreis Wolfach"
+  },
+  "08144": {
+   "sitz": [
+    "Öhringen"
+   ],
+   "kreis": "Landkreis Öhringen"
+  },
+  "06150": {
+   "sitz": [
+    "Rüdesheim am Rhein"
+   ],
+   "kreis": "Rheingaukreis"
+  },
+  "05354": {
+   "sitz": [
+    "Aachen"
+   ],
+   "kreis": "Kreis Aachen"
+  },
+  "05533": {
+   "sitz": [
+    "Borken"
+   ],
+   "kreis": "Kreis Borken"
+  },
+  "08121": {
+   "sitz": [],
+   "kreis": "Heilbronn"
+  },
+  "08212": {
+   "sitz": [],
+   "kreis": "Karlsruhe"
+  },
+  "05111": {
+   "sitz": [],
+   "kreis": "Düsseldorf"
+  },
+  "01003": {
+   "sitz": [],
+   "kreis": "Lübeck"
+  },
+  "01054": {
+   "sitz": [
+    "Husum"
+   ],
+   "kreis": "Kreis Nordfriesland"
+  },
+  "01059": {
+   "sitz": [
+    "Schleswig"
+   ],
+   "kreis": "Kreis Schleswig-Flensburg"
+  },
+  "01051": {
+   "sitz": [
+    "Heide"
+   ],
+   "kreis": "Kreis Dithmarschen"
+  },
+  "01058": {
+   "sitz": [
+    "Rendsburg"
+   ],
+   "kreis": "Kreis Rendsburg-Eckernförde"
+  },
+  "01057": {
+   "sitz": [
+    "Plön"
+   ],
+   "kreis": "Kreis Plön"
+  },
+  "01060": {
+   "sitz": [
+    "Bad Segeberg"
+   ],
+   "kreis": "Kreis Segeberg"
+  },
+  "01053": {
+   "sitz": [
+    "Ratzeburg"
+   ],
+   "kreis": "Kreis Herzogtum Lauenburg"
+  },
+  "01062": {
+   "sitz": [
+    "Bad Oldesloe"
+   ],
+   "kreis": "Kreis Stormarn"
+  },
+  "01056": {
+   "sitz": [
+    "Elmshorn",
+    "Pinneberg"
+   ],
+   "kreis": "Kreis Pinneberg"
+  },
+  "01061": {
+   "sitz": [
+    "Itzehoe"
+   ],
+   "kreis": "Kreis Steinburg"
+  },
+  "06413": {
+   "sitz": [],
+   "kreis": "Offenbach am Main"
+  },
+  "01004": {
+   "sitz": [],
+   "kreis": "Neumünster"
+  },
+  "09462": {
+   "sitz": [],
+   "kreis": "Bayreuth"
+  },
+  "09163": {
+   "sitz": [],
+   "kreis": "Rosenheim"
+  },
+  "08211": {
+   "sitz": [],
+   "kreis": "Baden-Baden"
+  },
+  "09662": {
+   "sitz": [],
+   "kreis": "Schweinfurt"
+  },
+  "03352": {
+   "sitz": [
+    "Cuxhaven"
+   ],
+   "kreis": "Landkreis Cuxhaven"
+  },
+  "03353": {
+   "sitz": [
+    "Winsen"
+   ],
+   "kreis": "Landkreis Harburg"
+  },
+  "03355": {
+   "sitz": [
+    "Lüneburg"
+   ],
+   "kreis": "Landkreis Lüneburg"
+  },
+  "03457": {
+   "sitz": [
+    "Leer"
+   ],
+   "kreis": "Landkreis Leer"
+  },
+  "05962": {
+   "sitz": [
+    "Lüdenscheid"
+   ],
+   "kreis": "Märkischer Kreis"
+  },
+  "03241": {
+   "sitz": [
+    "Hannover"
+   ],
+   "kreis": "Region Hannover"
+  },
+  "03151": {
+   "sitz": [
+    "Gifhorn"
+   ],
+   "kreis": "Landkreis Gifhorn"
+  },
+  "05758": {
+   "sitz": [
+    "Herford"
+   ],
+   "kreis": "Kreis Herford"
+  },
+  "05154": {
+   "sitz": [
+    "Kleve"
+   ],
+   "kreis": "Kreis Kleve"
+  },
+  "07313": {
+   "sitz": [],
+   "kreis": "Landau in der Pfalz"
+  },
+  "08125": {
+   "sitz": [
+    "Heilbronn"
+   ],
+   "kreis": "Landkreis Heilbronn"
+  },
+  "06534": {
+   "sitz": [
+    "Marburg"
+   ],
+   "kreis": "Landkreis Marburg-Biedenkopf"
+  },
+  "06531": {
+   "sitz": [
+    "Gießen"
+   ],
+   "kreis": "Landkreis Gießen"
+  },
+  "06532": {
+   "sitz": [
+    "Wetzlar"
+   ],
+   "kreis": "Lahn-Dill-Kreis"
+  },
+  "06438": {
+   "sitz": [
+    "Dietzenbach"
+   ],
+   "kreis": "Landkreis Offenbach"
+  },
+  "08215": {
+   "sitz": [
+    "Karlsruhe"
+   ],
+   "kreis": "Landkreis Karlsruhe"
+  },
+  "08235": {
+   "sitz": [
+    "Calw"
+   ],
+   "kreis": "Landkreis Calw"
+  },
+  "08116": {
+   "sitz": [
+    "Esslingen am Neckar"
+   ],
+   "kreis": "Landkreis Esslingen"
+  },
+  "08118": {
+   "sitz": [
+    "Ludwigsburg"
+   ],
+   "kreis": "Landkreis Ludwigsburg"
+  },
+  "07339": {
+   "sitz": [
+    "Ingelheim am Rhein"
+   ],
+   "kreis": "Landkreis Mainz-Bingen"
+  },
+  "07140": {
+   "sitz": [
+    "Simmern/Hunsrück"
+   ],
+   "kreis": "Rhein-Hunsrück-Kreis"
+  },
+  "07232": {
+   "sitz": [
+    "Bitburg"
+   ],
+   "kreis": "Eifelkreis Bitburg-Prüm"
+  },
+  "09779": {
+   "sitz": [
+    "Donauwörth"
+   ],
+   "kreis": "Landkreis Donau-Ries"
+  },
+  "09478": {
+   "sitz": [
+    "Lichtenfels"
+   ],
+   "kreis": "Landkreis Lichtenfels"
+  },
+  "09274": {
+   "sitz": [
+    "Essenbach"
+   ],
+   "kreis": "Landkreis Landshut"
+  },
+  "07320": {
+   "sitz": [],
+   "kreis": "Zweibrücken"
+  },
+  "04011": {
+   "sitz": [],
+   "kreis": "Bremen"
+  },
+  "05734": {
+   "sitz": [
+    "Halle (Westf.)"
+   ],
+   "kreis": "Kreis Halle"
+  },
+  "05742": {
+   "sitz": [
+    "Rheda-Wiedenbrück",
+    "Wiedenbrück"
+   ],
+   "kreis": "Kreis Wiedenbrück"
+  },
+  "05539": {
+   "sitz": [
+    "Tecklenburg"
+   ],
+   "kreis": "Kreis Tecklenburg"
+  },
+  "09647": {
+   "sitz": [
+    "Mellrichstadt"
+   ],
+   "kreis": "Landkreis Mellrichstadt"
+  },
+  "09733": {
+   "sitz": [
+    "Donauwörth"
+   ],
+   "kreis": "Landkreis Donauwörth"
+  },
+  "09532": {
+   "sitz": [
+    "Dinkelsbühl"
+   ],
+   "kreis": "Landkreis Dinkelsbühl"
+  },
+  "07139": {
+   "sitz": [
+    "Westerburg",
+    "Sankt Goar"
+   ],
+   "kreis": "Oberwesterwaldkreis"
+  },
+  "09631": {
+   "sitz": [
+    "Alzenau"
+   ],
+   "kreis": "Landkreis Alzenau in Unterfranken"
+  },
+  "08239": {
+   "sitz": [
+    "Tauberbischofsheim"
+   ],
+   "kreis": "Landkreis Tauberbischofsheim"
+  },
+  "08438": {
+   "sitz": [
+    "Münsingen"
+   ],
+   "kreis": "Landkreis Münsingen"
+  },
+  "01042": {
+   "sitz": [
+    "Schleswig"
+   ],
+   "kreis": "Kreis Schleswig"
+  },
+  "01038": {
+   "sitz": [
+    "Oldenburg in Holstein"
+   ],
+   "kreis": "Kreis Oldenburg in Holstein"
+  },
+  "05231": {
+   "sitz": [
+    "Dinslaken"
+   ],
+   "kreis": "Kreis Dinslaken"
+  },
+  "05432": {
+   "sitz": [
+    "Düren"
+   ],
+   "kreis": "Kreis Düren"
+  },
+  "09341": {
+   "sitz": [
+    "Oberviechtach"
+   ],
+   "kreis": "Landkreis Oberviechtach"
+  },
+  "08233": {
+   "sitz": [
+    "Heidelberg"
+   ],
+   "kreis": "Landkreis Heidelberg"
+  },
+  "03535": {
+   "sitz": [
+    "Melle"
+   ],
+   "kreis": "Landkreis Melle"
+  },
+  "07142": {
+   "sitz": [
+    "Montabaur"
+   ],
+   "kreis": "Unterwesterwaldkreis"
+  },
+  "01037": {
+   "sitz": [
+    "Heide"
+   ],
+   "kreis": "Kreis Norderdithmarschen"
+  },
+  "09636": {
+   "sitz": [
+    "Ebern"
+   ],
+   "kreis": "Landkreis Ebern"
+  },
+  "03132": {
+   "sitz": [
+    "Syke"
+   ],
+   "kreis": "Landkreis Grafschaft Hoya"
+  },
+  "05138": {
+   "sitz": [
+    "Wesel"
+   ],
+   "kreis": "Kreis Rees"
+  },
+  "05732": {
+   "sitz": [
+    "Büren"
+   ],
+   "kreis": "Kreis Büren"
+  },
+  "05232": {
+   "sitz": [
+    "Mettmann"
+   ],
+   "kreis": "Kreis Düsseldorf-Mettmann"
+  },
+  "01031": {
+   "sitz": [
+    "Eckernförde"
+   ],
+   "kreis": "Kreis Eckernförde"
+  },
+  "01033": {
+   "sitz": [
+    "Eutin"
+   ],
+   "kreis": "Kreis Eutin"
+  },
+  "05740": {
+   "sitz": [
+    "Paderborn"
+   ],
+   "kreis": "Kreis Paderborn (1816-1974)"
+  },
+  "01047": {
+   "sitz": [
+    "Niebüll"
+   ],
+   "kreis": "Kreis Südtondern"
+  },
+  "05741": {
+   "sitz": [
+    "Warburg"
+   ],
+   "kreis": "Kreis Warburg"
+  },
+  "05431": {
+   "sitz": [
+    "Aachen"
+   ],
+   "kreis": "Landkreis Aachen"
+  },
+  "03531": {
+   "sitz": [
+    "Aschendorf"
+   ],
+   "kreis": "Landkreis Aschendorf-Hümmling"
+  },
+  "03532": {
+   "sitz": [
+    "Bersenbrück"
+   ],
+   "kreis": "Landkreis Bersenbrück"
+  },
+  "03732": {
+   "sitz": [
+    "Braunschweig"
+   ],
+   "kreis": "Landkreis Braunschweig"
+  },
+  "03431": {
+   "sitz": [
+    "Bremervörde"
+   ],
+   "kreis": "Landkreis Bremervörde"
+  },
+  "09639": {
+   "sitz": [
+    "Hammelburg"
+   ],
+   "kreis": "Landkreis Hammelburg"
+  },
+  "09538": {
+   "sitz": [
+    "Hersbruck"
+   ],
+   "kreis": "Landkreis Hersbruck"
+  },
+  "09642": {
+   "sitz": [
+    "Karlstadt am Main"
+   ],
+   "kreis": "Landkreis Karlstadt"
+  },
+  "07136": {
+   "sitz": [
+    "Koblenz"
+   ],
+   "kreis": "Landkreis Koblenz"
+  },
+  "09645": {
+   "sitz": [
+    "Lohr am Main"
+   ],
+   "kreis": "Landkreis Lohr"
+  },
+  "09742": {
+   "sitz": [
+    "Memmingen"
+   ],
+   "kreis": "Landkreis Memmingen"
+  },
+  "09339": {
+   "sitz": [
+    "Neunburg vorm Wald"
+   ],
+   "kreis": "Landkreis Neunburg vorm Wald"
+  },
+  "09244": {
+   "sitz": [
+    "Pfarrkirchen"
+   ],
+   "kreis": "Landkreis Pfarrkirchen"
+  },
+  "07234": {
+   "sitz": [
+    "Prüm"
+   ],
+   "kreis": "Landkreis Prüm"
+  },
+  "03434": {
+   "sitz": [
+    "Rotenburg"
+   ],
+   "kreis": "Landkreis Rotenburg (Wümme)"
+  },
+  "06151": {
+   "sitz": [
+    "Schlüchtern"
+   ],
+   "kreis": "Landkreis Schlüchtern"
+  },
+  "08145": {
+   "sitz": [
+    "Schwäbisch Gmünd"
+   ],
+   "kreis": "Landkreis Schwäbisch Gmünd"
+  },
+  "09247": {
+   "sitz": [
+    "Straubing"
+   ],
+   "kreis": "Landkreis Straubing"
+  },
+  "09346": {
+   "sitz": [
+    "Sulzbach-Rosenberg"
+   ],
+   "kreis": "Landkreis Sulzbach-Rosenberg"
+  },
+  "07236": {
+   "sitz": [
+    "Trier"
+   ],
+   "kreis": "Landkreis Trier"
+  },
+  "09250": {
+   "sitz": [
+    "Vilshofen an der Donau"
+   ],
+   "kreis": "Landkreis Vilshofen"
+  },
+  "09564": {
+   "sitz": [],
+   "kreis": "Nürnberg"
+  },
+  "05515": {
+   "sitz": [],
+   "kreis": "Münster"
+  },
+  "09761": {
+   "sitz": [],
+   "kreis": "Augsburg"
+  },
+  "05116": {
+   "sitz": [],
+   "kreis": "Mönchengladbach"
+  },
+  "05513": {
+   "sitz": [],
+   "kreis": "Gelsenkirchen"
+  },
+  "05114": {
+   "sitz": [],
+   "kreis": "Krefeld"
+  },
+  "08311": {
+   "sitz": [],
+   "kreis": "Freiburg im Breisgau"
+  },
+  "05117": {
+   "sitz": [],
+   "kreis": "Mülheim an der Ruhr"
+  },
+  "09161": {
+   "sitz": [],
+   "kreis": "Ingolstadt"
+  },
+  "08231": {
+   "sitz": [],
+   "kreis": "Pforzheim"
+  },
+  "03455": {
+   "sitz": [
+    "Jever"
+   ],
+   "kreis": "Landkreis Friesland"
+  },
+  "03454": {
+   "sitz": [
+    "Meppen"
+   ],
+   "kreis": "Landkreis Emsland"
+  },
+  "05958": {
+   "sitz": [
+    "Meschede"
+   ],
+   "kreis": "Hochsauerlandkreis"
+  },
+  "05966": {
+   "sitz": [
+    "Olpe"
+   ],
+   "kreis": "Kreis Olpe"
+  },
+  "03255": {
+   "sitz": [
+    "Holzminden"
+   ],
+   "kreis": "Landkreis Holzminden"
+  },
+  "03156": {
+   "sitz": [
+    "Osterode am Harz"
+   ],
+   "kreis": "Landkreis Osterode am Harz"
+  },
+  "03157": {
+   "sitz": [
+    "Peine"
+   ],
+   "kreis": "Landkreis Peine"
+  },
+  "05978": {
+   "sitz": [
+    "Unna"
+   ],
+   "kreis": "Kreis Unna"
+  },
+  "05774": {
+   "sitz": [
+    "Paderborn"
+   ],
+   "kreis": "Kreis Paderborn"
+  },
+  "05762": {
+   "sitz": [
+    "Höxter"
+   ],
+   "kreis": "Kreis Höxter"
+  },
+  "05766": {
+   "sitz": [
+    "Detmold"
+   ],
+   "kreis": "Kreis Lippe"
+  },
+  "05770": {
+   "sitz": [
+    "Minden"
+   ],
+   "kreis": "Kreis Minden-Lübbecke"
+  },
+  "05382": {
+   "sitz": [
+    "Siegburg"
+   ],
+   "kreis": "Rhein-Sieg-Kreis"
+  },
+  "09464": {
+   "sitz": [],
+   "kreis": "Hof"
+  },
+  "06439": {
+   "sitz": [
+    "Bad Schwalbach"
+   ],
+   "kreis": "Rheingau-Taunus-Kreis"
+  },
+  "06434": {
+   "sitz": [
+    "Bad Homburg vor der Höhe"
+   ],
+   "kreis": "Hochtaunuskreis"
+  },
+  "06435": {
+   "sitz": [
+    "Gelnhausen"
+   ],
+   "kreis": "Main-Kinzig-Kreis"
+  },
+  "06437": {
+   "sitz": [
+    "Erbach"
+   ],
+   "kreis": "Odenwaldkreis"
+  },
+  "08216": {
+   "sitz": [
+    "Rastatt"
+   ],
+   "kreis": "Landkreis Rastatt"
+  },
+  "08317": {
+   "sitz": [
+    "Offenburg"
+   ],
+   "kreis": "Ortenaukreis"
+  },
+  "08336": {
+   "sitz": [
+    "Lörrach"
+   ],
+   "kreis": "Landkreis Lörrach"
+  },
+  "08335": {
+   "sitz": [
+    "Konstanz"
+   ],
+   "kreis": "Landkreis Konstanz"
+  },
+  "08415": {
+   "sitz": [
+    "Reutlingen"
+   ],
+   "kreis": "Landkreis Reutlingen"
+  },
+  "08127": {
+   "sitz": [
+    "Schwäbisch Hall"
+   ],
+   "kreis": "Landkreis Schwäbisch Hall"
+  },
+  "08117": {
+   "sitz": [
+    "Göppingen"
+   ],
+   "kreis": "Landkreis Göppingen"
+  },
+  "08115": {
+   "sitz": [
+    "Böblingen"
+   ],
+   "kreis": "Landkreis Böblingen"
+  },
+  "07137": {
+   "sitz": [
+    "Koblenz"
+   ],
+   "kreis": "Landkreis Mayen-Koblenz"
+  },
+  "09674": {
+   "sitz": [
+    "Haßfurt"
+   ],
+   "kreis": "Landkreis Haßberge"
+  },
+  "09673": {
+   "sitz": [
+    "Bad Neustadt an der Saale"
+   ],
+   "kreis": "Landkreis Rhön-Grabfeld"
+  },
+  "09677": {
+   "sitz": [
+    "Karlstadt am Main"
+   ],
+   "kreis": "Landkreis Main-Spessart"
+  },
+  "09671": {
+   "sitz": [
+    "Aschaffenburg"
+   ],
+   "kreis": "Landkreis Aschaffenburg"
+  },
+  "09676": {
+   "sitz": [
+    "Miltenberg"
+   ],
+   "kreis": "Landkreis Miltenberg"
+  },
+  "09273": {
+   "sitz": [
+    "Kelheim"
+   ],
+   "kreis": "Landkreis Kelheim"
+  },
+  "09277": {
+   "sitz": [
+    "Pfarrkirchen"
+   ],
+   "kreis": "Landkreis Rottal-Inn"
+  },
+  "09276": {
+   "sitz": [
+    "Regen"
+   ],
+   "kreis": "Landkreis Regen"
+  },
+  "09275": {
+   "sitz": [
+    "Passau"
+   ],
+   "kreis": "Landkreis Passau"
+  },
+  "09176": {
+   "sitz": [
+    "Eichstätt"
+   ],
+   "kreis": "Landkreis Eichstätt"
+  },
+  "09185": {
+   "sitz": [
+    "Neuburg an der Donau"
+   ],
+   "kreis": "Landkreis Neuburg-Schrobenhausen"
+  },
+  "09178": {
+   "sitz": [
+    "Freising"
+   ],
+   "kreis": "Landkreis Freising"
+  },
+  "09174": {
+   "sitz": [
+    "Dachau"
+   ],
+   "kreis": "Landkreis Dachau"
+  },
+  "09179": {
+   "sitz": [
+    "Fürstenfeldbruck"
+   ],
+   "kreis": "Landkreis Fürstenfeldbruck"
+  },
+  "09188": {
+   "sitz": [
+    "Starnberg"
+   ],
+   "kreis": "Landkreis Starnberg"
+  },
+  "09173": {
+   "sitz": [
+    "Bad Tölz"
+   ],
+   "kreis": "Landkreis Bad Tölz-Wolfratshausen"
+  },
+  "09187": {
+   "sitz": [
+    "Rosenheim"
+   ],
+   "kreis": "Landkreis Rosenheim"
+  },
+  "09172": {
+   "sitz": [
+    "Bad Reichenhall"
+   ],
+   "kreis": "Landkreis Berchtesgadener Land"
+  },
+  "09171": {
+   "sitz": [
+    "Altötting"
+   ],
+   "kreis": "Landkreis Altötting"
+  },
+  "09183": {
+   "sitz": [
+    "Mühldorf am Inn"
+   ],
+   "kreis": "Landkreis Mühldorf am Inn"
+  },
+  "09175": {
+   "sitz": [
+    "Ebersberg"
+   ],
+   "kreis": "Landkreis Ebersberg"
+  },
+  "09184": {
+   "sitz": [
+    "München"
+   ],
+   "kreis": "Landkreis München"
+  },
+  "05832": {
+   "sitz": [
+    "Arnsberg"
+   ],
+   "kreis": "Kreis Arnsberg"
+  },
+  "05532": {
+   "sitz": [
+    "Beckum"
+   ],
+   "kreis": "Kreis Beckum"
+  },
+  "05531": {
+   "sitz": [
+    "Ahaus"
+   ],
+   "kreis": "Kreis Ahaus"
+  },
+  "05535": {
+   "sitz": [
+    "Lüdinghausen"
+   ],
+   "kreis": "Kreis Lüdinghausen"
+  },
+  "05840": {
+   "sitz": [
+    "Soest"
+   ],
+   "kreis": "Kreis Soest"
+  },
+  "09746": {
+   "sitz": [
+    "Nördlingen"
+   ],
+   "kreis": "Landkreis Nördlingen"
+  },
+  "09249": {
+   "sitz": [
+    "Vilsbiburg"
+   ],
+   "kreis": "Landkreis Vilsbiburg"
+  },
+  "06245": {
+   "sitz": [
+    "Ziegenhain"
+   ],
+   "kreis": "Landkreis Ziegenhain"
+  },
+  "05835": {
+   "sitz": [
+    "Iserlohn"
+   ],
+   "kreis": "Kreis Iserlohn"
+  },
+  "09142": {
+   "sitz": [
+    "Ingolstadt"
+   ],
+   "kreis": "Landkreis Ingolstadt"
+  },
+  "09231": {
+   "sitz": [
+    "Bogen"
+   ],
+   "kreis": "Landkreis Bogen"
+  },
+  "03232": {
+   "sitz": [
+    "Duderstadt"
+   ],
+   "kreis": "Landkreis Duderstadt"
+  },
+  "06135": {
+   "sitz": [
+    "Darmstadt"
+   ],
+   "kreis": "Kreis Darmstadt"
+  },
+  "08345": {
+   "sitz": [
+    "Überlingen"
+   ],
+   "kreis": "Landkreis Überlingen"
+  },
+  "05434": {
+   "sitz": [
+    "Jülich"
+   ],
+   "kreis": "Kreis Jülich"
+  },
+  "09442": {
+   "sitz": [
+    "Naila"
+   ],
+   "kreis": "Landkreis Naila"
+  },
+  "09743": {
+   "sitz": [
+    "Mindelheim"
+   ],
+   "kreis": "Landkreis Mindelheim"
+  },
+  "09638": {
+   "sitz": [
+    "Gerolzhofen"
+   ],
+   "kreis": "Landkreis Gerolzhofen"
+  },
+  "05433": {
+   "sitz": [
+    "Erkelenz"
+   ],
+   "kreis": "Kreis Erkelenz"
+  },
+  "05135": {
+   "sitz": [
+    "Kempen"
+   ],
+   "kreis": "Kreis Kempen-Krefeld"
+  },
+  "05836": {
+   "sitz": [
+    "Lippstadt"
+   ],
+   "kreis": "Kreis Lippstadt"
+  },
+  "05237": {
+   "sitz": [
+    "Moers"
+   ],
+   "kreis": "Kreis Moers"
+  },
+  "05842": {
+   "sitz": [
+    "Bad Berleburg"
+   ],
+   "kreis": "Kreis Wittgenstein"
+  },
+  "08132": {
+   "sitz": [
+    "Backnang"
+   ],
+   "kreis": "Landkreis Backnang"
+  },
+  "09134": {
+   "sitz": [
+    "Bad Tölz"
+   ],
+   "kreis": "Landkreis Bad Tölz"
+  },
+  "09234": {
+   "sitz": [
+    "Eggenfelden"
+   ],
+   "kreis": "Landkreis Eggenfelden"
+  },
+  "03333": {
+   "sitz": [
+    "Bad Fallingbostel"
+   ],
+   "kreis": "Landkreis Fallingbostel"
+  },
+  "06233": {
+   "sitz": [
+    "Fritzlar"
+   ],
+   "kreis": "Landkreis Fritzlar-Homberg"
+  },
+  "09235": {
+   "sitz": [
+    "Grafenau"
+   ],
+   "kreis": "Landkreis Grafenau"
+  },
+  "09737": {
+   "sitz": [
+    "Illertissen"
+   ],
+   "kreis": "Landkreis Illertissen"
+  },
+  "09744": {
+   "sitz": [
+    "Neuburg an der Donau"
+   ],
+   "kreis": "Landkreis Neuburg an der Donau"
+  },
+  "06241": {
+   "sitz": [
+    "Rotenburg an der Fulda"
+   ],
+   "kreis": "Landkreis Rotenburg"
+  },
+  "03139": {
+   "sitz": [
+    "Springe"
+   ],
+   "kreis": "Landkreis Springe"
+  },
+  "09446": {
+   "sitz": [
+    "Bad Staffelstein"
+   ],
+   "kreis": "Landkreis Staffelstein"
+  },
+  "08344": {
+   "sitz": [
+    "Stockach"
+   ],
+   "kreis": "Landkreis Stockach"
+  },
+  "09348": {
+   "sitz": [
+    "Vohenstrauß"
+   ],
+   "kreis": "Landkreis Vohenstrauß"
+  },
+  "09349": {
+   "sitz": [
+    "Waldmünchen"
+   ],
+   "kreis": "Landkreis Waldmünchen"
+  },
+  "03437": {
+   "sitz": [
+    "Bremerhaven"
+   ],
+   "kreis": "Landkreis Wesermünde"
+  },
+  "09156": {
+   "sitz": [
+    "Wolfratshausen"
+   ],
+   "kreis": "Landkreis Wolfratshausen"
+  },
+  "05437": {
+   "sitz": [
+    "Geilenkirchen"
+   ],
+   "kreis": "Selfkantkreis Geilenkirchen-Heinsberg"
+  },
+  "05534": {
+   "sitz": [
+    "Coesfeld"
+   ],
+   "kreis": "Kreis Coesfeld (1816–1974)"
+  },
+  "07315": {
+   "sitz": [],
+   "kreis": "Mainz"
+  },
+  "05124": {
+   "sitz": [],
+   "kreis": "Wuppertal"
+  },
+  "05711": {
+   "sitz": [],
+   "kreis": "Bielefeld"
+  },
+  "04012": {
+   "sitz": [],
+   "kreis": "Bremerhaven"
+  },
+  "03101": {
+   "sitz": [],
+   "kreis": "Braunschweig"
+  },
+  "05570": {
+   "sitz": [
+    "Warendorf"
+   ],
+   "kreis": "Kreis Warendorf"
+  },
+  "05915": {
+   "sitz": [],
+   "kreis": "Hamm"
+  },
+  "05916": {
+   "sitz": [],
+   "kreis": "Herne"
+  },
+  "07314": {
+   "sitz": [],
+   "kreis": "Ludwigshafen am Rhein"
+  },
+  "03404": {
+   "sitz": [],
+   "kreis": "Osnabrück"
+  },
+  "08221": {
+   "sitz": [],
+   "kreis": "Heidelberg"
+  },
+  "08421": {
+   "sitz": [],
+   "kreis": "Ulm"
+  },
+  "05512": {
+   "sitz": [],
+   "kreis": "Bottrop"
+  },
+  "09562": {
+   "sitz": [],
+   "kreis": "Erlangen"
+  },
+  "07211": {
+   "sitz": [],
+   "kreis": "Trier"
+  },
+  "07312": {
+   "sitz": [],
+   "kreis": "Kaiserslautern"
+  },
+  "07319": {
+   "sitz": [],
+   "kreis": "Worms"
+  },
+  "03405": {
+   "sitz": [],
+   "kreis": "Wilhelmshaven"
+  },
+  "07316": {
+   "sitz": [],
+   "kreis": "Neustadt an der Weinstraße"
+  },
+  "03402": {
+   "sitz": [],
+   "kreis": "Emden"
+  },
+  "09262": {
+   "sitz": [],
+   "kreis": "Passau"
+  },
+  "03359": {
+   "sitz": [
+    "Stade"
+   ],
+   "kreis": "Landkreis Stade"
+  },
+  "03354": {
+   "sitz": [
+    "Lüchow"
+   ],
+   "kreis": "Landkreis Lüchow-Dannenberg"
+  },
+  "03358": {
+   "sitz": [
+    "Bad Fallingbostel"
+   ],
+   "kreis": "Heidekreis"
+  },
+  "03361": {
+   "sitz": [
+    "Verden (Aller)"
+   ],
+   "kreis": "Landkreis Verden"
+  },
+  "03451": {
+   "sitz": [
+    "Westerstede"
+   ],
+   "kreis": "Landkreis Ammerland"
+  },
+  "03256": {
+   "sitz": [
+    "Nienburg/Weser"
+   ],
+   "kreis": "Landkreis Nienburg/Weser"
+  },
+  "03252": {
+   "sitz": [
+    "Hameln"
+   ],
+   "kreis": "Landkreis Hameln-Pyrmont"
+  },
+  "03154": {
+   "sitz": [
+    "Helmstedt"
+   ],
+   "kreis": "Landkreis Helmstedt"
+  },
+  "05554": {
+   "sitz": [
+    "Borken"
+   ],
+   "kreis": "Kreis Borken"
+  },
+  "05558": {
+   "sitz": [
+    "Coesfeld"
+   ],
+   "kreis": "Kreis Coesfeld"
+  },
+  "05562": {
+   "sitz": [
+    "Recklinghausen"
+   ],
+   "kreis": "Kreis Recklinghausen"
+  },
+  "05370": {
+   "sitz": [
+    "Heinsberg"
+   ],
+   "kreis": "Kreis Heinsberg"
+  },
+  "05334": {
+   "sitz": [
+    "Aachen"
+   ],
+   "kreis": "Städteregion Aachen"
+  },
+  "05378": {
+   "sitz": [
+    "Bergisch Gladbach"
+   ],
+   "kreis": "Rheinisch-Bergischer Kreis"
+  },
+  "06631": {
+   "sitz": [
+    "Fulda"
+   ],
+   "kreis": "Landkreis Fulda"
+  },
+  "06431": {
+   "sitz": [
+    "Heppenheim"
+   ],
+   "kreis": "Landkreis Bergstraße"
+  },
+  "08417": {
+   "sitz": [
+    "Balingen"
+   ],
+   "kreis": "Zollernalbkreis"
+  },
+  "08136": {
+   "sitz": [
+    "Q3951"
+   ],
+   "kreis": "Ostalbkreis"
+  },
+  "08135": {
+   "sitz": [
+    "Heidenheim an der Brenz"
+   ],
+   "kreis": "Landkreis Heidenheim"
+  },
+  "07337": {
+   "sitz": [
+    "Landau in der Pfalz"
+   ],
+   "kreis": "Landkreis Südliche Weinstraße"
+  },
+  "07335": {
+   "sitz": [
+    "Kaiserslautern"
+   ],
+   "kreis": "Landkreis Kaiserslautern"
+  },
+  "07336": {
+   "sitz": [
+    "Kusel"
+   ],
+   "kreis": "Landkreis Kusel"
+  },
+  "07331": {
+   "sitz": [
+    "Alzey"
+   ],
+   "kreis": "Landkreis Alzey-Worms"
+  },
+  "07133": {
+   "sitz": [
+    "Bad Kreuznach"
+   ],
+   "kreis": "Landkreis Bad Kreuznach"
+  },
+  "07131": {
+   "sitz": [
+    "Bad Neuenahr-Ahrweiler"
+   ],
+   "kreis": "Landkreis Ahrweiler"
+  },
+  "07143": {
+   "sitz": [
+    "Montabaur"
+   ],
+   "kreis": "Westerwaldkreis"
+  },
+  "05954": {
+   "sitz": [
+    "Schwelm"
+   ],
+   "kreis": "Ennepe-Ruhr-Kreis"
+  },
+  "07317": {
+   "sitz": [],
+   "kreis": "Pirmasens"
+  },
+  "09547": {
+   "sitz": [
+    "Weißenburg in Bayern"
+   ],
+   "kreis": "Landkreis Weißenburg in Bayern"
+  },
+  "09545": {
+   "sitz": [
+    "Schwabach"
+   ],
+   "kreis": "Landkreis Schwabach"
+  },
+  "09535": {
+   "sitz": [
+    "Feuchtwangen"
+   ],
+   "kreis": "Landkreis Feuchtwangen"
+  },
+  "09741": {
+   "sitz": [
+    "Marktoberdorf"
+   ],
+   "kreis": "Landkreis Marktoberdorf"
+  },
+  "03237": {
+   "sitz": [
+    "Hann. Münden"
+   ],
+   "kreis": "Landkreis Münden"
+  },
+  "05941": {
+   "sitz": [
+    "Unna"
+   ],
+   "kreis": "Kreis Unna"
+  },
+  "05436": {
+   "sitz": [
+    "Schleiden"
+   ],
+   "kreis": "Kreis Schleiden"
+  },
+  "09155": {
+   "sitz": [
+    "Weilheim in Oberbayern"
+   ],
+   "kreis": "Landkreis Weilheim in Oberbayern"
+  },
+  "09739": {
+   "sitz": [
+    "Kempten"
+   ],
+   "kreis": "Landkreis Kempten (Allgäu)"
+  },
+  "05739": {
+   "sitz": [
+    "Minden"
+   ],
+   "kreis": "Kreis Minden"
+  },
+  "09443": {
+   "sitz": [
+    "Pegnitz"
+   ],
+   "kreis": "Landkreis Pegnitz"
+  },
+  "09241": {
+   "sitz": [
+    "Mainburg"
+   ],
+   "kreis": "Landkreis Mainburg"
+  },
+  "08139": {
+   "sitz": [
+    "Künzelsau"
+   ],
+   "kreis": "Landkreis Künzelsau"
+  },
+  "09543": {
+   "sitz": [
+    "Rothenburg ob der Tauber"
+   ],
+   "kreis": "Landkreis Rothenburg ob der Tauber"
+  },
+  "05331": {
+   "sitz": [],
+   "kreis": "Kreis Bergheim"
+  },
+  "05332": {
+   "sitz": [
+    "Bonn"
+   ],
+   "kreis": "Landkreis Bonn"
+  },
+  "05831": {
+   "sitz": [
+    "Lüdenscheid",
+    "Altena"
+   ],
+   "kreis": "Kreis Lüdenscheid"
+  },
+  "05833": {
+   "sitz": [
+    "Brilon"
+   ],
+   "kreis": "Kreis Brilon"
+  },
+  "05134": {
+   "sitz": [
+    "Grevenbroich"
+   ],
+   "kreis": "Kreis Grevenbroich"
+  },
+  "03231": {
+   "sitz": [
+    "Alfeld"
+   ],
+   "kreis": "Landkreis Alfeld"
+  },
+  "09634": {
+   "sitz": [
+    "Bad Neustadt an der Saale"
+   ],
+   "kreis": "Landkreis Bad Neustadt an der Saale"
+  },
+  "09332": {
+   "sitz": [
+    "Beilngries"
+   ],
+   "kreis": "Landkreis Beilngries"
+  },
+  "08134": {
+   "sitz": [
+    "Crailsheim"
+   ],
+   "kreis": "Landkreis Crailsheim"
+  },
+  "09233": {
+   "sitz": [
+    "Dingolfing"
+   ],
+   "kreis": "Landkreis Dingolfing"
+  },
+  "08434": {
+   "sitz": [
+    "Ehingen"
+   ],
+   "kreis": "Landkreis Ehingen"
+  },
+  "06232": {
+   "sitz": [
+    "Frankenberg (Eder)"
+   ],
+   "kreis": "Landkreis Frankenberg"
+  },
+  "06235": {
+   "sitz": [
+    "Bad Hersfeld"
+   ],
+   "kreis": "Landkreis Hersfeld"
+  },
+  "09738": {
+   "sitz": [
+    "Kaufbeuren"
+   ],
+   "kreis": "Landkreis Kaufbeuren"
+  },
+  "08142": {
+   "sitz": [
+    "Bad Mergentheim"
+   ],
+   "kreis": "Landkreis Mergentheim"
+  },
+  "09541": {
+   "sitz": [
+    "Neustadt an der Aisch"
+   ],
+   "kreis": "Landkreis Neustadt an der Aisch"
+  },
+  "03633": {
+   "sitz": [
+    "Norden"
+   ],
+   "kreis": "Landkreis Norden"
+  },
+  "07541": {
+   "sitz": [
+    "Rockenhausen"
+   ],
+   "kreis": "Landkreis Rockenhausen"
+  },
+  "08442": {
+   "sitz": [
+    "Bad Saulgau"
+   ],
+   "kreis": "Landkreis Saulgau"
+  },
+  "09150": {
+   "sitz": [
+    "Q518663"
+   ],
+   "kreis": "Landkreis Schongau"
+  },
+  "09151": {
+   "sitz": [
+    "Schrobenhausen"
+   ],
+   "kreis": "Landkreis Schrobenhausen"
+  },
+  "09747": {
+   "sitz": [
+    "Schwabmünchen"
+   ],
+   "kreis": "Landkreis Schwabmünchen"
+  },
+  "09748": {
+   "sitz": [
+    "Sonthofen"
+   ],
+   "kreis": "Landkreis Sonthofen"
+  },
+  "07345": {
+   "sitz": [
+    "Q6829"
+   ],
+   "kreis": "Landkreis Speyer"
+  },
+  "08343": {
+   "sitz": [
+    "Bad Säckingen"
+   ],
+   "kreis": "Landkreis Säckingen"
+  },
+  "08444": {
+   "sitz": [
+    "Friedrichshafen",
+    "Tettnang"
+   ],
+   "kreis": "Landkreis Tettnang"
+  },
+  "09546": {
+   "sitz": [
+    "Uffenheim"
+   ],
+   "kreis": "Landkreis Uffenheim"
+  },
+  "08148": {
+   "sitz": [
+    "Vaihingen an der Enz"
+   ],
+   "kreis": "Landkreis Vaihingen"
+  },
+  "08149": {
+   "sitz": [
+    "Waiblingen"
+   ],
+   "kreis": "Landkreis Waiblingen"
+  },
+  "06243": {
+   "sitz": [
+    "Witzenhausen"
+   ],
+   "kreis": "Landkreis Witzenhausen"
+  },
+  "06244": {
+   "sitz": [
+    "Wolfhagen"
+   ],
+   "kreis": "Landkreis Wolfhagen"
+  },
+  "07434": {
+   "sitz": [
+    "Worms"
+   ],
+   "kreis": "Landkreis Worms"
+  },
+  "07341": {
+   "sitz": [
+    "Zweibrücken"
+   ],
+   "kreis": "Landkreis Zweibrücken"
+  },
+  "07431": {
+   "sitz": [
+    "Alzey"
+   ],
+   "kreis": "Landkreis Alzey"
+  },
+  "05538": {
+   "sitz": [
+    "Steinfurt"
+   ],
+   "kreis": "Kreis Steinfurt"
+  },
+  "08447": {
+   "sitz": [
+    "Wangen im Allgäu"
+   ],
+   "kreis": "Landkreis Wangen"
+  },
+  "05139": {
+   "sitz": [],
+   "kreis": "Rhein-Wupper-Kreis"
+  },
+  "05540": {
+   "sitz": [
+    "Warendorf"
+   ],
+   "kreis": "Kreis Warendorf (1816–1974)"
+  },
+  "09162": {
+   "sitz": [],
+   "kreis": "München"
+  },
+  "09563": {
+   "sitz": [],
+   "kreis": "Fürth"
+  },
+  "09763": {
+   "sitz": [
+    "Kempten (Allgäu)"
+   ],
+   "kreis": "Kempten"
+  },
+  "08316": {
+   "sitz": [
+    "Emmendingen"
+   ],
+   "kreis": "Landkreis Emmendingen"
+  },
+  "08337": {
+   "sitz": [
+    "Waldshut-Tiengen"
+   ],
+   "kreis": "Landkreis Waldshut"
+  },
+  "08416": {
+   "sitz": [
+    "Tübingen"
+   ],
+   "kreis": "Landkreis Tübingen"
+  },
+  "08425": {
+   "sitz": [
+    "Ulm"
+   ],
+   "kreis": "Alb-Donau-Kreis"
+  },
+  "08436": {
+   "sitz": [
+    "Ravensburg"
+   ],
+   "kreis": "Landkreis Ravensburg"
+  },
+  "08435": {
+   "sitz": [
+    "Friedrichshafen"
+   ],
+   "kreis": "Bodenseekreis"
+  },
+  "09363": {
+   "sitz": [],
+   "kreis": "Weiden in der Oberpfalz"
+  },
+  "09762": {
+   "sitz": [
+    "Kaufbeuren"
+   ],
+   "kreis": "Kaufbeuren"
+  },
+  "09764": {
+   "sitz": [
+    "Memmingen"
+   ],
+   "kreis": "Memmingen"
+  },
+  "09561": {
+   "sitz": [],
+   "kreis": "Ansbach"
+  },
+  "09565": {
+   "sitz": [],
+   "kreis": "Schwabach"
+  },
+  "09544": {
+   "sitz": [
+    "Scheinfeld"
+   ],
+   "kreis": "Landkreis Scheinfeld"
+  },
+  "08431": {
+   "sitz": [
+    "Balingen"
+   ],
+   "kreis": "Landkreis Balingen"
+  },
+  "03235": {
+   "sitz": [
+    "Hildesheim"
+   ],
+   "kreis": "Landkreis Hildesheim-Marienburg"
+  },
+  "09534": {
+   "sitz": [
+    "Erlangen"
+   ],
+   "kreis": "Landkreis Erlangen"
+  },
+  "09734": {
+   "sitz": [
+    "Friedberg"
+   ],
+   "kreis": "Landkreis Friedberg"
+  },
+  "09252": {
+   "sitz": [
+    "Freyung"
+   ],
+   "kreis": "Landkreis Wolfstein"
+  },
+  "09434": {
+   "sitz": [
+    "Ebermannstadt"
+   ],
+   "kreis": "Landkreis Ebermannstadt"
+  },
+  "09335": {
+   "sitz": [
+    "Eschenbach in der Oberpfalz"
+   ],
+   "kreis": "Landkreis Eschenbach in der Oberpfalz"
+  },
+  "09239": {
+   "sitz": [
+    "Landau an der Isar"
+   ],
+   "kreis": "Landkreis Landau an der Isar"
+  },
+  "09749": {
+   "sitz": [
+    "Wertingen"
+   ],
+   "kreis": "Landkreis Wertingen"
+  },
+  "09331": {
+   "sitz": [
+    "Amberg"
+   ],
+   "kreis": "Landkreis Amberg"
+  },
+  "09735": {
+   "sitz": [
+    "Füssen"
+   ],
+   "kreis": "Landkreis Füssen"
+  },
+  "09133": {
+   "sitz": [
+    "Bad Aibling"
+   ],
+   "kreis": "Landkreis Bad Aibling"
+  },
+  "09641": {
+   "sitz": [
+    "Hofheim in Unterfranken"
+   ],
+   "kreis": "Landkreis Hofheim in Unterfranken"
+  },
+  "09644": {
+   "sitz": [
+    "Bad Königshofen im Grabfeld"
+   ],
+   "kreis": "Landkreis Königshofen im Grabfeld"
+  },
+  "09242": {
+   "sitz": [
+    "Mallersdorf"
+   ],
+   "kreis": "Landkreis Mallersdorf"
+  },
+  "09646": {
+   "sitz": [
+    "Marktheidenfeld"
+   ],
+   "kreis": "Landkreis Marktheidenfeld"
+  },
+  "09444": {
+   "sitz": [
+    "Rehau"
+   ],
+   "kreis": "Landkreis Rehau"
+  },
+  "09445": {
+   "sitz": [
+    "Stadtsteinach"
+   ],
+   "kreis": "Landkreis Stadtsteinach"
+  }
+ }
+}

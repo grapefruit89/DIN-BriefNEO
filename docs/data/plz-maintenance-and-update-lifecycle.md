@@ -94,7 +94,14 @@ Ein starres Einbetten von Daten im Quellcode ist ein Anti-Pattern. Die Lösung b
 
 ## 3. Die 4 Säulen der Wartungs-Architektur im Detail
 
-### Säule A: Das Build-Script-Prinzip (`tools/build_plz_data.mjs`)
+### Säule A: Das Build-Script-Prinzip (`tools/content.mjs`)
+
+> **Stand 2026-12-10:** Der Build heißt `node tools/content.mjs plz` und liest
+> zwei committete Roh-Caches (`tools/data/openplz_localities.json.gz`,
+> `tools/data/wikidata_kreissitze.json`). `plz --fetch` erneuert sie; ohne
+> `--fetch` läuft der Build offline und idempotent. Schema, Quellen und Lizenz
+> stehen in `website/data/README.md`.
+
 Statt jemals eine JSON-Datei von Hand zu editieren, gehört in das Projekt ein automatisches Wartungsskript:
 1. Das Skript lädt den aktuellen Basis-Datensatz aus der Open-Source-Quelle.
 2. Es lädt das quartalsweise erscheinende Mitteilungsblatt der Deutschen Post (`dp-mtb-ge-zugaenge.pdf`).

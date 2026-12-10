@@ -476,6 +476,12 @@ export class AddressIntelligence {
   /** @type {Map<string, string>} 5-stelliger Kreis-Schluessel je PLZ (`kreisKey`). */
   static kreisKey = new Map();
 
+  /** @type {Map<string, { name: string, kreisKey: string, kreisstadt: boolean }>} Gemeinde je AGS. */
+  static gemeinden = new Map();
+
+  /** @type {Map<string, string[]>} Amtliche Gemeinden (AGS) je PLZ. */
+  static plzGemeinden = new Map();
+
   /** @type {Map<string, string[]>} */
   static ortIndex = new Map();
   /** @type {Map<string, Array<{ plz: string, city: string, name: string }>> | null} Lazy: erst beim ersten Ortsteil-Lookup gebaut. */
@@ -556,6 +562,58 @@ export class AddressIntelligence {
   static getKreisKey(plz) {
     const p = normalizePostcode(plz) || plz;
     return AddressIntelligence.kreisKey.get(p) || '';
+  }
+
+  /**
+   * Amtliche Gemeinden einer PLZ (AGS, Name, Kreisstadt-Status). Leer, wenn
+   * die PLZ nur im Altbestand steht (Postfach/Grosskunde ohne Gemeinde).
+   * @param {string} plz
+   * @returns {Array<{ ags: string, name: string, kreisKey: string, kreisstadt: boolean }>}
+   */
+  static gemeindenFuer(plz) {
+    const p = normalizePostcode(plz) || plz;
+    const liste = AddressIntelligence.plzGemeinden.get(p) || [];
+    /** @type {Array<{ ags: string, name: string, kreisKey: string, kreisstadt: boolean }>} */
+    const raus = [];
+    for (const ags of liste) {
+      const g = AddressIntelligence.gemeinden.get(ags);
+      if (g) raus.push({ ags, name: g.name, kreisKey: g.kreisKey, kreisstadt: g.kreisstadt });
+    }
+    return raus;
+  }
+
+  /**
+   * Vorschlagszeilen einer PLZ: eine je amtlicher Gemeinde, Primaergemeinde
+   * zuerst. Ohne amtliche Gemeinde (Postfach/Grosskunde) genau eine Zeile mit
+   * dem Bestandsnamen. `district` haengt an der PLZ und steht nur in der
+   * ersten Zeile.
+   * @param {string} plz
+   * @param {string} [primaerName]
+   * @returns {Array<any>}
+   */
+  static zeilenFuerPlz(plz, primaerName = '') {
+    const p = normalizePostcode(plz) || plz;
+    const gemeinden = AddressIntelligence.gemeindenFuer(p);
+    const district = AddressIntelligence.echterStadtteil(p);
+    const state = AddressIntelligence.getState(p);
+    if (!gemeinden.length) {
+      const name = (primaerName || AddressIntelligence.plzToCity.get(p) || '').trim();
+      if (!name) return [];
+      return [{ plz: p, name, city: name, typ: 'Stadt', district, state, plzCount: 1, isSinglePlz: true }];
+    }
+    gemeinden.sort((a, b) => (a.name === primaerName ? -1 : b.name === primaerName ? 1 : a.name.localeCompare(b.name, 'de')));
+    return gemeinden.map((g, index) => ({
+      plz: p,
+      name: g.name,
+      city: g.name,
+      typ: 'Stadt',
+      ags: g.ags,
+      kreisstadt: g.kreisstadt,
+      district: index === 0 ? district : '',
+      state,
+      plzCount: 1,
+      isSinglePlz: true
+    }));
   }
 
   /**
@@ -644,6 +702,25 @@ export class AddressIntelligence {
           if (krk) AddressIntelligence.kreisKey.set(p, krk);
         }
 
+        /* Amtliche Gemeinden: AGS-Dictionary + PLZ-Zuordnung. Aeltere Dateien
+           ohne diese Spalten laufen unveraendert weiter (eine Zeile je PLZ). */
+        const gemDict = plzData.gemeinden && typeof plzData.gemeinden === 'object' ? plzData.gemeinden : {};
+        for (const [ags, wert] of Object.entries(gemDict)) {
+          const tupel = Array.isArray(wert) ? wert : [wert?.name, wert?.kreisKey, wert?.isKreisstadt];
+          const [name, key, stadt] = tupel;
+          if (!name) continue;
+          AddressIntelligence.gemeinden.set(ags, {
+            name: String(name),
+            kreisKey: String(key || ''),
+            kreisstadt: stadt === 1 || stadt === true
+          });
+        }
+        const plzGem = Array.isArray(plzData.plzGemeinden) ? plzData.plzGemeinden : [];
+        for (let i = 0; i < plzGem.length && i < len; i++) {
+          const liste = plzGem[i];
+          if (Array.isArray(liste) && liste.length) AddressIntelligence.plzGemeinden.set(plz[i], liste);
+        }
+
         // Build Großempfänger index (Columnar oder Legacy-KV)
         if (grossData?.plz && Array.isArray(grossData.plz)) {
           const gPlz = grossData.plz;
@@ -673,7 +750,21 @@ export class AddressIntelligence {
 
         // Indizes für Case A, B, C aufbauen (< 15 ms)
         AddressIntelligence.ortIndex = buildOrtIndex(AddressIntelligence.plzToCity);
-        AddressIntelligence.ortList = Array.from(new Set(AddressIntelligence.plzToCity.values())).toSorted((a, b) => a.localeCompare(b, 'de'));
+        /* Jede amtliche Gemeinde muss suchbar sein - auch wenn sie nicht die
+           Primaergemeinde ihrer PLZ ist (56581 Ehlscheid neben Melsbach). */
+        for (const [p, agsListe] of AddressIntelligence.plzGemeinden) {
+          for (const ags of agsListe) {
+            const g = AddressIntelligence.gemeinden.get(ags);
+            if (!g) continue;
+            let plzs = AddressIntelligence.ortIndex.get(g.name);
+            if (!plzs) {
+              plzs = [];
+              AddressIntelligence.ortIndex.set(g.name, plzs);
+            }
+            if (!plzs.includes(p)) plzs.push(p);
+          }
+        }
+        AddressIntelligence.ortList = Array.from(AddressIntelligence.ortIndex.keys()).toSorted((a, b) => a.localeCompare(b, 'de'));
 
         /* Vor-normalisierte, nach Normalform sortierte Stadtliste für
            lowerBound-Praefixsuche. Die Reihenfolge der Normalformen ist die
@@ -761,33 +852,28 @@ export class AddressIntelligence {
       const city = AddressIntelligence.plzToCity.get(plz);
       if (!city) continue;
       matches.push({ plz, city });
-      let list = cityMap.get(city);
-      if (!list) {
-        list = [];
-        cityMap.set(city, list);
+      /* Jede PLZ kann mehrere amtliche Gemeinden tragen (01945: elf). Alle
+         gehoeren in die Stadt-Zusammenfassung, nicht nur die Primaergemeinde. */
+      const namen = new Set([city, ...AddressIntelligence.gemeindenFuer(plz).map((g) => g.name)]);
+      for (const name of namen) {
+        let list = cityMap.get(name);
+        if (!list) {
+          list = [];
+          cityMap.set(name, list);
+        }
+        list.push(plz);
       }
-      list.push(plz);
     }
 
     // REGEL 1: Wenn <= 15 Treffer -> alle PLZs direkt anzeigen
     if (matches.length <= 15) {
       const sortedMatches = matches.toSorted((a, b) => a.plz.localeCompare(b.plz, 'de'));
-      return sortedMatches.map(m => {
-        /* PLZ + Ort hat Vorrang: die Stadt bleibt Name und Typ, auch wenn an
-           der PLZ ein Grossempfaenger sitzt. Der Betrieb fuellt nie das
-           Firmenfeld, sondern erscheint hoechstens als Zusatztext; der
-           Platzhalter "Grossempfaenger" ist kein Stadtteil (2026-12-10). */
-        return {
-          plz: m.plz,
-          name: m.city,
-          city: m.city,
-          typ: 'Stadt',
-          district: AddressIntelligence.echterStadtteil(m.plz),
-          state: AddressIntelligence.getState(m.plz),
-          plzCount: 1,
-          isSinglePlz: true
-        };
-      });
+      /** @type {any[]} */
+      const zeilen = [];
+      for (const m of sortedMatches) {
+        zeilen.push(...AddressIntelligence.zeilenFuerPlz(m.plz, m.city));
+      }
+      return zeilen.slice(0, limit);
     }
 
     // REGEL 2: Wenn > 15 Treffer -> Stadt-Zusammenfassung nach Häufigkeit
@@ -953,7 +1039,7 @@ export class AddressIntelligence {
    * Führt einen Plausibilitäts-Check durch und schließt fremde Leitregionen/Postfach-Anomalien aus.
    * @param {string} cityName
    * @param {string} [plzPrefix='']
-   * @returns {Array<{ plz: string, name: string, city: string, typ: string, district: string, state?: string, isSinglePlz: boolean }>}
+   * @returns {Array<{ plz: string, name: string, city: string, typ: string, district: string, state?: string, isSinglePlz: boolean, ags?: string, kreisstadt?: boolean }>}
    */
   static lookupCityPlzs(cityName, plzPrefix = '') {
     const normTarget = normalizeText(cityName);
@@ -1036,14 +1122,16 @@ export class AddressIntelligence {
     });
 
     return sorted.map(plz => {
-      /* PLZ + Ort hat Vorrang: auch eine reine Großempfänger-PLZ bleibt
-         unter der Stadt; der Betrieb erscheint hier nicht und fuellt kein
-         Firmenfeld (2026-12-10). */
+      /* Die Zeile gehoert der angefragten Gemeinde; bei mehreren Gemeinden an
+         derselben PLZ gewinnt der passende AGS, sonst die Primaergemeinde. */
+      const gemeinden = AddressIntelligence.gemeindenFuer(plz);
+      const treffer = gemeinden.find((g) => g.name === canonicalCity) || gemeinden[0] || null;
       return {
         plz,
-        name: canonicalCity,
-        city: canonicalCity,
+        name: treffer?.name || canonicalCity,
+        city: treffer?.name || canonicalCity,
         typ: 'Stadt',
+        ...(treffer ? { ags: treffer.ags, kreisstadt: treffer.kreisstadt } : {}),
         district: AddressIntelligence.echterStadtteil(plz),
         state: AddressIntelligence.getState(plz),
         isSinglePlz: true

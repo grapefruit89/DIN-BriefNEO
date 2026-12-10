@@ -3084,6 +3084,49 @@ describe('ortsVorschlaege: eine Wahrheit fuer Feld und Debug (2026-11-22)', () =
   });
 });
 
+describe('Amtliche Gemeinden je PLZ (OpenPLZ, 2026-12-10)', () => {
+  /* Eine PLZ kann mehrere Gemeinden tragen (01945: elf, 56581: drei).
+     Der Build liefert sie als `gemeinden` + `plzGemeinden`. */
+  it('01945 traegt elf Gemeinden, 56581 drei', async () => {
+    await AddressIntelligence.init();
+    assertEqual(AddressIntelligence.gemeindenFuer('01945').length, 11, '01945: elf Gemeinden');
+    const namen = AddressIntelligence.gemeindenFuer('56581').map((g) => g.name);
+    assertEqual(namen.length, 3, '56581: drei Gemeinden');
+    assert(namen.includes('Melsbach') && namen.includes('Ehlscheid') && namen.includes('Kurtscheid'), `56581: ${namen.join(', ')}`);
+  });
+
+  it('Kreisstadt traegt den Vollton, Kreisgemeinden den leichten', async () => {
+    await AddressIntelligence.init();
+    const siegburg = AddressIntelligence.lookupCityPlzs('Siegburg').find((i) => i.plz === '53721');
+    const troisdorf = AddressIntelligence.lookupCityPlzs('Troisdorf').find((i) => i.plz === '53840');
+    const neuwied = AddressIntelligence.lookupCityPlzs('Neuwied').find((i) => i.plz === '56564');
+    const melsbach = AddressIntelligence.lookupCityPlzs('Melsbach').find((i) => i.plz === '56581');
+    const bonn = AddressIntelligence.lookupCityPlzs('Bonn').find((i) => i.plz === '53111');
+    assertEqual(siegburg?.kreisstadt, true, 'Siegburg ist Kreisstadt');
+    assertEqual(troisdorf?.kreisstadt, false, 'Troisdorf ist Kreisgemeinde');
+    assertEqual(neuwied?.kreisstadt, true, 'Neuwied ist Kreisstadt');
+    assertEqual(melsbach?.kreisstadt, false, 'Melsbach ist Kreisgemeinde');
+    assertEqual(bonn?.kreisstadt, true, 'Bonn ist kreisfrei');
+  });
+
+  it('PLZ-Praefixliste zeigt eine Zeile je Gemeinde', async () => {
+    await AddressIntelligence.init();
+    const zeilen = AddressIntelligence.zeilenFuerPlz('01945', 'Tettau');
+    assertEqual(zeilen.length, 11, '01945: elf Zeilen');
+    assertEqual(new Set(zeilen.map((z) => z.city)).size, 11, 'elf verschiedene Namen');
+    assert(zeilen.every((z) => z.typ === 'Stadt'), 'alle als Stadt (Klick fuellt nur den Ort)');
+    const ruhland = zeilen.find((z) => z.city === 'Ruhland');
+    assertEqual(vorschlagZusatz(ruhland), 'Landkreis Oberspreewald-Lausitz', 'Zusatz: Landkreis');
+  });
+
+  it('jede Zeile kennt ihre Gemeinde (AGS)', async () => {
+    await AddressIntelligence.init();
+    const zeilen = AddressIntelligence.zeilenFuerPlz('01945', 'Tettau');
+    assert(zeilen.every((z) => /^\d{8}$/.test(String(z.ags || ''))), 'AGS ist achtstellig');
+    assertEqual(new Set(zeilen.map((z) => z.ags)).size, 11, 'elf verschiedene AGS');
+  });
+});
+
 describe('Absender-Ort: PLZ-Praefix und Loeschen (2026-11-22)', () => {
   /* Vorher hatte nur der Empfaenger den 3-4-Ziffern-Zweig (lookupPrefix) und
      die userEditing-Spur. "531" im Absender-Feld lieferte null Treffer, und
@@ -4030,10 +4073,10 @@ describe('PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill)', () =>
     const fixture = [
       { input: 'b',     expectItems: 0 },
       { input: 'bo',    expectItems: 0 },
-      { input: 'bon',   expectItems: 8,  expectFirstItem: /Bonn/,     isStadtListe: true },
+      { input: 'bon',   expectItems: 12, expectFirstItem: /Bonn/,     isStadtListe: true },
       { input: 'bonn',  expectItems: 39, expectFirstItem: /53111/,    isPlzListe: true,
         expectNotContains: ['Bondelum', 'Bondorf', 'Bönen', 'Bonstetten', 'BonusCard'] },
-      { input: 'bon',   expectItems: 8,  expectFirstItem: /Bonn/,     isStadtListe: true,  isDelete: true },
+      { input: 'bon',   expectItems: 12, expectFirstItem: /Bonn/,     isStadtListe: true,  isDelete: true },
       { input: 'bonn',  expectItems: 39, expectFirstItem: /53111/,    isPlzListe: true },
       { input: 'b',     expectItems: 0,  isDelete: true },
       { input: '',      expectItems: 0,  isDelete: true, popoverClosed: true },
@@ -4200,9 +4243,10 @@ describe('PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill)', () =>
     assert(res5311.some((/** @type {any} */ m) => m.plz === '53117'), 'Enthält 53117');
     assert(res5311.some((/** @type {any} */ m) => m.plz === '53119'), 'Enthält 53119');
 
-    // 2. "538" hat 11 Treffer (<=15) -> alle direkt, keine "Euskirchen (3 PLZs)" Zusammenfassung
+    // 2. "538" hat 12 Treffer (<=15) -> alle direkt, keine "Euskirchen (3 PLZs)" Zusammenfassung
+    //    12 statt 11: OpenPLZ kennt 53859 Niederkassel, das im Altbestand fehlte.
     const res538 = AddressIntelligence.lookupPrefix('538');
-    assertEqual(res538.length, 11, '538 hat 11 Treffer');
+    assertEqual(res538.length, 12, '538 hat 12 Treffer');
     assert(res538.every((/** @type {any} */ m) => Boolean(m.plz)), 'Alle 538-Treffer haben eine konkrete PLZ');
     assert(!res538.some((/** @type {any} */ m) => (m.plzCount || 1) > 1), 'Keine Stadt-Zusammenfassung bei <=15 Treffern');
 
@@ -5832,17 +5876,26 @@ describe('PLZ-Vorschlaege: Ausklappen ab 8, Ortsfarben (2026-11-13)', () => {
     ]);
     assertEqual(new Set(bonn).size, 1, `Bonn ein Ton (${bonn.join(',')})`);
 
-    const troisdorf = farbenFuerListe(
+    /* Seit 2026-12-10 traegt der Kreis den Ton: Troisdorf, Siegburg und Much
+       liegen im Rhein-Sieg-Kreis und teilen ihn. Unterschieden wird ueber die
+       Stufe (Kreisstadt voll, uebrige leicht) und den Zusatztext. */
+    const kreis = farbenFuerListe(
       [
-        { city: 'Troisdorf', state: 'NW', plz: '53840', district: 'Troisdorf-Mitte' },
-        { city: 'Troisdorf', state: 'NW', plz: '53842', district: 'Altenrath' },
-        { city: 'Troisdorf', state: 'NW', plz: '53844', district: 'Bergheim' },
-        { city: 'Much', state: 'NW', plz: '53804', district: '' },
+        { city: 'Troisdorf', state: 'NW', plz: '53840' },
+        { city: 'Troisdorf', state: 'NW', plz: '53842' },
+        { city: 'Troisdorf', state: 'NW', plz: '53844' },
+        { city: 'Siegburg', state: 'NW', plz: '53721' },
+        { city: 'Much', state: 'NW', plz: '53804' },
       ],
       () => '05382'
     );
-    assertEqual(new Set(troisdorf.slice(0, 3)).size, 1, 'Troisdorf ein Ton');
-    assert(troisdorf[3] !== troisdorf[0], 'Much bleibt ein eigener Ton');
+    assertEqual(new Set(kreis).size, 1, 'ein Landkreis traegt einen Ton');
+
+    const zweiKreise = farbenFuerListe(
+      [{ city: 'Troisdorf', state: 'NW', plz: '53840' }, { city: 'Euskirchen', state: 'NW', plz: '53879' }],
+      (e) => (e.plz === '53840' ? '05382' : '05366')
+    );
+    assert(zweiKreise[0] !== zweiKreise[1], 'verschiedene Kreise bleiben unterscheidbar');
   });
 
   it('nach dem Aufklappen wird auf die Listengroesse gekappt', () => {

@@ -102,214 +102,402 @@ function extractFileFromZipBuffer(zipBuf, targetName) {
   return null;
 }
 
+/* ------------------------------------------------------------------ Caches *
+ * Der Build laeuft offline aus zwei committeten Rohdaten-Caches:
+ *   tools/data/openplz_localities.json.gz  (OpenPLZ API, Stand beim --fetch)
+ *   tools/data/wikidata_kreissitze.json    (Wikidata P440 -> P36)
+ * `plz --fetch` erneuert beide. Datenlizenz: OpenPLZ/OSM = ODbL, GV100 =
+ * Destatis (amtlich), Wikidata = CC0.
+ */
+const OPENPLZ_URL = 'https://openplzapi.org/de/Localities';
+const WIKIDATA_URL = 'https://query.wikidata.org/sparql';
+const OPENPLZ_CACHE = path.join(REPO_ROOT, 'tools/data/openplz_localities.json.gz');
+const WIKIDATA_CACHE = path.join(REPO_ROOT, 'tools/data/wikidata_kreissitze.json');
+/* Eingefrorener Bestand (Ortsnamen, Ortsteile, Kreise) von vor dem Umbau.
+   Der Build ueberschreibt orte.json.gz - ohne Schnappschuss wuerde jeder
+   Lauf den vorigen Output als "Altbestand" lesen und Namen driften. */
+const LEGACY_PATH = path.join(REPO_ROOT, 'tools/data/plz_legacy.json.gz');
+
+/** Verwaltungssitz laut Wikidata (P36) — zwei belegte Mehrfach-Aussagen. */
+const SITZ_OVERRIDES = {
+  '01056': 'Pinneberg', // Kreis Pinneberg: Wikidata nennt Elmshorn und Pinneberg
+  '10043': 'Ottweiler', // Landkreis Neunkirchen: Neunkirchen ist Titel, Sitz ist Ottweiler
+};
+
+const LAND_ZU_CODE = {
+  'Baden-Württemberg': 'BW', Bayern: 'BY', Berlin: 'BE', Brandenburg: 'BB',
+  Bremen: 'HB', Hamburg: 'HH', Hessen: 'HE', 'Mecklenburg-Vorpommern': 'MV',
+  Niedersachsen: 'NI', 'Nordrhein-Westfalen': 'NW', 'Rheinland-Pfalz': 'RP',
+  Saarland: 'SL', Sachsen: 'SN', 'Sachsen-Anhalt': 'ST',
+  'Schleswig-Holstein': 'SH', 'Thüringen': 'TH',
+};
+
+/** Entfernt amtliche Zusaetze: ", Stadt", "/sorbisch", "(Landkreis X)". */
+function normalisiereGemeinde(name) {
+  return String(name || '')
+    .replace(/\s*\/.*$/, '')
+    /* Nur mit Komma: sonst wird aus "Neustadt" ein "Neu" (Endung -stadt). */
+    .replace(/,\s*(Stadt|Kreisstadt|Markt|Flecken|Kurort|Gemeinde|Hansestadt)\s*$/i, '')
+    .replace(/\s*\((?:Landkreis|Kreis|Landeshauptstadt)\s[^)]*\)\s*$/i, '')
+    .replace(/^(Lutherstadt|Hansestadt|Landeshauptstadt|Universitätsstadt)\s+/i, '')
+    .replace(/\bSt\.?\s/g, 'Sankt ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Vergleichsform fuer Sitz-Matching: ohne Klammern und "am Main"-Zusaetze. */
+function basisName(name) {
+  return normalisiereGemeinde(name)
+    .replace(/\s*\(.*?\)\s*/g, ' ')
+    .replace(/\s+(am|an der|in der|im|ob der|bei|i\.)\s+\S+$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+/** Kanonischer Landkreisname: bestehende Schreibweise gewinnt, sonst Regel. */
+function kanonischerKreis(name, typ) {
+  const n = String(name || '').trim();
+  if (/^(Landkreis|Kreis|Stadtkreis|Regionalverband|Städteregion|Bezirk)\b/i.test(n)) return n;
+  if (/-Kreis$/i.test(n)) return n;
+  if (typ === 'Kreis') return `Kreis ${n}`;
+  if (typ === 'Landkreis') return `Landkreis ${n}`;
+  return n;
+}
+
+/** @param {string} datei @param {string} [label] @returns {any} */
+function ladeCache(datei, label) {
+  if (!fs.existsSync(datei)) {
+    throw new Error(`${label || 'Cache'} fehlt: ${path.relative(REPO_ROOT, datei)} — einmalig "node tools/content.mjs plz --fetch" ausfuehren.`);
+  }
+  if (datei.endsWith('.gz')) return JSON.parse(zlib.gunzipSync(fs.readFileSync(datei)).toString('utf-8'));
+  return JSON.parse(fs.readFileSync(datei, 'utf-8'));
+}
+
+/** Laedt alle deutschen PLZ+Gemeinden paginiert (258 Seiten, ~20 s). */
+async function holeOpenPlz() {
+  /** @type {any[]} */
+  const eintraege = [];
+  let ohneKreis = 0;
+  let page = 1;
+  for (;;) {
+    const url = new URL(OPENPLZ_URL);
+    url.searchParams.set('postalCode', '^[0-9]{5}$');
+    url.searchParams.set('page', String(page));
+    url.searchParams.set('pageSize', '50');
+    const r = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'DIN-BriefNEO/4.2 (Datenbuild)' } });
+    if (!r.ok) throw new Error(`OpenPLZ HTTP ${r.status} auf Seite ${page}`);
+    const js = await r.json();
+    if (!js.length) break;
+    for (const x of js) {
+      /* Nicht jede Zeile traegt Kreis/Bundesland (z. B. reine Postfach-PLZ). */
+      const d = x.district || {};
+      const f = x.federalState || {};
+      if (!d.key) ohneKreis++;
+      eintraege.push({
+        plz: x.postalCode,
+        name: x.name,
+        ags: x.municipality?.key || '',
+        kreis: d.name || '',
+        kreisTyp: d.type || '',
+        kreisKey: d.key || '',
+        land: f.name || '',
+      });
+    }
+    page++;
+  }
+  eintraege.sort((a, b) => a.plz.localeCompare(b.plz, 'de') || a.name.localeCompare(b.name, 'de'));
+  fs.mkdirSync(path.dirname(OPENPLZ_CACHE), { recursive: true });
+  fs.writeFileSync(OPENPLZ_CACHE, zlib.gzipSync(JSON.stringify({
+    quelle: OPENPLZ_URL,
+    lizenz: 'ODbL (Gemeindeschluessel: Destatis GV100)',
+    erzeugt: new Date().toISOString(),
+    eintraege,
+  }), { level: 9 }));
+  console.log(`      OpenPLZ: ${eintraege.length} Gemeinden in ${page - 1} Seiten geladen (${ohneKreis} ohne Kreis).`);
+  return eintraege;
+}
+
+/** Laedt Kreis -> Verwaltungssitz (P440 -> P36) fuer alle deutschen Kreise. */
+async function holeWikidata() {
+  const query = `SELECT ?key ?item ?itemLabel ?sitzLabel WHERE {
+  ?item wdt:P440 ?key . OPTIONAL { ?item wdt:P36 ?sitz }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "de,en". } }`;
+  const r = await fetch(`${WIKIDATA_URL}?format=json&query=${encodeURIComponent(query)}`, {
+    headers: { Accept: 'application/sparql-results+json', 'User-Agent': 'DIN-BriefNEO/4.2 (Datenbuild)' },
+  });
+  if (!r.ok) throw new Error(`Wikidata HTTP ${r.status}`);
+  const bindings = (await r.json()).results.bindings;
+  /** @type {Record<string, { sitz: string[], kreis: string }>} */
+  const kreise = {};
+  for (const b of bindings) {
+    const key = b.key.value;
+    if (!kreise[key]) kreise[key] = { sitz: [], kreis: b.itemLabel?.value || '' };
+    const sitz = b.sitzLabel?.value || '';
+    if (sitz && !kreise[key].sitz.includes(sitz)) kreise[key].sitz.push(sitz);
+  }
+  fs.mkdirSync(path.dirname(WIKIDATA_CACHE), { recursive: true });
+  fs.writeFileSync(WIKIDATA_CACHE, JSON.stringify({
+    quelle: 'https://query.wikidata.org/sparql (P440 = Kreisschluessel, P36 = Verwaltungssitz)',
+    lizenz: 'CC0',
+    erzeugt: new Date().toISOString(),
+    kreise,
+  }, null, 1));
+  console.log(`      Wikidata: ${bindings.length} Zeilen, ${Object.keys(kreise).length} Kreisschluessel.`);
+  return kreise;
+}
+
 export async function buildPlzData(argv = process.argv.slice(2)) {
   console.log('===========================================================');
   console.log('DIN-BriefNEO: Kanonischer Columnar-PLZ & State Pipeline');
   console.log('===========================================================');
 
-  const shouldDownload = argv.includes('--download');
-  const shouldAddNew = argv.includes('--neu');
+  const sollLaden = argv.includes('--fetch') || argv.includes('--download');
+  const openplzRoh = sollLaden ? await holeOpenPlz() : ladeCache(OPENPLZ_CACHE, 'OpenPLZ-Cache').eintraege;
+  const wikidata = sollLaden ? await holeWikidata() : ladeCache(WIKIDATA_CACHE, 'Wikidata-Cache').kreise;
 
-  /** @type {Record<string, string>} */
-  const existingOrte = {};
-  /** @type {Record<string, string | null>} */
-  const existingDistricts = {};
-  /** @type {Record<string, string>} */
-  const existingStates = {};
-
-  if (fs.existsSync(ORTE_PATH)) {
-    const prev = JSON.parse(zlib.gunzipSync(fs.readFileSync(ORTE_PATH)).toString('utf-8'));
-    if (prev.plz && Array.isArray(prev.plz)) {
-      for (let i = 0; i < prev.plz.length; i++) {
-        const p = prev.plz[i];
-        existingOrte[p] = prev.ort[i];
-        if (prev.district) existingDistricts[p] = prev.district[i];
-        if (prev.state) existingStates[p] = prev.state[i];
-      }
-    } else {
-      Object.assign(existingOrte, prev);
-    }
-    console.log(`[1/5] Bestehende Datenbasis geladen: ${Object.keys(existingOrte).length} PLZs referenziert.`);
-  }
-
-  if (fs.existsSync(DISTRICTS_PATH)) {
-    const distRaw = JSON.parse(zlib.gunzipSync(fs.readFileSync(DISTRICTS_PATH)).toString('utf-8'));
-    for (const [p, d] of Object.entries(distRaw)) {
-      existingDistricts[p] = d;
-    }
-  }
-
-  if (fs.existsSync(STATES_PATH)) {
-    const stRaw = JSON.parse(fs.readFileSync(STATES_PATH, 'utf-8'));
-    for (const [p, s] of Object.entries(stRaw)) {
-      if (!existingStates[p]) existingStates[p] = s;
-    }
-  }
-
-  /** @type {Record<string, { ort: string, state: string, kreis?: string | null, kreisKey?: string | null }>} */
-  const sourceData = {};
-
-  if (shouldDownload) {
-    console.log(`[2/5] Lade GeoNames DE.zip herunter (${GEONAMES_URL})...`);
-    const resp = await fetch(GEONAMES_URL);
-    if (!resp.ok) {
-      throw new Error(`GeoNames Download fehlgeschlagen: HTTP ${resp.status}`);
-    }
-    const zipBuf = Buffer.from(await resp.arrayBuffer());
-    console.log(`      Entpacke DE.txt im RAM (${(zipBuf.length / 1024).toFixed(1)} KB Zip)...`);
-    const tsvText = extractFileFromZipBuffer(zipBuf, 'DE.txt');
-    if (!tsvText) {
-      throw new Error('DE.txt konnte nicht aus DE.zip extrahiert werden');
-    }
-
-    const lines = tsvText.split('\n');
-    for (const line of lines) {
-      const parts = line.split('\t');
-      if (parts.length >= 5) {
-        const plz = parts[1]?.trim();
-        const ort = parts[2]?.trim();
-        const state = parts[4]?.trim();
-        const kreis = parts[7]?.trim() || null;
-        const kreisKey = parts[8]?.trim() || null;
-        if (plz && /^\d{5}$/.test(plz) && ort && state) {
-          if (!sourceData[plz]) {
-            sourceData[plz] = { ort, state, kreis, kreisKey };
-          }
-        }
-      }
-    }
-    console.log(`      GeoNames: ${Object.keys(sourceData).length} Roh-PLZ extrahiert.`);
-  }
-
+  /* ---------------------------------------------------------- Altbestand */
   /** @type {Map<string, { ort: string, district: string | null, state: string, kreis: string | null, kreisKey: string | null }>} */
-  const mergedMap = new Map();
-
-  for (const [plz, ort] of Object.entries(existingOrte)) {
-    const dist = existingDistricts[plz] || null;
-    const state = STATE_OVERRIDES[plz] || existingStates[plz] || sourceData[plz]?.state || '';
-    mergedMap.set(plz, {
-      ort,
-      district: dist,
-      state,
-      kreis: sourceData[plz]?.kreis ?? null,
-      kreisKey: sourceData[plz]?.kreisKey ?? null
-    });
-  }
-
-  let uebersprungen = 0;
-  for (const [plz, data] of Object.entries(sourceData)) {
-    if (!shouldAddNew && !mergedMap.has(plz)) {
-      uebersprungen++;
-      continue;
-    }
-    if (!mergedMap.has(plz)) {
-      const state = STATE_OVERRIDES[plz] || data.state;
-      mergedMap.set(plz, {
-        ort: data.ort,
-        district: null,
-        state,
-        kreis: data.kreis ?? null,
-        kreisKey: data.kreisKey ?? null
+  const alt = new Map();
+  const legacyQuelle = fs.existsSync(LEGACY_PATH) ? LEGACY_PATH : ORTE_PATH;
+  if (fs.existsSync(legacyQuelle)) {
+    const prev = ladeCache(legacyQuelle, 'Altbestand');
+    for (let i = 0; i < prev.plz.length; i++) {
+      /* Zeilen ohne Bundesland stammen aus einem Lauf, der reine
+         Grosskunden-Plz aufgenommen hat; sie gehoeren nicht zum Bestand. */
+      if (!prev.ort[i] || !prev.state[i]) continue;
+      alt.set(prev.plz[i], {
+        ort: prev.ort[i],
+        district: (prev.district && prev.district[i]) || null,
+        state: prev.state[i],
+        kreis: (prev.kreis && prev.kreis[i]) || null,
+        kreisKey: (prev.kreisKey && prev.kreisKey[i]) || null,
       });
     }
+    console.log(`[1/6] Altbestand: ${alt.size} PLZ aus ${path.relative(REPO_ROOT, legacyQuelle)} (Ortsteile + Legacy-Faelle).`);
   }
 
-  if (uebersprungen > 0) {
-    console.log(`      Neue PLZ nicht uebernommen: ${uebersprungen} (dafuer --neu setzen)`);
-  }
-  const ohneKreis = Array.from(mergedMap.values()).filter((e) => !e.kreisKey).length;
-  if (ohneKreis === mergedMap.size) {
-    console.warn('      WARNUNG: keine Kreis-Daten vorhanden — Build ohne --download? Dann bleiben kreis/kreisKey leer.');
-  } else if (ohneKreis > 0) {
-    console.log(`      Kreis-Daten: ${mergedMap.size - ohneKreis} von ${mergedMap.size} PLZ abgedeckt`);
+  /** @type {Map<string, string>} */
+  const grosskundenStadt = new Map();
+  if (fs.existsSync(GROSSKUNDEN_TARGET)) {
+    const gk = ladeCache(GROSSKUNDEN_TARGET, 'grosskunden.json.gz');
+    if (Array.isArray(gk.plz)) gk.plz.forEach((p, i) => grosskundenStadt.set(p, gk.city[i]));
   }
 
-  const INSTITUTION = /(GmbH|mbH|\bAG\b|\bKG\b|e\.V\.|Klinikum|Bibliothek|Universität|Hochschule|IHK|AOK|BKK|IKK|Finanzamt|Jobcenter|Landratsamt|Stadtverwaltung|Versicherung|Bank|Sparkasse|Verlag|Kammer|Kasse|Post AG|Telekom|Rundfunk|Deutsche Bahn)/;
-  let stadtKorrigiert = 0;
-  for (const [plz, eintrag] of mergedMap) {
-    const m = /^(Kreisfreie Stadt|Stadt)\s+(.+)$/.exec(eintrag.kreis || '');
-    if (!m) continue;
-    const stadt = m[2].trim();
-    if (!INSTITUTION.test(eintrag.ort) || eintrag.ort.trim().toLowerCase() === stadt.toLowerCase()) continue;
-    mergedMap.set(plz, { ...eintrag, ort: stadt });
-    stadtKorrigiert++;
+  /* ------------------------------------------- OpenPLZ PLZ -> Gemeinden */
+  /** @type {Map<string, any[]>} */
+  const jePlz = new Map();
+  for (const e of openplzRoh) {
+    if (!jePlz.has(e.plz)) jePlz.set(e.plz, []);
+    jePlz.get(e.plz).push(e);
   }
-  if (stadtKorrigiert > 0) {
-    console.log(`      Ortsnamen aus dem Kreis ersetzt: ${stadtKorrigiert} (Grossempfaenger-PLZ)`);
+  console.log(`[2/6] OpenPLZ: ${jePlz.size} PLZ, ${openplzRoh.length} Gemeinden, davon ${[...jePlz.values()].filter((v) => v.length > 1).length} PLZ mit mehreren Gemeinden.`);
+
+  /* --------------------------------------------- Kanonische Kreisnamen */
+  /** @type {Map<string, Map<string, number>>} */
+  const kreisNamen = new Map();
+  for (const [, e] of alt) {
+    if (!e.kreisKey || !e.kreis) continue;
+    if (!kreisNamen.has(e.kreisKey)) kreisNamen.set(e.kreisKey, new Map());
+    const m = kreisNamen.get(e.kreisKey);
+    m.set(e.kreis, (m.get(e.kreis) || 0) + 1);
   }
-
-  console.log('[3/5] Erzeuge sortierte Columnar-Projektion...');
-  const sorted = Array.from(mergedMap.entries()).sort(([a], [b]) => a.localeCompare(b, 'de', { numeric: true }));
-
-  /** @type {{ plz: string[], ort: string[], district: (string | null)[], state: string[], kreis: (string | null)[], kreisKey: (string | null)[] }} */
-  const columnar = {
-    plz: [],
-    ort: [],
-    district: [],
-    state: [],
-    kreis: [],
-    kreisKey: []
+  /** @param {string} key @param {string} name @param {string} typ */
+  const kreisName = (key, name, typ) => {
+    const bekannt = kreisNamen.get(key);
+    if (bekannt && bekannt.size) return [...bekannt.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    return kanonischerKreis(name, typ);
   };
 
-  /** @type {Record<string, string>} */
-  const statesExport = {};
+  /* ------------------------------------------------------- Durchgang 1 */
+  /** @type {Map<string, { plz: string, ort: string, district: string | null, state: string, kreis: string | null, kreisKey: string | null, ags: string[] }>} */
+  const zeilen = new Map();
+  /** @type {Map<string, { name: string, kreisKey: string }>} */
+  const gemeindeMeta = new Map();
+  /** @type {Map<string, number>} */
+  const plzJeAgs = new Map();
+  /** @type {Map<string, string>} AGS -> bestehender Ortsname (kurz, gewohnt). */
+  const legacyName = new Map();
 
-  for (const [plz, item] of sorted) {
-    columnar.plz.push(plz);
-    columnar.ort.push(item.ort);
-    columnar.district.push(item.district);
-    columnar.state.push(item.state);
-    columnar.kreis.push(item.kreis);
-    columnar.kreisKey.push(item.kreisKey);
-    if (item.state) {
-      statesExport[plz] = item.state;
+  /* Nur bestehende PLZ + OpenPLZ. Rein neue Grosskunden-Plz (490) waeren eine
+     eigene Entscheidung: sie tragen keinen Kreis/Bundesland und wuerden die
+     Liste mit Postfach-Zeilen fuellen (2026-12-10). */
+  const allePlz = new Set([...jePlz.keys(), ...alt.keys()]);
+  const sortiert = [...allePlz].sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+
+  let neuOhneAlt = 0, nurAlt = 0, nurGrosskunde = 0;
+
+  /* Amtlicher Name vs. gewohnte Kurzform: "Bonndorf im Schwarzwald" traegt
+     den Bestandsnamen "Bonndorf" (Praefix-Treffer), "(Landkreis X)" den
+     Basisnamen. */
+  /** @param {any[]} liste @param {string} name @returns {any | undefined} */
+  const findeGemeinde = (liste, name) => {
+    const n = normalisiereGemeinde(name).toLowerCase();
+    return liste.find((g) => normalisiereGemeinde(g.name).toLowerCase() === n)
+      || liste.find((g) => normalisiereGemeinde(g.name).toLowerCase().startsWith(n + ' '))
+      || liste.find((g) => basisName(g.name) === basisName(name));
+  };
+
+  for (const plz of sortiert) {
+    const gem = jePlz.get(plz) || [];
+    const a = alt.get(plz);
+    /** @type {string[]} */
+    const agsListe = [];
+    let ort = '';
+    let kreis = a?.kreis ?? null;
+    let kreisKey = a?.kreisKey ?? null;
+    let land = a?.state || '';
+
+    if (gem.length) {
+      /* Primaergemeinde: bestehende Schreibweise gewinnt (minimale Aenderung),
+         sonst die erste (alphabetisch sortiert aus dem Cache). */
+      const passend = a ? findeGemeinde(gem, a.ort) : null;
+      if (passend && a.ort) legacyName.set(passend.ags, a.ort);
+      const prim = passend || gem[0];
+      /* Bestehende Schreibweise gewinnt ("Bonndorf" statt "Bonndorf im Schwarzwald"). */
+      ort = (passend && a?.ort) || normalisiereGemeinde(prim.name);
+      kreisKey = prim.kreisKey || kreisKey;
+      kreis = kreisName(prim.kreisKey, prim.kreis, prim.kreisTyp) || kreis;
+      land = LAND_ZU_CODE[prim.land] || land;
+      if (!a) neuOhneAlt++;
+      for (const g of gem) {
+        /* Gewohnte Kurzform gewinnt ("Bonndorf" statt "Bonndorf im Schwarzwald"). */
+        const name = legacyName.get(g.ags) || normalisiereGemeinde(g.name);
+        if (!g.ags) continue;
+        if (!gemeindeMeta.has(g.ags)) gemeindeMeta.set(g.ags, { name, kreisKey: g.kreisKey });
+        agsListe.push(g.ags);
+      }
+      for (const ags of new Set(agsListe)) plzJeAgs.set(ags, (plzJeAgs.get(ags) || 0) + 1);
+      agsListe.sort((x, y) => (x === prim.ags ? -1 : y === prim.ags ? 1 : (gemeindeMeta.get(x)?.name || '').localeCompare(gemeindeMeta.get(y)?.name || '', 'de')));
+    } else {
+      const gkStadt = grosskundenStadt.get(plz);
+      ort = (gkStadt || a?.ort || '').trim();
+      if (!a) nurGrosskunde++;
+      else nurAlt++;
+      if (!ort) continue;
     }
+
+    if (!ort) continue;
+    zeilen.set(plz, { plz, ort, district: a?.district ?? null, state: land, kreis, kreisKey, ags: agsListe });
   }
 
-  console.log('[4/5] Führe normative Invarianz-Prüfungen durch...');
-  const t44 = columnar.plz.indexOf('53844');
-  const n35 = columnar.plz.indexOf('35279');
-  const n53 = columnar.plz.indexOf('53577');
-  const n92 = columnar.plz.indexOf('92660');
+  console.log(`[3/6] Zeilen: ${zeilen.size} PLZ (neu ohne Altbestand: ${neuOhneAlt}, nur Altbestand: ${nurAlt}, nur Grosskunde: ${nurGrosskunde}).`);
 
+  /* --------------------------------------- Durchgang 2: isKreisstadt */
+  /** @type {Map<string, Array<{ ags: string, name: string }>>} */
+  const jeKreis = new Map();
+  for (const [ags, meta] of gemeindeMeta) {
+    if (!meta.kreisKey) continue;
+    if (!jeKreis.has(meta.kreisKey)) jeKreis.set(meta.kreisKey, []);
+    jeKreis.get(meta.kreisKey).push({ ags, name: meta.name });
+  }
+
+  /** @param {string} key */
+  const sitzFuer = (key) => {
+    if (SITZ_OVERRIDES[key]) return SITZ_OVERRIDES[key];
+    const sitze = wikidata[key]?.sitz || [];
+    /* Unbekannte Wikidata-Labels ("Q3951") sind kein Ortsname. */
+    return sitze.find((x) => !/^Q\d+$/.test(x)) || '';
+  };
+
+  /** @type {Set<string>} */
+  const kreisstaedte = new Set();
+  const ohneStadt = [];
+  const mehrfachStadt = [];
+  let kreisfreiOhneSitz = 0;
+
+  for (const [key, liste] of jeKreis) {
+    const sitz = sitzFuer(key);
+    /** @type {Array<{ ags: string, name: string }>} */
+    let kandidaten = [];
+    if (sitz) {
+      kandidaten = liste.filter((g) => normalisiereGemeinde(g.name).toLowerCase() === normalisiereGemeinde(sitz).toLowerCase());
+      if (!kandidaten.length) kandidaten = liste.filter((g) => basisName(g.name) === basisName(sitz));
+    } else {
+      /* Kein Sitz hinterlegt: kreisfreie Stadt traegt den Kreisschluessel und
+         hat die Gemeindekennzahl 000 (05314000 Bonn, 14612000 Dresden). */
+      kandidaten = liste.filter((g) => g.ags.endsWith('000') && g.ags.slice(0, 5) === key);
+      if (kandidaten.length) kreisfreiOhneSitz++;
+    }
+    if (!kandidaten.length) { ohneStadt.push(key); continue; }
+    if (kandidaten.length > 1) mehrfachStadt.push(`${key}:${kandidaten.length}`);
+    /* Tie-Break ohne Heuristik: die Gemeinde mit den meisten PLZ, dann AGS. */
+    kandidaten.sort((a, b) => (plzJeAgs.get(b.ags) || 0) - (plzJeAgs.get(a.ags) || 0) || a.ags.localeCompare(b.ags));
+    kreisstaedte.add(kandidaten[0].ags);
+  }
+
+  console.log(`[4/6] Gemeinden: ${gemeindeMeta.size} · Kreisstaedte: ${kreisstaedte.size} · Kreise ohne Mitglieds-Kreisstadt: ${ohneStadt.length} · kreisfrei erkannt: ${kreisfreiOhneSitz}`);
+
+  /** @type {Record<string, [string, string, number]>} */
+  const gemeinden = {};
+  for (const [ags, meta] of gemeindeMeta) {
+    gemeinden[ags] = [meta.name, meta.kreisKey, kreisstaedte.has(ags) ? 1 : 0];
+  }
+
+  /* ---------------------------------------------- Durchgang 3: Asset */
+  const columnar = {
+    plz: [], ort: [], district: [], state: [], kreis: [], kreisKey: [],
+    gemeinden: {},
+    plzGemeinden: [],
+    quelle: {
+      ort: 'OpenPLZ API (Destatis GV100 + OSM, ODbL)',
+      ortsteil: 'Altbestand (OSM, legacy)',
+      sitz: 'Wikidata P440/P36 (CC0), 2 dokumentierte Overrides',
+      stand: new Date().toISOString().slice(0, 10),
+    },
+  };
+  const statesExport = {};
+
+  for (const plz of sortiert) {
+    const z = zeilen.get(plz);
+    if (!z) continue;
+    columnar.plz.push(plz);
+    columnar.ort.push(z.ort);
+    columnar.district.push(z.district);
+    columnar.state.push(z.state);
+    columnar.kreis.push(z.kreis);
+    columnar.kreisKey.push(z.kreisKey);
+    columnar.plzGemeinden.push(z.ags);
+    if (z.state) statesExport[plz] = z.state;
+  }
+  columnar.gemeinden = gemeinden;
+
+  /* ------------------------------------------------- Pruefungen */
+  console.log('[5/6] Führe normative Invarianz-Prüfungen durch...');
+  const FEHLT = [];
+  for (const plz of alt.keys()) if (!zeilen.has(plz)) FEHLT.push(plz);
+  if (FEHLT.length) throw new Error(`Normverletzung: ${FEHLT.length} Alt-PLZ verloren (${FEHLT.slice(0, 5).join(', ')})`);
+
+  const t44 = columnar.plz.indexOf('53844');
   if (!columnar.district[t44]?.includes('Sieglar') || !columnar.district[t44]?.includes('Bergheim')) {
     throw new Error('Normverletzung: Ortsteile von 53844 Troisdorf wurden beschädigt!');
   }
-  if (columnar.state[t44] !== 'NW' || columnar.state[n35] !== 'HE' || columnar.state[n53] !== 'RP' || columnar.state[n92] !== 'BY') {
-    throw new Error('Normverletzung: Bundesland-Zuordnungen sind fehlerhaft!');
+  const erwartet = { '04861': 'SN', '35279': 'HE', '53577': 'RP', '92660': 'BY', '53844': 'NW' };
+  for (const [plz, code] of Object.entries(erwartet)) {
+    const i = columnar.plz.indexOf(plz);
+    if (i >= 0 && columnar.state[i] !== code) throw new Error(`Normverletzung: ${plz} hat ${columnar.state[i]} statt ${code}`);
   }
-  console.log('      ✓ Troisdorf 53840/53842/53844 vollständig mit Ortsteilen (NW)');
-  console.log('      ✓ Neustadt Disambiguierung verifiziert (HE, RP, BY)');
-
   const k = (plz) => columnar.kreisKey[columnar.plz.indexOf(plz)];
-  if (k('92660') && k('95514') && k('93333')) {
-    if (k('92660') !== k('95514')) {
-      throw new Error('Normverletzung: 92660/95514 liegen im selben Kreis (09374) — Kreis-Schluessel verschoben!');
-    }
-    if (k('93333') === k('92660')) {
-      throw new Error('Normverletzung: 93333 (Landkreis Kelheim) darf nicht im Kreis von 92660 liegen!');
-    }
-    if (k('53840') !== k('53842') || k('53844') !== k('53840')) {
-      throw new Error('Normverletzung: Troisdorf-PLZ muessen denselben Kreis tragen!');
-    }
-    console.log('      ✓ Kreis-Schluessel: Neustadt 09374 (92660+95514) getrennt von 09273 (93333)');
-  } else {
-    console.warn('      WARNUNG: keine Kreis-Daten — Invarianz-Pruefung uebersprungen (Build ohne --download?)');
+  if (k('92660') !== k('95514') || k('93333') === k('92660') || k('53840') !== k('53842')) {
+    throw new Error('Normverletzung: Kreis-Schluessel verschoben (Neustadt/Troisdorf).');
   }
+  if (ohneStadt.length) console.log(`      Hinweis: ${ohneStadt.length} Landkreise haben ihre Kreisstadt ausserhalb (z. B. 09184 Muenchen, 06633 Kassel) — dort bleibt der Vollton aus.`);
+  if (mehrfachStadt.length) console.warn(`      WARNUNG: ${mehrfachStadt.length} Kreise mit mehreren Kandidaten: ${mehrfachStadt.slice(0, 5).join(', ')}`);
 
-  console.log('[5/5] Komprimiere und speichere Ziel-Assets...');
-  const jsonString = JSON.stringify(columnar);
-  const gzBuf = zlib.gzipSync(jsonString, { level: 9 });
+  const e19 = columnar.plzGemeinden[columnar.plz.indexOf('01945')] || [];
+  if (e19.length < 5) throw new Error(`Normverletzung: 01945 hat nur ${e19.length} Gemeinden (erwartet > 5)`);
+  console.log(`      ✓ 01945: ${e19.length} Gemeinden · 56581: ${(columnar.plzGemeinden[columnar.plz.indexOf('56581')] || []).length}`);
+
+  console.log('[6/6] Komprimiere und speichere Ziel-Assets...');
+  const gzBuf = zlib.gzipSync(JSON.stringify(columnar), { level: 9 });
   fs.writeFileSync(ORTE_PATH, gzBuf);
-
   fs.mkdirSync(path.dirname(STATES_PATH), { recursive: true });
   fs.writeFileSync(STATES_PATH, JSON.stringify(statesExport, null, 2));
 
-  console.log(`===========================================================`);
-  console.log(`✓ ERFOLGREICH: ${columnar.plz.length} Postleitzahlen generiert`);
+  console.log('===========================================================');
+  console.log(`✓ ERFOLGREICH: ${columnar.plz.length} Postleitzahlen, ${Object.keys(gemeinden).length} Gemeinden`);
   console.log(`  Ziel:        website/data/orte.json.gz (${(gzBuf.length / 1024).toFixed(1)} KB Gzip)`);
-  console.log(`  Referenz:    tools/data/plz_states.json`);
-  console.log(`===========================================================`);
+  console.log('===========================================================');
   return 0;
 }
 

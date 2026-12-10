@@ -17,6 +17,8 @@
  *   node tools/contrast.mjs --quiet    # nur Fehler
  */
 
+import fs from 'node:fs';
+
 const MIN = (() => {
   const i = process.argv.indexOf('--min');
   const v = i >= 0 ? Number(process.argv[i + 1]) : 4.5;
@@ -118,8 +120,65 @@ function print(result) {
   }
 }
 
+/* ------------------------------------------------------------------ *
+ * Getoente Vorschlagszeilen (data-ort-stufe="leicht"): --text-muted steht
+ * auf color-mix(in oklch, <ortston> 7%, transparent) ueber der Karte.
+ * Der Mix wird wie im Browser als sRGB-Alpha-Blend nachgerechnet; geprueft
+ * wird der schlechteste aller 21 Ortstoene gegen Karte und Seitenleiste.
+ * ------------------------------------------------------------------ */
+function oklchZuSrgb(L, C, h) {
+  const a = C * Math.cos((h * Math.PI) / 180);
+  const b = C * Math.sin((h * Math.PI) / 180);
+  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = L - 0.0894841775 * a - 1.291485548 * b;
+  const lin = [
+    4.0767416621 * l_ ** 3 - 3.3077115913 * m_ ** 3 + 0.2309699292 * s_ ** 3,
+    -1.2684380046 * l_ ** 3 + 2.6097574011 * m_ ** 3 - 0.3413193965 * s_ ** 3,
+    -0.0041960863 * l_ ** 3 - 0.7034186147 * m_ ** 3 + 1.707614701 * s_ ** 3,
+  ];
+  return lin.map((x) => {
+    const v = clamp(x);
+    return v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
+  });
+}
+
+function mischeSrgb(vorne, hinten, anteil) {
+  return vorne.map((v, i) => v * anteil + hinten[i] * (1 - anteil));
+}
+
+function srgbLuminanz([r, g, b]) {
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+const CSS_BASE = fs.readFileSync(new URL('../website/css/base.css', import.meta.url), 'utf-8');
+const ORTSTOENE = [...CSS_BASE.matchAll(/--ort-ton-(\d+):\s*oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)\)/g)]
+  .map((m) => ({ nummer: Number(m[1]), srgb: oklchZuSrgb(Number(m[2]), Number(m[3]), Number(m[4])) }))
+  .filter((t) => t.nummer > 0);
+
+function toenuungPruefen(t, isNight, label) {
+  const flaechen = [
+    ['Karte', t.card],
+    ['Sidebar', t.sidebar],
+  ];
+  let worst = { v: Infinity, name: '' };
+  for (const ton of ORTSTOENE) {
+    for (const [flaeche, farbe] of flaechen) {
+      const bg = mischeSrgb(ton.srgb, oklchZuSrgb(...farbe), 0.07);
+      const v = ratio(luminance(...t.muted), srgbLuminanz(bg));
+      if (v < worst.v) worst = { v, name: `Ton ${ton.nummer} / ${flaeche}` };
+    }
+  }
+  return { label, rows: [{ name: `muted / 7 % Ortston (${worst.name})`, v: worst.v, ok: worst.v >= MIN }], ok: worst.v >= MIN };
+}
+
 const day = check(DAY, false, 'Tag');
 print(day);
+if (!QUIET) {
+  const tintTag = toenuungPruefen(DAY, false, 'Tag');
+  console.log(`\n${tintTag.label} — getoente Zeile (data-ort-stufe="leicht")`);
+  for (const r of tintTag.rows) console.log(`  ${r.ok ? 'OK  ' : 'FAIL'} ${r.v.toFixed(2).padStart(6)}  ${r.name}`);
+}
 
 const defaultNight = check(night(0.5), true, 'Nacht @ 0.50 (Default)');
 print(defaultNight);
@@ -134,7 +193,12 @@ if (!QUIET) {
   }
 }
 
-let failed = !day.ok || !defaultNight.ok;
+const tintTag = toenuungPruefen(DAY, false, 'Tag');
+const tintNacht = toenuungPruefen(night(0.5), true, 'Nacht @ 0.50 (Default)');
+if (!tintTag.ok) console.error(`✗ Tag: ${tintTag.rows[0].name} = ${tintTag.rows[0].v.toFixed(2)} (< ${MIN})`);
+if (!tintNacht.ok) console.error(`✗ Nacht: ${tintNacht.rows[0].name} = ${tintNacht.rows[0].v.toFixed(2)} (< ${MIN})`);
+
+let failed = !day.ok || !defaultNight.ok || !tintTag.ok || !tintNacht.ok;
 if (ALL) {
   for (let i = 38; i <= 68; i += 1) {
     if (!check(night(i / 100), true, `Nacht @ ${(i / 100).toFixed(2)}`).ok) failed = true;

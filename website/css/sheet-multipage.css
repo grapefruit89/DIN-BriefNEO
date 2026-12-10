@@ -275,18 +275,23 @@ din-blatt {
     line-height: 1.4;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    /* 0,5 mm statt 2px: der gesamte Block liegt damit im mm-Raster. */
+    gap: 0.5mm;
     z-index: 10;
   }
 
   #datum {
-    /* DIN 19.5: das Datum ist das letzte Leitwort des Informationsblocks —
-       kein eigenes position/top/left/width mehr. Es fliesst als Flex-Kind in
-       #infoblock und erbt dessen linke Kante (125mm) und Ausrichtung; data-x
-       und data-w am Feld sind entfallen. Die eigene Schriftgroesse bleibt:
-       data-font 10pt hebt das Datum gegen die 8,5pt des Blocks ab (Nutzer-
-       entscheidung, hervorgehobenes Leitwort). Gemessen 2026-11-11: vorher
-       y 92,37mm (absolut), jetzt letzte Zeile des Blocks. */
+    /* DIN 19.5: das Datum ist das letzte Leitwort des Informationsblocks.
+       Es ist normales Flex-Kind von #infoblock (kein eigenes
+       position/top/left/width, kein data-x/data-w) und erbt dessen linke
+       Kante (125mm) und Spaltenfluss. Den vertikalen Abstand setzt
+       sheet-common.css: `#datum { margin-top: 18mm; text-align: right; }`
+       — bewusst dort, weil die Regel fuer Bildschirm und Druck identisch
+       gilt. Die eigene Schriftgroesse bleibt: data-font 10pt hebt das Datum
+       gegen die 8,5pt des Blocks ab (Nutzerentscheidung, hervorgehobenes
+       Leitwort). Historische Messung 2026-11-11 (ohne den 18-mm-Margin):
+       y 92,37mm absolut; heute liegt die Unterkante bei ~99,6mm (Form B)
+       und damit oberhalb der 105-mm-Falz. */
     font-size: --pt-abs(attr(data-font type(<number>)));
   }
 
@@ -609,11 +614,11 @@ din-blatt {
 
 
   #text p {
-    /* 1,5 mm - gleicher Wert wie auf dem Schirm, sonst paginiert der Druck
-       anders als die Vorschau. Nutzerentscheidung 2026-11-15 nach Messung:
-       2,25 mm ergab 2,54 mm sichtbare Luecke (6x die Zeilenluecke von
-       0,43 mm) und wirkte zu gross; 1,5 mm ergibt 2,02 mm. */
-    margin: 0 0 1.5mm 0 !important;
+    /* 4,5 mm = eine Zeile des Rasters — gleicher Wert wie auf dem Schirm,
+       sonst paginiert der Druck anders als die Vorschau. Nutzerentscheidung
+       2026-12-10: <p>-Absaetze und pre-line-Leerzeilen (\n\n) muessen exakt
+       gleich viel Abstand erzeugen. */
+    margin: 0 0 4.5mm 0 !important;
   }
 
   #text p:last-child {

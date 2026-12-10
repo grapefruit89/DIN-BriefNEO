@@ -320,14 +320,11 @@ AddressIntelligence.wireDOM = function wireDOM() {
       applyValue('empfaenger-ort', completed, 'auto');
       AddressIntelligence.targetLock = { plz: res.plz, city: res.city };
 
-      // Großkunde / Behörde Automatik
-      if (res.isGrosskunde && res.grosskunde) {
-        if (empfFirmaEl && (!Field.getValue(empfFirmaEl).trim() || letterState.meta['empfaenger-firma']?.herkunft === 'auto')) {
-          applyValue('empfaenger-firma', res.grosskunde.name, 'auto');
-        }
-        if (empfStrasseEl && !Field.getValue(empfStrasseEl).trim()) {
-          empfStrasseEl.setAttribute('data-placeholder', '(Großempfänger – Straße entfällt)');
-        }
+      /* Kein automatisches Firmenfeld mehr: PLZ + Ort ist der Zweck des
+         Feldes. Ein Grossempfaenger an der PLZ fuellt hoechstens den
+         Strassen-Platzhalter, nie das Firmenfeld (2026-12-10). */
+      if (res.isGrosskunde && res.grosskunde && empfStrasseEl && !Field.getValue(empfStrasseEl).trim()) {
+        empfStrasseEl.setAttribute('data-placeholder', '(Großempfänger – Straße entfällt)');
       }
 
       eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: false });

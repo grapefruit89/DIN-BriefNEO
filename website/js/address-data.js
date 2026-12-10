@@ -283,19 +283,6 @@ function schreibeFeld(el, text) {
 }
 
 /**
- * Stadt aus dem Landkreis-Namen — nur bei KREISFREIEN Staedten eindeutig
- * ("Kreisfreie Stadt Bonn" -> "Bonn"). Landkreise sind mehrdeutig
- * ("Landkreis Muenchen" enthaelt viele Gemeinden), dort kommt '' zurueck.
- * @param {string} plz
- * @returns {string}
- */
-function stadtAusKreis(plz) {
-  const kreis = AddressIntelligence.getKreis(plz);
-  const m = /^(?:Kreisfreie Stadt|Stadt)\s+(.+?)(?:,.*)?$/.exec(kreis || '');
-  return m ? m[1].trim() : '';
-}
-
-/**
  * Erzeugt den Ort-Index (Stadtname -> Liste von PLZs) (Case B).
  * @param {Map<string, string>} plzToCityMap
  * @returns {Map<string, string[]>}
@@ -774,16 +761,17 @@ export class AddressIntelligence {
     if (matches.length <= 15) {
       const sortedMatches = matches.toSorted((a, b) => a.plz.localeCompare(b.plz, 'de'));
       return sortedMatches.map(m => {
-        /* Grossempfaenger-PLZ: die Organisation ist der Name, die Stadt steht
-           im Ort. Sonst sah "53249 HUK-Coburg" aus wie eine Stadt (2026-11-22). */
+        /* PLZ + Ort hat Vorrang: die Stadt bleibt Name und Typ, auch wenn an
+           der PLZ ein Grossempfaenger sitzt. Der Betrieb laeuft hoechstens als
+           Zusatz in `district` mit und fuellt nie das Firmenfeld (2026-12-10). */
         const gk = AddressIntelligence.grosskunden.get(m.plz);
-        const stadt = stadtAusKreis(m.plz);
+        const stadtteil = AddressIntelligence.getDistrict(m.plz);
         return {
           plz: m.plz,
-          name: gk?.name || m.city,
-          city: gk && stadt ? stadt : m.city,
-          typ: gk?.typ || 'Stadt',
-          district: AddressIntelligence.getDistrict(m.plz),
+          name: m.city,
+          city: m.city,
+          typ: 'Stadt',
+          district: gk?.name ? [gk.name, stadtteil].filter(Boolean).join(', ') : stadtteil,
           state: AddressIntelligence.getState(m.plz),
           plzCount: 1,
           isSinglePlz: true
@@ -801,13 +789,13 @@ export class AddressIntelligence {
     return sorted.slice(0, limit).map(([city, plzs]) => {
       const einer = plzs.length === 1 ? plzs[0] : '';
       const gk = einer ? AddressIntelligence.grosskunden.get(einer) : null;
-      const stadt = einer ? stadtAusKreis(einer) : '';
+      const stadtteil = einer ? AddressIntelligence.getDistrict(einer) : '';
       return {
         plz: einer || undefined,
-        name: gk?.name || city,
-        city: gk && stadt ? stadt : city,
-        typ: gk?.typ || 'Stadt',
-        district: einer ? AddressIntelligence.getDistrict(einer) : '',
+        name: city,
+        city,
+        typ: 'Stadt',
+        district: gk?.name ? [gk.name, stadtteil].filter(Boolean).join(', ') : stadtteil,
         state: einer ? AddressIntelligence.getState(einer) : '',
         plzCount: plzs.length,
         isSinglePlz: plzs.length === 1
@@ -1039,17 +1027,14 @@ export class AddressIntelligence {
     });
 
     return sorted.map(plz => {
-      /* Nur REINE Großempfänger-PLZ tragen die Organisation als Namen. Ein
-         normaler Stadtbezirk (53111 Bonn) hat zwar auch einen Großkunden-
-         Eintrag, bleibt aber die Stadt. Erkennungsmerkmal in den Daten: die
-         Ortsteil-Spalte steht dort auf "Großempfänger". */
-      const gk = AddressIntelligence.grosskunden.get(plz);
-      const istGE = /empfänger/i.test(AddressIntelligence.getDistrict(plz) || '');
+      /* PLZ + Ort hat Vorrang: auch eine reine Großempfänger-PLZ bleibt
+         unter der Stadt; der Betrieb erscheint hier nicht und fuellt kein
+         Firmenfeld (2026-12-10). */
       return {
         plz,
-        name: (istGE && gk?.name) ? gk.name : canonicalCity,
+        name: canonicalCity,
         city: canonicalCity,
-        typ: (istGE && gk?.typ) ? gk.typ : 'Stadt',
+        typ: 'Stadt',
         district: AddressIntelligence.getDistrict(plz),
         state: AddressIntelligence.getState(plz),
         isSinglePlz: true

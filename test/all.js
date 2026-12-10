@@ -5575,28 +5575,30 @@ describe('Testbrief: direkter Snapshot, nur die PLZ-Erkennung ist gesperrt', () 
 
 
 describe('Absatzabstand im Fließtext', () => {
-  /* DIN 5008 laesst den Absatzabstand der Software. Messpunkte (PDF,
-   * pdftotext -bbox, Zeilenraster 4,52mm):
-   *   4,5mm  -> 5,03mm Luft, wirkte wie eine ganze Leerzeile
-   *   2,9mm  -> 2,89mm Luft (0,65 lh, Toleranzwert aus todo/07)
-   *   2,25mm -> 2,24mm Luft = genau eine halbe Zeile
-   * Nutzerentscheidung 2026-11-15: 2,9mm war zu hoch, "weniger ist mehr".
-   * Deshalb 2,25mm - und zwar in BEIDEN Dateien, sonst paginiert der Druck
-   * anders als die Vorschau. */
-  const ABSATZ = 1.5;
+  /* DIN 5008 laesst den Absatzabstand der Software. Nutzerentscheidung
+   * 2026-12-10: genau eine Zeile des 4,5-mm-Rasters. Damit erzeugen
+   * HTML-<p>-Absaetze und Plain-Text-Absaetze (\n\n, greift ueber
+   * `white-space: pre-line`) denselben vertikalen Abstand; vorher standen
+   * 1,5 mm gegen eine volle Leerzeile (4,5 mm) im selben Feld.
+   * Messhistorie (PDF, pdftotext -bbox, Zeilenraster 4,52 mm):
+   *   4,5mm -> 5,03mm Luft, 2,9mm -> 2,89mm, 2,25mm -> 2,54mm,
+   *   1,5mm -> 2,02mm.
+   * Der Wert steht in BEIDEN Dateien, sonst paginiert der Druck anders als
+   * die Vorschau. */
+  const ABSATZ = 4.5;
 
-  it('setzt in Bildschirm und Druck denselben Absatzabstand (1,5 mm)', async () => {
+  it('setzt in Bildschirm und Druck denselben Absatzabstand (4,5 mm)', async () => {
     for (const datei of ['/website/css/sheet-common.css', '/website/css/sheet-multipage.css']) {
       const css = await (await fetch(datei)).text();
       const block = (css.match(/#text p\s*\{([^}]*)\}/) || [])[1] ?? '';
       assert(block !== '', `Regel #text p in ${datei}`);
-      assert(/margin:\s*0 0 1\.5mm 0/.test(block), `1,5mm (${datei})`);
-      assert(/margin:\s*0 0 2\.[0-9]+mm 0/.test(block) === false, `kein 2,x mm mehr (${datei})`);
+      assert(/margin:\s*0 0 4\.5mm 0/.test(block), `4,5mm (${datei})`);
+      assert(/1\.5mm/.test(block) === false, `kein 1,5mm mehr (${datei})`);
     }
   });
 
-  it('bleibt unter einer halben Zeile (4,52 mm Raster)', () => {
-    assert(ABSATZ > 0 && ABSATZ < 2.26, `Absatzabstand ${ABSATZ}mm ist kleiner als die halbe Zeile`);
+  it('entspricht genau einer Zeile des 4,5-mm-Rasters', () => {
+    assertEqual(ABSATZ, 4.5, `Absatzabstand ${ABSATZ}mm ist eine Rasterzeile`);
   });
 });
 

@@ -133,6 +133,16 @@ din-lochmarke {
     display: none;
   }
 
+  /* Leere Absenderzeilen im Druck ebenfalls ausblenden: sonst bleibt bei
+     fehlender Telefonnummer eine leere Zeile samt 2,2-mm-Gruppenabstand
+     stehen. Der Name bleibt immer sichtbar (Pflichtzeile). */
+  #absender-strasse:placeholder-shown,
+  #absender-ort:placeholder-shown,
+  #absender-tel:placeholder-shown,
+  #absender-mail:placeholder-shown {
+    display: none;
+  }
+
   /* Platzhalter nie auf Papier. Vorher stand hier eine Aufzaehlung einzelner
      IDs; #rucksendeangabe fehlte darin, und ein leerer Brief druckte
      "Ihr Name, Ihre Strasse 1, 12345 Musterstadt" in die Ruecksendezeile
@@ -484,11 +494,23 @@ din-anlagen-angabe {
 
 #empfaenger-firma { anchor-name: --anchor-firma, --anchor-empfaenger-firma; }
 
-#absender-tel { margin-top: 8px; }
+/* Absendername hervorheben (600 = echtes SemiBold der Variable Inter,
+   gleiches Gewicht wie <strong> im Fliesstext). */
+#absender-name { font-weight: 600; }
+
+/* Kontaktgruppe: 2,2 mm im mm-Raster statt 8px; Telefon und E-Mail sekundaer
+   abgestuft. --blatt-schwach ist im Kontrast-Gate als Paar
+   "Blatt-schwach / Blatt" mit >= 4.5 geprueft und bleibt drucktauglich. */
+#absender-tel { margin-top: 2.2mm; }
+
+#absender-tel,
+#absender-mail { color: var(--blatt-schwach); }
 
 .unterschrift-zeile {
   position: relative;
-  margin-top: 10px;
+  /* Kein eigener Abstand: #grussformel setzt mit margin-bottom 12.69mm
+     (3 Rasterzeilen à 4,23mm) bereits den Abstand. 10px brachen das Raster. */
+  margin-top: 0;
   break-inside: avoid;
   flex-shrink: 0;
 }
@@ -752,17 +774,16 @@ din-anlagen-angabe {
       text-decoration: none;
     }
 
-  /* Absatzabstand eine halbe Zeile (2,25 mm bei 4,52 mm Zeilenraster).
-     Nutzerentscheidung 2026-11-15: 2,9 mm war zu viel, "weniger ist mehr".
-     Messhistorie (PDF, pdftotext -bbox): 4,5 mm = 5,03 mm Luft (wirkte wie
-     eine Leerzeile), 2,9 mm = 2,89 mm Luft, 2,25 mm = 2,25 mm Luft. Die halbe
-     Zeile ist der ruhigste Wert, der noch als Absatz lesbar bleibt — und sie
-     liegt auf dem Zeilenraster, statt es zu brechen. */
+  /* Absatzabstand: genau eine Zeile des 4,5-mm-Rasters.
+     Nutzerentscheidung 2026-12-10: Plain-Text-Absaetze (\n\n, greift ueber
+     `white-space: pre-line`) erzeugen eine echte Leerzeile von 4,5 mm.
+     HTML-<p>-Absaetze muessen denselben Abstand haben, sonst stehen beide
+     Absatzarten im selben Feld unterschiedlich weit auseinander.
+     Messhistorie (2026-11-15, PDF/pdftotext -bbox): 4,5 mm = 5,03 mm Luft,
+     2,9 mm = 2,89 mm, 2,25 mm = 2,54 mm, 1,5 mm = 2,02 mm. */
   #text p {
-    /* 1,5 mm Absatzabstand, identisch mit dem Druck. Gemessen (PDF,
-       pdftotext -bbox): 2,25 mm -> 2,54 mm sichtbare Luecke, 1,5 mm ->
-       2,02 mm, 1,0 mm -> 1,49 mm. Zeilenluecke im Absatz: 0,43 mm. */
-    margin: 0 0 1.5mm 0;
+    /* 4,5 mm = eine Rasterzeile, identisch mit dem Druck. */
+    margin: 0 0 4.5mm 0;
     }
 
   /* Der Abstand zur Grussformel kommt aus deren margin-top, nicht doppelt. */

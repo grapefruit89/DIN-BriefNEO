@@ -764,14 +764,16 @@ export class AddressIntelligence {
         /* PLZ + Ort hat Vorrang: die Stadt bleibt Name und Typ, auch wenn an
            der PLZ ein Grossempfaenger sitzt. Der Betrieb laeuft hoechstens als
            Zusatz in `district` mit und fuellt nie das Firmenfeld (2026-12-10). */
-        const gk = AddressIntelligence.grosskunden.get(m.plz);
-        const stadtteil = AddressIntelligence.getDistrict(m.plz);
         return {
           plz: m.plz,
           name: m.city,
           city: m.city,
           typ: 'Stadt',
-          district: gk?.name ? [gk.name, stadtteil].filter(Boolean).join(', ') : stadtteil,
+          /* PLZ-Praefixlisten zeigen nur PLZ + Ort. Grossempfaenger und
+             Ortsteile wuerden die Zeilen unterschiedlich aussehen lassen
+             (53840 Troisdorf vs. 53842 Troisdorf · Altenrath) — der Nutzer
+             will die Stadt gruppiert und in EINER Farbe (2026-12-10). */
+          district: '',
           state: AddressIntelligence.getState(m.plz),
           plzCount: 1,
           isSinglePlz: true
@@ -788,14 +790,12 @@ export class AddressIntelligence {
 
     return sorted.slice(0, limit).map(([city, plzs]) => {
       const einer = plzs.length === 1 ? plzs[0] : '';
-      const gk = einer ? AddressIntelligence.grosskunden.get(einer) : null;
-      const stadtteil = einer ? AddressIntelligence.getDistrict(einer) : '';
       return {
         plz: einer || undefined,
         name: city,
         city,
         typ: 'Stadt',
-        district: gk?.name ? [gk.name, stadtteil].filter(Boolean).join(', ') : stadtteil,
+        district: '',
         state: einer ? AddressIntelligence.getState(einer) : '',
         plzCount: plzs.length,
         isSinglePlz: plzs.length === 1

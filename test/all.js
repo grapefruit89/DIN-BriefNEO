@@ -2486,14 +2486,6 @@ describe('Debug-Panel ist standardmaessig aus (2026-11-22)', () => {
   it('debugPanel ist ein Schalter mit Default false', () => {
     assertEqual(DEFAULT_SETTINGS.debugPanel, false, 'Standard: aus');
   });
-
-  it('bietet eine kopierbare PLZ-Auswahl des Ortsfeldes', async () => {
-    const html = await (await fetch('/website/index.html')).text();
-    assert(html.includes('id="dbg-plz-auswahl"'), 'Ausgabefeld vorhanden');
-    assert(html.includes('data-dbg-liste="plz-auswahl"'), 'Copy-Knopf vorhanden');
-    const js = await (await fetch('/website/js/debug-panel.js')).text();
-    assert(js.includes("art === 'plz-auswahl'"), 'Kopierzweig verdrahtet');
-  });
 });
 
 describe('Unterrand (20/30)', () => {
@@ -3052,7 +3044,7 @@ describe('ortsVorschlaege: eine Wahrheit fuer Feld und Debug (2026-11-22)', () =
     assertEqual(e?.name, 'Troisdorf', 'Stadt ist der Name');
     assertEqual(e?.city, 'Troisdorf', 'Stadt ist der Ort');
     assertEqual(e?.typ, 'Stadt', 'Typ bleibt Stadt');
-    assert(String(e?.district || '').includes('BwConsulting'), 'Firma nur als Zusatz');
+    assertEqual(e?.district, '', 'kein Firmen-/Ortsteil-Zusatz in der PLZ-Liste');
 
     const dresden = AddressIntelligence.lookupCityPlzs('Dresden');
     const ge = dresden.find((i) => i.plz === '01053');

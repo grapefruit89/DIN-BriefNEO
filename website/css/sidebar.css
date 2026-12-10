@@ -234,7 +234,6 @@ fieldset.seitenleiste-field-group > legend {
 .seitenleiste-setup {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xl);
 }
 
 .seitenleiste-setup-content {
@@ -1502,14 +1501,12 @@ aside select {
 #din-info-dialog .din-info-content { font-size: var(--text-ui-sm); line-height: 1.5; color: var(--text-muted); display: flex; flex-direction: column; gap: var(--space-md); }
 #din-info-dialog .din-info-content strong { color: var(--text-primary); }
 #din-info-dialog .dialog-actions { margin-top: var(--space-2xl); }
-.btn.danger,
-.btn-danger {
+.btn.danger {
   border-color: var(--farbe-dialog-gefahr-rand);
   color: var(--farbe-dialog-gefahr-text); /* WCAG 2.1 AA: Dunkles Karminrot fuer > 5.5:1 Kontrast auf hellem Hintergrund */
   font-weight: 600;
 }
-.btn.danger:hover,
-.btn-danger:hover {
+.btn.danger:hover {
   background: color-mix(in oklch, var(--farbe-dialog-gefahr-ton) 15%, var(--bg-card));
   color: var(--farbe-dialog-gefahr-stark);
   border-color: var(--farbe-dialog-gefahr-text);

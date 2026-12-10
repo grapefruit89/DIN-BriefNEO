@@ -207,13 +207,6 @@ async function holeOpenPlz() {
     page++;
   }
   eintraege.sort((a, b) => a.plz.localeCompare(b.plz, 'de') || a.name.localeCompare(b.name, 'de'));
-  fs.mkdirSync(path.dirname(OPENPLZ_CACHE), { recursive: true });
-  fs.writeFileSync(OPENPLZ_CACHE, zlib.gzipSync(JSON.stringify({
-    quelle: OPENPLZ_URL,
-    lizenz: 'ODbL (Gemeindeschluessel: Destatis GV100)',
-    erzeugt: new Date().toISOString(),
-    eintraege,
-  }), { level: 9 }));
   console.log(`      OpenPLZ: ${eintraege.length} Gemeinden in ${page - 1} Seiten geladen (${ohneKreis} ohne Kreis).`);
   return eintraege;
 }
@@ -229,22 +222,67 @@ async function holeWikidata() {
   if (!r.ok) throw new Error(`Wikidata HTTP ${r.status}`);
   const bindings = (await r.json()).results.bindings;
   /** @type {Record<string, { sitz: string[], kreis: string }>} */
-  const kreise = {};
+  const roh = {};
   for (const b of bindings) {
     const key = b.key.value;
-    if (!kreise[key]) kreise[key] = { sitz: [], kreis: b.itemLabel?.value || '' };
+    if (!roh[key]) roh[key] = { sitz: [], kreis: b.itemLabel?.value || '' };
     const sitz = b.sitzLabel?.value || '';
-    if (sitz && !kreise[key].sitz.includes(sitz)) kreise[key].sitz.push(sitz);
+    if (sitz && !roh[key].sitz.includes(sitz)) roh[key].sitz.push(sitz);
   }
-  fs.mkdirSync(path.dirname(WIKIDATA_CACHE), { recursive: true });
-  fs.writeFileSync(WIKIDATA_CACHE, JSON.stringify({
-    quelle: 'https://query.wikidata.org/sparql (P440 = Kreisschluessel, P36 = Verwaltungssitz)',
-    lizenz: 'CC0',
-    erzeugt: new Date().toISOString(),
-    kreise,
-  }, null, 1));
+  /* Deterministisch: Schluessel und Sitzlisten sortiert, damit ein erneuter
+     Abruf mit anderer Zeilenreihenfolge keine Scheinaenderung erzeugt. */
+  /** @type {Record<string, { sitz: string[], kreis: string }>} */
+  const kreise = {};
+  for (const key of Object.keys(roh).sort()) {
+    kreise[key] = { sitz: roh[key].sitz.toSorted(), kreis: roh[key].kreis };
+  }
   console.log(`      Wikidata: ${bindings.length} Zeilen, ${Object.keys(kreise).length} Kreisschluessel.`);
   return kreise;
+}
+
+/**
+ * Schreibt beide Roh-Caches erst, wenn BEIDE Abrufe vollstaendig sind.
+ * Ein Netzfehler auf Seite 117 oder bei Wikidata laesst den alten Cache
+ * unangetastet - nie ein leerer oder halber Stand (Vorgabe 2026-12-10).
+ * @param {any[]} openplz
+ * @param {Record<string, any>} wikidata
+ */
+/** @param {string} datei @param {unknown} nutzdaten @returns {boolean} */
+function cacheIstAktuell(datei, nutzdaten) {
+  if (!fs.existsSync(datei)) return false;
+  try {
+    const alt = ladeCache(datei, 'Cache');
+    return JSON.stringify(alt.eintraege ?? alt.kreise) === JSON.stringify(nutzdaten);
+  } catch {
+    return false;
+  }
+}
+
+function schreibeCaches(openplz, wikidata) {
+  const openGleich = cacheIstAktuell(OPENPLZ_CACHE, openplz);
+  const wikiGleich = cacheIstAktuell(WIKIDATA_CACHE, wikidata);
+  if (openGleich && wikiGleich) {
+    console.log('      Caches unveraendert (keine neuen Daten) - nichts geschrieben.');
+    return;
+  }
+  if (!openGleich) fs.mkdirSync(path.dirname(OPENPLZ_CACHE), { recursive: true });
+  if (!openGleich) {
+    fs.writeFileSync(OPENPLZ_CACHE, zlib.gzipSync(JSON.stringify({
+      quelle: OPENPLZ_URL,
+      lizenz: 'ODbL (Gemeindeschluessel: Destatis GV100)',
+      erzeugt: new Date().toISOString(),
+      eintraege: openplz,
+    }), { level: 9 }));
+  }
+  if (!wikiGleich) {
+    fs.writeFileSync(WIKIDATA_CACHE, JSON.stringify({
+      quelle: 'https://query.wikidata.org/sparql (P440 = Kreisschluessel, P36 = Verwaltungssitz)',
+      lizenz: 'CC0',
+      erzeugt: new Date().toISOString(),
+      kreise: wikidata,
+    }, null, 1));
+  }
+  console.log(`      Caches geschrieben: ${openplz.length} Gemeinden, ${Object.keys(wikidata).length} Kreisschluessel.`);
 }
 
 export async function buildPlzData(argv = process.argv.slice(2)) {
@@ -253,8 +291,26 @@ export async function buildPlzData(argv = process.argv.slice(2)) {
   console.log('===========================================================');
 
   const sollLaden = argv.includes('--fetch') || argv.includes('--download');
-  const openplzRoh = sollLaden ? await holeOpenPlz() : ladeCache(OPENPLZ_CACHE, 'OpenPLZ-Cache').eintraege;
-  const wikidata = sollLaden ? await holeWikidata() : ladeCache(WIKIDATA_CACHE, 'Wikidata-Cache').kreise;
+  /** @type {any[]} */
+  let openplzRoh;
+  /** @type {Record<string, any>} */
+  let wikidata;
+  if (sollLaden) {
+    /* Beide Abrufe zuerst, dann gemeinsam schreiben: ein Fehler mittendrin
+       hinterlaesst keinen halben Cache. */
+    openplzRoh = await holeOpenPlz();
+    wikidata = await holeWikidata();
+    if (openplzRoh.length < 7000) {
+      throw new Error(`OpenPLZ lieferte nur ${openplzRoh.length} Gemeinden (erwartet > 7000) - Cache bleibt unveraendert.`);
+    }
+    if (Object.keys(wikidata).length < 300) {
+      throw new Error(`Wikidata lieferte nur ${Object.keys(wikidata).length} Kreisschluessel (erwartet > 300) - Cache bleibt unveraendert.`);
+    }
+    schreibeCaches(openplzRoh, wikidata);
+  } else {
+    openplzRoh = ladeCache(OPENPLZ_CACHE, 'OpenPLZ-Cache').eintraege;
+    wikidata = ladeCache(WIKIDATA_CACHE, 'Wikidata-Cache').kreise;
+  }
 
   /* ---------------------------------------------------------- Altbestand */
   /** @type {Map<string, { ort: string, district: string | null, state: string, kreis: string | null, kreisKey: string | null }>} */

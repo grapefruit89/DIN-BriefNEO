@@ -1572,17 +1572,21 @@ aside select {
 
 .debug-panel {
   position: fixed;
-  /* Rechts der Seitenleiste statt darueber: kein z-index-Kampf, und die
-     Seitenleiste bleibt bedienbar. --seitenleiste-breite ist der Token der Shell. */
-  left: calc(var(--seitenleiste-breite, 290px) + var(--space-md));
+  /* Rechts angedockt statt ueber dem Blatt: das DIN-A4-Blatt bleibt lesbar
+     und bedienbar. Einspaltig, damit die 320px nicht in die Satzbreite
+     laufen; bei kleiner Hoehe scrollt das Panel selbst. */
+  left: auto;
+  right: var(--space-md);
+  top: var(--space-md);
   bottom: var(--space-md);
   z-index: 100;              /* liegt ueber dem Blatt, unter Dialogen/Top-Layer */
   display: grid;
-  grid-template-columns: 290px 290px;
+  grid-template-columns: 1fr;
   gap: var(--space-md);
-  max-width: 620px;
-  max-height: none;
-  overflow: hidden !important; /* ZERO-SCROLL: Niemals Scrollbalken im Debug-Panel */
+  width: 320px;
+  max-width: min(320px, calc(100% - var(--seitenleiste-breite, 290px) - 2 * var(--space-md)));
+  max-height: calc(100% - 2 * var(--space-md));
+  overflow-y: auto;
   padding: var(--space-sm) var(--space-md);
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: var(--text-ui-xs);
@@ -1593,6 +1597,17 @@ aside select {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
+}
+
+/* Unter ~1560px ist rechts neben dem 900px-Blatt kein 320px-Panel mehr frei.
+   Dann dockt das Panel links ueber der Seitenleiste an (Blatt bleibt frei). */
+@media (max-width: 1559px) {
+  .debug-panel {
+    right: auto;
+    left: var(--space-md);
+    width: min(280px, calc(var(--seitenleiste-breite, 290px) - 2 * var(--space-md)));
+    max-width: none;
+  }
 }
 
 .debug-spalte {

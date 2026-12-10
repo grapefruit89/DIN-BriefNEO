@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 449 Fälle abdecken"
+title: "Test-Dossier: was die 450 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 449 Fälle in 119 Gruppen.
+**Zahl:** 450 Fälle in 119 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -69,6 +69,7 @@ dick** ein Bereich abgedeckt ist.
 | EventBus: Entkoppelte Pub/Sub-Kommunikation (Zero-Dependency) | 4 |
 | formatDatum (DIN 5008 § 11.4) | 4 |
 | Markdown-Export (B80, 2026-12-07) | 4 |
+| ortsVorschlaege: eine Wahrheit fuer Feld und Debug (2026-11-22) | 4 |
 | Popover: geschlossene Overlays blockieren keine Klickfläche | 4 |
 | Ratsche P38: contenteditable auf offenen Feldern | 4 |
 | sanitizeRichText — Kursiv | 4 |
@@ -88,7 +89,6 @@ dick** ein Bereich abgedeckt ist.
 | Einstellungs-Modus ist strukturell geschlossen (Befund B14) | 3 |
 | formatIban (DIN 5008 § 11.3.1) | 3 |
 | Fristenrechner-Addon (§ 193 BGB, offline) | 3 |
-| ortsVorschlaege: eine Wahrheit fuer Feld und Debug (2026-11-22) | 3 |
 | Schalter-Semantik: eine Regel statt drei (B65) | 3 |
 | Strassen-Autovervollstaendigung (Geoapify) | 3 |
 | Tab-Sperre (B81, 2026-12-07) | 3 |

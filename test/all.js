@@ -3036,6 +3036,21 @@ describe('ortsVorschlaege: eine Wahrheit fuer Feld und Debug (2026-11-22)', () =
     assert(items.some((i) => i.plz === '53840'), '53840 Troisdorf vorhanden');
     assert(items.some((i) => i.plz === '53842'), '53842 vorhanden');
   });
+
+  it('PLZ + Ort hat Vorrang vor Grossempfaengern (53840, 01053)', async () => {
+    await AddressIntelligence.init();
+    const { items } = ortsVorschlaege('538', 24, { nurOrte: true });
+    const e = items.find((i) => i.plz === '53840');
+    assertEqual(e?.name, 'Troisdorf', 'Stadt ist der Name');
+    assertEqual(e?.city, 'Troisdorf', 'Stadt ist der Ort');
+    assertEqual(e?.typ, 'Stadt', 'Typ bleibt Stadt');
+    assert(String(e?.district || '').includes('BwConsulting'), 'Firma nur als Zusatz');
+
+    const dresden = AddressIntelligence.lookupCityPlzs('Dresden');
+    const ge = dresden.find((i) => i.plz === '01053');
+    assertEqual(ge?.name, 'Dresden', 'reine Grossempfaenger-PLZ bleibt Stadt');
+    assertEqual(ge?.typ, 'Stadt', 'auch dort Typ Stadt');
+  });
 });
 
 describe('Absender-Ort: PLZ-Praefix und Loeschen (2026-11-22)', () => {

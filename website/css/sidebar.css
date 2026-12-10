@@ -1602,12 +1602,18 @@ aside select {
 
 /* Debug-Panel (2026-11-22). Sichtbarkeit ist eine reine CSS-Ableitung aus dem
    Schalter in den Einstellungen — kein Ein-/Ausblenden in JS. Das x im Kopf
-   ist ein <label for="toggle-debug"> und schaltet den Schalter nativ aus. */
+   ist ein <label for="toggle-debug"> und schaltet den Schalter nativ aus.
+
+   `data-debug-bereit` setzt debug-panel.js nach dem ersten `aktualisiere()`.
+   Ohne diese Bedingung erscheint das Panel beim Reload schon mit den
+   HTML-Defaults (0,50 / "–" / 900 px), weil settings.js den Schalter vor dem
+   dynamischen Import setzt — und springt dann auf die gespeicherten Werte
+   (FOUC, gemeldet 2026-12-10). */
 #debug-panel {
   display: none;
 }
 
-:root:has(#toggle-debug:checked) #debug-panel {
+:root:has(#toggle-debug:checked) #debug-panel[data-debug-bereit="true"] {
   display: block;
 }
 

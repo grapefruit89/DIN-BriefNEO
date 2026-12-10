@@ -529,6 +529,12 @@ function initAnsichtRegler() {
   if (timer) return;
   verdrahteKnoepfe();
   aktualisiere();
+  /* Erst nach dem ersten Wertschreiben sichtbar machen (CSS-Regel haengt an
+     diesem Attribut). Sonst blitzt das Panel beim Hard-Reload mit den
+     HTML-Defaults auf, weil der Schalter schon vor dem Import steht. Der
+     Aufruf liegt in derselben Aufgabe wie `aktualisiere()` - der Browser
+     malt also keine Zwischenstufe. */
+  document.getElementById('debug-panel')?.setAttribute('data-debug-bereit', 'true');
   timer = setInterval(() => {
     /* Nur arbeiten, solange der Schalter an ist. (offsetParent taugt hier
        nicht: das Panel ist `position: fixed` und hat deshalb immer null.) */

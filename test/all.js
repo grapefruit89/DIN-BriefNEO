@@ -2519,6 +2519,32 @@ describe('Debug-Copy: PLZ-Rohdatensatz (2026-12-10)', () => {
   });
 });
 
+describe('Debug-Panel: kein FOUC beim Reload (2026-12-10)', () => {
+  /* Befund: `settings.js` setzt den Schalter #toggle-debug vor dem
+     dynamischen Import von debug-panel.js. Die reine `:has(checked)`-Regel
+     zeigte das Panel deshalb zuerst mit den HTML-Defaults (0,50 / "–" /
+     900 px) und liess es danach auf die gespeicherten Werte springen. */
+  it('Sichtbarkeit haengt am Bereitschafts-Attribut', async () => {
+    const css = await (await fetch('/website/css/sidebar.css')).text();
+    assert(
+      /#debug-panel\[data-debug-bereit="true"\]/.test(css),
+      'CSS zeigt das Panel erst mit data-debug-bereit'
+    );
+    assert(
+      !/:\s*has\(#toggle-debug:checked\)\s+#debug-panel\s*\{\s*display:\s*block/.test(css),
+      'kein unbedingtes Einblenden mehr'
+    );
+  });
+
+  it('debug-panel.js setzt das Attribut nach dem ersten Wertschreiben', async () => {
+    const js = await (await fetch('/website/js/debug-panel.js')).text();
+    const init = js.slice(js.indexOf('export function initDebugPanel'));
+    const aktualisiere = init.indexOf('aktualisiere();');
+    const bereit = init.indexOf("setAttribute('data-debug-bereit'");
+    assert(aktualisiere >= 0 && bereit > aktualisiere, 'Attribut erst nach aktualisiere()');
+  });
+});
+
 describe('Unterrand (20/30)', () => {
   /* Feature 2026-11-11, umgestellt 2026-11-22: --rand-u steuert den Unterrand
    * im Druck. Der Wert kommt jetzt aus einer CSS-Regel am Schalter

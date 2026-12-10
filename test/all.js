@@ -2089,8 +2089,9 @@ describe('din-geschaeftsangaben — kein toter data-bottom', () => {
     assert(fuss.includes('data-bottom') === false, 'kein data-bottom auf din-geschaeftsangaben');
     const kern = (src.match(/<din-kern[^>]*>/) || [])[0] ?? '';
     assert(kern.includes('data-bottom') === false, 'Regression: din-kern bleibt ohne data-bottom');
-    // Die Geometrie kommt weiterhin aus data-h (15mm) und der Print-Regel.
-    assert(fuss.includes('data-h="15"'), 'data-h="15" bleibt erhalten');
+    // Die Hoehe kommt aus --fuss-hoehe (15mm, base.css); das tote
+    // data-h am Footer-Element ist entfernt.
+    assert(fuss.includes('data-h=') === false, 'keine tote data-h-Geometrie am Footer');
   });
 });
 

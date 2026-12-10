@@ -385,6 +385,17 @@ export async function measurePdf(argv = process.argv.slice(2)) {
   await send('Runtime.enable');
   await send('Page.enable');
 
+  /* Auf den Boot warten: ein zu frueher printToPDF-Aufruf endet in
+     "Printing failed" (bzw. einem leeren Blatt). */
+  for (let i = 0; i < 60; i++) {
+    const bereit = await send('Runtime.evaluate', {
+      expression: `document.readyState === 'complete' && !!document.getElementById('text')`,
+      returnByValue: true,
+    });
+    if (bereit.result?.result?.value === true) break;
+    await sleep(250);
+  }
+
   if (modus === 'bildschirm') {
     const res = await send('Runtime.evaluate', {
       expression: `(() => {
@@ -410,6 +421,38 @@ export async function measurePdf(argv = process.argv.slice(2)) {
   }
 
   // Modus PDF
+  /* Ohne Injektion druckt die App ein leeres Blatt: der Text wird oben
+     aufgebaut, aber nie in die Seite geschrieben. Deshalb vor dem Druck
+     realistische Testdaten setzen und einen Render-Frame abwarten. */
+  const testDaten = {
+    text,
+    'absender-name': 'Bruce Wayne',
+    'absender-strasse': 'Wayne Manor 1',
+    'absender-ort': '10001 Gotham City',
+    datum: '10. Dezember 2026'
+  };
+  await send('Runtime.evaluate', {
+    expression: `(async () => {
+      const daten = ${JSON.stringify(testDaten)};
+      for (const [id, wert] of Object.entries(daten)) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (id === 'text') {
+          if (/<[a-z][\\s\\S]*>/i.test(wert)) el.innerHTML = wert;
+          else el.textContent = wert;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        } else {
+          el.value = wert;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+      await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
+      return true;
+    })()`,
+    awaitPromise: true,
+    returnByValue: true
+  });
+
   const pdfRes = await send('Page.printToPDF', {
     printBackground: true,
     paperWidth: 8.27,
@@ -425,6 +468,7 @@ export async function measurePdf(argv = process.argv.slice(2)) {
   try { rmSync(profil, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* Cleanup-Race: Temp-Profil darf liegen bleiben */ }
 
   if (!pdfRes.result?.data) {
+    console.error('printToPDF lieferte keine Daten:', JSON.stringify(pdfRes).slice(0, 400));
     process.exitCode = 3;
     return 3;
   }

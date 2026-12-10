@@ -4,7 +4,7 @@
 /* css/sheet-multipage.css — DIN-A4-Blatt Mehrseiten-Layout (Multicol Level 2) */
 
 /* ---------------------------------------------------------------------------
-   WARUM HIER SO VIELE `!important` STEHEN (67 Stueck, Stand 2026-11-22)
+   WARUM HIER SO VIELE `!important` STEHEN (48 Stueck, Stand 2026-12-10)
 
    Nicht aus Bequemlichkeit — anders geht es nicht. Diese Datei baut den
    Bildschirm in ein Mehrseiten-Blatt um (Multicol, geklonte Koepfe, @page).

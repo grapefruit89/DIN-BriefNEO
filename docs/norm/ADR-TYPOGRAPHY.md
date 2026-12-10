@@ -307,7 +307,7 @@ wählbare Familie mehr.
 | :--- | :--- |
 | `Nobara-PC: /home/moritz/repos/DIN-BriefNEO/website/css/base.css` | Ein `@font-face` für `inter-variable.woff2` (`font-weight: 100 900`); `--font-brief-stack: "Test-Inter", system-ui, -apple-system, sans-serif` |
 | `Nobara-PC: /home/moritz/repos/DIN-BriefNEO/website/js/font-feature.js` | `FONT_PRESETS` enthält nur `default: ''`; Liberation-Preset gelöscht, kein `inter`-Sonder-Key mehr |
-| `Nobara-PC: /home/moritz/repos/DIN-BriefNEO/website/index.html` | Auswahl enthält nur noch „Inter 18pt Variable (DIN-Subset)" |
+| `Nobara-PC: /home/moritz/repos/DIN-BriefNEO/website/index.html` | Auswahl enthält nur noch „Inter" |
 | `Nobara-PC: /home/moritz/repos/DIN-BriefNEO/website/fonts/` | `liberation-sans-regular.woff2`, `liberation-sans-bold.woff2`, `LICENSE-Liberation.txt` gelöscht |
 | `Nobara-PC: /home/moritz/repos/DIN-BriefNEO/fonts/subset_fonts.py` | `BAUT` baut nur noch Inter; `UNICODES` um Akut, Guillemets und `à ç è é` erweitert (187 Soll-Codepoints) |
 | `Nobara-PC: /home/moritz/repos/DIN-BriefNEO/test/index.html`, `test/all.js` | Fixture und Preset-Test auf „nur Inter" umgestellt |

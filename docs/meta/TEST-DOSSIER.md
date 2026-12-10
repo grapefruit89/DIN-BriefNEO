@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 450 Fälle abdecken"
+title: "Test-Dossier: was die 451 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 450 Fälle in 119 Gruppen.
+**Zahl:** 451 Fälle in 119 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -105,6 +105,7 @@ dick** ein Bereich abgedeckt ist.
 | CSS: Feld-Chrom gilt für contenteditable UND native Felder | 2 |
 | D1 Stufe 2: Save-Pfad über toWire ist byte-gleich | 2 |
 | D2: Fingerprint verhindert den zweiten Boot-Schreibvorgang | 2 |
+| Debug-Panel ist standardmaessig aus (2026-11-22) | 2 |
 | DraftManager: localStorage-Roundtrip | 2 |
 | DraftManager: Stabilitäts-Audit & Quota-Fehlerbehandlung (B54) | 2 |
 | Druck: Absätze und @page-Regel | 2 |
@@ -137,7 +138,6 @@ dick** ein Bereich abgedeckt ist.
 | B4: Undo-Historie nach fremdem Entwurf | 1 |
 | Betreff — Abstand zum Infoblock | 1 |
 | Datum — letztes Leitwort im Infoblock (DIN 19.5) | 1 |
-| Debug-Panel ist standardmaessig aus (2026-11-22) | 1 |
 | din-geschaeftsangaben — kein toter data-bottom | 1 |
 | DraftManager: Speicherzustand (B53) | 1 |
 | DraftManager: Undo/Redo | 1 |

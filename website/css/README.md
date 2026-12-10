@@ -1,6 +1,6 @@
 # DIN-BriefNEO — CSS-Architektur & Stylesheet-Landkarte (`website/css/`)
 
-> **Stand:** 07. Dezember 2026  
+> **Stand:** 10. Dezember 2026  
 > **Umfang:** 4 aktive Stylesheets (`base.css`, `sidebar.css`, `sheet-common.css`, `sheet-multipage.css`)  
 > **Plattform:** Reines natives Chromium 150+ Baseline (CSS `@function`, CSS Multi-column L2, Container Queries, OKLCH, native Popovers)
 
@@ -10,10 +10,12 @@
 
 | Datei | Zeilen | Regeln | Bytes | Primäre Rolle | Zuständigkeit |
 |---|:---:|:---:|:---:|---|---|
-| [`base.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/base.css) | 449 | 44 | 16,3 KB | Reset, Tokens, Mathematik | Design-Tokens (OKLCH), Typografie-Stacks, relative `@function` (`--mm-rel-x`, `--mm-rel-y`, `--pt-rel`), App-Shell-Grid & gemeinsame Print-Resets |
-| [`sheet-common.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/sheet-common.css) | 771 | 68 | 24,1 KB | DIN-5008-Geometrie (Gemeinsam) | Token-Mapping (`din-blatt { --briefkopf-y: --mm-y(var(--geometrie-…)) }`), Falz- & Lochmarken, Anschriftfeld, Infoblock, Hilfslinien, Unterschrift |
-| [`sheet-multipage.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/sheet-multipage.css) | 541 | 61 | 14,3 KB | Mehrseiten-Layout (Screen/Print) | Absolute `@function` (`--mm-abs-x`, `--mm-abs-y`, `--pt-abs`), CSS Multicol Level 2 Spaltenfluss, Paged Media `@page` & dynamische Folgeköpfe |
-| [`sidebar.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/sidebar.css) | 1.260 | 187 | 33,7 KB | App-Shell & UI-Komponenten | Werkzeugleiste, Form A/B Umschalter, Drag&Drop, Toasts (`#hinweis-v4`), Popovers, Adress-Vorschläge, Badges |
+| [`base.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/base.css) | 708 | 51 | 30,7 KB | Reset, Tokens, Mathematik | Design-Tokens (OKLCH), Typografie-Stacks, relative `@function` (`--mm-rel-x`, `--mm-rel-y`, `--pt-rel`), App-Shell-Grid & gemeinsame Print-Resets |
+| [`sheet-common.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/sheet-common.css) | 810 | 83 | 26,4 KB | DIN-5008-Geometrie (Gemeinsam) | Token-Mapping (`din-blatt { --briefkopf-y: --mm-y(var(--geometrie-…)) }`), Falz- & Lochmarken, Anschriftfeld, Infoblock, Hilfslinien, Unterschrift |
+| [`sheet-multipage.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/sheet-multipage.css) | 655 | 48 | 23,5 KB | Mehrseiten-Layout (Screen/Print) | Absolute `@function` (`--mm-abs-x`, `--mm-abs-y`, `--pt-abs`), CSS Multicol Level 2 Spaltenfluss, Paged Media `@page` & dynamische Folgeköpfe |
+| [`sidebar.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/sidebar.css) | 1.827 | 257 | 58,0 KB | App-Shell & UI-Komponenten | Werkzeugleiste, Form A/B Umschalter, Drag&Drop, Toasts (`#hinweis-v4`), Popovers, Adress-Vorschläge, Badges |
+
+> Metrik-Stand 2026-12-10. **Regeln** = Selektorblöcke inkl. verschachtelter `@media`-Blöcke (ohne Kommentare, ohne `@`-Regeln und Keyframe-Schritte); **KB** = KiB (1024 Byte).
 
 ---
 
@@ -95,8 +97,8 @@ Die Stylesheets werden bewusst und ausschließlich über statische `<link rel="s
 
 ### 4.3 Geometrie-Invarianz nach DIN 5008
 - **Zentrale Maße Form A vs. Form B:**
-  - Form B (Standard): Faltmarke 1 bei 105 mm, Anschriftfeld 45 mm, Infoblock Y = 40 mm.
-  - Form A: Faltmarke 1 bei 87 mm, Anschriftfeld 27 mm, Infoblock Y = 32 mm.
+  - Form B (Standard): Faltmarke 1 bei 105 mm, Anschriftfeld 45,8 mm, Infoblock Y = 51 mm.
+  - Form A: Faltmarke 1 bei 87 mm, Anschriftfeld 28,9 mm, Infoblock Y = 34 mm.
 - **Single Source of Truth im CSS:**
   - Die numerischen Maße stehen als Tokens in [`base.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/base.css) (`--geometrie-falzmarke-1-y-b-mm: 105`, `--geometrie-falzmarke-1-y-a-mm: 87`).
   - [`sheet-common.css`](file:///home/moritz/repos/DIN-BriefNEO/website/css/sheet-common.css) transformiert diese Werte über `var(...)` und `@function --mm-y()` in physische Millimeter bzw. Punkte.

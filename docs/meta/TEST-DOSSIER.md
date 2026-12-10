@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 455 Fälle abdecken"
+title: "Test-Dossier: was die 457 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 455 Fälle in 120 Gruppen.
+**Zahl:** 457 Fälle in 121 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -106,6 +106,7 @@ dick** ein Bereich abgedeckt ist.
 | CSS: Feld-Chrom gilt für contenteditable UND native Felder | 2 |
 | D1 Stufe 2: Save-Pfad über toWire ist byte-gleich | 2 |
 | D2: Fingerprint verhindert den zweiten Boot-Schreibvorgang | 2 |
+| Debug-Copy: PLZ-Rohdatensatz (2026-12-10) | 2 |
 | DraftManager: localStorage-Roundtrip | 2 |
 | DraftManager: Stabilitäts-Audit & Quota-Fehlerbehandlung (B54) | 2 |
 | Druck: Absätze und @page-Regel | 2 |

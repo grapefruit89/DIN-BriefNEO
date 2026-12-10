@@ -563,11 +563,15 @@ export const ORT_FARBEN = 20;
  * immer unterscheidbar, solange die Liste nicht mehr als ORT_FARBEN Orte hat;
  * danach wiederholen sich die Toene.
  *
- * Der Schluessel besteht aus Name + Bundesland + Kreis. Das Bundesland allein
- * reichte nicht: "neustadt" liefert fuenf bayerische Staedte, die alle als
- * "Neustadt (Bayern)" erscheinen (gemessen 2026-11-22). Mit dem Kreis werden
- * vier davon getrennt; nur 92660/95514 bleiben zusammen, weil sie im selben
- * Landkreis liegen - dafuer waere der 8-stellige Gemeindeschluessel noetig.
+ * Der Schluessel besteht aus Name + Bundesland + Kreis - ohne Stadtteil.
+ * Stadtteile und der Platzhalter "Grossempfaenger" spalten die Farbe nicht
+ * mehr: alle PLZ einer Stadt tragen denselben Vollton (Troisdorf 53840/42/44,
+ * Neuwied 56562-56567, Bonn ein Ton statt drei; Vorgabe 2026-12-10).
+ * Das Bundesland allein reichte nicht: "neustadt" liefert fuenf bayerische
+ * Staedte, die alle als "Neustadt (Bayern)" erscheinen (gemessen 2026-11-22).
+ * Mit dem Kreis werden vier davon getrennt; nur 92660/95514 bleiben zusammen,
+ * weil sie im selben Landkreis liegen - dafuer waere der 8-stellige
+ * Gemeindeschluessel noetig.
  *
  * @param {Array<any>} eintraege
  * @param {(eintrag: any) => string} [kreisVon] liefert den Kreis-Schluessel
@@ -579,18 +583,54 @@ export function farbenFuerListe(eintraege, kreisVon) {
   let naechste = 1;
   return eintraege.map((eintrag) => {
     const kreis = eintrag.kreisKey || (kreisVon ? kreisVon(eintrag) : '') || '';
-    /* Stadtteile bekommen eigene Toene (Bonn war vorher komplett gruen).
-       Schluessel ist der ERSTE Stadtteil: die Spalte listet je PLZ mehrere
-       ("Friedrichshain, Kreuzberg"), wodurch derselbe Stadtteil mehrere Toene
-       bekam (gemeldet 2026-11-22: Friedrichshain in 4 Farben). */
-    const stadtteil = String(eintrag.district || '').split(',')[0].trim();
-    const ort = `${eintrag.city || eintrag.name || ''}|${eintrag.state || ''}|${kreis}|${stadtteil}`;
+    const ort = `${eintrag.city || eintrag.name || ''}|${eintrag.state || ''}|${kreis}`;
     if (!jeOrt.has(ort)) {
       jeOrt.set(ort, String(naechste));
       naechste = (naechste % ORT_FARBEN) + 1;
     }
     return jeOrt.get(ort);
   });
+}
+
+/**
+ * Zusatztext einer Vorschlagszeile in fester Rangfolge (Vorgabe 2026-12-10):
+ *  1. echter Stadtteil        -> "Altenrath"
+ *  2. sonst Grossempfaenger    -> "BwConsulting GmbH"
+ *  3. sonst Landkreis          -> "Landkreis Neuwied"
+ * Der Platzhalter "Grossempfaenger" ist kein Stadtteil und faellt durch.
+ * @param {any} item Vorschlag (braucht `district`, `plz`, `typ`)
+ * @returns {string} Zusatz ohne fuehrendes "·", leer wenn nichts passt
+ */
+export function vorschlagZusatz(item) {
+  if (!item || (item.typ && item.typ !== 'Stadt')) return '';
+  const city = String(item.city || item.name || '').trim();
+  const stadtteil = ersterStadtteil(item.district, city);
+  if (stadtteil) return stadtteil;
+  const plz = item.plz ? String(item.plz) : '';
+  if (!plz) return '';
+  const name = AddressIntelligence.grosskunden.get(plz)?.name;
+  if (name) return name;
+  return AddressIntelligence.getKreis(plz) || '';
+}
+
+/**
+ * Erster echter Stadtteil aus der Daten-Spalte. Drei Aufraeumarbeiten, weil
+ * die Spalte drei Formen kennt (gemessen 2026-12-10):
+ *  - "Much"                 = nur der Ortsname wiederholt -> kein Stadtteil
+ *  - "Bornheim (Roisdorf)"  = Stadt plus Klammerliste -> "Roisdorf"
+ *  - "Troisdorf-Mitte, ..." = echte Teile -> erster davon
+ * @param {unknown} district
+ * @param {string} city
+ * @returns {string}
+ */
+function ersterStadtteil(district, city) {
+  const roh = String(district ?? '').trim();
+  if (!roh || /empfänger/i.test(roh)) return '';
+  const klammer = roh.match(/^([^()]+?)\s*\(([^)]*)\)$/);
+  const basis = klammer && klammer[1].trim().toLowerCase() === city.toLowerCase()
+    ? klammer[2].split(',')[0].trim()
+    : roh.split(',')[0].trim();
+  return basis.toLowerCase() === city.toLowerCase() ? '' : basis;
 }
 
 /**
@@ -697,41 +737,9 @@ function renderUniversalSuggestions(matches, totalCount, ortEl, firmaEl, strasse
       return;
     }
 
-    /* Bundesland nur, wenn es die Zeile von den anderen desselben Namens
-       unterscheidet: bei "frankfurt am main" sind 114 Zeilen Hessen, zwei
-       tragen faelschlich NW — nur die beiden bekommen den Zusatz.
-       Namen, die in dieser Liste in MEHREREN Kreisen vorkommen: nur dort zeigt
-       die Zeile den Landkreis ("Neustadt (Landkreis Kelheim)"). Kommt der Name
-       mehrfach im selben Kreis vor (Bonn, Troisdorf: eine Stadt, viele PLZ),
-       bleibt die gewohnte Ortsteil-/Bundesland-Anzeige. Beide Zaehlungen in
-       einem Durchlauf. */
-    /** @type {Map<string, Map<string, number>>} */
-    const staatenJeName = new Map();
-    /** @type {Map<string, Set<string>>} */
-    const kreiseJeName = new Map();
-    for (const e of eintraege) {
-      const n = e.name || e.city || '';
-      const st = e.state || '';
-      if (st) {
-        let m = staatenJeName.get(n);
-        if (!m) { m = new Map(); staatenJeName.set(n, m); }
-        m.set(st, (m.get(st) || 0) + 1);
-      }
-      let set = kreiseJeName.get(n);
-      if (!set) {
-        set = new Set();
-        kreiseJeName.set(n, set);
-      }
-      set.add(e.plz ? AddressIntelligence.getKreisKey(e.plz) || '' : '');
-    }
-    /** @param {any} e @param {string} st */
-    const zeigeStaat = (e, st) => {
-      const m = staatenJeName.get(e.name || e.city || '');
-      if (!m || m.size < 2) return false;
-      let max = 0;
-      for (const c of m.values()) if (c > max) max = c;
-      return (m.get(st) || 0) < max;
-    };
+    /* Farbe: alle PLZ einer Stadt tragen denselben Ton (Stadt + Land + Kreis).
+       Das Bundesland und der Kreis trennen nur Gleichnamige in verschiedenen
+       Regionen - dort bleibt der Name mehrdeutig. */
     const farben = farbenFuerListe(eintraege, (e) => (e.plz ? AddressIntelligence.getKreisKey(e.plz) : ''));
 
     eintraege.forEach((item, index) => {
@@ -771,35 +779,17 @@ function renderUniversalSuggestions(matches, totalCount, ortEl, firmaEl, strasse
 
       li.appendChild(leftWrapper);
 
-      // UI-Disambiguierung: Bundesland und/oder Stadtteil zur Orientierung anzeigen
-      const stateCode = item.state || (item.plz ? AddressIntelligence.getState(item.plz) : '');
-      const stateName = stateCode ? (BUNDESLAENDER[stateCode] || stateCode) : '';
-
-      /* Zusatz ohne Klammern: "· Zentrum, Castell" statt "(Zentrum, Castell)". */
-      let extraText = '';
-      const mehrfach = (kreiseJeName.get(item.name || item.city || '')?.size || 0) > 1;
-      const kreisName = mehrfach && item.plz ? AddressIntelligence.getKreis(item.plz) : '';
-      if (kreisName) {
-        extraText = `· ${kreisName}`;
-      } else if (item.district) {
-        /* Nur der erste Ortsteil. "· Ippendorf" statt "· Ippendorf +2":
-           die Zahl war unklar und die Liste wurde vorher abgeschnitten.
-           Alle Ortsteile stehen im Tooltip. */
-        const erster = String(item.district).split(',')[0].trim();
-        extraText = `· ${erster || item.district}`;
-      } else if (stateName && zeigeStaat(item, stateCode)) {
-        extraText = `· ${stateName}`;
-      }
-
-      /* Bei Großempfängern sagt das Badge schon, was es ist — der Zusatz
-         "· Großempfänger" wurde abgeschnitten und raubte dem Namen Platz. */
-      if (item.typ && item.typ !== 'Stadt') extraText = '';
+      /* Zusatz in fester Rangfolge: Stadtteil, sonst Grossempfaenger-Name,
+         sonst Landkreis (siehe vorschlagZusatz). Nur Anzeige - der Klick
+         fuellt weiterhin allein das Ortsfeld. */
+      const zusatz = vorschlagZusatz(item);
+      const extraText = zusatz ? `· ${zusatz}` : '';
       /* WCAG 1.4.1 ("Farbe nie als einziges Mittel"): Bei Firmen, Behoerden und
          Gerichten steckt der Typ sonst NUR in der Farbe (data-typ -> color).
          Deshalb zusaetzlich als Text - im Tooltip und fuer Vorleseprogramme
          (.sr-only), ohne die Liste lauter zu machen (Vorgabe 2026-11-22). */
       const typWort = item.typ && item.typ !== 'Stadt' ? String(item.typ) : '';
-      const titelZusatz = typWort || (item.district ? String(item.district) : '');
+      const titelZusatz = typWort || zusatz;
       if (titelZusatz) li.title = `${item.name || item.city || ''} — ${titelZusatz}`;
       if (typWort) {
         const nurVorlesen = document.createElement('span');

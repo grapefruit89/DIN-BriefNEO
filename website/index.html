@@ -136,16 +136,16 @@
                per CSS-Anchor am jeweiligen Feld positioniert; der DOM-Ort ist
                beliebig. Bis 2026-11-22 lagen sie in der "Anschrift suchen"-
                Box (entfallen) — deshalb stehen sie jetzt fuer sich. -->
-          <ul id="plz-suggestions-popover" popover="auto" class="anschrift-vorschlaege-liste vorschlag-liste nicht-drucken" role="listbox" aria-label="PLZ-Vorschläge"></ul>
-          <ul id="strasse-vorschlaege" popover="auto" class="anschrift-vorschlaege-liste vorschlag-liste nicht-drucken" role="listbox" aria-label="Straßen-Vorschläge"></ul>
-          <ul id="anrede-vorschlaege" popover="auto" class="anschrift-vorschlaege-liste vorschlag-liste nicht-drucken" role="listbox" aria-label="Anrede-Varianten"></ul>
-          <ul id="gruss-vorschlaege" popover="auto" class="anschrift-vorschlaege-liste vorschlag-liste nicht-drucken" role="listbox" aria-label="Grußformeln"></ul>
+          <ul id="plz-suggestions-popover" popover="auto" class="vorschlag-liste nicht-drucken" role="listbox" aria-label="PLZ-Vorschläge"></ul>
+          <ul id="strasse-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken" role="listbox" aria-label="Straßen-Vorschläge"></ul>
+          <ul id="anrede-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken" role="listbox" aria-label="Anrede-Varianten"></ul>
+          <ul id="gruss-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken" role="listbox" aria-label="Grußformeln"></ul>
 
           <!-- 2. Briefelemente -->
           <seitenleiste-gruppe class="seitenleiste-subgroup">
             <seitenleiste-feld class="seitenleiste-field-group">
-              <label id="label-postvermerk" for="seitenleiste-postvermerk-select" class="seitenleiste-label">Postvermerk</label>
-              <select id="seitenleiste-postvermerk-select" class="seitenleiste-select" aria-labelledby="label-postvermerk">
+              <label for="seitenleiste-postvermerk-select" class="seitenleiste-label">Postvermerk</label>
+              <select id="seitenleiste-postvermerk-select" class="seitenleiste-select">
                 <option value="">— kein —</option>
                 <optgroup label="Versandarten">
                   <option value="Einschreiben">Einschreiben</option>
@@ -276,7 +276,7 @@
             <h3 class="seitenleiste-label">Typografie</h3>
             <seitenleiste-feld class="seitenleiste-field-group">
               <label for="select-schriftart" class="seitenleiste-label">Schriftart / Stil</label>
-              <select id="select-schriftart" class="seitenleiste-select w-full" aria-label="Schriftart für DIN-Brief wählen">
+              <select id="select-schriftart" class="seitenleiste-select w-full">
                 <optgroup label="Standard">
                   <option value="default" selected>Inter 18pt Variable (DIN-Subset)</option>
                 </optgroup>
@@ -481,8 +481,8 @@
               <input type="date" id="datum-nativ" class="datum-nativ nicht-drucken" tabindex="-1" aria-hidden="true" autocomplete="off">
               <din-bezugszeichen id="bezugszeichen" hidden></din-bezugszeichen>
             </din-infoblock>
-            <din-kern id="kern" data-left="25" data-right="20" role="region" aria-label="Briefkern">
-              <div id="spacer" contenteditable="false" aria-hidden="true"></div>
+            <din-kern id="kern" role="region" aria-label="Briefkern">
+              <div id="spacer" aria-hidden="true"></div>
               <!-- Betreff: mehrzeilig wie Papier (2026-12-02). Ein <input>
                    kann nicht umbrechen und scrollte bei langem Text seitlich.
                    `rows="1"` + `field-sizing: content` laesst das Feld mit dem
@@ -510,7 +510,7 @@
               <din-werbliche-elemente id="werbliche-elemente" hidden></din-werbliche-elemente>
             </din-kern>
             <div id="folgekoepfe" aria-hidden="true"></div>
-            <din-geschaeftsangaben id="geschaeftsangaben" data-left="25" data-right="20" data-h="15" data-padding-top="2" data-gap="10" data-font="7.5" role="region" aria-label="Geschäftsangaben Fußzeile">
+            <din-geschaeftsangaben id="geschaeftsangaben" data-font="7.5" role="region" aria-label="Geschäftsangaben Fußzeile">
               <input type="text" id="fuss-firma" data-atom class="single-line" placeholder="Muster GmbH" aria-label="Firmenname" autocomplete="off" spellcheck="false" maxlength="60">
               <input type="text" id="fuss-sitz" data-atom class="single-line" placeholder="Musterstadt" aria-label="Sitz der Gesellschaft" autocomplete="off" spellcheck="false" maxlength="40">
               <input type="text" id="fuss-gericht" data-atom class="single-line" placeholder="Amtsgericht Musterstadt" aria-label="Registergericht" autocomplete="off" spellcheck="false" maxlength="60">

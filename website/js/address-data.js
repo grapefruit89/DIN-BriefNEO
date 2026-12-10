@@ -1242,7 +1242,7 @@ export const AddressData = Object.freeze({
       plz: resolved.plz,
       city: resolved.city,
       state: resolved.state || AddressIntelligence.getState(plz),
-      district: AddressIntelligence.getDistrict(plz),
+      district: AddressIntelligence.echterStadtteil(plz),
       isGrosskunde: resolved.isGrosskunde,
       grosskunde: resolved.grosskunde
     };

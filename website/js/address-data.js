@@ -559,6 +559,18 @@ export class AddressIntelligence {
   }
 
   /**
+   * Echter Stadtteil einer PLZ. Der Datenwert "Großempfänger" ist ein
+   * Platzhalter fuer reine Grossempfaenger-PLZ und kein Stadtteil; er wird
+   * weder angezeigt noch im Farbschluessel verwendet (2026-12-10).
+   * @param {string} plz
+   * @returns {string}
+   */
+  static echterStadtteil(plz) {
+    const d = AddressIntelligence.getDistrict(plz) || '';
+    return /empfänger/i.test(d) ? '' : d;
+  }
+
+  /**
    * Initializes the in-memory database by decompressing the gzip datasets.
    * Runs in under 1ms via native C++ DecompressionStream.
    * @returns {Promise<boolean>}
@@ -762,18 +774,15 @@ export class AddressIntelligence {
       const sortedMatches = matches.toSorted((a, b) => a.plz.localeCompare(b.plz, 'de'));
       return sortedMatches.map(m => {
         /* PLZ + Ort hat Vorrang: die Stadt bleibt Name und Typ, auch wenn an
-           der PLZ ein Grossempfaenger sitzt. Der Betrieb laeuft hoechstens als
-           Zusatz in `district` mit und fuellt nie das Firmenfeld (2026-12-10). */
+           der PLZ ein Grossempfaenger sitzt. Der Betrieb fuellt nie das
+           Firmenfeld, sondern erscheint hoechstens als Zusatztext; der
+           Platzhalter "Grossempfaenger" ist kein Stadtteil (2026-12-10). */
         return {
           plz: m.plz,
           name: m.city,
           city: m.city,
           typ: 'Stadt',
-          /* PLZ-Praefixlisten zeigen nur PLZ + Ort. Grossempfaenger und
-             Ortsteile wuerden die Zeilen unterschiedlich aussehen lassen
-             (53840 Troisdorf vs. 53842 Troisdorf · Altenrath) — der Nutzer
-             will die Stadt gruppiert und in EINER Farbe (2026-12-10). */
-          district: '',
+          district: AddressIntelligence.echterStadtteil(m.plz),
           state: AddressIntelligence.getState(m.plz),
           plzCount: 1,
           isSinglePlz: true
@@ -795,7 +804,7 @@ export class AddressIntelligence {
         name: city,
         city,
         typ: 'Stadt',
-        district: '',
+        district: einer ? AddressIntelligence.echterStadtteil(einer) : '',
         state: einer ? AddressIntelligence.getState(einer) : '',
         plzCount: plzs.length,
         isSinglePlz: plzs.length === 1
@@ -1035,7 +1044,7 @@ export class AddressIntelligence {
         name: canonicalCity,
         city: canonicalCity,
         typ: 'Stadt',
-        district: AddressIntelligence.getDistrict(plz),
+        district: AddressIntelligence.echterStadtteil(plz),
         state: AddressIntelligence.getState(plz),
         isSinglePlz: true
       };

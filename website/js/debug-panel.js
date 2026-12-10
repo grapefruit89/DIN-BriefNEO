@@ -17,7 +17,7 @@
  * Bewusst NICHT: eigene Sonden, Zähler im Produktivpfad, Diagramme.
  */
 
-import { ortsVorschlaege } from './address.js';
+import { ortsVorschlaege, vorschlagZusatz } from './address.js';
 import { AddressIntelligence } from './address-data.js';
 import { BREITE_MAX, BREITE_ORIGINAL, nachtCss, nachtKontrastMin, passendeBreite, speichereAnsicht, wendeBlattBreite, wendeNachtpalette } from './ansicht.js';
 import { holeLog } from './core.js';
@@ -140,8 +140,10 @@ async function dropdownInhalt(art) {
       /* Wie im Dropdown: nur der ERSTE Stadtteil (die Spalte enthaelt bei
          manchen PLZ mehrere). */
       werte: nurOrte.slice(0, 40).map((i) => {
-        const erster = String(i.district || '').split(',')[0].trim();
-        return `${i.plz ? `${i.plz} ` : ''}${i.city || i.name || ''}${erster ? ` · ${erster}` : ''}`;
+        /* Derselbe Zusatz wie in der Zeile: Stadtteil, sonst Grossempfaenger,
+           sonst Landkreis. */
+        const zusatz = vorschlagZusatz(i);
+        return `${i.plz ? `${i.plz} ` : ''}${i.city || i.name || ''}${zusatz ? ` · ${zusatz}` : ''}`;
       })
     };
   }

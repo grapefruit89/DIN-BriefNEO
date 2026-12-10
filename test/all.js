@@ -3,7 +3,7 @@
 // plus Draft-Roundtrip und Undo/Redo. Kein Framework, keine Mocks.
 
 import { ALLTAGS_HOOKS, bekanntheitsScore, bezeichne, buildAnschriftLines, expandText, Figurenkatalog, FLOSKELN, floskele, franchiseKey, generateNerdText, generiereTestEmail, generiereTestTelefon, getCharHook, hatWonkaBezug, istATier, plzNeuWuerfeln, randomBetreff, resolveFahrzeug, resolvePlz, sindIdentisch, slugify, SZENARIEN, setField as setTestbriefField, toT9, waehleAnker, waehleBesetzung, waehleSzenario } from '../website/addons/testbrief/testbrief.js';
-import { AddressData, AddressIntelligence, verkuerzeName, BUNDESLAENDER, buildFirmenIndex, buildOrtIndex, farbenFuerListe, flacheVorschlaege, getDistrict, GRUPPE_AB_PLZ, initSenderSync, normalizePostcode, ORT_FARBEN, resolveCity, resolvePostcode, ortsVorschlaege, istOrt } from '../website/js/address.js';
+import { AddressData, AddressIntelligence, verkuerzeName, BUNDESLAENDER, buildFirmenIndex, buildOrtIndex, farbenFuerListe, flacheVorschlaege, getDistrict, GRUPPE_AB_PLZ, initSenderSync, normalizePostcode, ORT_FARBEN, resolveCity, resolvePostcode, ortsVorschlaege, istOrt, vorschlagZusatz } from '../website/js/address.js';
 import { adressRelevanz, ermittleGeoBias, GEO_BIAS_TTL_MS, strassenSuchPfad } from '../website/js/geoapify-addon.js';
 import { AddressData as AddressDataDirect, AddressIntelligence as AddressIntelligenceDirect, BUNDESLAENDER as BUNDESLAENDERDirect, buildFirmenIndex as buildFirmenIndexDirect, buildOrtIndex as buildOrtIndexDirect, getDistrict as getDistrictDirect, normalizePostcode as normalizePostcodeDirect, resolveCity as resolveCityDirect, resolvePostcode as resolvePostcodeDirect } from '../website/js/address-data.js';
 import { deleteBlob, loadBlob, saveBlob } from '../website/js/binary-storage.js';
@@ -3044,12 +3044,43 @@ describe('ortsVorschlaege: eine Wahrheit fuer Feld und Debug (2026-11-22)', () =
     assertEqual(e?.name, 'Troisdorf', 'Stadt ist der Name');
     assertEqual(e?.city, 'Troisdorf', 'Stadt ist der Ort');
     assertEqual(e?.typ, 'Stadt', 'Typ bleibt Stadt');
-    assertEqual(e?.district, '', 'kein Firmen-/Ortsteil-Zusatz in der PLZ-Liste');
+    assertEqual(e?.district, 'Troisdorf-Mitte, Oberlar, FWH', 'echter Stadtteil bleibt');
+    assertEqual(vorschlagZusatz(e), 'Troisdorf-Mitte', 'Zusatz: erster Stadtteil');
+    assert(!/BwConsulting/.test(vorschlagZusatz(e)), 'Betrieb verdraengt den Stadtteil nicht');
 
     const dresden = AddressIntelligence.lookupCityPlzs('Dresden');
     const ge = dresden.find((i) => i.plz === '01053');
     assertEqual(ge?.name, 'Dresden', 'reine Grossempfaenger-PLZ bleibt Stadt');
     assertEqual(ge?.typ, 'Stadt', 'auch dort Typ Stadt');
+    assertEqual(ge?.district, '', 'Platzhalter "Grossempfaenger" ist kein Stadtteil');
+  });
+
+  it('Zusatztext: Stadtteil, sonst Grossempfaenger, sonst Landkreis', async () => {
+    await AddressIntelligence.init();
+    const { items } = ortsVorschlaege('538', 24, { nurOrte: true });
+    /** @param {string} plz @returns {any} */
+    const von = (plz) => items.find((i) => i.plz === plz);
+
+    assertEqual(vorschlagZusatz(von('53842')), 'Altenrath', 'Stadtteil zuerst');
+
+    const euskirchen = AddressIntelligence.lookupCityPlzs('Euskirchen');
+    const pg = euskirchen.find((i) => i.plz === '53877');
+    assertEqual(vorschlagZusatz(pg), 'P & G Manufacturing GmbH', 'sonst der Betrieb');
+
+    const neuwied = AddressIntelligence.lookupCityPlzs('Neuwied');
+    const stadt = neuwied.find((i) => i.plz === '56564');
+    assertEqual(vorschlagZusatz(stadt), 'Landkreis Neuwied', 'sonst der Landkreis');
+    const platzhalter = neuwied.find((i) => i.plz === '56562');
+    assert(!/^Grossempf|^Großempf/.test(vorschlagZusatz(platzhalter)), 'Platzhalter nie als Zusatz');
+    assertEqual(vorschlagZusatz(platzhalter), 'Agentur für Arbeit Neuwied', 'dort der Betrieb');
+
+    /* Die Daten-Spalte wiederholt bei kleinen Gemeinden nur den Ortsnamen
+       ("53804 Much" -> district "Much"); das ist kein Stadtteil. */
+    assertEqual(vorschlagZusatz(von('53804')), 'Rhein-Sieg-Kreis', 'Ortsname nicht als Stadtteil');
+
+    /* "Bornheim (Roisdorf, Hersel, ...)" -> der Klammerinhalt ist der Stadtteil. */
+    const bornheim = AddressIntelligence.lookupCityPlzs('Bornheim');
+    assertEqual(vorschlagZusatz(bornheim[0]), 'Roisdorf', 'Klammerliste wird aufgeloest');
   });
 });
 
@@ -5789,15 +5820,29 @@ describe('PLZ-Vorschlaege: Ausklappen ab 8, Ortsfarben (2026-11-13)', () => {
     assertEqual(verkuerzeName('Bundesministerium des Innern'), 'Bundesministerium des Innern');
   });
 
-  it('Stadtteile derselben Stadt bekommen eigene Farben', () => {
-    /* Gemeldet 2026-11-22: bei "bonn" war alles gruen, die 19 Bezirke liessen
-       sich nicht unterscheiden. */
-    const farben = farbenFuerListe([
+  it('alle PLZ einer Stadt tragen denselben Ton', () => {
+    /* Vorgabe 2026-12-10: Stadtteile und der Platzhalter "Grossempfaenger"
+       spalten die Farbe nicht mehr. Bonn (drei Bezirke) und Troisdorf
+       (drei PLZ) sind je ein Block. Die frueher geforderte Staffelung
+       (2026-11-22) ist damit bewusst zurueckgenommen. */
+    const bonn = farbenFuerListe([
       { city: 'Bonn', state: 'NW', plz: '53111', district: 'Zentrum' },
       { city: 'Bonn', state: 'NW', plz: '53113', district: 'Gronau' },
       { city: 'Bonn', state: 'NW', plz: '53115', district: 'Poppelsdorf' },
     ]);
-    assertEqual(new Set(farben).size, 3, `drei Stadtteile, drei Farben (${farben.join(',')})`);
+    assertEqual(new Set(bonn).size, 1, `Bonn ein Ton (${bonn.join(',')})`);
+
+    const troisdorf = farbenFuerListe(
+      [
+        { city: 'Troisdorf', state: 'NW', plz: '53840', district: 'Troisdorf-Mitte' },
+        { city: 'Troisdorf', state: 'NW', plz: '53842', district: 'Altenrath' },
+        { city: 'Troisdorf', state: 'NW', plz: '53844', district: 'Bergheim' },
+        { city: 'Much', state: 'NW', plz: '53804', district: '' },
+      ],
+      () => '05382'
+    );
+    assertEqual(new Set(troisdorf.slice(0, 3)).size, 1, 'Troisdorf ein Ton');
+    assert(troisdorf[3] !== troisdorf[0], 'Much bleibt ein eigener Ton');
   });
 
   it('nach dem Aufklappen wird auf die Listengroesse gekappt', () => {

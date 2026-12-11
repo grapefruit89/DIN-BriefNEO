@@ -5,8 +5,8 @@ DIN-lang-Umschläge (DL / C6/5), Form A und Form B.
 
 ## Aktivierung
 
-Standard: **aus**. Schalter **Brieffenster (DIN)** unter „Erweiterungen
-(Plugins)“. Das Stylesheet wird beim Aktivieren über
+Standard: **aus**. Schalter **Brieffenster (DIN)** unter „DIN-Brief Layout“
+im Brief-Menü. Das Stylesheet wird beim Aktivieren über
 `new URL('./brieffenster.css', import.meta.url).href` injiziert und beim
 Deaktivieren entfernt.
 

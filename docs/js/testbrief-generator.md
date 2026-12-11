@@ -281,6 +281,16 @@ und neutral („Sehr geehrte Damen und Herren“; bei fehlendem Ansprechpartner
 auch die Team-Formen). Gleichverteilt und passend zum Empfänger; der Gruß
 folgt dem Stil der gezogenen Anrede (2026-12-11).
 
+Fehlt eine Straße („keine feste Anschrift“, z. B. Piccolo), setzt
+`fuelleBrief()` eine plausible Zufallsstraße mit Hausnummer ein
+(`zufallsStrasse()`, Anzeige-Fallback, kein Datenfakt).
+
+Der Testbrief setzt `data-testbrief="true"` am `<html>`. Solange es steht,
+blendet `sheet-common.css` alle `placeholder`-Ghosttexte auf dem Blatt aus
+(„Firma / Institution (optional)“, „Straße & Hausnummer“). Manuelles Leeren
+eines Blattfelds (`input` mit `isTrusted`) oder der Reset entfernt das
+Attribut wieder — dann sind die Platzhalter zurück.
+
 ## 5. Testfälle (gemessen am Bestand vom 2026-11-08)
 
 | Figur | Fall | Straßenzeile | Themenquelle |

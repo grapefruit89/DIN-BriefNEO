@@ -1031,6 +1031,34 @@ export class Figurenkatalog {
   }
 }
 
+/** Plausible Strassen fuer Figuren ohne belegte Anschrift (Immersion). */
+const FALLBACK_STRASSEN = Object.freeze([
+  'Hauptstraße',
+  'Am Markt',
+  'Kirchweg',
+  'Lindenstraße',
+  'Schulstraße',
+  'Ringstraße',
+  'Gartenweg',
+  'Bahnhofstraße',
+  'Mühlenweg',
+  'Birkenallee'
+]);
+
+/**
+ * Erfindet eine plausible Strasse mit Hausnummer fuer Figuren ohne belegte
+ * Strasse (z. B. Piccolo: „keine feste Anschrift“). Reiner Anzeige-Fallback
+ * im Testbrief, keine Datenwahrheit.
+ * @param {() => number} [rnd]
+ * @returns {string}
+ */
+export function zufallsStrasse(rnd = Math.random) {
+  const roh = Math.floor(rnd() * FALLBACK_STRASSEN.length);
+  const name = FALLBACK_STRASSEN[Math.min(FALLBACK_STRASSEN.length - 1, Math.max(0, roh))];
+  const nummer = 1 + Math.floor(rnd() * 120);
+  return `${name} ${nummer}`;
+}
+
 /**
  * Anzeigename der Person: der buergerliche Name, wenn er hinterlegt ist
  * („Bruce Wayne“ statt „Batman“), sonst der Name. Kein Alias-Zusatz mehr
@@ -1553,6 +1581,26 @@ export function waehleBesetzung(heroes, vermeide = []) {
 /**
  * Befüllt alle Felder des Briefes mit zwei Pflichtfiguren und 0..3 Dritten.
  */
+/** Einmal verdrahtet: beendet den Testbrief-Modus beim manuellen Leeren. */
+let testbriefEndeVerdrahtet = false;
+
+/** Entfernt `data-testbrief`, sobald der Nutzer ein Blattfeld leert. */
+function verdrahteTestbriefEnde() {
+  if (testbriefEndeVerdrahtet) return;
+  testbriefEndeVerdrahtet = true;
+  document.addEventListener('input', (event) => {
+    if (!document.documentElement.hasAttribute('data-testbrief')) return;
+    if (!event.isTrusted) return;
+    const el = /** @type {Element | null} */ (event.target);
+    if (!el?.closest('din-blatt')) return;
+    const wert =
+      el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
+        ? el.value
+        : el.textContent || '';
+    if (wert.trim() === '') document.documentElement.removeAttribute('data-testbrief');
+  });
+}
+
 /**
  * Füllt alle Brief-Felder für eine feste Besetzung.
  *
@@ -1567,6 +1615,12 @@ export function waehleBesetzung(heroes, vermeide = []) {
  * @param {Szenario} szenario
  */
 export function fuelleBrief(sender, recipient, dritte, themenHook, szenario) {
+  /* Testbrief-Modus: unterdrueckt Ghost-Texte (placeholder) auf dem Blatt,
+     solange der Brief generiert ist. Manuelles Leeren (trusted input) oder
+     der Reset entfernt das Attribut wieder. */
+  document.documentElement.setAttribute('data-testbrief', 'true');
+  verdrahteTestbriefEnde();
+
   /* Bürgerlicher Name als Anzeigename („Bruce Wayne“ statt „Batman“); kein
      „gen. …“-Zusatz mehr (Vorgabe 2026-12-11). */
   const senderName = anzeigeName(sender);
@@ -1586,7 +1640,10 @@ export function fuelleBrief(sender, recipient, dritte, themenHook, szenario) {
 
   // Kontakt-Immersion: Synthetische T9-Vanity-Rufnummer & Popkultur-Mail
   setField('absender-name', senderName);
-  setField('absender-strasse', resolveStrasse(sender));
+  /* Ohne belegte Strasse (z. B. Piccolo: „keine feste Anschrift“) bleibt der
+     Adressblock sonst unvollstaendig; fuer die Immersion eine plausible
+     Zufallsstrasse einsetzen (Anzeige-Fallback, kein Datenfakt). */
+  setField('absender-strasse', resolveStrasse(sender) || zufallsStrasse());
   setField('absender-ort', resolveOrtZeile(sender));
   setField('absender-tel', sender.telefon || generiereTestTelefon(sender));
   setField('absender-mail', sender.mail || generiereTestEmail(sender));
@@ -1605,7 +1662,7 @@ export function fuelleBrief(sender, recipient, dritte, themenHook, szenario) {
   const recipientFirma = resolveFirma(recipient);
   setField('empfaenger-firma', recipientFirma);
   setField('empfaenger-name', recipientNameWithPrefix);
-  setField('empfaenger-strasse', resolveStrasse(recipient));
+  setField('empfaenger-strasse', resolveStrasse(recipient) || zufallsStrasse());
   setField('empfaenger-ort', resolveOrtZeile(recipient));
 
   // Briefkern

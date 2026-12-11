@@ -155,6 +155,22 @@ din-lochmarke {
   }
 }
 
+/* Testbrief-Modus (2026-12-11): Nach dem Wuerfeln ist das Blatt gefuellt;
+   leere optionale Felder (Firma, Telefon, ...) wuerden sonst ihre Ghost-Texte
+   zeigen („Firma / Institution (optional)“, „Straße & Hausnummer“).
+   `data-testbrief` setzt der Generator; manuelles Leeren (trusted input) oder
+   der Reset entfernt es wieder. Im Druck sind Platzhalter ohnehin transparent,
+   diese Regel betrifft nur den Schirm. */
+@media screen {
+  :root[data-testbrief="true"] din-blatt :is(input, textarea)::placeholder {
+    color: transparent !important;
+  }
+
+  :root[data-testbrief="true"] din-blatt [data-placeholder]:empty::before {
+    content: none !important;
+  }
+}
+
 :root[data-marks="false"] din-falzmarke-1,
 :root[data-marks="false"] din-falzmarke-2,
 :root[data-marks="false"] din-lochmarke {

@@ -384,8 +384,21 @@ export function activate(ctx = {}) {
   link.rel = 'stylesheet';
   link.href = new URL('./brieffenster.css', import.meta.url).href;
   document.head.append(link);
-  const bereit = () => {
+  const bereit = async () => {
     if (!overlay.isConnected) return;
+    /* Formwechsel kann beim Aktivieren noch laufen: erst das Ende der
+       Anschriftfeld-Animation abwarten, sonst steht das Fenster schon auf der
+       Zielform, waehrend das Feld noch zwischen A/B wandert (Hoehenversatz). */
+    const feld = document.getElementById('anschriftfeld');
+    const laufend = feld?.getAnimations ? feld.getAnimations().filter((a) => a.playState === 'running') : [];
+    if (laufend.length) {
+      await Promise.race([
+        Promise.all(laufend.map((a) => a.finished.catch(() => {}))),
+        new Promise((r) => setTimeout(r, 600)),
+      ]);
+    }
+    if (!overlay.isConnected) return;
+    zeichne(document.documentElement.dataset.layout === 'form-a' ? 'form-a' : 'form-b');
     overlay.hidden = false;
     pruefen();
   };

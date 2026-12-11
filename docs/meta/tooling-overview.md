@@ -85,6 +85,7 @@ Jedes Gate ist ein eigener Prozess mit Exit-Code. Sie laufen im pre-commit
 | **Kontrast** | `node tools/contrast.mjs` | WCAG AA in Tag- und Nachtpalette (G3). |
 | **Seitenleiste** | `node tools/seitenleisten-budget.mjs` | Die Leiste scrollt nie, ~300 px, kein Layoutsprung (G2). |
 | **Blatt** | `node tools/blatt-scroll.mjs` | 900 px fest, Scrollen nur mehrseitig oder bewusst gezoomt (G1/G7). |
+| **FOUC & Geometrie** | `npm run check:fouc` | Kaltstart-Matrix + Button-Fuzzing: Panels/Overlays erst nach CSS-Load sichtbar, keine Geometriespruenge oder Ghost-Texte. |
 | **Doku-Landkarte** | `node tools/docs-index.mjs --check` | Jede aktive Datei unter `docs/` ist von `docs/index.md` erreichbar (68/68). |
 | **No-Fly** | `node tools/no-fly.mjs` | Entfernte Pfade bleiben entfernt (G9/A69); `--list` gibt die Blacklist aus. |
 

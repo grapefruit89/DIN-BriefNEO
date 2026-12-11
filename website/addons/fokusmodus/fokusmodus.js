@@ -16,6 +16,8 @@
 
 let currentMode = 'aus';
 let zenEnabled = false;
+/** Erst nach dem CSS-Load darf der Fokus-Zustand sichtbar werden (kein FOUC). */
+let stylesheetReady = false;
 /** @type {ReturnType<typeof setTimeout> | null} */
 let typingTimer = null;
 /** @type {(() => void) | null} */
@@ -32,6 +34,15 @@ function ensureStylesheet() {
   link.id = LINK_ID;
   link.rel = 'stylesheet';
   link.href = new URL('./fokusmodus.css', import.meta.url).href;
+  link.addEventListener(
+    'load',
+    () => {
+      if (document.getElementById(LINK_ID) !== link) return;
+      stylesheetReady = true;
+      applyState();
+    },
+    { once: true },
+  );
   document.head.appendChild(link);
 }
 
@@ -41,6 +52,7 @@ function ensureStylesheet() {
 function removeStylesheet() {
   const link = document.getElementById(LINK_ID);
   if (link) link.remove();
+  stylesheetReady = false;
 }
 
 /**
@@ -49,7 +61,7 @@ function removeStylesheet() {
  * erfolgt KEINE DOM-Mutation (verhindert Text-Stauchung und Re-Layout).
  */
 function updateParagraphFocus() {
-  if (currentMode === 'aus') return;
+  if (currentMode === 'aus' || !stylesheetReady) return;
 
   const sel = window.getSelection();
   const textContainer = document.getElementById('text');
@@ -86,6 +98,9 @@ function updateParagraphFocus() {
  * @param {{ reset?: boolean }} [optionen] reset entfernt alles (dispose).
  */
 function applyState({ reset = false } = {}) {
+  /* Vor dem CSS-Load bleibt das Blatt unberuehrt: sonst dimmt der Zustand
+     nach dem Laden sichtbar nach (FOUC). Beim Reset immer aufraeumen. */
+  if (!stylesheetReady && !reset) return;
   const fokusAktiv = !reset && currentMode !== 'aus';
   const zenAktiv = !reset && zenEnabled;
 

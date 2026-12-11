@@ -184,6 +184,13 @@
     visibility: hidden;
   }
 
+  /* Kein Ghost-Text im Sichtfenster: solange der Umschlag sichtbar ist,
+     zeigen leere Felder (z. B. Firma) keinen Platzhalter. */
+  :root:has(#addon-brieffenster-overlay:not([hidden])) din-blatt :is(input, textarea)::placeholder {
+    color: transparent !important;
+    opacity: 0 !important;
+  }
+
   /* Im Fenster liegt Briefpapier, nicht der graue Arbeitsbereich: das
      Anschriftfeld bekommt eine weiße Fläche, die 5 mm in den Überstand
      hineinreicht (Fenster 20 mm, Feld 25 mm). */

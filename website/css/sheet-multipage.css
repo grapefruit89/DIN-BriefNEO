@@ -203,10 +203,10 @@ din-blatt {
   }
 
   /* --- DIN ELEMENTE SEITE 1 (Absolut) --- */
-  /* Das Anschriftfeld besteht aus ZWEI Feldern (DIN 19.4.3/19.4.4):
-     Zusatz-/Vermerkzone 85x17,7mm, darunter unmittelbar die Anschriftzone
-     85x27,3mm. Die Zonen sind echte Wrapper — dadurch ist die Geometrie
-     deklarativ statt aus padding-top + top-Arithmetik zusammengerechnet. */
+  /* Flaches Anschriftfeld (2026-12-11): Die 17,7-mm-Zusatz-/Vermerkzone und
+     die 27,3-mm-Anschriftzone sind als Raster auf den sechs Feldern abgebildet
+     (zwei 4,23-mm-Zeilen bis 17,7mm, danach die vier Anschriftzeilen). Die
+     Rücksendezeile sitzt per Margin auf der untersten Zeile der Zusatzzone. */
   #anschriftfeld {
     position: absolute;
     /* Feldoberkante: 45,8mm (Form B) / 28,9mm (Form A). Das ist NICHT die
@@ -225,25 +225,6 @@ din-blatt {
     box-sizing: border-box;
     padding-right: 5mm;
     z-index: 10;
-  }
-
-  /* Zusatz-/Vermerkzone: 17,7mm hoch. Der Inhalt sitzt unten und beschriftet
-     sich von unten nach oben (DIN 20.7.1) — deshalb justify-content: flex-end.
-     Rücksendeangabe ist die oberste belegte Zeile, der Vermerk steht darunter. */
-  #zusatzzone {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    height: 17.7mm;
-    flex: 0 0 17.7mm;
-  }
-
-  /* Anschriftzone: 27,3mm hoch, schliesst unmittelbar an. */
-  #anschriftzone {
-    display: flex;
-    flex-direction: column;
-    height: 27.3mm;
-    flex: 0 0 27.3mm;
   }
 
   /* Eine Schreibzeile = 4,23mm (DIN Tab. B.1, Fussnote a). */
@@ -267,6 +248,14 @@ din-blatt {
 
   #rucksendeangabe {
     padding-right: 0;
+    /* 17,7-mm-Zusatz-/Vermerkzone: mit Vermerk stehen zwei Zeilen unten
+       (2 × 4,23mm), ohne Vermerk rutscht die Rücksendezeile auf die
+       unterste Zeile (17,7 - 4,23 = 13,47mm). */
+    margin-top: 9.24mm;
+  }
+
+  #anschriftfeld:not(:has(#vermerke:not(:placeholder-shown))) #rucksendeangabe {
+    margin-top: 13.47mm;
   }
 
   /* Genau eine Zeile (KISS): kein Umbruch in die Anschriftzone. */
@@ -395,13 +384,9 @@ din-blatt {
     break-after: avoid;
   }
 
-  .unterschrift-zeile {
-    display: block;
-    break-inside: avoid;
-  }
-
   #unterschrift {
     font-size: 10.5pt;
+    break-inside: avoid;
     font-weight: 500;
   }
 
@@ -635,7 +620,7 @@ din-blatt {
 
 
 
-  /* Nur der Container hat keinen Screen-Partner: `.unterschrift-zeile` und
+  /* Nur der Container hat keinen Screen-Partner: `#unterschrift` und
      #anlagenvermerk setzen break-inside bereits ausserhalb des Druckblocks
      (die Datei hat kein @media screen). Beim Entfernen der spiegelnden
      Druckregel am 2026-11-15 fiel dieser Selektor mit weg — der Pixelvergleich

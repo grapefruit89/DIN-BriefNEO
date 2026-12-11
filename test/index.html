@@ -10,9 +10,6 @@
 <body>
   <h1>DIN-BriefNEO — Unit-Tests (Zero-Dependency)</h1>
 
-  <!-- Minimal-Fixture: DraftManager arbeitet gegen die echten Feld-IDs.
-       Alle [contenteditable]-Elemente hier werden von saveDraft erfasst.
-       anlagen-angabe spiegelt die App-Struktur (natives textarea, Plaintext). -->
   <div id="brieftext" data-feldtyp="rich mehrzeilig" contenteditable="true"></div>
   <textarea id="anlagen-angabe" data-feldtyp="mehrzeilig">Anlage 1</textarea>
 
@@ -22,10 +19,6 @@
     <button type="button" id="hinweis-close" popovertarget="hinweis-v4" popovertargetaction="hide">×</button>
   </div>
 
-  <!-- Undo-Popover-Fixture: geschlossen darf es KEINE Klickfläche belegen.
-       Regression 2026-11-10: `display: flex` am Grundzustand überschrieb die
-       UA-Regel [popover]:not(:popover-open) { display: none }, der unsichtbare
-       Block lag über der Grußformel und schluckte Textauswahl. -->
   <div id="undo-hinweis" popover="manual" class="hinweis-container type-info">
     <span>Brief zurückgesetzt.</span>
     <button type="button" id="btn-undo-reset" class="btn btn-ghost">Rückgängig</button>
@@ -66,11 +59,9 @@
   <div id="empfaenger-ort" contenteditable="true"></div>
   <div id="anrede" contenteditable="true"></div>
   <ul id="plz-suggestions-popover" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
-  <!-- Die Anschrift-Suche ist am 2026-11-22 entfallen; initAddressServices
-       braucht nur noch den Key. -->
+  
   <input id="input-geoapify-key" aria-label="Geoapify-Key (Test)">
-  <!-- initApi() haengt an #betreff; ohne es bleibt window.dinApi ungesetzt.
-       data-atom macht das Feld fuer writeField() schreibbar (Allowlist). -->
+  
   <input id="betreff" data-atom aria-label="Betreff (Test)">
   <div id="empfaenger-name" contenteditable="true"></div>
 

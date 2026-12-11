@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 468 Fälle abdecken"
+title: "Test-Dossier: was die 470 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 468 Fälle in 122 Gruppen.
+**Zahl:** 470 Fälle in 122 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -36,7 +36,7 @@ dick** ein Bereich abgedeckt ist.
 | PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill) | 45 |
 | Testbrief: Thema, Besetzung und Szenario | 19 |
 | Import/Export: DIN-Brief-JSON-Payload (pure Funktionen) | 16 |
-| Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples) | 12 |
+| Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples) | 13 |
 | PLZ-Vorschlaege: Ausklappen ab 8, Ortsfarben (2026-11-13) | 10 |
 | State: reine Funktionen & Wire-Roundtrip (D1 Stufe 1) | 10 |
 | 51-storage: Primitive KISS Funktionen & STORAGE_KEYS | 9 |
@@ -51,6 +51,7 @@ dick** ein Bereich abgedeckt ist.
 | Geschäftsangaben (Addon, § 35a GmbHG) | 6 |
 | Textformatierung — Toolbar | 6 |
 | window.dinApi: Brief-Schnittstelle für Agenten (2026-11-22) | 6 |
+| Addon-Lebenszyklus (activate/dispose) | 5 |
 | Betreff — unter Falzmarke 1 (DIN 20.9.2) | 5 |
 | Caret in nativen Feldern (Befund B12) | 5 |
 | GiroCode-Addon (EPC069-12, offline) | 5 |
@@ -59,7 +60,6 @@ dick** ein Bereich abgedeckt ist.
 | SettingsManager: Drill-Down Modus-Umschaltung (Seitenleiste) | 5 |
 | Straßen-Nähe: woher der Bias kommt (2026-11-22) | 5 |
 | Strukturvertrag liegt nicht in der Design-Schicht (Befund B15) | 5 |
-| Addon-Lebenszyklus (activate/dispose) | 4 |
 | AddressDomain: Reine PLZ- und Adressauflösung (Phase 3) | 4 |
 | Amtliche Gemeinden je PLZ (OpenPLZ, 2026-12-10) | 4 |
 | Anlagen-Migration | 4 |

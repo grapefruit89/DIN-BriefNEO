@@ -1,10 +1,11 @@
 /* website/addons/brieffenster/brieffenster.css
- * DIN-Lang-Umschlag-Vorschau (Form A/B) als WYSIWYG-Overlay.
+ * DIN-Lang-Umschlag-Vorschau (Form A/B) als flaches WYSIWYG-Overlay.
  * 220 × 110 mm Papier, 90 × 45 mm Sichtfenster; pointer-events: none.
+ * Kein Wrapper, kein Innen-Schatten, keine zweite Fensterkontur.
  * Im Druck vollständig ausgeblendet.
  */
 
-.brieffenster-overlay {
+#addon-brieffenster-overlay {
   /* Feste Fensterlage im Umschlag: 15 mm oben, 90 × 45 mm, 4 mm Radius.
      Links 25 mm (20 mm Blattkante + 5 mm Ueberstand), damit das 85 mm breite
      Anschriftfeld im Fenster bleibt; brieffenster.js setzt denselben Wert. */
@@ -22,7 +23,7 @@
     light-dark(oklch(0.72 0.04 82), oklch(0.5 0.03 80))
   );
   --bf-kante: color-mix(in oklch, var(--blatt-text, oklch(0.25 0.02 80)) 20%, transparent);
-  --bf-fenster: color-mix(in oklch, var(--blatt-text, oklch(0.25 0.02 80)) 28%, transparent);
+  --bf-fenster: color-mix(in oklch, var(--blatt-text, oklch(0.25 0.02 80)) 30%, transparent);
 
   position: absolute;
   /* 220 mm Umschlag auf 210 mm Blatt: 5 mm Ueberstand je Seite, horizontal
@@ -31,20 +32,16 @@
   top: 0;
   box-sizing: border-box;
   pointer-events: none;
-  /* Ueber allen Blattfeldern (z-index 10): der Umschlag muss den Briefkopf
-     wirklich verdecken. Das Sichtfenster ist eine echte Aussparung, die
-     Adressfelder darunter bleiben sichtbar und (pointer-events: none)
-     bedienbar. */
+  /* Über allen Blattfeldern (z-index 10): der Umschlag muss den Briefkopf
+     verdecken. Das Sichtfenster ist eine echte Aussparung. */
   z-index: 50;
-  /* Der Schatten liegt unter dem Umschlag und macht ihn als aufliegendes
-     Papier lesbar; er verdeckt das Sichtfenster nicht. */
-  filter: drop-shadow(0 0.35mm 0.7mm oklch(0.2 0.02 70 / 0.22))
-    drop-shadow(0 2.2mm 5mm oklch(0.2 0.02 70 / 0.26));
 }
 
-.brieffenster-envelope {
-  position: absolute;
-  inset: 0;
+/* Zero FOUC: solange das Stylesheet nicht geladen ist, bleibt das Overlay
+   unsichtbar. Das HTML-Attribut `hidden` wirkt schon vorher; diese Regel
+   hält den Zustand auch nach dem Laden explizit. */
+#addon-brieffenster-overlay[hidden] {
+  display: none;
 }
 
 /* Blickdichte Papierfläche (100 % Deckkraft) mit echtem Stanzfenster.
@@ -60,7 +57,8 @@
   mask-mode: alpha;
 }
 
-/* Sichtfenster: keine Fläche, nur Rahmen und Innenkante. */
+/* Sichtfenster: genau eine feine Rahmenlinie, kein Innen-Schatten, keine
+   zweite versetzte Box. */
 .brieffenster-fenster {
   position: absolute;
   left: var(--bf-win-left);
@@ -68,11 +66,8 @@
   width: var(--bf-win-width);
   height: var(--bf-win-height);
   box-sizing: border-box;
-  border: 0.35mm solid var(--bf-fenster);
+  border: 0.3mm solid var(--bf-fenster);
   border-radius: var(--bf-win-radius, 4mm);
-  box-shadow:
-    inset 0 0 0 0.15mm oklch(1 0 0 / 0.35),
-    inset 0 0.7mm 1.4mm oklch(0.2 0.02 70 / 0.18);
 }
 
 /* Untere Klappe: flacher V-Schnitt nahe der Unterkante. */
@@ -101,57 +96,33 @@
       right bottom / 50% 100% no-repeat;
 }
 
-/* Frankierzone oben rechts: echte Briefmarke plus Wellenstempel. */
-.brieffenster-frankierung {
+/* Briefmarke: flaches SVG, 40 × 30 mm, oben rechts. Die Zähnung sind
+   Randkreise in Papierfarbe (`.brieffenster-perf`), kein <mask>. */
+.brieffenster-marke {
   position: absolute;
   right: 6mm;
   top: 6mm;
-  width: 40mm;
-  height: 30mm;
-  user-select: none;
-}
-
-/* Briefmarke: 40 × 30 mm, Zaehnung und Motiv kommen aus dem Inline-SVG.
-   `pointer-events: auto` holt den Klick durch das sonst durchlaessige
-   Overlay; der Rahmen bleibt neutral, damit das SVG allein wirkt. */
-.brieffenster-marke {
   display: block;
   width: 40mm;
   height: 30mm;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0.4mm;
-  background: none;
-  color: inherit;
   cursor: pointer;
   pointer-events: auto;
-  appearance: none;
-}
-
-.brieffenster-marke svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 0.18mm 0.35mm oklch(0.2 0.02 70 / 0.3));
-}
-
-.brieffenster-marke:hover svg {
-  filter:
-    drop-shadow(0 0.18mm 0.35mm oklch(0.2 0.02 70 / 0.3))
-    brightness(1.05);
 }
 
 .brieffenster-marke:focus-visible {
-  outline: 0.4mm solid var(--akzent, oklch(0.62 0.15 250));
+  outline: 0.4mm solid var(--accent-color, oklch(0.62 0.15 250));
   outline-offset: 1mm;
 }
 
-/* Stempel ueber der Marke (Entwertung): leicht gedreht, weiche Tinte. */
+.brieffenster-perf {
+  fill: var(--bf-papier);
+}
+
+/* Wellenstempel über der Marke (Entwertung), leicht gedreht. */
 .brieffenster-stempel {
   position: absolute;
-  right: 30mm;
-  top: 1mm;
+  right: 36mm;
+  top: 7mm;
   width: 66mm;
   height: 29mm;
   color: light-dark(oklch(0.34 0.03 260 / 0.82), oklch(0.82 0.02 260 / 0.7));
@@ -165,37 +136,7 @@
   font-family: var(--font-system-stack, system-ui, sans-serif);
 }
 
-/* Eingetuetet: der Brief liegt IM Umschlag. Alles ausser Anschriftfeld und
-   Umschlag wird unsichtbar (Layout bleibt stehen), damit weder Blattkante
-   noch Folgeseite unter dem 220 × 110 mm-Umschlag herausschaut. Nur auf dem
-   Bildschirm: im Druck bleibt der Brief vollstaendig. */
-@media screen {
-  din-blatt.brieffenster-eingetuetet > :not(#addon-brieffenster-overlay):not(din-anschriftfeld) {
-    visibility: hidden;
-  }
-
-  /* Im Fenster liegt Briefpapier, nicht der graue Arbeitsbereich: das
-     Anschriftfeld bekommt eine weisse Flaeche, die 5 mm in den Ueberstand
-     hineinreicht (Fenster 20 mm, Feld 25 mm). */
-  din-blatt.brieffenster-eingetuetet din-anschriftfeld::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 0 -5mm;
-    background: var(--blatt-hintergrund);
-    z-index: -1;
-  }
-}
-
-/* Formwechsel: Der ganze Umschlag wandert mit derselben Kurve wie das
-   Anschriftfeld (sheet-common.css), damit das Fenster nicht springt. */
-@media screen and (prefers-reduced-motion: no-preference) {
-  .brieffenster-overlay {
-    transition: top 0.28s cubic-bezier(0.25, 1, 0.5, 1);
-  }
-}
-
-/* Umschlagkante zuletzt: liegt über der Papierfläche und schließt die
-   Außenkante. */
+/* Umschlagkante zuletzt: genau eine Außenlinie um die Papierfläche. */
 .brieffenster-rand {
   position: absolute;
   inset: 0;
@@ -222,8 +163,41 @@
   display: none;
 }
 
+/* Formwechsel: Der ganze Umschlag läuft mit derselben Kurve wie das
+   Anschriftfeld (sheet-common.css). Während des Boots und bei reduzierter
+   Bewegung bleibt er statisch — kein Springen beim ersten Paint. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root:not([data-booting="true"]) #addon-brieffenster-overlay {
+    transition: top 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+}
+
+/* Eingetütet: der Brief liegt IM Umschlag. Alles außer Anschriftfeld und
+   Overlay wird unsichtbar (Layout bleibt stehen), damit weder Blattkante
+   noch Folgeseite unter dem Umschlag herausschaut. Die Regel hängt allein am
+   vorhandenen Overlay — dispose() entfernt es und damit jede Wirkung. Nur auf
+   dem Bildschirm: im Druck bleibt der Brief vollständig. */
+@media screen {
+  :root:has(#addon-brieffenster-overlay:not([hidden]))
+    din-blatt
+    > :not(#addon-brieffenster-overlay):not(din-anschriftfeld) {
+    visibility: hidden;
+  }
+
+  /* Im Fenster liegt Briefpapier, nicht der graue Arbeitsbereich: das
+     Anschriftfeld bekommt eine weiße Fläche, die 5 mm in den Überstand
+     hineinreicht (Fenster 20 mm, Feld 25 mm). */
+  :root:has(#addon-brieffenster-overlay:not([hidden])) din-blatt din-anschriftfeld::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 -5mm;
+    background: var(--blatt-hintergrund);
+    z-index: -1;
+  }
+}
+
 @media print {
-  .brieffenster-overlay {
+  #addon-brieffenster-overlay {
     display: none !important;
   }
 }

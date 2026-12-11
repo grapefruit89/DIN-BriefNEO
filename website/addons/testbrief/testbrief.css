@@ -13,4 +13,10 @@
   :root[data-testbrief="true"] din-blatt [data-placeholder]:empty::before {
     content: none !important;
   }
+
+  /* Anlagen-Textarea traegt einen eigenen Platzhalter; explizit mitnehmen. */
+  :root[data-testbrief="true"] din-blatt #anlagen-angabe::placeholder {
+    color: transparent !important;
+    opacity: 0 !important;
+  }
 }

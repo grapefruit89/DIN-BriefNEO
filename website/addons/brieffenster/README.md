@@ -27,12 +27,13 @@ Im Umschlag sitzt das Fenster **25 mm** von der linken Kante (20-mm-Blattkante
 + 5 mm Überstand); seine Oberkante liegt exakt auf der Anschriftfeld-Oberkante
 (51,9 mm bei Form A, 50,8 mm bei Form B im Umschlag). Die 17,7-mm-Zusatz-/
 Vermerkzone würde sonst als leerer Streifen über der Rücksendezeile stehen:
-Rücksendezeile und Vermerk rücken deshalb im Umschlag-Modus visuell an die
-Feldoberkante, die Anschriftzeilen behalten ihre DIN-Position. Der restliche
+Die Zeilenabstände zwischen Rücksendezeile, Vermerk und Anschrift bleiben
+im Sichtfenster **exakt identisch** mit dem offenen Briefblatt; es gibt keine
+künstliche Verschiebung einzelner Felder. Der restliche
 Umschlag ist **blickdicht** (100 % Deckkraft, SVG-Stanzmaske mit 4-mm-Radius).
 
-Gezeichnet werden eine blickdichte Papierfläche, eine angedeutete untere
-Klappe, ein einzelner feiner Fensterrahmen (ohne Innen-Schatten) sowie oben
+Gezeichnet werden eine blickdichte Papierfläche, ein einzelner feiner
+Fensterrahmen (ohne Innen-Schatten) sowie oben
 rechts die echte **Franklin-Briefmarke** (USA 1895, 1 Cent, US Post Office)
 als kompakte WebP-Datei `stamp.webp` (190 × 220 px, < 15 KB), angezeigt mit
 26 × 30 mm. Daneben steht der **Wellenstempel** `BRIEFZENTRUM 53 ·
@@ -49,7 +50,7 @@ Fremdmotive.
 
 ## Flaches DOM und Zero FOUC
 
-`#addon-brieffenster-overlay` enthält **direkt** Fläche, Fenster, Klappe,
+`#addon-brieffenster-overlay` enthält **direkt** Fläche, Fenster,
 Briefmarke, Stempel, Rand und Badge — keinen `envelope`- oder
 `frankierung`-Wrapper. Die Briefmarke ist ein einzelnes `<img>` mit
 `stamp.webp`, kein Container und kein Klick-Handler darum.

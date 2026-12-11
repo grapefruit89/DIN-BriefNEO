@@ -1,0 +1,16 @@
+/* website/addons/testbrief/testbrief.css
+ * Testbrief-Modus: leere optionale Felder (z. B. #empfaenger-firma) dürfen
+ * auf dem Blatt keinen Ghost-Text zeigen. Der Generator setzt
+ * `data-testbrief` auf <html>; manuelles Leeren oder Reset entfernt es.
+ */
+
+@media screen {
+  :root[data-testbrief="true"] din-blatt :is(input, textarea)::placeholder {
+    color: transparent !important;
+    opacity: 0 !important;
+  }
+
+  :root[data-testbrief="true"] din-blatt [data-placeholder]:empty::before {
+    content: none !important;
+  }
+}

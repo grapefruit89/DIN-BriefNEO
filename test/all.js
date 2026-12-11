@@ -33,7 +33,7 @@ import { assert, assertEqual, describe, it, run } from './runner.js';
 import { baueEpcPayload, erzeugeQrMatrix, normalisiereBetrag, renderQrSvg } from '../website/addons/girocode/girocode.js';
 import { Ecc, QrCode } from '../website/addons/girocode/qrcodegen.js';
 import { ibanGueltig } from '../website/addons/geschaeftsangaben/geschaeftsangaben.js';
-import { fensterGeometrie, pruefeFensterPassung, umschlagGeometrie, UMSCHLAG, activate as fensterActivate, dispose as fensterDispose } from '../website/addons/brieffenster/brieffenster.js';
+import { fensterGeometrie, markeSvg, pruefeFensterPassung, stempelSvg, umschlagGeometrie, UMSCHLAG, activate as fensterActivate, dispose as fensterDispose } from '../website/addons/brieffenster/brieffenster.js';
 import { berechneFrist, feiertage, feiertagName, fristSatz, naechsterWerktag, activate as fristActivate, dispose as fristDispose } from '../website/addons/fristenrechner/fristenrechner.js';
 import { activate as giroActivate, dispose as giroDispose } from '../website/addons/girocode/girocode.js';
 
@@ -5588,6 +5588,16 @@ describe('Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples)', () => {
     assert(main.includes("removeAttribute('data-testbrief')"), 'Reset beendet ihn');
   });
 
+  it('Testbrief-Addon bringt die Ghosttext-Regel selbst mit', async () => {
+    const css = await (await fetch('/website/addons/testbrief/testbrief.css')).text();
+    assert(
+      /:root\[data-testbrief="true"\][^{]*::placeholder\s*\{[^}]*color:\s*transparent/s.test(css),
+      'Addon-CSS macht Platzhalter transparent'
+    );
+    assert(/opacity:\s*0/.test(css), 'Addon-CSS setzt opacity 0');
+    assert(document.getElementById('addon-testbrief-css') instanceof HTMLLinkElement, 'Addon-CSS ist verlinkt');
+  });
+
   it('zieht alle passenden Anredeformen gleichverteilt (Popover-Liste)', () => {
     /** @type {Set<string>} */
     const alle = new Set();
@@ -7192,7 +7202,18 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
     assert(!document.getElementById('addon-fristenrechner-css'), 'Fristenrechner-Style entfernt');
   });
 
-  it('Brieffenster legt das Overlay an und räumt es mit dem Stylesheet ab', () => {
+  it('Briefmarke ist ein flaches SVG ohne Maske', () => {
+    const svg = markeSvg(0);
+    assert(!svg.includes('<mask'), 'keine SVG-Maske');
+    assert(svg.includes('class="brieffenster-perf"'), 'Zaehnung als Randkreis-Gruppe');
+    assert((svg.match(/<circle[^>]*r="1.15"/g) || []).length > 30, 'genug Perforationskreise');
+    assert(svg.includes('0,95 €'), 'Wertaufdruck vorhanden');
+    assert(svg.includes('DEUTSCHLAND'), 'Herausgeber vorhanden');
+    assert(svg.includes('#ff4b2b'), 'Ark-Reaktor-Motiv vollstaendig im SVG');
+    assert(stempelSvg().includes('BRIEFZENTRUM 53 · 11.12.26'), 'Wellenstempel-Text');
+  });
+
+  it('Brieffenster legt ein flaches Overlay an und räumt es rückstandsfrei ab', async () => {
     const blatt = document.createElement('din-blatt');
     const feld = document.createElement('div');
     feld.id = 'anschriftfeld';
@@ -7206,29 +7227,41 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
       fensterActivate({});
       const overlay = document.getElementById('addon-brieffenster-overlay');
       assert(overlay, 'Overlay vorhanden');
-      assert(overlay?.querySelector('.brieffenster-envelope'), 'Umschlagfläche vorhanden');
-      assert(overlay?.querySelector('.brieffenster-flaeche'), 'blickdichte Papierflaeche vorhanden');
-      assert(overlay?.querySelector('.brieffenster-fenster'), 'Sichtfenster vorhanden');
-      assert(overlay?.querySelector('.brieffenster-frankierung'), 'Frankierzone vorhanden');
-      assert(overlay?.querySelector('.brieffenster-klappe'), 'Klappenkontur vorhanden');
+      assert(!overlay?.querySelector('.brieffenster-envelope'), 'kein envelope-Wrapper');
+      assert(!overlay?.querySelector('.brieffenster-frankierung'), 'kein frankierung-Wrapper');
+      const direkt = [
+        '.brieffenster-flaeche',
+        '.brieffenster-fenster',
+        '.brieffenster-klappe',
+        '.brieffenster-marke',
+        '.brieffenster-stempel',
+        '.brieffenster-rand',
+        '.brieffenster-badge'
+      ];
+      for (const sel of direkt) {
+        assert(overlay?.querySelector(sel)?.parentElement === overlay, `${sel} direkt im Overlay`);
+      }
       const marke = overlay?.querySelector('.brieffenster-marke');
-      assert(marke instanceof HTMLButtonElement, 'Briefmarke als klickbares Element');
-      assert(marke?.querySelector('.brieffenster-marke-svg'), 'Briefmarken-SVG vorhanden');
-      assert(/mask id="bf-marke-\d+-perf"/.test(marke?.innerHTML || ''), 'Zaehnung als SVG-Maske');
+      assert(marke instanceof SVGSVGElement, 'Briefmarke ist ein SVG-Element');
+      assert(!(marke?.innerHTML || '').includes('<mask'), 'Briefmarke ohne Maske');
+      assert((marke?.querySelectorAll('.brieffenster-perf circle').length || 0) > 30, 'Zaehnung als Randkreise');
       assert((marke?.textContent || '').includes('0,95 €'), 'Wertaufdruck 0,95 €');
+      assert(marke?.querySelector('circle[fill="#ff4b2b"]'), 'Motiv vollstaendig sichtbar');
       assert((overlay?.textContent || '').includes('BRIEFZENTRUM 53 · 11.12.26'), 'Poststempel vorhanden');
       assert(overlay?.style.left === '-5mm', 'Umschlag horizontal mittig (left -5 mm)');
-      assert(blatt.classList.contains('brieffenster-eingetuetet'), 'Eingetuetet-Modus gesetzt');
       const motivVorher = marke?.getAttribute('data-motiv') || '';
-      /** @type {HTMLElement} */ (marke).click();
+      marke?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
       assert(marke?.getAttribute('data-motiv') !== motivVorher, 'Klick wechselt das Briefmarken-Motiv');
       const link = document.getElementById('addon-brieffenster-css');
       assert(link instanceof HTMLLinkElement, 'Stylesheet als <link>');
       assert(String(link?.getAttribute('href')).includes('brieffenster.css'), 'CSS-Datei verlinkt');
+      await new Promise((res) => setTimeout(res, 150));
+      assert(overlay?.hidden === false, 'Overlay erst nach CSS-Load sichtbar');
+      assert(!blatt.className.includes('brieffenster'), 'keine Kern-Klasse am Blatt');
       fensterDispose();
       assert(!document.getElementById('addon-brieffenster-overlay'), 'Overlay entfernt');
       assert(!document.getElementById('addon-brieffenster-css'), 'Stylesheet entfernt');
-      assert(!blatt.classList.contains('brieffenster-eingetuetet'), 'Eingetuetet-Modus entfernt');
+      assert(!blatt.className.includes('brieffenster'), 'keine Reste am Blatt');
     } finally {
       blatt.remove();
       fensterDispose();
@@ -7238,7 +7271,7 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
   it('blendet den Umschlag im Druck vollstaendig aus', async () => {
     const css = await (await fetch('/website/addons/brieffenster/brieffenster.css')).text();
     assert(
-      /@media print\s*\{[^}]*\.brieffenster-overlay\s*\{[^}]*display:\s*none\s*!important/s.test(css),
+      /@media print\s*\{[^}]*#addon-brieffenster-overlay\s*\{[^}]*display:\s*none\s*!important/s.test(css),
       'Umschlag im Druck display: none !important'
     );
   });
@@ -7250,9 +7283,23 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
     assert(/--bf-win-top:\s*15mm/.test(css), 'Fenster 15 mm vom oberen Umschlagrand');
     assert(/--bf-win-radius:\s*4mm/.test(css), 'Fensterradius 4 mm');
     assert(/border-radius:\s*var\(--bf-win-radius,\s*4mm\)/.test(css), 'Rahmen folgt dem 4-mm-Radius');
-    assert(/@media screen\s*\{[^}]*din-blatt\.brieffenster-eingetuetet/s.test(css), 'Eingetuetet-Regel nur auf dem Bildschirm');
-    assert(/din-blatt\.brieffenster-eingetuetet[^{]*\{[^}]*visibility:\s*hidden/s.test(css), 'Blatt unter dem Umschlag unsichtbar');
+    assert(!/\.brieffenster-envelope/.test(css), 'kein envelope-Wrapper im CSS');
+    assert(!/\.brieffenster-frankierung/.test(css), 'kein frankierung-Wrapper im CSS');
+    assert(!/\.brieffenster-fenster\s*\{[^}]*box-shadow/s.test(css), 'kein Innen-Schatten am Fenster');
+    assert(!/#addon-brieffenster-overlay\s*\{[^}]*filter:/s.test(css), 'kein Filter am Overlay');
     assert(/left:\s*-5mm/.test(css), 'Umschlag horizontal mittig');
+    assert(
+      /#addon-brieffenster-overlay\[hidden\]\s*\{[^}]*display:\s*none/s.test(css),
+      'Zero FOUC: hidden bleibt unsichtbar'
+    );
+    assert(
+      /:root:has\(#addon-brieffenster-overlay:not\(\[hidden\]\)\)/s.test(css),
+      'Eingetuetet haengt allein am Overlay'
+    );
+    assert(
+      /:root:has\(#addon-brieffenster-overlay:not\(\[hidden\]\)\)\s*din-blatt\s*>\s*:not/s.test(css),
+      'Blatt unter dem Umschlag unsichtbar'
+    );
   });
 });
 

@@ -7,6 +7,13 @@
  * Briefkopf; das 90 × 45 mm große Sichtfenster gibt Rücksendezeile,
  * Vermerkzone und Empfängeranschrift frei. Reine Geometrie + Passungsprüfung;
  * DOM nur in activate().
+ *
+ * Das Overlay ist bewusst flach: `#addon-brieffenster-overlay` enthält direkt
+ * Fläche, Fenster, Klappe, Marke, Stempel und Rand. Ein zusätzlicher Wrapper
+ * würde nur Schatten und versetzte Rechtecke erzeugen und `dispose()` unnötig
+ * aufblähen. Das Ausblenden des restlichen Blattes leistet ausschließlich
+ * brieffenster.css über `:root:has(#addon-brieffenster-overlay)`; der Kern
+ * bekommt keine Klasse und kein Attribut.
  */
 
 const LINK_ID = 'addon-brieffenster-css';
@@ -22,22 +29,18 @@ export function umschlagGeometrie() {
 
 /**
  * Sichtfenster-Geometrie in Millimetern für DIN lang (DL, 220 × 110 mm).
- * Das Fenster sitzt im Umschlag FEST bei 20 mm / 15 mm (90 × 45 mm, 4 mm
- * Radius); nur der Umschlag wandert mit der Form, damit das Fenster über dem
- * Anschriftfeld liegt (DIN 678 / Wickelfaltung).
+ * Das Fenster sitzt im Umschlag fest bei 15 mm oben (90 × 45 mm, 4 mm Radius);
+ * nur der Umschlag wandert mit der Form, damit die Fensterkante auf der
+ * Anschriftfeld-Oberkante liegt (DIN 678 / Wickelfaltung).
  * @param {'form-a' | 'form-b' | string} [form]
  */
 export function fensterGeometrie(form = 'form-b') {
-  /* Anschriftfeld-Oberkante aus base.css (SSoT): 28,9 mm (Form A) /
-     45,8 mm (Form B). Der Umschlag beginnt 15 mm über dem Fenster, also bei
-     13,9 / 30,8 mm; das Fenster selbst bleibt im Umschlag immer bei 15 mm. */
   const anschriftTopMm = form === 'form-a' ? 28.9 : 45.8;
   const fensterTopMm = 15;
   const umschlagLeftMm = -5;
-  /* Der 220-mm-Umschlag liegt mittig auf dem 210-mm-Blatt. Damit das
-     Anschriftfeld (25..110 mm) vollstaendig im 90-mm-Fenster bleibt, sitzt
-     das Fenster 25 mm (= 20 mm Blattkante) von der Umschlagkante: 5 mm des
-     Ueberstands liegen links vor dem Fenster. */
+  /* 220 mm Umschlag auf 210 mm Blatt = 5 mm Ueberstand je Seite. Das Fenster
+     bleibt auf der 20-mm-Blattkante (25 mm Umschlagkante), damit das 85 mm
+     breite Anschriftfeld (25..110 mm) vollstaendig sichtbar bleibt. */
   const fensterLeftImUmschlagMm = 20 - umschlagLeftMm;
   return {
     /* Sichtfenster relativ zum Briefblatt (= absoluter Prüfrahmen). */
@@ -46,8 +49,7 @@ export function fensterGeometrie(form = 'form-b') {
     widthMm: 90,
     heightMm: 45,
     radiusMm: 4,
-    /* Feste Fensterlage im Umschlag und die daraus folgende Umschlagkante.
-       220 mm Umschlag auf 210 mm Blatt = 5 mm Ueberstand je Seite. */
+    /* Feste Fensterlage im Umschlag und die daraus folgende Umschlagkante. */
     fensterTopMm,
     fensterLeftImUmschlagMm,
     umschlagLeftMm,
@@ -102,9 +104,9 @@ export function pruefeFensterPassung(eingabe) {
 
 /* --- Briefmarken: vier eigene, lizenzfreie Vektormotive -------------------
  * Kein externes Bild, kein Base64: reines Inline-SVG. Die Zaehnung entsteht
- * aus einer Maske (weisse Flaeche minus Randloecher), das Fenster bleibt
- * blickdicht. Klick auf die Marke wechselt das Motiv; der Testbrief dreht
- * ebenfalls weiter.
+ * ohne <mask> aus Randkreisen in Umschlagpapierfarbe; dadurch bleibt das Motiv
+ * vollstaendig sichtbar. Klick/Tastatur wechselt das Motiv, der Testbrief
+ * dreht ebenfalls weiter.
  */
 
 /** @typedef {{ id: string, name: string, motiv: string }} Marke */
@@ -115,59 +117,56 @@ const MARKEN = Object.freeze([
     id: 'ark-reaktor',
     name: 'Ark-Reaktor',
     motiv: `
-      <rect x="2.2" y="2.2" width="39.6" height="29.6" fill="#6f1111"/>
+      <rect x="3" y="3" width="38" height="28" fill="#6f1111"/>
       <g stroke="#f0c451" fill="none" stroke-width="0.5" opacity="0.9">
-        <circle cx="22" cy="15.4" r="9.4"/>
-        <circle cx="22" cy="15.4" r="7.2"/>
-        <path d="M22 4.6v3M22 23.2v3M9.6 15.4h3M31.4 15.4h3M13.4 6.8l2 2M30.6 22l-2-2M30.6 6.8l-2 2M13.4 22l2-2"/>
+        <circle cx="22" cy="14.6" r="9"/>
+        <circle cx="22" cy="14.6" r="6.9"/>
+        <path d="M22 5.6v2.8M22 20.8v3M13 14.6h2.8M28.2 14.6h2.8M15.6 8.2l2 2M28.4 21l-2-2M28.4 8.2l-2 2M15.6 21l2-2"/>
       </g>
-      <circle cx="22" cy="15.4" r="4.7" fill="#f0c451"/>
-      <circle cx="22" cy="15.4" r="2.7" fill="#ff4b2b"/>
-      <circle cx="22" cy="15.4" r="1.1" fill="#ffe9a8"/>`
+      <circle cx="22" cy="14.6" r="4.5" fill="#f0c451"/>
+      <circle cx="22" cy="14.6" r="2.6" fill="#ff4b2b"/>
+      <circle cx="22" cy="14.6" r="1.1" fill="#ffe9a8"/>`
   },
   {
     id: 'capsule-corp',
     name: 'Capsule Corp',
     motiv: `
-      <rect x="2.2" y="2.2" width="39.6" height="29.6" fill="#0d5d68"/>
-      <g transform="rotate(-20 22 15)">
-        <rect x="12.5" y="11" width="19" height="8" rx="4" fill="#f1fbff"/>
-        <path d="M16.5 11h4v8h-4a4 4 0 0 1 0-8Z" fill="#ffd34d"/>
+      <rect x="3" y="3" width="38" height="28" fill="#0d5d68"/>
+      <g transform="rotate(-20 22 14)">
+        <rect x="12.5" y="10" width="19" height="8" rx="4" fill="#f1fbff"/>
+        <path d="M16.5 10h4v8h-4a4 4 0 0 1 0-8Z" fill="#ffd34d"/>
       </g>
-      <text x="22" y="27.4" text-anchor="middle" font-size="2.9" font-weight="700" fill="#eafcff" letter-spacing="0.25">CAPSULE CORP</text>`
+      <text x="22" y="24.6" text-anchor="middle" font-size="2.9" font-weight="700" fill="#eafcff" letter-spacing="0.25">CAPSULE CORP</text>`
   },
   {
     id: 'weisser-baum',
     name: 'Weißer Baum',
     motiv: `
-      <rect x="2.2" y="2.2" width="39.6" height="29.6" fill="#0f3446"/>
+      <rect x="3" y="3" width="38" height="28" fill="#0f3446"/>
       <circle cx="33.4" cy="8.6" r="3.6" fill="#f4ecd8" opacity="0.92"/>
       <g stroke="#f8f4e8" stroke-width="1.15" fill="none" stroke-linecap="round">
-        <path d="M22 30.8V16"/>
-        <path d="M22 21.5 15.6 15M22 21.5 28.4 15M22 18.5l-4.4-5M22 18.5l4.4-5M22 26l-6.6-5M22 26l6.6-5"/>
+        <path d="M22 25.8V15.4"/>
+        <path d="M22 20.8 15.6 14.4M22 20.8 28.4 14.4M22 18l-4.4-5M22 18l4.4-5M22 24.4l-6.6-5M22 24.4l6.6-5"/>
       </g>
-      <circle cx="22" cy="13.6" r="1.9" fill="#f8f4e8"/>`
+      <circle cx="22" cy="13.2" r="1.9" fill="#f8f4e8"/>`
   },
   {
     id: 'posthorn',
     name: 'Klassisches Posthorn',
     motiv: `
-      <rect x="2.2" y="2.2" width="39.6" height="29.6" fill="#1b2f6b"/>
+      <rect x="3" y="3" width="38" height="28" fill="#1b2f6b"/>
       <g fill="none" stroke="#f0c451" stroke-width="1.5" stroke-linecap="round">
-        <circle cx="16.4" cy="18.4" r="5.4"/>
-        <path d="M21.4 15.4c5.2-3.6 8.8-2 9.8 1.6 1 3.6-.8 6.6-3.6 7.4"/>
-        <path d="M27.4 24.4c2.8 0.2 5.2-1.4 6.6-4.4" stroke-width="2.8"/>
+        <circle cx="16.4" cy="17.4" r="5.4"/>
+        <path d="M21.4 14.4c5.2-3.6 8.8-2 9.8 1.6 1 3.6-.8 6.6-3.6 7.4"/>
+        <path d="M27.4 23.4c2.8 0.2 5.2-1.4 6.6-4.4" stroke-width="2.8"/>
       </g>
-      <path d="M31.4 11.2l2.6 1.2-1.2 2.6z" fill="#f0c451"/>`
+      <path d="M31.4 10.2l2.6 1.2-1.2 2.6z" fill="#f0c451"/>`
   }
 ]);
 
-/** @type {number} */
-let markenSerie = 0;
-
 /**
- * Parst ein SVG-Markup zu einem echten Knoten (kein schreibendes innerHTML,
- * Katalog A61). Der Parser laeuft im SVG-Namensraum.
+ * Parst SVG-Markup zu einem echten Knoten (kein schreibendes innerHTML,
+ * Katalog A61). Der Parser läuft im SVG-Namensraum.
  * @param {string} markup
  * @returns {SVGElement}
  */
@@ -177,38 +176,32 @@ function svgKnoten(markup) {
 }
 
 /**
- * Baut die Briefmarke als Inline-SVG: Zahnung per Maske, Wertaufdruck und
- * das gewaehlte Motiv. Alle Koordinaten in Millimetern (viewBox 44 × 34).
+ * Baut die Briefmarke als flaches Inline-SVG ohne Maske. Die Zähnung sind
+ * Randkreise in Papierfarbe (CSS: `.brieffenster-perf`); das Motiv liegt
+ * vollständig im gesicherten Innenfeld. Koordinaten in mm (viewBox 44 × 34).
  * @param {number} index
- * @param {string} uid
  * @returns {string}
  */
-export function markeSvg(index, uid = 'bf-marke') {
+export function markeSvg(index) {
   const marke = MARKEN[index] ?? MARKEN[0];
   const loecher = [];
   for (let x = 1.5; x <= 42.6; x += 3.1) {
-    loecher.push(`<circle cx="${x.toFixed(2)}" cy="0" r="1.2" fill="#000"/>`);
-    loecher.push(`<circle cx="${x.toFixed(2)}" cy="34" r="1.2" fill="#000"/>`);
+    loecher.push(`<circle cx="${x.toFixed(2)}" cy="1.5" r="1.15"/>`);
+    loecher.push(`<circle cx="${x.toFixed(2)}" cy="32.5" r="1.15"/>`);
   }
   for (let y = 1.5; y <= 32.6; y += 3.1) {
-    loecher.push(`<circle cx="0" cy="${y.toFixed(2)}" r="1.2" fill="#000"/>`);
-    loecher.push(`<circle cx="44" cy="${y.toFixed(2)}" r="1.2" fill="#000"/>`);
+    loecher.push(`<circle cx="1.5" cy="${y.toFixed(2)}" r="1.15"/>`);
+    loecher.push(`<circle cx="42.5" cy="${y.toFixed(2)}" r="1.15"/>`);
   }
-  return `<svg class="brieffenster-marke-svg" viewBox="0 0 44 34" role="img" aria-label="Briefmarke ${marke.name}">
-    <defs>
-      <mask id="${uid}-perf" maskUnits="userSpaceOnUse" x="0" y="0" width="44" height="34">
-        <rect width="44" height="34" fill="#fff"/>
-        ${loecher.join('')}
-      </mask>
-      <clipPath id="${uid}-innen"><rect x="2.2" y="2.2" width="39.6" height="29.6" rx="0.7"/></clipPath>
-    </defs>
-    <rect width="44" height="34" fill="#fbfbf4" mask="url(#${uid}-perf)"/>
-    <g clip-path="url(#${uid}-innen)">
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="brieffenster-marke" viewBox="0 0 44 34" role="button" tabindex="0" aria-label="Briefmarke ${marke.name}">
+    <rect x="1.5" y="1.5" width="41" height="31" rx="1.2" fill="#fbfbf4"/>
+    <g>
       ${marke.motiv}
-      <rect x="2.2" y="26.8" width="39.6" height="5" fill="#000" opacity="0.45"/>
-      <text x="4.2" y="30.4" font-size="2.6" font-weight="600" fill="#fff" letter-spacing="0.12">DEUTSCHLAND</text>
-      <text x="39.8" y="30.6" text-anchor="end" font-size="3.1" font-weight="700" fill="#fff">0,95 €</text>
+      <rect x="3" y="26" width="38" height="4.6" fill="#000" opacity="0.42"/>
+      <text x="4.2" y="29.5" font-size="2.6" font-weight="600" fill="#fff" letter-spacing="0.12">DEUTSCHLAND</text>
+      <text x="39.8" y="29.7" text-anchor="end" font-size="3.1" font-weight="700" fill="#fff">0,95 €</text>
     </g>
+    <g class="brieffenster-perf">${loecher.join('')}</g>
   </svg>`;
 }
 
@@ -220,7 +213,7 @@ export function stempelSvg() {
   /** @param {number} y @returns {string} */
   const welle = (y) =>
     `M1 ${y}c2-2.6 5-2.6 7 0s5 2.6 7 0s5-2.6 7 0s5 2.6 7 0s5-2.6 7 0s5 2.6 7 0s5-2.6 7 0s5 2.6 7 0s5-2.6 7 0`;
-  return `<svg class="brieffenster-stempel-svg" viewBox="0 0 64 28" aria-hidden="true">
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="brieffenster-stempel" viewBox="0 0 64 28" aria-hidden="true">
     <g fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round">
       <path d="${welle(4)}"/>
       <path d="${welle(9)}"/>
@@ -246,78 +239,63 @@ export function activate(ctx = {}) {
   dispose();
   if (typeof document === 'undefined') return () => {};
 
-  if (!document.getElementById(LINK_ID)) {
-    const link = document.createElement('link');
-    link.id = LINK_ID;
-    link.rel = 'stylesheet';
-    link.href = new URL('./brieffenster.css', import.meta.url).href;
-    document.head.append(link);
-  }
-
   const blatt = /** @type {HTMLElement | null} */ (document.querySelector('din-blatt'));
   if (!blatt) return () => {};
+
   const overlay = document.createElement('div');
   overlay.id = OVERLAY_ID;
   overlay.className = 'brieffenster-overlay';
+  /* Zero FOUC: ohne geladenes Stylesheet bleibt das Overlay unsichtbar. Die
+     Regel `[hidden] { display: none }` steht zusätzlich in brieffenster.css;
+     das HTML-Attribut wirkt aber schon vor dem CSS-Load. */
+  overlay.hidden = true;
   overlay.setAttribute('aria-hidden', 'true');
   overlay.style.width = `${UMSCHLAG.widthMm}mm`;
   overlay.style.height = `${UMSCHLAG.heightMm}mm`;
 
-  /* Eine blickdichte Papierflaeche mit echtem 4-mm-Stanzfenster. Die Maske
-     schneidet das Fenster exakt bei 20/15 mm (90 × 45 mm) aus; dadurch bleibt
-     kein Betreff durchscheinen und die Ecken sind rund. */
-  const envelope = document.createElement('div');
-  envelope.className = 'brieffenster-envelope';
+  /* Flaches DOM: keine envelope-/frankierung-Wrapper. */
   const flaeche = document.createElement('div');
   flaeche.className = 'brieffenster-flaeche';
   const fenster = document.createElement('div');
   fenster.className = 'brieffenster-fenster';
   const klappe = document.createElement('div');
   klappe.className = 'brieffenster-klappe';
-  const frankierung = document.createElement('div');
-  frankierung.className = 'brieffenster-frankierung';
-  const marke = document.createElement('button');
-  marke.type = 'button';
-  marke.className = 'brieffenster-marke';
-  marke.title = 'Briefmarke wechseln';
-  const stempel = document.createElement('div');
-  stempel.className = 'brieffenster-stempel';
-  stempel.replaceChildren(svgKnoten(stempelSvg()));
-  const uid = `bf-marke-${++markenSerie}`;
-  let markenIndex = 0;
-  const zeichneMarke = () => {
-    const m = MARKEN[markenIndex];
-    marke.dataset.motiv = m.id;
-    marke.replaceChildren(svgKnoten(markeSvg(markenIndex, uid)));
-    marke.setAttribute('aria-label', `Briefmarke ${m.name} — klicken zum Wechseln`);
-  };
-  marke.addEventListener('click', (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    markenIndex = (markenIndex + 1) % MARKEN.length;
-    zeichneMarke();
-  });
-  zeichneMarke();
-  frankierung.append(marke, stempel);
+  const stempel = svgKnoten(stempelSvg());
   const rand = document.createElement('div');
   rand.className = 'brieffenster-rand';
   const badge = document.createElement('span');
   badge.className = 'brieffenster-badge';
   badge.hidden = true;
-  envelope.append(flaeche, fenster, klappe, frankierung, rand);
-  overlay.append(envelope, badge);
-  blatt.append(overlay);
-  /* Eingetuetet: alles ausser Anschriftfeld und Umschlag verschwindet, damit
-     keine Blattkante und keine Folgeseite unter dem Umschlag herausschaut. */
-  blatt.classList.add('brieffenster-eingetuetet');
+
+  let markenIndex = 0;
+  const marke = svgKnoten(markeSvg(0));
+  marke.dataset.motiv = MARKEN[0].id;
+  const zeichneMarke = () => {
+    const eintrag = MARKEN[markenIndex];
+    const neu = svgKnoten(markeSvg(markenIndex));
+    /* Nur die Zeichnung tauschen; Klasse, Rolle und Fokus bleiben am Root. */
+    marke.replaceChildren(...neu.childNodes);
+    marke.dataset.motiv = eintrag.id;
+    marke.setAttribute('aria-label', `Briefmarke ${eintrag.name} — klicken zum Wechseln`);
+  };
+  /** @param {Event} event */
+  const wechsleMarke = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    markenIndex = (markenIndex + 1) % MARKEN.length;
+    zeichneMarke();
+  };
+  marke.addEventListener('click', wechsleMarke);
+  marke.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') wechsleMarke(event);
+  });
+
+  overlay.append(flaeche, fenster, klappe, marke, stempel, rand, badge);
 
   /** @param {string} form */
   const zeichne = (form) => {
     const f = fensterGeometrie(form);
     overlay.dataset.form = form;
-    /* Das Fenster ist im Umschlag fix (20/15 mm); der ganze Umschlag wandert
-       mit der Form, damit das Fenster auf dem Anschriftfeld sitzt, und liegt
-       horizontal mittig (220 mm auf 210 mm = je 5 mm Ueberstand). */
     overlay.style.left = `${f.umschlagLeftMm}mm`;
     overlay.style.top = `${f.umschlagTopMm}mm`;
     overlay.style.setProperty('--bf-win-left', `${f.fensterLeftImUmschlagMm}mm`);
@@ -326,6 +304,11 @@ export function activate(ctx = {}) {
     overlay.style.setProperty('--bf-win-height', `${f.heightMm}mm`);
     overlay.style.setProperty('--bf-win-radius', `${f.radiusMm}mm`);
   };
+
+  /* Position vor dem Einhängen setzen: so erscheint das Overlay nie bei top:0
+     und läuft auch nicht in die Transition (hidden = kein Layout). */
+  zeichne(document.documentElement.dataset.layout === 'form-a' ? 'form-a' : 'form-b');
+  blatt.append(overlay);
 
   const pruefen = () => {
     const rucksende = document.getElementById('rucksendeangabe');
@@ -365,6 +348,7 @@ export function activate(ctx = {}) {
   observer.observe(blatt);
   const anschrift = document.getElementById('anschriftfeld');
   if (anschrift) observer.observe(anschrift);
+
   /* Formwechsel (data-layout) verschiebt das Anschriftfeld; ohne diesen
      Observer blieb der Umschlag bis zum naechsten Resize auf der alten Form.
      Das Feld animiert 280 ms — nach dem Ende wird erneut geprueft, sonst
@@ -378,6 +362,7 @@ export function activate(ctx = {}) {
   };
   const layoutObserver = new MutationObserver(layoutMutation);
   layoutObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-layout'] });
+
   /* Testbrief generiert: naechstes Motiv, damit die Marke nicht klebt. Das
      eigene Signal feuert auch, wenn `data-testbrief` schon gesetzt war. */
   const testbriefListener = () => {
@@ -385,11 +370,27 @@ export function activate(ctx = {}) {
     zeichneMarke();
   };
   document.addEventListener('dinbrief:testbrief.generated', testbriefListener);
+
   const rucksende = document.getElementById('rucksendeangabe');
   if (rucksende) rucksende.addEventListener('input', pruefen);
   if (anschrift) anschrift.addEventListener('input', pruefen);
   window.addEventListener('resize', pruefen, { passive: true });
   pruefen();
+
+  /* Erst nach dem Stylesheet zeigen. `hidden` ist bereits gesetzt; damit
+     gibt es weder vor noch während des Ladens einen unformatierten Kasten. */
+  const link = document.createElement('link');
+  link.id = LINK_ID;
+  link.rel = 'stylesheet';
+  link.href = new URL('./brieffenster.css', import.meta.url).href;
+  document.head.append(link);
+  const bereit = () => {
+    if (!overlay.isConnected) return;
+    overlay.hidden = false;
+    pruefen();
+  };
+  link.addEventListener('load', bereit, { once: true });
+  link.addEventListener('error', bereit, { once: true });
 
   cleanup = () => {
     observer.disconnect();
@@ -399,9 +400,8 @@ export function activate(ctx = {}) {
     rucksende?.removeEventListener('input', pruefen);
     anschrift?.removeEventListener('input', pruefen);
     window.removeEventListener('resize', pruefen);
-    blatt.classList.remove('brieffenster-eingetuetet');
     overlay.remove();
-    document.getElementById(LINK_ID)?.remove();
+    link.remove();
     cleanup = null;
   };
   if (ctx.signal) ctx.signal.addEventListener('abort', cleanup, { once: true });

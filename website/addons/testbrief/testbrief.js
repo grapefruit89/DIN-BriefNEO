@@ -19,6 +19,20 @@ import { SalutationEngine, salutationVarianten } from '../../js/salutation.js';
 import { letterState, unsetMeta } from '../../js/state.js';
 import { applyValue } from '../../js/state-binding.js';
 
+const CSS_ID = 'addon-testbrief-css';
+
+/** Injiziert das Addon-Stylesheet genau einmal (CSP: <link> statt <style>). */
+function stelleStylesheetBereit() {
+  if (document.getElementById(CSS_ID)) return;
+  const link = document.createElement('link');
+  link.id = CSS_ID;
+  link.rel = 'stylesheet';
+  link.href = new URL('./testbrief.css', import.meta.url).href;
+  document.head.append(link);
+}
+
+stelleStylesheetBereit();
+
 /* =========================================================================================
  * 1. REGELN & HEURISTIKEN (ADRESS- & ANKERLEITER)
  * ========================================================================================= */

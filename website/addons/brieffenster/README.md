@@ -36,23 +36,44 @@ Empfängeranschrift frei; der restliche Umschlag ist **blickdicht** (100 %
 Deckkraft, SVG-Maske mit echtem 4-mm-Stanzfenster).
 
 Gezeichnet werden eine blickdichte Papierfläche, eine angedeutete untere
-Klappe, ein feiner Fensterrahmen mit Innenkante sowie oben rechts eine
-**Briefmarke** (40 × 30 mm) mit echter Perforationszähnung, Wertaufdruck
-`0,95 €`, `DEUTSCHLAND` und ein **Wellenstempel** `BRIEFZENTRUM 53 ·
-11.12.26`. Vier eigene, lizenzfreie Vektormotive wechseln per Klick auf die
-Marke und bei jedem neuen Testbrief: Ark-Reaktor (Rot-Gold), Capsule Corp,
-Weißer Baum, Klassisches Posthorn. Der Umschlag passt sich dem Nachtmodus an
+Klappe, ein einzelner feiner Fensterrahmen (ohne Innen-Schatten) sowie oben
+rechts eine **Briefmarke** (40 × 30 mm). Die Zähnung entsteht **ohne
+`<mask>`** aus Randkreisen in Papierfarbe (`.brieffenster-perf`), damit das
+Motiv vollständig sichtbar bleibt. Dazu kommen Wertaufdruck `0,95 €`,
+`DEUTSCHLAND` und ein **Wellenstempel** `BRIEFZENTRUM 53 · 11.12.26`. Vier
+eigene, lizenzfreie Vektormotive wechseln per Klick/Tastatur und bei jedem
+neuen Testbrief: Ark-Reaktor (Rot-Gold), Capsule Corp, Weißer Baum,
+Klassisches Posthorn. Der Umschlag passt sich dem Nachtmodus an
 (`--blatt-hintergrund`).
+
+## Flaches DOM und Zero FOUC
+
+`#addon-brieffenster-overlay` enthält **direkt** Fläche, Fenster, Klappe,
+Briefmarke, Stempel, Rand und Badge — keinen `envelope`- oder
+`frankierung`-Wrapper. Die Briefmarke ist selbst das `<svg>`-Root
+(`role="button"`, `tabindex="0"`), kein Container darum.
+
+Das Overlay wird mit `hidden` angelegt; `brieffenster.css` hält
+`#addon-brieffenster-overlay[hidden] { display: none }` fest. Erst der
+`load`-Event des Stylesheets entfernt `hidden`. Dadurch gibt es weder vor
+noch während des Ladens einen unformatierten Kasten.
 
 ## Eingetütet-Modus
 
-Solange das Addon aktiv ist, liegt der Brief **im** Umschlag: alle
-Blattkinder außer Anschriftfeld und Overlay werden per `visibility: hidden`
-ausgeblendet (Layout bleibt stehen), damit weder Blattkante noch Folgeseite
-unter dem Umschlag herausschaut. Im Fenster liegt eine weiße Papierfläche
-hinter der Anschrift. Diese Regeln gelten nur im `@media screen`; der Druck
-zeigt weiterhin den vollständigen Brief, das Overlay ist dort
-`display: none !important`.
+Solange das Addon aktiv ist, liegt der Brief **im** Umschlag. Die Regel hängt
+ausschließlich am vorhandenen Overlay:
+
+```css
+:root:has(#addon-brieffenster-overlay:not([hidden])) din-blatt > … { visibility: hidden }
+```
+
+Damit werden alle Blattkinder außer Anschriftfeld und Overlay unsichtbar
+(Layout bleibt stehen), sodass weder Blattkante noch Folgeseite unter dem
+Umschlag herausschaut. Im Fenster liegt eine weiße Papierfläche hinter der
+Anschrift. Der Kern bekommt **keine Klasse und kein Attribut**; `dispose()`
+entfernt Overlay und Stylesheet, damit verschwindet auch die Ausblendung.
+Diese Regeln gelten nur im `@media screen`; der Druck zeigt weiterhin den
+vollständigen Brief, das Overlay ist dort `display: none !important`.
 
 Das Overlay ist `pointer-events: none`; nur die Briefmarke ist klickbar
 (`pointer-events: auto`).
@@ -74,9 +95,10 @@ Observer.
 import { fensterGeometrie, umschlagGeometrie, pruefeFensterPassung } from './brieffenster.js';
 
 fensterGeometrie('form-a');    // { leftMm: 20, topMm: 28.9, fensterTopMm: 15, fensterLeftImUmschlagMm: 25, umschlagLeftMm: -5, umschlagTopMm: 13.9, radiusMm: 4, ... }
+markeSvg(0);                   // flaches SVG ohne <mask>, Zähnung als .brieffenster-perf
 umschlagGeometrie();           // { widthMm: 220, heightMm: 110 }
 pruefeFensterPassung({ blatt, rucksende, anschrift, anschriftZeilen: 8, form: 'form-b' });
 ```
 
-Zusätzlich: `markeSvg(index, uid)` und `stempelSvg()` für die Inline-SVGs,
+Zusätzlich: `markeSvg(index)` und `stempelSvg()` für die Inline-SVGs,
 `activate(ctx)`, `dispose()`, `run('refresh' | 'dispose')`.

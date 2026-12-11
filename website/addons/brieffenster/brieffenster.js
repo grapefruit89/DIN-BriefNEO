@@ -2,19 +2,34 @@
 // @adr [[ADR-JS]]
 
 /**
- * @file brieffenster.js — DIN-5008-Sichtfenster (Form A/B) als Röntgen-Overlay.
- * Reine Geometrie + Passungsprüfung; DOM nur in activate().
+ * @file brieffenster.js — DIN-Lang-Umschlag-Vorschau (WYSIWYG, Form A/B).
+ * Zeichnet einen maßstabsgetreuen Umschlag (220 × 110 mm) über den gefalteten
+ * Briefkopf; das 90 × 45 mm große Sichtfenster gibt Rücksendezeile,
+ * Vermerkzone und Empfängeranschrift frei. Reine Geometrie + Passungsprüfung;
+ * DOM nur in activate().
  */
 
 const LINK_ID = 'addon-brieffenster-css';
 const OVERLAY_ID = 'addon-brieffenster-overlay';
+
+/** DIN lang (DL): 220 × 110 mm. */
+export const UMSCHLAG = Object.freeze({ widthMm: 220, heightMm: 110 });
+
+/** @returns {{ widthMm: number, heightMm: number }} */
+export function umschlagGeometrie() {
+  return { ...UMSCHLAG };
+}
 
 /**
  * Sichtfenster-Geometrie in Millimetern für DIN lang (DL, 220 × 110 mm).
  * @param {'form-a' | 'form-b' | string} [form]
  */
 export function fensterGeometrie(form = 'form-b') {
-  const topMm = form === 'form-a' ? 27 : 45;
+  /* Oberkante = Anschriftfeld-Oberkante aus base.css (SSoT):
+     28,9 mm (Form A) / 45,8 mm (Form B). Nur so liegt das 45 mm hohe Feld
+     vollständig im 45 mm hohen Fenster; 27/45 waren die Briefkopf-Oberkanten
+     und schnitten unten 1,9/0,8 mm ab (gemessen 2026-12-11). */
+  const topMm = form === 'form-a' ? 28.9 : 45.8;
   return {
     leftMm: 20,
     topMm,
@@ -98,22 +113,43 @@ export function activate(ctx = {}) {
   overlay.id = OVERLAY_ID;
   overlay.className = 'brieffenster-overlay';
   overlay.setAttribute('aria-hidden', 'true');
-  const trenn = document.createElement('div');
-  trenn.className = 'brieffenster-trenn';
+  overlay.style.width = `${UMSCHLAG.widthMm}mm`;
+  overlay.style.height = `${UMSCHLAG.heightMm}mm`;
+
+  /* Vier Papiertonnen um das Sichtfenster: oben, rechts, unten, links.
+     Zusammen ergeben sie die Umschlagflaeche mit echter Aussparung; der
+     Fensterrahmen liegt auf den Stosskanten. */
+  const envelope = document.createElement('div');
+  envelope.className = 'brieffenster-envelope';
+  const panels = ['top', 'right', 'bottom', 'left'].map((seite) => {
+    const el = document.createElement('div');
+    el.className = `brieffenster-panel brieffenster-panel--${seite}`;
+    return el;
+  });
+  const fenster = document.createElement('div');
+  fenster.className = 'brieffenster-fenster';
+  const klappe = document.createElement('div');
+  klappe.className = 'brieffenster-klappe';
+  const frankierung = document.createElement('div');
+  frankierung.className = 'brieffenster-frankierung';
+  frankierung.textContent = 'Porto';
+  const rand = document.createElement('div');
+  rand.className = 'brieffenster-rand';
   const badge = document.createElement('span');
   badge.className = 'brieffenster-badge';
   badge.hidden = true;
-  overlay.append(trenn, badge);
+  envelope.append(...panels, fenster, klappe, frankierung, rand);
+  overlay.append(envelope, badge);
   blatt.append(overlay);
 
   /** @param {string} form */
   const zeichne = (form) => {
     const f = fensterGeometrie(form);
-    overlay.style.left = `${(f.leftMm / 210) * 100}%`;
-    overlay.style.top = `${(f.topMm / 297) * 100}%`;
-    overlay.style.width = `${(f.widthMm / 210) * 100}%`;
-    overlay.style.height = `${(f.heightMm / 297) * 100}%`;
-    trenn.style.top = `${(f.rueckHeightMm / 45) * 100}%`;
+    overlay.dataset.form = form;
+    overlay.style.setProperty('--bf-win-left', `${f.leftMm}mm`);
+    overlay.style.setProperty('--bf-win-top', `${f.topMm}mm`);
+    overlay.style.setProperty('--bf-win-width', `${f.widthMm}mm`);
+    overlay.style.setProperty('--bf-win-height', `${f.heightMm}mm`);
   };
 
   const pruefen = () => {
@@ -154,6 +190,19 @@ export function activate(ctx = {}) {
   observer.observe(blatt);
   const anschrift = document.getElementById('anschriftfeld');
   if (anschrift) observer.observe(anschrift);
+  /* Formwechsel (data-layout) verschiebt das Anschriftfeld; ohne diesen
+     Observer blieb der Umschlag bis zum naechsten Resize auf der alten Form.
+     Das Feld animiert 280 ms — nach dem Ende wird erneut geprueft, sonst
+     bleibt die Ueberlauf-Warnung vom Zwischenzustand haengen. */
+  /** @type {ReturnType<typeof setTimeout> | 0} */
+  let layoutTimer = 0;
+  const layoutMutation = () => {
+    pruefen();
+    clearTimeout(layoutTimer);
+    layoutTimer = setTimeout(pruefen, 350);
+  };
+  const layoutObserver = new MutationObserver(layoutMutation);
+  layoutObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-layout'] });
   const rucksende = document.getElementById('rucksendeangabe');
   if (rucksende) rucksende.addEventListener('input', pruefen);
   if (anschrift) anschrift.addEventListener('input', pruefen);
@@ -162,6 +211,8 @@ export function activate(ctx = {}) {
 
   cleanup = () => {
     observer.disconnect();
+    layoutObserver.disconnect();
+    clearTimeout(layoutTimer);
     rucksende?.removeEventListener('input', pruefen);
     anschrift?.removeEventListener('input', pruefen);
     window.removeEventListener('resize', pruefen);

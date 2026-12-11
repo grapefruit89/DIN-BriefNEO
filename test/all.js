@@ -33,7 +33,7 @@ import { assert, assertEqual, describe, it, run } from './runner.js';
 import { baueEpcPayload, erzeugeQrMatrix, normalisiereBetrag, renderQrSvg } from '../website/addons/girocode/girocode.js';
 import { Ecc, QrCode } from '../website/addons/girocode/qrcodegen.js';
 import { ibanGueltig } from '../website/addons/geschaeftsangaben/geschaeftsangaben.js';
-import { fensterGeometrie, pruefeFensterPassung, activate as fensterActivate, dispose as fensterDispose } from '../website/addons/brieffenster/brieffenster.js';
+import { fensterGeometrie, pruefeFensterPassung, umschlagGeometrie, activate as fensterActivate, dispose as fensterDispose } from '../website/addons/brieffenster/brieffenster.js';
 import { berechneFrist, feiertage, feiertagName, fristSatz, naechsterWerktag, activate as fristActivate, dispose as fristDispose } from '../website/addons/fristenrechner/fristenrechner.js';
 import { activate as giroActivate, dispose as giroDispose } from '../website/addons/girocode/girocode.js';
 
@@ -7050,16 +7050,27 @@ describe('Brieffenster-Addon (DIN 5008, Form A/B)', () => {
   it('legt das Sichtfenster passend zur Form fest', () => {
     const a = fensterGeometrie('form-a');
     const b = fensterGeometrie('form-b');
-    assertEqual([a.leftMm, a.topMm, a.widthMm, a.heightMm], [20, 27, 90, 45], 'Form A');
-    assertEqual([b.leftMm, b.topMm, b.widthMm, b.heightMm], [20, 45, 90, 45], 'Form B');
+    assertEqual([a.leftMm, a.topMm, a.widthMm, a.heightMm], [20, 28.9, 90, 45], 'Form A');
+    assertEqual([b.leftMm, b.topMm, b.widthMm, b.heightMm], [20, 45.8, 90, 45], 'Form B');
     assertEqual(b.rueckHeightMm, 17.7, 'Rücksende-Zone 17,7 mm');
+    assertEqual(umschlagGeometrie(), { widthMm: 220, heightMm: 110 }, 'DIN lang 220 × 110 mm');
+  });
+
+  it('Fenster folgt der echten Anschriftfeld-Oberkante (SSoT base.css)', async () => {
+    const css = await (await fetch('/website/css/base.css')).text();
+    const yA = Number(/--geometrie-anschriftfeld-y-a-mm:\s*([\d.]+)/.exec(css)?.[1]);
+    const yB = Number(/--geometrie-anschriftfeld-y-b-mm:\s*([\d.]+)/.exec(css)?.[1]);
+    assertEqual(fensterGeometrie('form-a').topMm, yA, 'Form A folgt dem Feld-Token');
+    assertEqual(fensterGeometrie('form-b').topMm, yB, 'Form B folgt dem Feld-Token');
+    assertEqual(fensterGeometrie('form-a').bottomMm, yA + 45, 'Form A: Fensterunterkante = Feldunterkante');
+    assertEqual(fensterGeometrie('form-b').bottomMm, yB + 45, 'Form B: Fensterunterkante = Feldunterkante');
   });
 
   it('erkennt passende und überlaufende Anschriften', () => {
     const passt = pruefeFensterPassung({
       blatt,
-      rucksende: kasten(20, 45, 105, 60),
-      anschrift: kasten(20, 63, 105, 88),
+      rucksende: kasten(20, 45.8, 105, 60),
+      anschrift: kasten(20, 63.5, 105, 88),
       anschriftZeilen: 5,
       form: 'form-b'
     });
@@ -7068,8 +7079,8 @@ describe('Brieffenster-Addon (DIN 5008, Form A/B)', () => {
 
     const rechts = pruefeFensterPassung({
       blatt,
-      rucksende: kasten(20, 45, 105, 60),
-      anschrift: kasten(20, 63, 115, 88),
+      rucksende: kasten(20, 45.8, 105, 60),
+      anschrift: kasten(20, 63.5, 115, 88),
       anschriftZeilen: 5,
       form: 'form-b'
     });
@@ -7077,8 +7088,8 @@ describe('Brieffenster-Addon (DIN 5008, Form A/B)', () => {
 
     const sender = pruefeFensterPassung({
       blatt,
-      rucksende: kasten(20, 45, 105, 70),
-      anschrift: kasten(20, 63, 105, 88),
+      rucksende: kasten(20, 45.8, 105, 70),
+      anschrift: kasten(20, 63.5, 105, 88),
       anschriftZeilen: 5,
       form: 'form-b'
     });
@@ -7086,8 +7097,8 @@ describe('Brieffenster-Addon (DIN 5008, Form A/B)', () => {
 
     const zuViele = pruefeFensterPassung({
       blatt,
-      rucksende: kasten(20, 45, 105, 60),
-      anschrift: kasten(20, 63, 105, 88),
+      rucksende: kasten(20, 45.8, 105, 60),
+      anschrift: kasten(20, 63.5, 105, 88),
       anschriftZeilen: 8,
       form: 'form-b'
     });
@@ -7097,7 +7108,7 @@ describe('Brieffenster-Addon (DIN 5008, Form A/B)', () => {
   it('prüft den Form-A-Brief gegen die eigene Fensterlage', () => {
     const gut = pruefeFensterPassung({
       blatt,
-      rucksende: kasten(20, 27, 105, 42),
+      rucksende: kasten(20, 28.9, 105, 42),
       anschrift: kasten(20, 45, 105, 70),
       anschriftZeilen: 4,
       form: 'form-a'
@@ -7105,12 +7116,12 @@ describe('Brieffenster-Addon (DIN 5008, Form A/B)', () => {
     assertEqual(gut.passt, true, 'Form A passt');
     const schlecht = pruefeFensterPassung({
       blatt,
-      rucksende: kasten(20, 27, 105, 42),
+      rucksende: kasten(20, 28.9, 105, 42),
       anschrift: kasten(20, 45, 105, 75),
       anschriftZeilen: 4,
       form: 'form-a'
     });
-    assert(schlecht.ueberlauf.includes('Anschrift'), 'Form A: 75 mm liegt unter der Stanzkante (72 mm)');
+    assert(schlecht.ueberlauf.includes('Anschrift'), 'Form A: 75 mm liegt unter der Stanzkante (73,9 mm)');
   });
 });
 
@@ -7188,7 +7199,13 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
     document.body.append(blatt);
     try {
       fensterActivate({});
-      assert(document.getElementById('addon-brieffenster-overlay'), 'Overlay vorhanden');
+      const overlay = document.getElementById('addon-brieffenster-overlay');
+      assert(overlay, 'Overlay vorhanden');
+      assert(overlay?.querySelector('.brieffenster-envelope'), 'Umschlagfläche vorhanden');
+      assertEqual(overlay?.querySelectorAll('.brieffenster-panel').length, 4, 'vier Papiertonnen um das Fenster');
+      assert(overlay?.querySelector('.brieffenster-fenster'), 'Sichtfenster vorhanden');
+      assert(overlay?.querySelector('.brieffenster-frankierung'), 'Frankierzone vorhanden');
+      assert(overlay?.querySelector('.brieffenster-klappe'), 'Klappenkontur vorhanden');
       const link = document.getElementById('addon-brieffenster-css');
       assert(link instanceof HTMLLinkElement, 'Stylesheet als <link>');
       assert(String(link?.getAttribute('href')).includes('brieffenster.css'), 'CSS-Datei verlinkt');
@@ -7199,6 +7216,14 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
       blatt.remove();
       fensterDispose();
     }
+  });
+
+  it('blendet den Umschlag im Druck vollstaendig aus', async () => {
+    const css = await (await fetch('/website/addons/brieffenster/brieffenster.css')).text();
+    assert(
+      /@media print\s*\{[^}]*\.brieffenster-overlay\s*\{[^}]*display:\s*none\s*!important/s.test(css),
+      'Umschlag im Druck display: none !important'
+    );
   });
 });
 

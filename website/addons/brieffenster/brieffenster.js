@@ -36,12 +36,13 @@ export function umschlagGeometrie() {
  */
 export function fensterGeometrie(form = 'form-b') {
   const anschriftTopMm = form === 'form-a' ? 28.9 : 45.8;
-  const fensterTopMm = 15;
+  /* Falzmarke 1: 87 mm (Form A) / 105 mm (Form B). Die Unterkante des
+     220 x 110 mm-Umschlags liegt exakt auf dieser Falz. */
+  const falzMm = form === 'form-a' ? 87 : 105;
+  const umschlagTopMm = falzMm - UMSCHLAG.heightMm;
   const umschlagLeftMm = -5;
-  /* 220 mm Umschlag auf 210 mm Blatt = 5 mm Ueberstand je Seite. Das Fenster
-     bleibt auf der 20-mm-Blattkante (25 mm Umschlagkante), damit das 85 mm
-     breite Anschriftfeld (25..110 mm) vollstaendig sichtbar bleibt. */
   const fensterLeftImUmschlagMm = 20 - umschlagLeftMm;
+  const fensterTopMm = Number((anschriftTopMm - umschlagTopMm).toFixed(2));
   return {
     /* Sichtfenster relativ zum Briefblatt (= absoluter Prüfrahmen). */
     leftMm: 20,
@@ -49,15 +50,17 @@ export function fensterGeometrie(form = 'form-b') {
     widthMm: 90,
     heightMm: 45,
     radiusMm: 4,
-    /* Feste Fensterlage im Umschlag und die daraus folgende Umschlagkante. */
-    fensterTopMm,
-    fensterLeftImUmschlagMm,
+    /* Umschlag: Unterkante = Falzmarke 1, horizontal 5 mm Ueberstand. */
     umschlagLeftMm,
-    umschlagTopMm: Number((anschriftTopMm - fensterTopMm).toFixed(2)),
+    umschlagTopMm,
+    blattHoeheMm: falzMm,
+    /* Fenster im Umschlag: Oberkante = Anschriftfeld-Oberkante. */
+    fensterLeftImUmschlagMm,
+    fensterTopMm,
     rueckTopMm: 5,
     rueckHeightMm: 17.7,
     rightMm: 110,
-    bottomMm: anschriftTopMm + 45
+    bottomMm: Number((anschriftTopMm + 45).toFixed(2))
   };
 }
 
@@ -292,9 +295,21 @@ export function activate(ctx = {}) {
 
   overlay.append(flaeche, fenster, klappe, marke, stempel, rand, badge);
 
+  /** @type {ReturnType<typeof setTimeout> | 0} */
+  let wechselTimer = 0;
   /** @param {string} form */
   const zeichne = (form) => {
     const f = fensterGeometrie(form);
+    const vorher = overlay.dataset.form;
+    if (vorher && vorher !== form) {
+      /* Formwechsel: Blattkante und Fenster relativ zum Umschlag animieren
+         mit derselben Kurve wie Anschriftfeld/Umschlag. Beim ersten Reveal
+         bleibt das Blatt ohne Transition, damit es nicht von 297mm auf die
+         Falzhoehe laeuft. */
+      overlay.dataset.wechsel = 'true';
+      clearTimeout(wechselTimer);
+      wechselTimer = setTimeout(() => { delete overlay.dataset.wechsel; }, 360);
+    }
     overlay.dataset.form = form;
     overlay.style.left = `${f.umschlagLeftMm}mm`;
     overlay.style.top = `${f.umschlagTopMm}mm`;
@@ -410,6 +425,7 @@ export function activate(ctx = {}) {
     layoutObserver.disconnect();
     document.removeEventListener('dinbrief:testbrief.generated', testbriefListener);
     clearTimeout(layoutTimer);
+    clearTimeout(wechselTimer);
     rucksende?.removeEventListener('input', pruefen);
     anschrift?.removeEventListener('input', pruefen);
     window.removeEventListener('resize', pruefen);

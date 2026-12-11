@@ -14,26 +14,22 @@ Deaktivieren entfernt.
 
 Der Umschlag liegt maßstabsgetreu und **horizontal mittig** über dem
 gefalteten Brief: **220 × 110 mm** Papier auf 210 mm Blatt, also `left:
--5 mm` mit je 5 mm Überstand. Das Fenster sitzt **fest** im Umschlag — 15 mm
-oben, 90 × 45 mm, 4 mm Radius (DIN 678 / C6/5) — und wandert nie. Nur der
-ganze Umschlag verschiebt sich mit der Form:
+-5 mm` mit je 5 mm Überstand. Seine **Unterkante liegt exakt auf Falzmarke 1**
+(87 mm Form A / 105 mm Form B); das Blatt wird dafür auf genau diese Höhe
+gekürzt und geclippt.
 
-| Form | Fenster absolut (Blatt) | Umschlag-Oberkante | Umschlag links |
+| Form | Blatthöhe bis Falz 1 | Umschlag-Oberkante | Fenster absolut (Blatt) |
 | :--- | ---: | ---: | ---: |
-| A | 20 / 28,9 mm | 13,9 mm | −5 mm |
-| B | 20 / 45,8 mm | 30,8 mm | −5 mm |
+| A | 87 mm | −23 mm | 20 / 28,9 mm · 90 × 45 mm · r 4 mm |
+| B | 105 mm | −5 mm | 20 / 45,8 mm · 90 × 45 mm · r 4 mm |
 
-Im Umschlag sitzt das Fenster **25 mm** von der linken Kante: die 5 mm
-Blattüberstand liegen vor dem Fenster, damit das 85 mm breite Anschriftfeld
-(25–110 mm) vollständig sichtbar bleibt. Die 20-mm-Blattkante bleibt die
-Fensterkante.
-
-Die Fensteroberkante ist die Anschriftfeld-Oberkante aus `base.css`
-(`--geometrie-anschriftfeld-y-a/b-mm`) — nur so liegt das 45 mm hohe Feld
-vollständig im Fenster. Die 17,7 mm hohe Zusatz-/Vermerkzone sitzt am oberen
-Fensterrand. Das Fenster gibt Rücksendezeile, Vermerkzone und
-Empfängeranschrift frei; der restliche Umschlag ist **blickdicht** (100 %
-Deckkraft, SVG-Maske mit echtem 4-mm-Stanzfenster).
+Im Umschlag sitzt das Fenster **25 mm** von der linken Kante (20-mm-Blattkante
++ 5 mm Überstand); seine Oberkante liegt exakt auf der Anschriftfeld-Oberkante
+(51,9 mm bei Form A, 50,8 mm bei Form B im Umschlag). Die 17,7-mm-Zusatz-/
+Vermerkzone würde sonst als leerer Streifen über der Rücksendezeile stehen:
+Rücksendezeile und Vermerk rücken deshalb im Umschlag-Modus visuell an die
+Feldoberkante, die Anschriftzeilen behalten ihre DIN-Position. Der restliche
+Umschlag ist **blickdicht** (100 % Deckkraft, SVG-Stanzmaske mit 4-mm-Radius).
 
 Gezeichnet werden eine blickdichte Papierfläche, eine angedeutete untere
 Klappe, ein einzelner feiner Fensterrahmen (ohne Innen-Schatten) sowie oben
@@ -64,12 +60,18 @@ Solange das Addon aktiv ist, liegt der Brief **im** Umschlag. Die Regel hängt
 ausschließlich am vorhandenen Overlay:
 
 ```css
+:root:has(#addon-brieffenster-overlay:not([hidden])) din-blatt {
+  height: 105mm;                 /* Form A: 87mm */
+  overflow: clip;
+  overflow-clip-margin: 30mm;    /* laesst nur den Umschlag ueber die Falzkante */
+}
 :root:has(#addon-brieffenster-overlay:not([hidden])) din-blatt > … { visibility: hidden }
 ```
 
-Damit werden alle Blattkinder außer Anschriftfeld und Overlay unsichtbar
-(Layout bleibt stehen), sodass weder Blattkante noch Folgeseite unter dem
-Umschlag herausschaut. Im Fenster liegt eine weiße Papierfläche hinter der
+Damit endet das Blatt exakt an Falzmarke 1; alles darunter ist geklippt und
+unsichtbar. Der Umschlag darf mit seiner Unterkante auf der Falz und mit
+seinem Überstand liegen, weil die Clip-Margin nur für ihn reicht. So schaut
+weder Blattkante noch Folgeseite unter dem Umschlag heraus. Im Fenster liegt eine weiße Papierfläche hinter der
 Anschrift. Der Kern bekommt **keine Klasse und kein Attribut**; `dispose()`
 entfernt Overlay und Stylesheet, damit verschwindet auch die Ausblendung.
 Diese Regeln gelten nur im `@media screen`; der Druck zeigt weiterhin den

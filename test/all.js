@@ -7062,8 +7062,10 @@ describe('Brieffenster-Addon (DIN 5008, Form A/B)', () => {
     assertEqual([a.leftMm, a.topMm, a.widthMm, a.heightMm], [20, 28.9, 90, 45], 'Form A');
     assertEqual([b.leftMm, b.topMm, b.widthMm, b.heightMm], [20, 45.8, 90, 45], 'Form B');
     assertEqual(b.rueckHeightMm, 17.7, 'Rücksende-Zone 17,7 mm');
-    assertEqual([a.fensterTopMm, a.radiusMm, a.umschlagTopMm], [15, 4, 13.9], 'Form A: 15-mm-Fenster, 4-mm-Radius');
-    assertEqual([b.fensterTopMm, b.radiusMm, b.umschlagTopMm], [15, 4, 30.8], 'Form B: 15-mm-Fenster, 4-mm-Radius');
+    assertEqual([a.umschlagTopMm, a.fensterTopMm, a.blattHoeheMm, a.bottomMm], [-23, 51.9, 87, 73.9], 'Form A: Unterkante = Falzmarke 1');
+    assertEqual([b.umschlagTopMm, b.fensterTopMm, b.blattHoeheMm, b.bottomMm], [-5, 50.8, 105, 90.8], 'Form B: Unterkante = Falzmarke 1');
+    assertEqual(a.umschlagTopMm + a.fensterTopMm, a.topMm, 'Form A: Fensteroberkante = Feldoberkante');
+    assertEqual(b.umschlagTopMm + b.fensterTopMm, b.topMm, 'Form B: Fensteroberkante = Feldoberkante');
     assertEqual([a.umschlagLeftMm, b.umschlagLeftMm], [-5, -5], 'Umschlag 220 mm mittig auf 210 mm Blatt (je 5 mm)');
     assertEqual([a.fensterLeftImUmschlagMm, b.fensterLeftImUmschlagMm], [25, 25], 'Fenster 5 mm im Ueberstand, damit das Feld passt');
     assertEqual(a.umschlagLeftMm + a.fensterLeftImUmschlagMm, a.leftMm, 'Fensterkante bleibt auf 20 mm Blatt');
@@ -7249,6 +7251,8 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
       assert(marke?.querySelector('circle[fill="#ff4b2b"]'), 'Motiv vollstaendig sichtbar');
       assert((overlay?.textContent || '').includes('BRIEFZENTRUM 53 · 11.12.26'), 'Poststempel vorhanden');
       assert(overlay?.style.left === '-5mm', 'Umschlag horizontal mittig (left -5 mm)');
+      const form = document.documentElement.dataset.layout === 'form-a' ? 'form-a' : 'form-b';
+      assertEqual(overlay?.style.top, `${fensterGeometrie(form).umschlagTopMm}mm`, 'Umschlag-Unterkante auf Falzmarke 1');
       const motivVorher = marke?.getAttribute('data-motiv') || '';
       marke?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
       assert(marke?.getAttribute('data-motiv') !== motivVorher, 'Klick wechselt das Briefmarken-Motiv');
@@ -7280,7 +7284,11 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
     const css = await (await fetch('/website/addons/brieffenster/brieffenster.css')).text();
     assert(/\.brieffenster-flaeche\s*\{[^}]*mask-image/s.test(css), 'Papierflaeche schneidet das Fenster per Maske');
     assert(!/opacity:\s*0\.97/.test(css), 'kein 3-%-Durchscheinen der Betreffzeile');
-    assert(/--bf-win-top:\s*15mm/.test(css), 'Fenster 15 mm vom oberen Umschlagrand');
+    assert(/--bf-win-top:\s*50\.8mm/.test(css), 'Fensteroberkante = Feldoberkante (Form B)');
+    assert(/--bf-win-top:\s*50\.8mm/.test(css) && /:root\[data-layout="form-a"\] #addon-brieffenster-overlay/.test(css), 'Form-A-Maske vorhanden');
+    assert(/height:\s*105mm/.test(css) && /height:\s*87mm/.test(css), 'Blatt auf Falzmarke 1 gekuerzt');
+    assert(/overflow:\s*clip/.test(css), 'Blattinhalt auf Falz geklippt');
+    assert(/overflow-clip-margin:\s*30mm/.test(css), 'Umschlag darf ueber die Falzkante ragen');
     assert(/--bf-win-radius:\s*4mm/.test(css), 'Fensterradius 4 mm');
     assert(/border-radius:\s*var\(--bf-win-radius,\s*4mm\)/.test(css), 'Rahmen folgt dem 4-mm-Radius');
     assert(!/\.brieffenster-envelope/.test(css), 'kein envelope-Wrapper im CSS');

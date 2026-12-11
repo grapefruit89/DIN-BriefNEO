@@ -33,7 +33,7 @@ import { assert, assertEqual, describe, it, run } from './runner.js';
 import { baueEpcPayload, erzeugeQrMatrix, normalisiereBetrag, renderQrSvg } from '../website/addons/girocode/girocode.js';
 import { Ecc, QrCode } from '../website/addons/girocode/qrcodegen.js';
 import { ibanGueltig } from '../website/addons/geschaeftsangaben/geschaeftsangaben.js';
-import { fensterGeometrie, markeSvg, pruefeFensterPassung, stempelSvg, umschlagGeometrie, UMSCHLAG, activate as fensterActivate, dispose as fensterDispose } from '../website/addons/brieffenster/brieffenster.js';
+import { fensterGeometrie, pruefeFensterPassung, stempelSvg, umschlagGeometrie, UMSCHLAG, activate as fensterActivate, dispose as fensterDispose } from '../website/addons/brieffenster/brieffenster.js';
 import { berechneFrist, feiertage, feiertagName, fristSatz, naechsterWerktag, activate as fristActivate, dispose as fristDispose } from '../website/addons/fristenrechner/fristenrechner.js';
 import { activate as giroActivate, dispose as giroDispose } from '../website/addons/girocode/girocode.js';
 
@@ -7204,14 +7204,11 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
     assert(!document.getElementById('addon-fristenrechner-css'), 'Fristenrechner-Style entfernt');
   });
 
-  it('Briefmarke ist ein flaches SVG ohne Maske', () => {
-    const svg = markeSvg(0);
-    assert(!svg.includes('<mask'), 'keine SVG-Maske');
-    assert(svg.includes('class="brieffenster-perf"'), 'Zaehnung als Randkreis-Gruppe');
-    assert((svg.match(/<circle[^>]*r="1.15"/g) || []).length > 30, 'genug Perforationskreise');
-    assert(svg.includes('0,95 €'), 'Wertaufdruck vorhanden');
-    assert(svg.includes('DEUTSCHLAND'), 'Herausgeber vorhanden');
-    assert(svg.includes('#ff4b2b'), 'Ark-Reaktor-Motiv vollstaendig im SVG');
+  it('nutzt die kompakte Franklin-WebP-Marke', async () => {
+    const res = await fetch('/website/addons/brieffenster/stamp.webp');
+    const buf = await res.arrayBuffer();
+    assert(res.ok, 'stamp.webp erreichbar');
+    assert(buf.byteLength < 15 * 1024, `stamp.webp < 15 KB (${buf.byteLength} B)`);
     assert(stempelSvg().includes('BRIEFZENTRUM 53 · 11.12.26'), 'Wellenstempel-Text');
   });
 
@@ -7244,18 +7241,14 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
         assert(overlay?.querySelector(sel)?.parentElement === overlay, `${sel} direkt im Overlay`);
       }
       const marke = overlay?.querySelector('.brieffenster-marke');
-      assert(marke instanceof SVGSVGElement, 'Briefmarke ist ein SVG-Element');
-      assert(!(marke?.innerHTML || '').includes('<mask'), 'Briefmarke ohne Maske');
-      assert((marke?.querySelectorAll('.brieffenster-perf circle').length || 0) > 30, 'Zaehnung als Randkreise');
-      assert((marke?.textContent || '').includes('0,95 €'), 'Wertaufdruck 0,95 €');
-      assert(marke?.querySelector('circle[fill="#ff4b2b"]'), 'Motiv vollstaendig sichtbar');
+      assert(marke instanceof HTMLImageElement, 'Briefmarke ist ein <img>');
+      assert(String(marke?.getAttribute('src')).includes('stamp.webp'), 'Franklin-WebP verlinkt');
+      assert(String(marke?.getAttribute('alt')).includes('Franklin'), 'Alt-Text nennt Franklin');
+      assert(marke?.getAttribute('width') === '190' && marke?.getAttribute('height') === '220', '190 × 220 px');
       assert((overlay?.textContent || '').includes('BRIEFZENTRUM 53 · 11.12.26'), 'Poststempel vorhanden');
       assert(overlay?.style.left === '-5mm', 'Umschlag horizontal mittig (left -5 mm)');
       const form = document.documentElement.dataset.layout === 'form-a' ? 'form-a' : 'form-b';
       assertEqual(overlay?.style.top, `${fensterGeometrie(form).umschlagTopMm}mm`, 'Umschlag-Unterkante auf Falzmarke 1');
-      const motivVorher = marke?.getAttribute('data-motiv') || '';
-      marke?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-      assert(marke?.getAttribute('data-motiv') !== motivVorher, 'Klick wechselt das Briefmarken-Motiv');
       const link = document.getElementById('addon-brieffenster-css');
       assert(link instanceof HTMLLinkElement, 'Stylesheet als <link>');
       assert(String(link?.getAttribute('href')).includes('brieffenster.css'), 'CSS-Datei verlinkt');
@@ -7280,7 +7273,7 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
     );
   });
 
-  it('ist blickdicht und stanzt ein 4-mm-Fenster fest bei 20/15 mm', async () => {
+  it('ist blickdicht und stanzt das Fenster an der Feldoberkante aus', async () => {
     const css = await (await fetch('/website/addons/brieffenster/brieffenster.css')).text();
     assert(/\.brieffenster-flaeche\s*\{[^}]*mask-image/s.test(css), 'Papierflaeche schneidet das Fenster per Maske');
     assert(!/opacity:\s*0\.97/.test(css), 'kein 3-%-Durchscheinen der Betreffzeile');
@@ -7291,6 +7284,8 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
     assert(/overflow-clip-margin:\s*30mm/.test(css), 'Umschlag darf ueber die Falzkante ragen');
     assert(/--bf-win-radius:\s*4mm/.test(css), 'Fensterradius 4 mm');
     assert(/border-radius:\s*var\(--bf-win-radius,\s*4mm\)/.test(css), 'Rahmen folgt dem 4-mm-Radius');
+    assert(/\.brieffenster-marke\s*\{[^}]*width:\s*26mm[^}]*height:\s*30mm/s.test(css), 'Franklin-Marke 26 × 30 mm');
+    assert(!/\.brieffenster-perf/.test(css), 'keine SVG-Perforation mehr');
     assert(!/\.brieffenster-envelope/.test(css), 'kein envelope-Wrapper im CSS');
     assert(!/\.brieffenster-frankierung/.test(css), 'kein frankierung-Wrapper im CSS');
     assert(!/\.brieffenster-fenster\s*\{[^}]*box-shadow/s.test(css), 'kein Innen-Schatten am Fenster');

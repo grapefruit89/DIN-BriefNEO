@@ -9,6 +9,7 @@
     "check:contrast": "node tools/contrast.mjs",
     "check:sidebar": "node tools/seitenleisten-budget.mjs",
     "check:blatt": "node tools/blatt-scroll.mjs",
+    "check:fouc": "node tools/fuzz-fouc.mjs",
     "check:docs-map": "node tools/docs-index.mjs --check",
     "docs:map": "node tools/docs-index.mjs --write",
     "check:antipatterns": "node tools/fitness.mjs --only-rules",

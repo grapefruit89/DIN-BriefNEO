@@ -90,6 +90,7 @@ const WERKZEUGE = [
 
   // Einzel-Gates
   { name: 'blatt-scroll', group: 'gate', summary: 'Gate G1/G7: Blatt fest 900 px, Scrollen nur mehrseitig oder bewusst gezoomt', file: 'tools/blatt-scroll.mjs', gate: true },
+  { name: 'fuzz-fouc', group: 'gate', summary: 'Gate: Zero-FOUC- & Geometrie-Fuzzer (Kaltstart-Matrix, Button-Fuzzing, 4x CPU, CSS-Delay)', file: 'tools/fuzz-fouc.mjs', gate: true },
   { name: 'contrast', group: 'gate', summary: 'Gate G3: WCAG AA in Tag- und Nachtpalette', file: 'tools/contrast.mjs', gate: true },
   { name: 'seitenleisten-budget', group: 'gate', summary: 'Gate G2: Seitenleiste scrollt nie, ~300 px, kein Layoutsprung', file: 'tools/seitenleisten-budget.mjs', gate: true },
   { name: 'docs-index', group: 'gate', summary: 'Doku-Landkarte: jede aktive Datei aus docs/index.md erreichbar (--write/--check)', file: 'tools/docs-index.mjs', gate: true },

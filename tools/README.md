@@ -77,6 +77,7 @@ Alle Werkzeuge sind in **5 große, in sich geschlossene Deep Modules** verschmol
 
 * **`tools/dev.sh`:** Komfortabler Starter für Dev-Server (Port 8088) und Debug-Browser (Port 9222).
 * **`tools/fonts/subset_fonts.py`:** DIN-5008-Font-Subsetting (Inter Variable Font & Schriften).
+* **`tools/fuzz-fouc.mjs`:** Zero-FOUC- & Geometrie-Fuzzer (Kaltstart-Matrix, Button-Fuzzing, CPU-Throttling, CSS-Delay); `npm run check:fouc`.
 * **`tools/antipatterns/`:** Layered JSON-Regelsätze (`base.json`, `web.json`, `project.json`).
 * **`tools/data/`:** Statische Zuordnungen (`plz_states.json`).
 * **`tools/boilerplate.config.json`:** Konfiguration der Fitness-Schichten.

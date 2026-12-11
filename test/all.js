@@ -7052,6 +7052,8 @@ describe('Brieffenster-Addon (DIN 5008, Form A/B)', () => {
     assertEqual([a.leftMm, a.topMm, a.widthMm, a.heightMm], [20, 28.9, 90, 45], 'Form A');
     assertEqual([b.leftMm, b.topMm, b.widthMm, b.heightMm], [20, 45.8, 90, 45], 'Form B');
     assertEqual(b.rueckHeightMm, 17.7, 'Rücksende-Zone 17,7 mm');
+    assertEqual([a.fensterTopMm, a.radiusMm, a.umschlagTopMm], [15, 4, 13.9], 'Form A: 15-mm-Fenster, 4-mm-Radius');
+    assertEqual([b.fensterTopMm, b.radiusMm, b.umschlagTopMm], [15, 4, 30.8], 'Form B: 15-mm-Fenster, 4-mm-Radius');
     assertEqual(umschlagGeometrie(), { widthMm: 220, heightMm: 110 }, 'DIN lang 220 × 110 mm');
   });
 
@@ -7201,7 +7203,7 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
       const overlay = document.getElementById('addon-brieffenster-overlay');
       assert(overlay, 'Overlay vorhanden');
       assert(overlay?.querySelector('.brieffenster-envelope'), 'Umschlagfläche vorhanden');
-      assertEqual(overlay?.querySelectorAll('.brieffenster-panel').length, 4, 'vier Papiertonnen um das Fenster');
+      assert(overlay?.querySelector('.brieffenster-flaeche'), 'blickdichte Papierflaeche vorhanden');
       assert(overlay?.querySelector('.brieffenster-fenster'), 'Sichtfenster vorhanden');
       assert(overlay?.querySelector('.brieffenster-frankierung'), 'Frankierzone vorhanden');
       assert(overlay?.querySelector('.brieffenster-klappe'), 'Klappenkontur vorhanden');
@@ -7223,6 +7225,15 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
       /@media print\s*\{[^}]*\.brieffenster-overlay\s*\{[^}]*display:\s*none\s*!important/s.test(css),
       'Umschlag im Druck display: none !important'
     );
+  });
+
+  it('ist blickdicht und stanzt ein 4-mm-Fenster fest bei 20/15 mm', async () => {
+    const css = await (await fetch('/website/addons/brieffenster/brieffenster.css')).text();
+    assert(/\.brieffenster-flaeche\s*\{[^}]*mask-image/s.test(css), 'Papierflaeche schneidet das Fenster per Maske');
+    assert(!/opacity:\s*0\.97/.test(css), 'kein 3-%-Durchscheinen der Betreffzeile');
+    assert(/--bf-win-top:\s*15mm/.test(css), 'Fenster 15 mm vom oberen Umschlagrand');
+    assert(/--bf-win-radius:\s*4mm/.test(css), 'Fensterradius 4 mm');
+    assert(/border-radius:\s*var\(--bf-win-radius,\s*4mm\)/.test(css), 'Rahmen folgt dem 4-mm-Radius');
   });
 });
 

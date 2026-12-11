@@ -5,11 +5,13 @@
  */
 
 .brieffenster-overlay {
-  /* Fensterlage: setzt brieffenster.js je Form (A: 27 mm, B: 45 mm). */
+  /* Feste Fensterlage im Umschlag (DIN 678): 20 mm links, 15 mm oben,
+     90 × 45 mm, 4 mm Radius. Nur der Umschlag wandert mit der Form. */
   --bf-win-left: 20mm;
-  --bf-win-top: 45mm;
+  --bf-win-top: 15mm;
   --bf-win-width: 90mm;
   --bf-win-height: 45mm;
+  --bf-win-radius: 4mm;
 
   /* Papier: an das Blatt gekoppelt, damit der Umschlag im Nachtmodus mit
      abdunkelt. Leicht wärmer als das Briefpapier, damit die Kante lesbar ist. */
@@ -40,44 +42,19 @@
 .brieffenster-envelope {
   position: absolute;
   inset: 0;
-  /* Minimal durchscheinend: der Brief darunter bleibt zu 3 % sichtbar. */
-  opacity: 0.97;
 }
 
-/* Vier Papiertonnen um das Fenster. Der 0,25-mm-Schatten schließt
-   Subpixel-Fugen zwischen den Tonnen, ohne das Fenster zu verdecken. */
-.brieffenster-panel {
+/* Blickdichte Papierfläche (100 % Deckkraft) mit echtem Stanzfenster.
+   Die SVG-Maske schneidet ein 90 × 45 mm großes Fenster mit 4 mm Radius
+   bei 20/15 mm aus; der Brief darunter bleibt nur im Fenster sichtbar. */
+.brieffenster-flaeche {
   position: absolute;
+  inset: 0;
   background: var(--bf-papier);
-  box-shadow: 0 0 0 0.25mm var(--bf-papier);
-}
-
-.brieffenster-panel--top {
-  left: 0;
-  right: 0;
-  top: 0;
-  height: var(--bf-win-top);
-}
-
-.brieffenster-panel--right {
-  left: calc(var(--bf-win-left) + var(--bf-win-width));
-  right: 0;
-  top: var(--bf-win-top);
-  height: var(--bf-win-height);
-}
-
-.brieffenster-panel--bottom {
-  left: 0;
-  right: 0;
-  top: calc(var(--bf-win-top) + var(--bf-win-height));
-  bottom: 0;
-}
-
-.brieffenster-panel--left {
-  left: 0;
-  width: var(--bf-win-left);
-  top: var(--bf-win-top);
-  height: var(--bf-win-height);
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20220%20110'%3E%3Cpath%20fill='white'%20fill-rule='evenodd'%20d='M0%200H220V110H0Z%20M24%2015H106A4%204%200%200%201%20110%2019V56A4%204%200%200%201%20106%2060H24A4%204%200%200%201%2020%2056V19A4%204%200%200%201%2024%2015Z'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-mode: alpha;
 }
 
 /* Sichtfenster: keine Fläche, nur Rahmen und Innenkante. */
@@ -89,7 +66,7 @@
   height: var(--bf-win-height);
   box-sizing: border-box;
   border: 0.35mm solid var(--bf-fenster);
-  border-radius: 1mm;
+  border-radius: var(--bf-win-radius, 4mm);
   box-shadow:
     inset 0 0 0 0.15mm oklch(1 0 0 / 0.35),
     inset 0 0.7mm 1.4mm oklch(0.2 0.02 70 / 0.18);
@@ -140,17 +117,10 @@
   user-select: none;
 }
 
-/* Formwechsel: Fenster und Tonnen wandern mit derselben Kurve wie das
-   Anschriftfeld (sheet-common.css), damit der Umschlag nicht springt. */
+/* Formwechsel: Der ganze Umschlag wandert mit derselben Kurve wie das
+   Anschriftfeld (sheet-common.css), damit das Fenster nicht springt. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .brieffenster-panel--top {
-    transition: height 0.28s cubic-bezier(0.25, 1, 0.5, 1);
-  }
-
-  .brieffenster-panel--right,
-  .brieffenster-panel--left,
-  .brieffenster-panel--bottom,
-  .brieffenster-fenster {
+  .brieffenster-overlay {
     transition: top 0.28s cubic-bezier(0.25, 1, 0.5, 1);
   }
 }

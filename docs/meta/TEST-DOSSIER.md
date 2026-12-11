@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 462 Fälle abdecken"
+title: "Test-Dossier: was die 465 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 462 Fälle in 122 Gruppen.
+**Zahl:** 465 Fälle in 122 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -36,11 +36,11 @@ dick** ein Bereich abgedeckt ist.
 | PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill) | 45 |
 | Testbrief: Thema, Besetzung und Szenario | 19 |
 | Import/Export: DIN-Brief-JSON-Payload (pure Funktionen) | 16 |
+| Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples) | 12 |
 | PLZ-Vorschlaege: Ausklappen ab 8, Ortsfarben (2026-11-13) | 10 |
 | State: reine Funktionen & Wire-Roundtrip (D1 Stufe 1) | 10 |
 | 51-storage: Primitive KISS Funktionen & STORAGE_KEYS | 9 |
 | Anrede-Varianten (Auswahl am Feld, 2026-11-22) | 9 |
-| Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples) | 9 |
 | formatTelefonnummer (DIN 5008 11.3.2) | 9 |
 | SalutationEngine: Anrede-Ableitung (pure Funktion & KISS) | 9 |
 | Geo-Cache: Ringspeicher im localStorage (2026-11-22) | 8 |

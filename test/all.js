@@ -2,7 +2,7 @@
 // (Draft-Sanitizing/XSS) über die ECHTE Code-Route (localStorage → loadDraft),
 // plus Draft-Roundtrip und Undo/Redo. Kein Framework, keine Mocks.
 
-import { ALLTAGS_HOOKS, bekanntheitsScore, bezeichne, buildAnschriftLines, expandText, Figurenkatalog, FLOSKELN, floskele, franchiseKey, generateNerdText, generiereTestEmail, generiereTestTelefon, getCharHook, hatWonkaBezug, istATier, plzNeuWuerfeln, randomBetreff, resolveFahrzeug, resolvePlz, sindIdentisch, slugify, SZENARIEN, setField as setTestbriefField, toT9, waehleAnker, waehleAnredeVariante, waehleBesetzung, waehleSzenario } from '../website/addons/testbrief/testbrief.js';
+import { ALLTAGS_HOOKS, bekanntheitsScore, bezeichne, buildAnschriftLines, expandText, Figurenkatalog, FLOSKELN, floskele, franchiseKey, fuelleBrief, generateNerdText, generiereTestEmail, generiereTestTelefon, getCharHook, hatWonkaBezug, istATier, plzNeuWuerfeln, randomBetreff, resolveFahrzeug, resolvePlz, sindIdentisch, slugify, SZENARIEN, setField as setTestbriefField, toT9, waehleAnker, waehleAnredeVariante, waehleBesetzung, waehleSzenario, zufallsStrasse } from '../website/addons/testbrief/testbrief.js';
 import { AddressData, AddressIntelligence, verkuerzeName, BUNDESLAENDER, buildFirmenIndex, buildOrtIndex, farbenFuerListe, flacheVorschlaege, getDistrict, GRUPPE_AB_PLZ, initSenderSync, normalizePostcode, ORT_FARBEN, resolveCity, resolvePostcode, ortsVorschlaege, istOrt, vorschlagZusatz } from '../website/js/address.js';
 import { adressRelevanz, ermittleGeoBias, GEO_BIAS_TTL_MS, strassenSuchPfad } from '../website/js/geoapify-addon.js';
 import { AddressData as AddressDataDirect, AddressIntelligence as AddressIntelligenceDirect, BUNDESLAENDER as BUNDESLAENDERDirect, buildFirmenIndex as buildFirmenIndexDirect, buildOrtIndex as buildOrtIndexDirect, getDistrict as getDistrictDirect, normalizePostcode as normalizePostcodeDirect, resolveCity as resolveCityDirect, resolvePostcode as resolvePostcodeDirect } from '../website/js/address-data.js';
@@ -5527,6 +5527,66 @@ describe('Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples)', () => {
       ort: 'Gotham City'
     });
     assert(ohneBuergerlich.includes('Frau Batgirl'), 'ohne buergerlichen Namen bleibt der Name');
+  });
+
+  it('zufallsStrasse liefert plausible Strasse + Hausnummer', () => {
+    assertEqual(zufallsStrasse(() => 0), 'Hauptstraße 1');
+    assertEqual(zufallsStrasse(() => 0.999), 'Birkenallee 120');
+    for (let i = 0; i < 50; i++) {
+      const strasse = zufallsStrasse(() => i / 50);
+      assert(/^[^0-9]+ \d{1,3}$/.test(strasse), `Strassenformat: ${strasse}`);
+    }
+  });
+
+  it('setzt den Testbrief-Modus und fuellt fehlende Strassen', () => {
+    const sender = {
+      name: 'Test Sender',
+      buergerlicherName: '',
+      anredePraefix: 'Herr',
+      geschlecht: 'm',
+      firma: '',
+      strasse: '',
+      plz: '10115',
+      ort: 'Berlin'
+    };
+    const recipient = {
+      name: 'Piccolo',
+      buergerlicherName: 'Piccolo',
+      anredePraefix: 'Herr',
+      geschlecht: 'm',
+      firma: '',
+      strasse: 'keine feste Anschrift',
+      plz: '',
+      ort: 'Gottes-Palast'
+    };
+    try {
+      fuelleBrief(sender, recipient, [], '', waehleSzenario(() => 0));
+      assertEqual(document.documentElement.getAttribute('data-testbrief'), 'true', 'Testbrief-Modus aktiv');
+      const empfStrasseText = String(document.getElementById('empfaenger-strasse')?.textContent || '').trim();
+      assert(empfStrasseText !== '', 'Empfaengerstrasse ist gefuellt');
+      assert(!empfStrasseText.includes('gen.'), 'kein Alias-Zusatz');
+      const empfName = document.getElementById('empfaenger-name');
+      assert(!String(empfName?.textContent || '').includes('gen. „'), 'Name ohne Alias-Zusatz');
+    } finally {
+      document.documentElement.removeAttribute('data-testbrief');
+    }
+  });
+
+  it('Testbrief-Modus blendet Platzhalter-Ghosttexte auf dem Blatt aus', async () => {
+    const css = await (await fetch('/website/css/sheet-common.css')).text();
+    assert(
+      /:root\[data-testbrief="true"\] din-blatt :is\(input, textarea\)::placeholder\s*\{[^}]*color:\s*transparent/s.test(css),
+      'Platzhalter wird transparent'
+    );
+    assert(
+      /:root\[data-testbrief="true"\] din-blatt \[data-placeholder\]:empty::before\s*\{[^}]*content:\s*none/s.test(css),
+      'contenteditable-Ghost wird entfernt'
+    );
+    const addon = await (await fetch('/website/addons/testbrief/testbrief.js')).text();
+    assert(addon.includes("setAttribute('data-testbrief', 'true')"), 'Generator setzt den Modus');
+    assert(addon.includes("removeAttribute('data-testbrief')"), 'manuelles Leeren beendet ihn');
+    const main = await (await fetch('/website/js/main.js')).text();
+    assert(main.includes("removeAttribute('data-testbrief')"), 'Reset beendet ihn');
   });
 
   it('zieht alle passenden Anredeformen gleichverteilt (Popover-Liste)', () => {

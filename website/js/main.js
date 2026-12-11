@@ -364,6 +364,9 @@ function initApp() {
            alle Texte wirklich zurücksetzen?". Ein „Rückgängig"-Hinweis danach
            erklärt den Nutzer für unmündig (Entscheidung 2026-11-12). */
         draftManager.resetDraft();
+        /* Ein Reset beendet den Testbrief-Modus: sonst blieben die
+           Placeholder-Ghosttexte auf dem geleerten Blatt unsichtbar. */
+        document.documentElement.removeAttribute('data-testbrief');
         applyLetterDate();
         AddressIntelligence.targetLock = null;
       });

@@ -1619,6 +1619,9 @@ export function fuelleBrief(sender, recipient, dritte, themenHook, szenario) {
      solange der Brief generiert ist. Manuelles Leeren (trusted input) oder
      der Reset entfernt das Attribut wieder. */
   document.documentElement.setAttribute('data-testbrief', 'true');
+  /* Signal fuer andere Addons (z. B. wechselnde Briefmarke im Brieffenster).
+     Das Attribut allein feuert nicht, wenn der Testbrief schon aktiv war. */
+  document.dispatchEvent(new CustomEvent('dinbrief:testbrief.generated'));
   verdrahteTestbriefEnde();
 
   /* Bürgerlicher Name als Anzeigename („Bruce Wayne“ statt „Batman“); kein

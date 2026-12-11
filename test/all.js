@@ -33,7 +33,7 @@ import { assert, assertEqual, describe, it, run } from './runner.js';
 import { baueEpcPayload, erzeugeQrMatrix, normalisiereBetrag, renderQrSvg } from '../website/addons/girocode/girocode.js';
 import { Ecc, QrCode } from '../website/addons/girocode/qrcodegen.js';
 import { ibanGueltig } from '../website/addons/geschaeftsangaben/geschaeftsangaben.js';
-import { fensterGeometrie, pruefeFensterPassung, umschlagGeometrie, activate as fensterActivate, dispose as fensterDispose } from '../website/addons/brieffenster/brieffenster.js';
+import { fensterGeometrie, pruefeFensterPassung, umschlagGeometrie, UMSCHLAG, activate as fensterActivate, dispose as fensterDispose } from '../website/addons/brieffenster/brieffenster.js';
 import { berechneFrist, feiertage, feiertagName, fristSatz, naechsterWerktag, activate as fristActivate, dispose as fristDispose } from '../website/addons/fristenrechner/fristenrechner.js';
 import { activate as giroActivate, dispose as giroDispose } from '../website/addons/girocode/girocode.js';
 
@@ -7054,6 +7054,10 @@ describe('Brieffenster-Addon (DIN 5008, Form A/B)', () => {
     assertEqual(b.rueckHeightMm, 17.7, 'Rücksende-Zone 17,7 mm');
     assertEqual([a.fensterTopMm, a.radiusMm, a.umschlagTopMm], [15, 4, 13.9], 'Form A: 15-mm-Fenster, 4-mm-Radius');
     assertEqual([b.fensterTopMm, b.radiusMm, b.umschlagTopMm], [15, 4, 30.8], 'Form B: 15-mm-Fenster, 4-mm-Radius');
+    assertEqual([a.umschlagLeftMm, b.umschlagLeftMm], [-5, -5], 'Umschlag 220 mm mittig auf 210 mm Blatt (je 5 mm)');
+    assertEqual([a.fensterLeftImUmschlagMm, b.fensterLeftImUmschlagMm], [25, 25], 'Fenster 5 mm im Ueberstand, damit das Feld passt');
+    assertEqual(a.umschlagLeftMm + a.fensterLeftImUmschlagMm, a.leftMm, 'Fensterkante bleibt auf 20 mm Blatt');
+    assertEqual(UMSCHLAG.widthMm - 210, 10, '10 mm Ueberstand gesamt');
     assertEqual(umschlagGeometrie(), { widthMm: 220, heightMm: 110 }, 'DIN lang 220 × 110 mm');
   });
 
@@ -7207,12 +7211,24 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
       assert(overlay?.querySelector('.brieffenster-fenster'), 'Sichtfenster vorhanden');
       assert(overlay?.querySelector('.brieffenster-frankierung'), 'Frankierzone vorhanden');
       assert(overlay?.querySelector('.brieffenster-klappe'), 'Klappenkontur vorhanden');
+      const marke = overlay?.querySelector('.brieffenster-marke');
+      assert(marke instanceof HTMLButtonElement, 'Briefmarke als klickbares Element');
+      assert(marke?.querySelector('.brieffenster-marke-svg'), 'Briefmarken-SVG vorhanden');
+      assert(/mask id="bf-marke-\d+-perf"/.test(marke?.innerHTML || ''), 'Zaehnung als SVG-Maske');
+      assert((marke?.textContent || '').includes('0,95 €'), 'Wertaufdruck 0,95 €');
+      assert((overlay?.textContent || '').includes('BRIEFZENTRUM 53 · 11.12.26'), 'Poststempel vorhanden');
+      assert(overlay?.style.left === '-5mm', 'Umschlag horizontal mittig (left -5 mm)');
+      assert(blatt.classList.contains('brieffenster-eingetuetet'), 'Eingetuetet-Modus gesetzt');
+      const motivVorher = marke?.getAttribute('data-motiv') || '';
+      /** @type {HTMLElement} */ (marke).click();
+      assert(marke?.getAttribute('data-motiv') !== motivVorher, 'Klick wechselt das Briefmarken-Motiv');
       const link = document.getElementById('addon-brieffenster-css');
       assert(link instanceof HTMLLinkElement, 'Stylesheet als <link>');
       assert(String(link?.getAttribute('href')).includes('brieffenster.css'), 'CSS-Datei verlinkt');
       fensterDispose();
       assert(!document.getElementById('addon-brieffenster-overlay'), 'Overlay entfernt');
       assert(!document.getElementById('addon-brieffenster-css'), 'Stylesheet entfernt');
+      assert(!blatt.classList.contains('brieffenster-eingetuetet'), 'Eingetuetet-Modus entfernt');
     } finally {
       blatt.remove();
       fensterDispose();
@@ -7234,6 +7250,9 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
     assert(/--bf-win-top:\s*15mm/.test(css), 'Fenster 15 mm vom oberen Umschlagrand');
     assert(/--bf-win-radius:\s*4mm/.test(css), 'Fensterradius 4 mm');
     assert(/border-radius:\s*var\(--bf-win-radius,\s*4mm\)/.test(css), 'Rahmen folgt dem 4-mm-Radius');
+    assert(/@media screen\s*\{[^}]*din-blatt\.brieffenster-eingetuetet/s.test(css), 'Eingetuetet-Regel nur auf dem Bildschirm');
+    assert(/din-blatt\.brieffenster-eingetuetet[^{]*\{[^}]*visibility:\s*hidden/s.test(css), 'Blatt unter dem Umschlag unsichtbar');
+    assert(/left:\s*-5mm/.test(css), 'Umschlag horizontal mittig');
   });
 });
 

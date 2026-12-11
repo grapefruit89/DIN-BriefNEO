@@ -14,8 +14,8 @@
 
 import { Events, eventBus } from '../../js/core.js';
 import { Field } from '../../js/field.js';
-import { applyLetterDate } from '../../js/format.js';
-import { aktuelleTonalitaet, SalutationEngine } from '../../js/salutation.js';
+import { aktuelleStunde, applyLetterDate } from '../../js/format.js';
+import { SalutationEngine, salutationVarianten } from '../../js/salutation.js';
 import { letterState, unsetMeta } from '../../js/state.js';
 import { applyValue } from '../../js/state-binding.js';
 
@@ -1032,18 +1032,17 @@ export class Figurenkatalog {
 }
 
 /**
- * Amtsfoermige Namenszeile: weicht der buergerliche Name ab, steht er zuerst
- * und der Kuenstlername folgt als „gen. …“. Sonst bleibt es beim Namen.
+ * Anzeigename der Person: der buergerliche Name, wenn er hinterlegt ist
+ * („Bruce Wayne“ statt „Batman“), sonst der Name. Kein Alias-Zusatz mehr
+ * (Vorgabe 2026-12-11: „, gen. …“ verschwindet aus Anschrift, Rücksendezeile
+ * und Unterschrift).
  * @param {any} figur
  * @returns {string}
  */
-function amtlicherName(figur) {
+function anzeigeName(figur) {
   const name = String(figur?.name ?? '').trim();
   const buergerlich = String(figur?.buergerlicherName ?? '').trim();
-  if (name && buergerlich && normiere(name) !== normiere(buergerlich)) {
-    return `${buergerlich}, gen. „${name}“`;
-  }
-  return name || buergerlich;
+  return buergerlich || name;
 }
 
 /**
@@ -1062,12 +1061,11 @@ export function buildAnschriftLines(figur) {
   }
 
   // 2. Name mit Präfix (Herr/Frau nur bei m/f, sonst reiner Name).
-  // Abweichender bürgerlicher Name wird amtsförmig vorangestellt:
-  // „Herr Bruce Wayne, gen. „Batman““.
-  const anzeigeName = amtlicherName(figur);
+  // Angezeigt wird der bürgerliche Name, wenn er hinterlegt ist.
+  const person = anzeigeName(figur);
   const nameZeile = figur.anredePraefix
-    ? `${figur.anredePraefix} ${anzeigeName}`
-    : anzeigeName;
+    ? `${figur.anredePraefix} ${person}`
+    : person;
   if (nameZeile?.trim()) {
     lines.push(nameZeile.trim());
   }
@@ -1146,42 +1144,20 @@ function extractNachname(fullName) {
 }
 
 /**
- * Leitet die Anrede ab: Prüft recipient.geschlecht (m/w/d), nutzt ansonsten
- * die SalutationEngine als Fallback und endet bei neutralem DIN-Standard.
- * @param {any} _sender
- * @param {any} recipient
- * @param {'formal' | 'polite' | 'casual' | string} [style]
- * @returns {string}
+ * Zieht eine Anrede aus derselben Liste, die das Anrede-Popover anbietet
+ * (`salutationVarianten`): formal, höflich, locker, geschlechtsneutral sowie
+ * die Varianten „Sehr verehrte/r“ und „Liebe/r“ - gleichverteilt über alle
+ * Formen, die zum Empfänger passen.
+ * @param {string} name Name mit Herr/Frau-Präfix (oder leer)
+ * @param {string} [firma] Firma/Behörde, wenn kein Ansprechpartner bekannt ist
+ * @param {number | null} [stunde] aktuelle Stunde für Tageszeit-Grüße
+ * @param {() => number} [rnd]
+ * @returns {{ anrede: string, style: 'formal'|'polite'|'casual', ton: string }}
  */
-function deriveAnrede(_sender, recipient, style = 'formal') {
-  const rName = recipient?.name || recipient?.buergerlicherName || '';
-
-  /* Geschlecht ist die EINZIGE Quelle fuer Herr/Frau: es steht in
-     figuren.json (m 224 / f 58 / d 15, gemessen 2026-11-12) und wird nur hier
-     abgeleitet. Kein zweiter Weg, kein manuelles Setzen - der frueher hier
-     stehende Zusatzcheck auf `anredePraefix` sagte dasselbe noch einmal. */
-  if (recipient?.geschlecht) {
-    const nachname = extractNachname(rName);
-    if (recipient.geschlecht === 'm') {
-      return style === 'polite' ? `Guten Tag Herr ${nachname},` : `Sehr geehrter Herr ${nachname},`;
-    }
-    if (recipient.geschlecht === 'f' || recipient.geschlecht === 'w') {
-      return style === 'polite' ? `Guten Tag Frau ${nachname},` : `Sehr geehrte Frau ${nachname},`;
-    }
-    if (recipient.geschlecht === 'd') {
-      if (style === 'polite') return 'Guten Tag,';
-      if (style === 'casual') return 'Hallo,';
-      return 'Sehr geehrte Damen und Herren,';
-    }
-  }
-
-  if (style === 'casual') {
-    return rName ? `Hallo ${rName},` : 'Hallo,';
-  }
-  if (style === 'polite') {
-    return 'Guten Tag,';
-  }
-  return 'Sehr geehrte Damen und Herren,';
+export function waehleAnredeVariante(name, firma = '', stunde = null, rnd = Math.random) {
+  const varianten = salutationVarianten(name, firma, stunde);
+  const index = Math.min(varianten.length - 1, Math.floor(rnd() * varianten.length));
+  return varianten[index];
 }
 
 /**
@@ -1591,9 +1567,10 @@ export function waehleBesetzung(heroes, vermeide = []) {
  * @param {Szenario} szenario
  */
 export function fuelleBrief(sender, recipient, dritte, themenHook, szenario) {
-  // Amtsfoermig: abweichender buergerlicher Name zuerst ("Bruce Wayne, gen. „Batman“").
-  const senderName = amtlicherName(sender);
-  const recipientName = amtlicherName(recipient);
+  /* Bürgerlicher Name als Anzeigename („Bruce Wayne“ statt „Batman“); kein
+     „gen. …“-Zusatz mehr (Vorgabe 2026-12-11). */
+  const senderName = anzeigeName(sender);
+  const recipientName = anzeigeName(recipient);
 
   /* Testbrief = Neustart: eine als "manuell" markierte Ruecksendezeile (der
      Nutzer hat sie einmal angefasst oder geleert) blockiert die Spiegelung -
@@ -1625,17 +1602,24 @@ export function fuelleBrief(sender, recipient, dritte, themenHook, szenario) {
   const recipientNameWithPrefix = recipient.anredePraefix
     ? `${recipient.anredePraefix} ${recipientName}`
     : recipientName;
-  setField('empfaenger-firma', resolveFirma(recipient));
+  const recipientFirma = resolveFirma(recipient);
+  setField('empfaenger-firma', recipientFirma);
   setField('empfaenger-name', recipientNameWithPrefix);
   setField('empfaenger-strasse', resolveStrasse(recipient));
   setField('empfaenger-ort', resolveOrtZeile(recipient));
 
   // Briefkern
-  const currentStyle = aktuelleTonalitaet();
+  /* Anrede aus der Popover-Liste (salutationVarianten), gleichverteilt;
+     der Gruß folgt dem Stil der gezogenen Anrede, damit beides zusammenpasst. */
+  const anredeVariante = waehleAnredeVariante(
+    recipientNameWithPrefix,
+    recipientFirma,
+    aktuelleStunde()
+  );
   setField('betreff', randomBetreff(themenHook, szenario));
-  setField('anrede', deriveAnrede(sender, recipient, currentStyle));
+  setField('anrede', anredeVariante.anrede);
   setField('text', generateNerdText(sender, recipient, dritte, themenHook, szenario));
-  setField('grussformel', SalutationEngine.getClosing(currentStyle));
+  setField('grussformel', SalutationEngine.getClosing(anredeVariante.style));
   setField('unterschrift', senderName);
   applyLetterDate();
 

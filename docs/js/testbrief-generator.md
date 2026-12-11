@@ -264,13 +264,22 @@ Die Marke fällt beim ersten echten `input`-Ereignis mit `isTrusted === true`
 wieder weg. Selbst getippte Adressen werden also weiterhin aufgelöst; nur die
 Eingaben des Generators bleiben unangetastet.
 
-Zwei Ergänzungen aus der 15-Spalten-Migration:
+Ergänzungen aus der 15-Spalten-Migration:
 
-- Weicht `buergerlicherName` von `name` ab, schreiben `fuelleBrief()` und
-  `buildAnschriftLines()` amtsförmig „Bruce Wayne, gen. „Batman““.
+- Weicht `buergerlicherName` von `name` ab, zeigen `fuelleBrief()` und
+  `buildAnschriftLines()` den bürgerlichen Namen („Bruce Wayne“ statt
+  „Batman“). Ein Alias-Zusatz („, gen. …“) wird nicht mehr erzeugt
+  (Vorgabe 2026-12-11).
 - Fehlt `plz`, ist aber `ort` gesetzt, liefert `resolvePlz()` eine
   deterministische Sektor-PLZ `9xxxx` (Hash aus dem Ort), gecacht in
   `plzWahl`; ohne Ort bleibt die Zeile leer.
+
+Die Anrede zieht `fuelleBrief()` aus `salutationVarianten()` — derselben
+Liste, die das Anrede-Popover anbietet: formal („Sehr geehrte/r“, „Sehr
+verehrte/r“), höflich („Guten Tag“, mit Tageszeit), locker („Hallo“, „Liebe/r“)
+und neutral („Sehr geehrte Damen und Herren“; bei fehlendem Ansprechpartner
+auch die Team-Formen). Gleichverteilt und passend zum Empfänger; der Gruß
+folgt dem Stil der gezogenen Anrede (2026-12-11).
 
 ## 5. Testfälle (gemessen am Bestand vom 2026-11-08)
 

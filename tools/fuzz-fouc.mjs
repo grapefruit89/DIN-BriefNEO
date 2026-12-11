@@ -143,6 +143,28 @@ const SONDE = `
         if (Math.abs(or.left - br.left + 5 * k) > 1.5) {
           melde('geometrie', 'brieffenster-links', (or.left - br.left).toFixed(1));
         }
+        const form = ov.dataset.form === 'form-a' ? 'form-a' : 'form-b';
+        /* Waehrend der 280-ms-Formtransition sind Zwischenwerte gewollt;
+           geprueft wird der Endzustand. Der Fenster-/Feld-Versatz wird
+           dagegen in jedem Frame geprueft (weiter unten). */
+        const animiert = !!(
+          (ov.getAnimations && ov.getAnimations().length > 0) ||
+          (blatt && blatt.getAnimations && blatt.getAnimations().length > 0) ||
+          (feld && feld.getAnimations && feld.getAnimations().length > 0)
+        );
+        if (!animiert) {
+          const sollOben = (form === 'form-a' ? -23 : -5) * k;
+          if (Math.abs(or.top - br.top - sollOben) > 1.5) {
+            melde('geometrie', 'brieffenster-oben', (or.top - br.top).toFixed(1));
+          }
+          const sollHoehe = (form === 'form-a' ? 87 : 105) * k;
+          if (Math.abs(br.height - sollHoehe) > 1.5) {
+            melde('geometrie', 'blatt-hoehe', br.height.toFixed(1));
+          }
+          if (Math.abs(or.bottom - br.bottom) > 1.5) {
+            melde('geometrie', 'umschlag-unten', (or.bottom - br.bottom).toFixed(1));
+          }
+        }
         const fen = ov.querySelector('.brieffenster-fenster');
         if (fen) {
           const wr = fen.getBoundingClientRect();

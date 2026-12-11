@@ -6,14 +6,16 @@
  */
 
 #addon-brieffenster-overlay {
-  /* Feste Fensterlage im Umschlag: 15 mm oben, 90 × 45 mm, 4 mm Radius.
-     Links 25 mm (20 mm Blattkante + 5 mm Ueberstand), damit das 85 mm breite
-     Anschriftfeld im Fenster bleibt; brieffenster.js setzt denselben Wert. */
+  /* Fensterlage: Oberkante = Anschriftfeld-Oberkante (50,8 mm im Umschlag
+     bei Form B, 51,9 mm bei Form A). Links 25 mm (20 mm Blattkante + 5 mm
+     Ueberstand); brieffenster.js setzt dieselben Werte. */
   --bf-win-left: 25mm;
-  --bf-win-top: 15mm;
+  --bf-win-top: 50.8mm;
   --bf-win-width: 90mm;
   --bf-win-height: 45mm;
   --bf-win-radius: 4mm;
+  /* Stanzfenster der Papierfläche, je Form (A/B) exakt zur Feldoberkante. */
+  --bf-maske: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20220%20110'%3E%3Cpath%20fill%3D'white'%20fill-rule%3D'evenodd'%20d%3D'M0%200H220V110H0Z%20M29%2050.8H111A4%204%200%200%201%20115%2054.8V91.8A4%204%200%200%201%20111%2095.8H29A4%204%200%200%201%2025%2091.8V54.8A4%204%200%200%201%2029%2050.8Z'%2F%3E%3C%2Fsvg%3E");
 
   /* Papier: an das Blatt gekoppelt, damit der Umschlag im Nachtmodus mit
      abdunkelt. Leicht wärmer als das Briefpapier, damit die Kante lesbar ist. */
@@ -27,7 +29,8 @@
 
   position: absolute;
   /* 220 mm Umschlag auf 210 mm Blatt: 5 mm Ueberstand je Seite, horizontal
-     mittig. `top` setzt brieffenster.js je Form (13,9 / 30,8 mm). */
+     mittig. `top` setzt brieffenster.js je Form (-23 / -5 mm); die Unterkante
+     liegt exakt auf Falzmarke 1 (87 / 105 mm). */
   left: -5mm;
   top: 0;
   box-sizing: border-box;
@@ -35,6 +38,11 @@
   /* Über allen Blattfeldern (z-index 10): der Umschlag muss den Briefkopf
      verdecken. Das Sichtfenster ist eine echte Aussparung. */
   z-index: 50;
+}
+
+/* Form A: Fensteroberkante 51,9 mm im Umschlag (28,9 mm Blattkante). */
+:root[data-layout="form-a"] #addon-brieffenster-overlay {
+  --bf-maske: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20220%20110'%3E%3Cpath%20fill%3D'white'%20fill-rule%3D'evenodd'%20d%3D'M0%200H220V110H0Z%20M29%2051.9H111A4%204%200%200%201%20115%2055.9V92.9A4%204%200%200%201%20111%2096.9H29A4%204%200%200%201%2025%2092.9V55.9A4%204%200%200%201%2029%2051.9Z'%2F%3E%3C%2Fsvg%3E");
 }
 
 /* Zero FOUC: solange das Stylesheet nicht geladen ist, bleibt das Overlay
@@ -45,13 +53,14 @@
 }
 
 /* Blickdichte Papierfläche (100 % Deckkraft) mit echtem Stanzfenster.
-   Die SVG-Maske schneidet ein 90 × 45 mm großes Fenster mit 4 mm Radius
-   bei 25/15 mm aus; der Brief darunter bleibt nur im Fenster sichtbar. */
+   Die SVG-Maske (je Form) schneidet ein 90 × 45 mm großes Fenster mit 4 mm
+   Radius bei 25 mm / Anschriftfeld-Oberkante aus; der Brief darunter bleibt
+   nur im Fenster sichtbar. */
 .brieffenster-flaeche {
   position: absolute;
   inset: 0;
   background: var(--bf-papier);
-  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20220%20110'%3E%3Cpath%20fill='white'%20fill-rule='evenodd'%20d='M0%200H220V110H0Z%20M29%2015H111A4%204%200%200%201%20115%2019V56A4%204%200%200%201%20111%2060H29A4%204%200%200%201%2025%2056V19A4%204%200%200%201%2029%2015Z'/%3E%3C/svg%3E");
+  mask-image: var(--bf-maske);
   mask-size: 100% 100%;
   mask-repeat: no-repeat;
   mask-mode: alpha;
@@ -170,6 +179,19 @@
   :root:not([data-booting="true"]) #addon-brieffenster-overlay {
     transition: top 0.28s cubic-bezier(0.25, 1, 0.5, 1);
   }
+
+  /* Nur beim Formwechsel (nicht beim ersten Reveal): Blatthoehe und
+     Fensteroberkante laufen synchron mit Umschlag und Anschriftfeld. */
+  :root:not([data-booting="true"]):has(#addon-brieffenster-overlay[data-wechsel="true"]) din-blatt {
+    transition:
+      height 0.28s cubic-bezier(0.25, 1, 0.5, 1),
+      min-height 0.28s cubic-bezier(0.25, 1, 0.5, 1),
+      max-height 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  :root:not([data-booting="true"]):has(#addon-brieffenster-overlay[data-wechsel="true"]) .brieffenster-fenster {
+    transition: top 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+  }
 }
 
 /* Eingetütet: der Brief liegt IM Umschlag. Alles außer Anschriftfeld und
@@ -178,10 +200,50 @@
    vorhandenen Overlay — dispose() entfernt es und damit jede Wirkung. Nur auf
    dem Bildschirm: im Druck bleibt der Brief vollständig. */
 @media screen {
+  /* Falzphysik: Das Blatt endet an Falzmarke 1 (87 mm A / 105 mm B). Der
+     Umschlag liegt außen darum; `overflow: clip` mit Clip-Margin laesst nur
+     den Umschlag ueber die Falzkante ragen, nicht den Briefkern. */
+  :root:has(#addon-brieffenster-overlay:not([hidden])) din-blatt {
+    height: 105mm;
+    min-height: 105mm;
+    max-height: 105mm;
+    overflow: clip;
+    overflow-clip-margin: 30mm;
+  }
+
+  :root[data-layout="form-a"]:has(#addon-brieffenster-overlay:not([hidden])) din-blatt {
+    height: 87mm;
+    min-height: 87mm;
+    max-height: 87mm;
+  }
+
   :root:has(#addon-brieffenster-overlay:not([hidden]))
     din-blatt
     > :not(#addon-brieffenster-overlay):not(din-anschriftfeld) {
     visibility: hidden;
+  }
+
+  /* Kein leerer Streifen ueber der Ruecksendezeile: Rucksendezeile und
+     Vermerk ruecken visuell an die Anschriftfeld-Oberkante, die
+     Anschriftzeilen behalten ihre DIN-Position. */
+  :root:has(#addon-brieffenster-overlay:not([hidden]))
+    din-blatt
+    #anschriftfeld:not(:has(#vermerke:not(:placeholder-shown)))
+    #rucksendeangabe {
+    position: relative;
+    top: -13.47mm;
+  }
+
+  :root:has(#addon-brieffenster-overlay:not([hidden]))
+    din-blatt
+    #anschriftfeld:has(#vermerke:not(:placeholder-shown))
+    #rucksendeangabe,
+  :root:has(#addon-brieffenster-overlay:not([hidden]))
+    din-blatt
+    #anschriftfeld:has(#vermerke:not(:placeholder-shown))
+    #vermerke {
+    position: relative;
+    top: -9.24mm;
   }
 
   /* Kein Ghost-Text im Sichtfenster: solange der Umschlag sichtbar ist,

@@ -12,15 +12,21 @@ Deaktivieren entfernt.
 
 ## Umschlag und Fenster
 
-Der Umschlag liegt maßstabsgetreu über dem gefalteten Briefkopf:
-**220 × 110 mm** Papier. Das Fenster sitzt **fest** im Umschlag — 20 mm links,
-15 mm oben, 90 × 45 mm, 4 mm Radius (DIN 678 / C6/5) — und wandert nie. Nur
-der ganze Umschlag verschiebt sich mit der Form:
+Der Umschlag liegt maßstabsgetreu und **horizontal mittig** über dem
+gefalteten Brief: **220 × 110 mm** Papier auf 210 mm Blatt, also `left:
+-5 mm` mit je 5 mm Überstand. Das Fenster sitzt **fest** im Umschlag — 15 mm
+oben, 90 × 45 mm, 4 mm Radius (DIN 678 / C6/5) — und wandert nie. Nur der
+ganze Umschlag verschiebt sich mit der Form:
 
-| Form | Fenster absolut (Blatt) | Umschlag-Oberkante | Fenster im Umschlag |
-| :--- | ---: | ---: | :--- |
-| A | 20 / 28,9 mm | 13,9 mm | 20 / 15 mm · 90 × 45 mm · r 4 mm |
-| B | 20 / 45,8 mm | 30,8 mm | 20 / 15 mm · 90 × 45 mm · r 4 mm |
+| Form | Fenster absolut (Blatt) | Umschlag-Oberkante | Umschlag links |
+| :--- | ---: | ---: | ---: |
+| A | 20 / 28,9 mm | 13,9 mm | −5 mm |
+| B | 20 / 45,8 mm | 30,8 mm | −5 mm |
+
+Im Umschlag sitzt das Fenster **25 mm** von der linken Kante: die 5 mm
+Blattüberstand liegen vor dem Fenster, damit das 85 mm breite Anschriftfeld
+(25–110 mm) vollständig sichtbar bleibt. Die 20-mm-Blattkante bleibt die
+Fensterkante.
 
 Die Fensteroberkante ist die Anschriftfeld-Oberkante aus `base.css`
 (`--geometrie-anschriftfeld-y-a/b-mm`) — nur so liegt das 45 mm hohe Feld
@@ -30,12 +36,26 @@ Empfängeranschrift frei; der restliche Umschlag ist **blickdicht** (100 %
 Deckkraft, SVG-Maske mit echtem 4-mm-Stanzfenster).
 
 Gezeichnet werden eine blickdichte Papierfläche, eine angedeutete untere
-Klappe, eine Frankierzone oben rechts und ein feiner Fensterrahmen mit
-Innenkante. Der Umschlag passt sich dem Nachtmodus an
+Klappe, ein feiner Fensterrahmen mit Innenkante sowie oben rechts eine
+**Briefmarke** (40 × 30 mm) mit echter Perforationszähnung, Wertaufdruck
+`0,95 €`, `DEUTSCHLAND` und ein **Wellenstempel** `BRIEFZENTRUM 53 ·
+11.12.26`. Vier eigene, lizenzfreie Vektormotive wechseln per Klick auf die
+Marke und bei jedem neuen Testbrief: Ark-Reaktor (Rot-Gold), Capsule Corp,
+Weißer Baum, Klassisches Posthorn. Der Umschlag passt sich dem Nachtmodus an
 (`--blatt-hintergrund`).
 
-Das Overlay ist `pointer-events: none` und wird im Druck mit
-`display: none !important` vollständig ausgeblendet.
+## Eingetütet-Modus
+
+Solange das Addon aktiv ist, liegt der Brief **im** Umschlag: alle
+Blattkinder außer Anschriftfeld und Overlay werden per `visibility: hidden`
+ausgeblendet (Layout bleibt stehen), damit weder Blattkante noch Folgeseite
+unter dem Umschlag herausschaut. Im Fenster liegt eine weiße Papierfläche
+hinter der Anschrift. Diese Regeln gelten nur im `@media screen`; der Druck
+zeigt weiterhin den vollständigen Brief, das Overlay ist dort
+`display: none !important`.
+
+Das Overlay ist `pointer-events: none`; nur die Briefmarke ist klickbar
+(`pointer-events: auto`).
 
 ## Überlauf-Prüfung
 
@@ -53,9 +73,10 @@ Observer.
 ```js
 import { fensterGeometrie, umschlagGeometrie, pruefeFensterPassung } from './brieffenster.js';
 
-fensterGeometrie('form-a');    // { leftMm: 20, topMm: 28.9, fensterTopMm: 15, umschlagTopMm: 13.9, radiusMm: 4, ... }
+fensterGeometrie('form-a');    // { leftMm: 20, topMm: 28.9, fensterTopMm: 15, fensterLeftImUmschlagMm: 25, umschlagLeftMm: -5, umschlagTopMm: 13.9, radiusMm: 4, ... }
 umschlagGeometrie();           // { widthMm: 220, heightMm: 110 }
 pruefeFensterPassung({ blatt, rucksende, anschrift, anschriftZeilen: 8, form: 'form-b' });
 ```
 
-Zusätzlich: `activate(ctx)`, `dispose()`, `run('refresh' | 'dispose')`.
+Zusätzlich: `markeSvg(index, uid)` und `stempelSvg()` für die Inline-SVGs,
+`activate(ctx)`, `dispose()`, `run('refresh' | 'dispose')`.

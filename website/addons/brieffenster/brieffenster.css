@@ -5,9 +5,10 @@
  */
 
 .brieffenster-overlay {
-  /* Feste Fensterlage im Umschlag (DIN 678): 20 mm links, 15 mm oben,
-     90 × 45 mm, 4 mm Radius. Nur der Umschlag wandert mit der Form. */
-  --bf-win-left: 20mm;
+  /* Feste Fensterlage im Umschlag: 15 mm oben, 90 × 45 mm, 4 mm Radius.
+     Links 25 mm (20 mm Blattkante + 5 mm Ueberstand), damit das 85 mm breite
+     Anschriftfeld im Fenster bleibt; brieffenster.js setzt denselben Wert. */
+  --bf-win-left: 25mm;
   --bf-win-top: 15mm;
   --bf-win-width: 90mm;
   --bf-win-height: 45mm;
@@ -24,7 +25,9 @@
   --bf-fenster: color-mix(in oklch, var(--blatt-text, oklch(0.25 0.02 80)) 28%, transparent);
 
   position: absolute;
-  left: 0;
+  /* 220 mm Umschlag auf 210 mm Blatt: 5 mm Ueberstand je Seite, horizontal
+     mittig. `top` setzt brieffenster.js je Form (13,9 / 30,8 mm). */
+  left: -5mm;
   top: 0;
   box-sizing: border-box;
   pointer-events: none;
@@ -46,12 +49,12 @@
 
 /* Blickdichte Papierfläche (100 % Deckkraft) mit echtem Stanzfenster.
    Die SVG-Maske schneidet ein 90 × 45 mm großes Fenster mit 4 mm Radius
-   bei 20/15 mm aus; der Brief darunter bleibt nur im Fenster sichtbar. */
+   bei 25/15 mm aus; der Brief darunter bleibt nur im Fenster sichtbar. */
 .brieffenster-flaeche {
   position: absolute;
   inset: 0;
   background: var(--bf-papier);
-  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20220%20110'%3E%3Cpath%20fill='white'%20fill-rule='evenodd'%20d='M0%200H220V110H0Z%20M24%2015H106A4%204%200%200%201%20110%2019V56A4%204%200%200%201%20106%2060H24A4%204%200%200%201%2020%2056V19A4%204%200%200%201%2024%2015Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20220%20110'%3E%3Cpath%20fill='white'%20fill-rule='evenodd'%20d='M0%200H220V110H0Z%20M29%2015H111A4%204%200%200%201%20115%2019V56A4%204%200%200%201%20111%2060H29A4%204%200%200%201%2025%2056V19A4%204%200%200%201%2029%2015Z'/%3E%3C/svg%3E");
   mask-size: 100% 100%;
   mask-repeat: no-repeat;
   mask-mode: alpha;
@@ -98,23 +101,89 @@
       right bottom / 50% 100% no-repeat;
 }
 
-/* Frankierzone oben rechts, bewusst nur angedeutet. */
+/* Frankierzone oben rechts: echte Briefmarke plus Wellenstempel. */
 .brieffenster-frankierung {
   position: absolute;
-  right: 8mm;
-  top: 7mm;
-  display: grid;
-  place-items: center;
+  right: 6mm;
+  top: 6mm;
   width: 40mm;
   height: 30mm;
-  box-sizing: border-box;
-  border: 0.3mm dashed var(--bf-kante);
-  border-radius: 0.6mm;
-  color: color-mix(in oklch, var(--blatt-text) 34%, transparent);
-  font: 600 3mm/1 var(--font-mono, ui-monospace, monospace);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   user-select: none;
+}
+
+/* Briefmarke: 40 × 30 mm, Zaehnung und Motiv kommen aus dem Inline-SVG.
+   `pointer-events: auto` holt den Klick durch das sonst durchlaessige
+   Overlay; der Rahmen bleibt neutral, damit das SVG allein wirkt. */
+.brieffenster-marke {
+  display: block;
+  width: 40mm;
+  height: 30mm;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.4mm;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  appearance: none;
+}
+
+.brieffenster-marke svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0.18mm 0.35mm oklch(0.2 0.02 70 / 0.3));
+}
+
+.brieffenster-marke:hover svg {
+  filter:
+    drop-shadow(0 0.18mm 0.35mm oklch(0.2 0.02 70 / 0.3))
+    brightness(1.05);
+}
+
+.brieffenster-marke:focus-visible {
+  outline: 0.4mm solid var(--akzent, oklch(0.62 0.15 250));
+  outline-offset: 1mm;
+}
+
+/* Stempel ueber der Marke (Entwertung): leicht gedreht, weiche Tinte. */
+.brieffenster-stempel {
+  position: absolute;
+  right: 30mm;
+  top: 1mm;
+  width: 66mm;
+  height: 29mm;
+  color: light-dark(oklch(0.34 0.03 260 / 0.82), oklch(0.82 0.02 260 / 0.7));
+  rotate: -5deg;
+  transform-origin: 100% 50%;
+  pointer-events: none;
+}
+
+.brieffenster-marke text,
+.brieffenster-stempel text {
+  font-family: var(--font-system-stack, system-ui, sans-serif);
+}
+
+/* Eingetuetet: der Brief liegt IM Umschlag. Alles ausser Anschriftfeld und
+   Umschlag wird unsichtbar (Layout bleibt stehen), damit weder Blattkante
+   noch Folgeseite unter dem 220 × 110 mm-Umschlag herausschaut. Nur auf dem
+   Bildschirm: im Druck bleibt der Brief vollstaendig. */
+@media screen {
+  din-blatt.brieffenster-eingetuetet > :not(#addon-brieffenster-overlay):not(din-anschriftfeld) {
+    visibility: hidden;
+  }
+
+  /* Im Fenster liegt Briefpapier, nicht der graue Arbeitsbereich: das
+     Anschriftfeld bekommt eine weisse Flaeche, die 5 mm in den Ueberstand
+     hineinreicht (Fenster 20 mm, Feld 25 mm). */
+  din-blatt.brieffenster-eingetuetet din-anschriftfeld::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 -5mm;
+    background: var(--blatt-hintergrund);
+    z-index: -1;
+  }
 }
 
 /* Formwechsel: Der ganze Umschlag wandert mit derselben Kurve wie das
@@ -125,7 +194,8 @@
   }
 }
 
-/* Umschlagkante zuletzt: liegt über den Tonnen und schließt die Außenkante. */
+/* Umschlagkante zuletzt: liegt über der Papierfläche und schließt die
+   Außenkante. */
 .brieffenster-rand {
   position: absolute;
   inset: 0;

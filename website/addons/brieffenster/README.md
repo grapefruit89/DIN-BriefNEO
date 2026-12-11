@@ -33,21 +33,26 @@ Umschlag ist **blickdicht** (100 % Deckkraft, SVG-Stanzmaske mit 4-mm-Radius).
 
 Gezeichnet werden eine blickdichte Papierfläche, eine angedeutete untere
 Klappe, ein einzelner feiner Fensterrahmen (ohne Innen-Schatten) sowie oben
-rechts eine **Briefmarke** (40 × 30 mm). Die Zähnung entsteht **ohne
-`<mask>`** aus Randkreisen in Papierfarbe (`.brieffenster-perf`), damit das
-Motiv vollständig sichtbar bleibt. Dazu kommen Wertaufdruck `0,95 €`,
-`DEUTSCHLAND` und ein **Wellenstempel** `BRIEFZENTRUM 53 · 11.12.26`. Vier
-eigene, lizenzfreie Vektormotive wechseln per Klick/Tastatur und bei jedem
-neuen Testbrief: Ark-Reaktor (Rot-Gold), Capsule Corp, Weißer Baum,
-Klassisches Posthorn. Der Umschlag passt sich dem Nachtmodus an
+rechts die echte **Franklin-Briefmarke** (USA 1895, 1 Cent, US Post Office)
+als kompakte WebP-Datei `stamp.webp` (190 × 220 px, < 15 KB), angezeigt mit
+26 × 30 mm. Daneben steht der **Wellenstempel** `BRIEFZENTRUM 53 ·
+11.12.26`. Einen Klickwechsel gibt es nicht mehr; das Bild wird vor dem
+Reveal des Overlays dekodiert. Der Umschlag passt sich dem Nachtmodus an
 (`--blatt-hintergrund`).
+
+## Briefmarke & Lizenz
+
+`stamp.webp` ist die 1895er US-1-Cent-Marke „Benjamin Franklin“ (US Post
+Office, **Public Domain**; Quelle: Wikimedia Commons,
+`File:Benjamin Franklin2 1895 Issue-1c.jpg`). Kein Klickwechsel, keine
+Fremdmotive.
 
 ## Flaches DOM und Zero FOUC
 
 `#addon-brieffenster-overlay` enthält **direkt** Fläche, Fenster, Klappe,
 Briefmarke, Stempel, Rand und Badge — keinen `envelope`- oder
-`frankierung`-Wrapper. Die Briefmarke ist selbst das `<svg>`-Root
-(`role="button"`, `tabindex="0"`), kein Container darum.
+`frankierung`-Wrapper. Die Briefmarke ist ein einzelnes `<img>` mit
+`stamp.webp`, kein Container und kein Klick-Handler darum.
 
 Das Overlay wird mit `hidden` angelegt; `brieffenster.css` hält
 `#addon-brieffenster-overlay[hidden] { display: none }` fest. Erst der
@@ -77,8 +82,8 @@ entfernt Overlay und Stylesheet, damit verschwindet auch die Ausblendung.
 Diese Regeln gelten nur im `@media screen`; der Druck zeigt weiterhin den
 vollständigen Brief, das Overlay ist dort `display: none !important`.
 
-Das Overlay ist `pointer-events: none`; nur die Briefmarke ist klickbar
-(`pointer-events: auto`).
+Das Overlay ist vollständig `pointer-events: none`; die Marke ist rein
+dekorativ.
 
 ## Überlauf-Prüfung
 
@@ -96,11 +101,10 @@ Observer.
 ```js
 import { fensterGeometrie, umschlagGeometrie, pruefeFensterPassung } from './brieffenster.js';
 
-fensterGeometrie('form-a');    // { leftMm: 20, topMm: 28.9, fensterTopMm: 15, fensterLeftImUmschlagMm: 25, umschlagLeftMm: -5, umschlagTopMm: 13.9, radiusMm: 4, ... }
-markeSvg(0);                   // flaches SVG ohne <mask>, Zähnung als .brieffenster-perf
+fensterGeometrie('form-a');    // { leftMm: 20, topMm: 28.9, fensterTopMm: 51.9, fensterLeftImUmschlagMm: 25, umschlagLeftMm: -5, umschlagTopMm: -23, blattHoeheMm: 87, radiusMm: 4, ... }
 umschlagGeometrie();           // { widthMm: 220, heightMm: 110 }
 pruefeFensterPassung({ blatt, rucksende, anschrift, anschriftZeilen: 8, form: 'form-b' });
 ```
 
-Zusätzlich: `markeSvg(index)` und `stempelSvg()` für die Inline-SVGs,
-`activate(ctx)`, `dispose()`, `run('refresh' | 'dispose')`.
+Zusätzlich: `stempelSvg()` für den Wellenstempel, `activate(ctx)`,
+`dispose()`, `run('refresh' | 'dispose')`.

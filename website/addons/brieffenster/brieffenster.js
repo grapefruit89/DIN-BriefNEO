@@ -105,67 +105,10 @@ export function pruefeFensterPassung(eingabe) {
   return { passt: ueberlauf.length === 0, ueberlauf, fenster: f };
 }
 
-/* --- Briefmarken: vier eigene, lizenzfreie Vektormotive -------------------
- * Kein externes Bild, kein Base64: reines Inline-SVG. Die Zaehnung entsteht
- * ohne <mask> aus Randkreisen in Umschlagpapierfarbe; dadurch bleibt das Motiv
- * vollstaendig sichtbar. Klick/Tastatur wechselt das Motiv, der Testbrief
- * dreht ebenfalls weiter.
+/* --- Briefmarke: echte Franklin-Marke (USA 1895, Public Domain) ----------
+ * Lokal als kompakte WebP-Datei (190 x 220 px, < 15 KB) im Addon. Kein
+ * Klick-Durchschalten, keine SVG-Motive; der Wellenstempel steht daneben.
  */
-
-/** @typedef {{ id: string, name: string, motiv: string }} Marke */
-
-/** @type {readonly Marke[]} */
-const MARKEN = Object.freeze([
-  {
-    id: 'ark-reaktor',
-    name: 'Ark-Reaktor',
-    motiv: `
-      <rect x="3" y="3" width="38" height="28" fill="#6f1111"/>
-      <g stroke="#f0c451" fill="none" stroke-width="0.5" opacity="0.9">
-        <circle cx="22" cy="14.6" r="9"/>
-        <circle cx="22" cy="14.6" r="6.9"/>
-        <path d="M22 5.6v2.8M22 20.8v3M13 14.6h2.8M28.2 14.6h2.8M15.6 8.2l2 2M28.4 21l-2-2M28.4 8.2l-2 2M15.6 21l2-2"/>
-      </g>
-      <circle cx="22" cy="14.6" r="4.5" fill="#f0c451"/>
-      <circle cx="22" cy="14.6" r="2.6" fill="#ff4b2b"/>
-      <circle cx="22" cy="14.6" r="1.1" fill="#ffe9a8"/>`
-  },
-  {
-    id: 'capsule-corp',
-    name: 'Capsule Corp',
-    motiv: `
-      <rect x="3" y="3" width="38" height="28" fill="#0d5d68"/>
-      <g transform="rotate(-20 22 14)">
-        <rect x="12.5" y="10" width="19" height="8" rx="4" fill="#f1fbff"/>
-        <path d="M16.5 10h4v8h-4a4 4 0 0 1 0-8Z" fill="#ffd34d"/>
-      </g>
-      <text x="22" y="24.6" text-anchor="middle" font-size="2.9" font-weight="700" fill="#eafcff" letter-spacing="0.25">CAPSULE CORP</text>`
-  },
-  {
-    id: 'weisser-baum',
-    name: 'Weißer Baum',
-    motiv: `
-      <rect x="3" y="3" width="38" height="28" fill="#0f3446"/>
-      <circle cx="33.4" cy="8.6" r="3.6" fill="#f4ecd8" opacity="0.92"/>
-      <g stroke="#f8f4e8" stroke-width="1.15" fill="none" stroke-linecap="round">
-        <path d="M22 25.8V15.4"/>
-        <path d="M22 20.8 15.6 14.4M22 20.8 28.4 14.4M22 18l-4.4-5M22 18l4.4-5M22 24.4l-6.6-5M22 24.4l6.6-5"/>
-      </g>
-      <circle cx="22" cy="13.2" r="1.9" fill="#f8f4e8"/>`
-  },
-  {
-    id: 'posthorn',
-    name: 'Klassisches Posthorn',
-    motiv: `
-      <rect x="3" y="3" width="38" height="28" fill="#1b2f6b"/>
-      <g fill="none" stroke="#f0c451" stroke-width="1.5" stroke-linecap="round">
-        <circle cx="16.4" cy="17.4" r="5.4"/>
-        <path d="M21.4 14.4c5.2-3.6 8.8-2 9.8 1.6 1 3.6-.8 6.6-3.6 7.4"/>
-        <path d="M27.4 23.4c2.8 0.2 5.2-1.4 6.6-4.4" stroke-width="2.8"/>
-      </g>
-      <path d="M31.4 10.2l2.6 1.2-1.2 2.6z" fill="#f0c451"/>`
-  }
-]);
 
 /**
  * Parst SVG-Markup zu einem echten Knoten (kein schreibendes innerHTML,
@@ -176,36 +119,6 @@ const MARKEN = Object.freeze([
 function svgKnoten(markup) {
   const doc = new DOMParser().parseFromString(markup, 'image/svg+xml');
   return /** @type {SVGElement} */ (/** @type {unknown} */ (doc.documentElement));
-}
-
-/**
- * Baut die Briefmarke als flaches Inline-SVG ohne Maske. Die Zähnung sind
- * Randkreise in Papierfarbe (CSS: `.brieffenster-perf`); das Motiv liegt
- * vollständig im gesicherten Innenfeld. Koordinaten in mm (viewBox 44 × 34).
- * @param {number} index
- * @returns {string}
- */
-export function markeSvg(index) {
-  const marke = MARKEN[index] ?? MARKEN[0];
-  const loecher = [];
-  for (let x = 1.5; x <= 42.6; x += 3.1) {
-    loecher.push(`<circle cx="${x.toFixed(2)}" cy="1.5" r="1.15"/>`);
-    loecher.push(`<circle cx="${x.toFixed(2)}" cy="32.5" r="1.15"/>`);
-  }
-  for (let y = 1.5; y <= 32.6; y += 3.1) {
-    loecher.push(`<circle cx="1.5" cy="${y.toFixed(2)}" r="1.15"/>`);
-    loecher.push(`<circle cx="42.5" cy="${y.toFixed(2)}" r="1.15"/>`);
-  }
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="brieffenster-marke" viewBox="0 0 44 34" role="button" tabindex="0" aria-label="Briefmarke ${marke.name}">
-    <rect x="1.5" y="1.5" width="41" height="31" rx="1.2" fill="#fbfbf4"/>
-    <g>
-      ${marke.motiv}
-      <rect x="3" y="26" width="38" height="4.6" fill="#000" opacity="0.42"/>
-      <text x="4.2" y="29.5" font-size="2.6" font-weight="600" fill="#fff" letter-spacing="0.12">DEUTSCHLAND</text>
-      <text x="39.8" y="29.7" text-anchor="end" font-size="3.1" font-weight="700" fill="#fff">0,95 €</text>
-    </g>
-    <g class="brieffenster-perf">${loecher.join('')}</g>
-  </svg>`;
 }
 
 /**
@@ -270,28 +183,14 @@ export function activate(ctx = {}) {
   badge.className = 'brieffenster-badge';
   badge.hidden = true;
 
-  let markenIndex = 0;
-  const marke = svgKnoten(markeSvg(0));
-  marke.dataset.motiv = MARKEN[0].id;
-  const zeichneMarke = () => {
-    const eintrag = MARKEN[markenIndex];
-    const neu = svgKnoten(markeSvg(markenIndex));
-    /* Nur die Zeichnung tauschen; Klasse, Rolle und Fokus bleiben am Root. */
-    marke.replaceChildren(...neu.childNodes);
-    marke.dataset.motiv = eintrag.id;
-    marke.setAttribute('aria-label', `Briefmarke ${eintrag.name} — klicken zum Wechseln`);
-  };
-  /** @param {Event} event */
-  const wechsleMarke = (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    markenIndex = (markenIndex + 1) % MARKEN.length;
-    zeichneMarke();
-  };
-  marke.addEventListener('click', wechsleMarke);
-  marke.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') wechsleMarke(event);
-  });
+  /* Echte Franklin-Marke: 190 x 220 px WebP, hochkant 26 x 30 mm. */
+  const marke = document.createElement('img');
+  marke.className = 'brieffenster-marke';
+  marke.src = new URL('./stamp.webp', import.meta.url).href;
+  marke.alt = 'Briefmarke Benjamin Franklin, USA 1895';
+  marke.decoding = 'async';
+  marke.width = 190;
+  marke.height = 220;
 
   overlay.append(flaeche, fenster, klappe, marke, stempel, rand, badge);
 
@@ -378,14 +277,6 @@ export function activate(ctx = {}) {
   const layoutObserver = new MutationObserver(layoutMutation);
   layoutObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-layout'] });
 
-  /* Testbrief generiert: naechstes Motiv, damit die Marke nicht klebt. Das
-     eigene Signal feuert auch, wenn `data-testbrief` schon gesetzt war. */
-  const testbriefListener = () => {
-    markenIndex = (markenIndex + 1) % MARKEN.length;
-    zeichneMarke();
-  };
-  document.addEventListener('dinbrief:testbrief.generated', testbriefListener);
-
   const rucksende = document.getElementById('rucksendeangabe');
   if (rucksende) rucksende.addEventListener('input', pruefen);
   if (anschrift) anschrift.addEventListener('input', pruefen);
@@ -413,6 +304,20 @@ export function activate(ctx = {}) {
       ]);
     }
     if (!overlay.isConnected) return;
+    /* Auch das Markenbild vor dem Reveal abwarten: sonst blitzt ein leeres
+       Bildfeld auf, bevor die WebP-Datei dekodiert ist. */
+    if (marke.complete) {
+      await marke.decode().catch(() => {});
+    } else {
+      await Promise.race([
+        new Promise((r) => {
+          marke.addEventListener('load', r, { once: true });
+          marke.addEventListener('error', r, { once: true });
+        }),
+        new Promise((r) => setTimeout(r, 800)),
+      ]);
+    }
+    if (!overlay.isConnected) return;
     zeichne(document.documentElement.dataset.layout === 'form-a' ? 'form-a' : 'form-b');
     overlay.hidden = false;
     pruefen();
@@ -423,7 +328,6 @@ export function activate(ctx = {}) {
   cleanup = () => {
     observer.disconnect();
     layoutObserver.disconnect();
-    document.removeEventListener('dinbrief:testbrief.generated', testbriefListener);
     clearTimeout(layoutTimer);
     clearTimeout(wechselTimer);
     rucksende?.removeEventListener('input', pruefen);

@@ -8,7 +8,7 @@
  *      (Form A/B, Nacht/Hell, Fokus, Brieffenster, Debug, Geschaeftsangaben,
  *      Anlagen) mit CPU-Throttling und kuenstlicher CSS-/Addon-Verzoegerung.
  *   2. Wildes Button-Fuzzing: Toggles, Formulare, Testbrief, Langer Text,
- *      Reset und Briefmarken-Klick in zufaelligen und gegenlaeufigen Folgen.
+ *      Reset in zufaelligen und gegenlaeufigen Folgen.
  *
  * In jedem Animationsframe (rAF) und bei jeder Mutation prueft eine Sonde:
  *   - sichtbare Panels/Overlays ohne geladenes CSS oder mit falschen Maßen,
@@ -183,14 +183,12 @@ const SONDE = `
         const marke = ov.querySelector('.brieffenster-marke');
         if (marke) {
           const mr = marke.getBoundingClientRect();
-          if (Math.abs(mr.width - 40 * k) > 2 || Math.abs(mr.height - 30 * k) > 2) {
+          if (Math.abs(mr.width - 26 * k) > 1.5 || Math.abs(mr.height - 30 * k) > 1.5) {
             melde('fouc', 'marke-groesse', mr.width.toFixed(1) + 'x' + mr.height.toFixed(1));
           }
-          if (marke.querySelector('mask')) melde('fouc', 'marke-maske', '<mask> vorhanden');
-          if (marke.querySelectorAll('.brieffenster-perf circle').length < 20) {
-            melde('fouc', 'marke-perforation', 'zu wenige Randkreise');
+          if (!(marke instanceof HTMLImageElement) || !(marke.complete && marke.naturalWidth > 0)) {
+            melde('fouc', 'marke-bild', 'WebP nicht geladen');
           }
-          if (!marke.querySelector('rect, circle, path')) melde('fouc', 'marke-motiv', 'kein Motiv');
         }
       }
     }
@@ -635,7 +633,6 @@ async function main() {
       '#btn-testbrief',
       '#btn-demo-lang',
       '#btn-reset',
-      '.brieffenster-marke',
     ];
 
     const klick = async (sel) => {

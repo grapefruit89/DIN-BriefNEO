@@ -105,32 +105,24 @@
       right bottom / 50% 100% no-repeat;
 }
 
-/* Briefmarke: flaches SVG, 40 × 30 mm, oben rechts. Die Zähnung sind
-   Randkreise in Papierfarbe (`.brieffenster-perf`), kein <mask>. */
+/* Briefmarke: echte Franklin-Marke (USA 1895, Public Domain), kompakte
+   WebP-Datei, hochkant 26 × 30 mm, oben rechts. */
 .brieffenster-marke {
   position: absolute;
   right: 6mm;
   top: 6mm;
   display: block;
-  width: 40mm;
+  width: 26mm;
   height: 30mm;
-  cursor: pointer;
-  pointer-events: auto;
-}
-
-.brieffenster-marke:focus-visible {
-  outline: 0.4mm solid var(--accent-color, oklch(0.62 0.15 250));
-  outline-offset: 1mm;
-}
-
-.brieffenster-perf {
-  fill: var(--bf-papier);
+  object-fit: fill;
+  background: var(--bf-papier);
+  pointer-events: none;
 }
 
 /* Wellenstempel über der Marke (Entwertung), leicht gedreht. */
 .brieffenster-stempel {
   position: absolute;
-  right: 36mm;
+  right: 24mm;
   top: 7mm;
   width: 66mm;
   height: 29mm;
@@ -140,7 +132,6 @@
   pointer-events: none;
 }
 
-.brieffenster-marke text,
 .brieffenster-stempel text {
   font-family: var(--font-system-stack, system-ui, sans-serif);
 }

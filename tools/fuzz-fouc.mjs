@@ -190,6 +190,13 @@ const SONDE = `
       melde('fouc', 'fokusmodus', 'data-fokus vor CSS');
     }
 
+    for (const el of document.querySelectorAll('dialog[open], [popover]:popover-open')) {
+      const r = el.getBoundingClientRect();
+      if (r.width < 120 || r.height < 60) {
+        melde('fouc', 'dialog/popover', el.tagName + ' ' + r.width.toFixed(1) + 'x' + r.height.toFixed(1));
+      }
+    }
+
     for (const el of document.querySelectorAll('.folgekopf-screen')) {
       if (sichtbar(el) && br && k > 0) {
         const wr = el.getBoundingClientRect();
@@ -653,6 +660,9 @@ async function main() {
       }
       await sleep(80);
     }
+    /* Reset-Dialog bewusst oeffnen/schliessen: deckt den Top-Layer-Pfad ab. */
+    await klick('#btn-reset');
+    await sleep(300);
     await sleep(500);
 
     const wildBericht = await leseBericht();

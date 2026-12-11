@@ -79,32 +79,6 @@
   border-radius: var(--bf-win-radius, 4mm);
 }
 
-/* Untere Klappe: flacher V-Schnitt nahe der Unterkante. */
-.brieffenster-klappe {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 14mm;
-  background:
-    linear-gradient(
-        to top right,
-        transparent calc(50% - 0.1mm),
-        var(--bf-kante) calc(50% - 0.1mm),
-        var(--bf-kante) calc(50% + 0.1mm),
-        transparent calc(50% + 0.1mm)
-      )
-      left bottom / 50% 100% no-repeat,
-    linear-gradient(
-        to top left,
-        transparent calc(50% - 0.1mm),
-        var(--bf-kante) calc(50% - 0.1mm),
-        var(--bf-kante) calc(50% + 0.1mm),
-        transparent calc(50% + 0.1mm)
-      )
-      right bottom / 50% 100% no-repeat;
-}
-
 /* Briefmarke: echte Franklin-Marke (USA 1895, Public Domain), kompakte
    WebP-Datei, hochkant 26 × 30 mm, oben rechts. */
 .brieffenster-marke {
@@ -212,29 +186,6 @@
     din-blatt
     > :not(#addon-brieffenster-overlay):not(din-anschriftfeld) {
     visibility: hidden;
-  }
-
-  /* Kein leerer Streifen ueber der Ruecksendezeile: Rucksendezeile und
-     Vermerk ruecken visuell an die Anschriftfeld-Oberkante, die
-     Anschriftzeilen behalten ihre DIN-Position. */
-  :root:has(#addon-brieffenster-overlay:not([hidden]))
-    din-blatt
-    #anschriftfeld:not(:has(#vermerke:not(:placeholder-shown)))
-    #rucksendeangabe {
-    position: relative;
-    top: -13.47mm;
-  }
-
-  :root:has(#addon-brieffenster-overlay:not([hidden]))
-    din-blatt
-    #anschriftfeld:has(#vermerke:not(:placeholder-shown))
-    #rucksendeangabe,
-  :root:has(#addon-brieffenster-overlay:not([hidden]))
-    din-blatt
-    #anschriftfeld:has(#vermerke:not(:placeholder-shown))
-    #vermerke {
-    position: relative;
-    top: -9.24mm;
   }
 
   /* Kein Ghost-Text im Sichtfenster: solange der Umschlag sichtbar ist,

@@ -7231,7 +7231,6 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
       const direkt = [
         '.brieffenster-flaeche',
         '.brieffenster-fenster',
-        '.brieffenster-klappe',
         '.brieffenster-marke',
         '.brieffenster-stempel',
         '.brieffenster-rand',

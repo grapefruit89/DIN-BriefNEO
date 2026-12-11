@@ -9,7 +9,7 @@
  * DOM nur in activate().
  *
  * Das Overlay ist bewusst flach: `#addon-brieffenster-overlay` enthält direkt
- * Fläche, Fenster, Klappe, Marke, Stempel und Rand. Ein zusätzlicher Wrapper
+ * Fläche, Fenster, Marke, Stempel und Rand. Ein zusätzlicher Wrapper
  * würde nur Schatten und versetzte Rechtecke erzeugen und `dispose()` unnötig
  * aufblähen. Das Ausblenden des restlichen Blattes leistet ausschließlich
  * brieffenster.css über `:root:has(#addon-brieffenster-overlay)`; der Kern
@@ -174,8 +174,6 @@ export function activate(ctx = {}) {
   flaeche.className = 'brieffenster-flaeche';
   const fenster = document.createElement('div');
   fenster.className = 'brieffenster-fenster';
-  const klappe = document.createElement('div');
-  klappe.className = 'brieffenster-klappe';
   const stempel = svgKnoten(stempelSvg());
   const rand = document.createElement('div');
   rand.className = 'brieffenster-rand';
@@ -192,7 +190,7 @@ export function activate(ctx = {}) {
   marke.width = 190;
   marke.height = 220;
 
-  overlay.append(flaeche, fenster, klappe, marke, stempel, rand, badge);
+  overlay.append(flaeche, fenster, marke, stempel, rand, badge);
 
   /** @type {ReturnType<typeof setTimeout> | 0} */
   let wechselTimer = 0;

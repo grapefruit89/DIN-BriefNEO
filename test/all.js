@@ -2234,19 +2234,26 @@ describe('Anschriftfeld — DIN-Zone reserviert', () => {
    * hoch). Gemessen (2026-11-11, 7d3d565): der Block begann bei --briefkopf-y
    * (27/45), die Ruecksendezeile stand bei 45,16 statt 50,8 und die Empfaenger
    * bei 51,36 statt 63,5. */
-  it('besteht aus zwei Zonen: 17,7mm Zusatz + 27,3mm Anschrift (DIN 19.4.3/4)', async () => {
+  it('bildet die 17,7-mm-Zusatz- und 27,3-mm-Anschriftzone auf den flachen Feldern ab', async () => {
+    const html = await (await fetch('/website/index.html')).text();
+    assert(!html.includes('id="zusatzzone"'), 'kein Zusatz-Wrapper');
+    assert(!html.includes('id="anschriftzone"'), 'kein Anschrift-Wrapper');
     const roh = await (await fetch('/website/css/sheet-multipage.css')).text();
     const css = roh.replace(/\/\*[\s\S]*?\*\//g, '');
     const block = (css.match(/#anschriftfeld\s*\{([^}]*)\}/) || [])[1] ?? '';
     assert(block !== '', 'Regel #anschriftfeld gefunden');
     assert(/top:\s*var\(--anschriftfeld-y\)/.test(block), 'top = --anschriftfeld-y (45,8/28,9)');
-    assert(block.includes('padding-top') === false, 'kein padding-top mehr (Zonen statt Arithmetik)');
+    assert(block.includes('padding-top') === false, 'kein padding-top (Raster auf den Feldern)');
     assert(block.includes('height: --mm-abs-y(attr(data-h'), 'Hoehe bleibt data-h (45mm)');
-    const zusatz = (css.match(/#zusatzzone\s*\{([^}]*)\}/) || [])[1] ?? '';
-    const anschrift = (css.match(/#anschriftzone\s*\{([^}]*)\}/) || [])[1] ?? '';
-    assert(/height:\s*17\.7mm/.test(zusatz), 'Zusatz-/Vermerkzone 17,7mm');
-    assert(/height:\s*27\.3mm/.test(anschrift), 'Anschriftzone 27,3mm');
-    assert(/justify-content:\s*flex-end/.test(zusatz), 'Zusatzzone beschriftet von unten (20.7.1)');
+    const zeile = (css.match(/#rucksendeangabe,\s*#vermerke\s*\{([^}]*)\}/) || [])[1] ?? '';
+    assert(/height:\s*4\.23mm/.test(zeile), 'Zeilentakt 4,23mm (Tab. B.1 Fussnote a)');
+    const ruck = (css.match(/#rucksendeangabe\s*\{([^}]*)\}/) || [])[1] ?? '';
+    assert(/margin-top:\s*9\.24mm/.test(ruck), 'mit Vermerk: 17,7 - 2x4,23 = 9,24mm');
+    assert(
+      css.includes('#anschriftfeld:not(:has(#vermerke:not(:placeholder-shown))) #rucksendeangabe'),
+      'ohne Vermerk rutscht die Ruecksendezeile nach unten'
+    );
+    assert(/margin-top:\s*13\.47mm/.test(css), 'ohne Vermerk: 17,7 - 4,23 = 13,47mm');
     assertEqual(17.7 + 27.3, 45, 'Summe = Feldhoehe 45mm');
   });
 
@@ -2261,20 +2268,17 @@ describe('Anschriftfeld — DIN-Zone reserviert', () => {
     assertEqual(+a.toFixed(2), 28.9, 'Form A: 33,9 - 5,0');
   });
 
-  /* Vertrag 2026-11-12: der Block beschriftet sich von unten (DIN 20.7.1).
-   * Ohne Vermerk steht die Rücksendezeile auf der untersten Schreibzeile
-   * (59,2mm Form B), mit Vermerk eine Zeile darueber; der Vermerk nimmt die
-   * unterste. Vorher stand sie bei 0 (51,00mm) und liess 9,24mm Weissraum. */
   it('beschriftet die Zone von unten: Rücksende auf der untersten Zeile', async () => {
     const roh = await (await fetch('/website/css/sheet-multipage.css')).text();
     const css = roh.replace(/\/\*[\s\S]*?\*\//g, '');
-    /* Zonenmodell: die Zeilen sind 4,23mm hoch und sitzen per flex-end unten. */
     const zeile = (css.match(/#rucksendeangabe,\s*#vermerke\s*\{([^}]*)\}/) || [])[1] ?? '';
     assert(zeile !== '', 'Sammelregel fuer beide Zeilen gefunden');
     assert(/height:\s*4\.23mm/.test(zeile), 'Zeilentakt 4,23mm (Tab. B.1 Fussnote a)');
     assert(zeile.includes('white-space: nowrap'), 'Vermerk bleibt eine Zeile');
-    const zusatz = (css.match(/#zusatzzone\s*\{([^}]*)\}/) || [])[1] ?? '';
-    assert(/justify-content:\s*flex-end/.test(zusatz), 'unterste Zeile ist der Anker');
+    assert(
+      css.includes('#anschriftfeld:not(:has(#vermerke:not(:placeholder-shown))) #rucksendeangabe'),
+      'unterste Zeile ist der Anker (ohne Vermerk 13,47mm)'
+    );
   });
 
   it('hält leere Anschriftzeilen auf dem Schirm klickbar, blendet sie nur im Druck aus', async () => {
@@ -2292,25 +2296,20 @@ describe('Anschriftfeld — DIN-Zone reserviert', () => {
   it('schiebt die Rücksendezeile bei gesetztem Vermerk eine Zeile hoch', async () => {
     const roh = await (await fetch('/website/css/sheet-multipage.css')).text();
     const css = roh.replace(/\/\*[\s\S]*?\*\//g, '');
-    /* Ohne :has()-Regel: der Vermerk ist das zweite Flex-Kind, die Rücksende-
-       zeile darueber rutscht automatisch um eine Zeile nach oben. */
-    assert(css.includes('#anschriftfeld:has') === false, 'keine :has()-Arithmetik mehr');
+    assert(
+      css.includes('#anschriftfeld:not(:has(#vermerke:not(:placeholder-shown))) #rucksendeangabe'),
+      'Vermerk steuert die Zeile per :has'
+    );
     const html = await (await fetch('/website/index.html')).text();
-    const zusatz = (html.match(/<div id="zusatzzone"[\s\S]*?<\/div>/) || [])[0] ?? '';
-    const reihenfolge = [...zusatz.matchAll(/id="(rucksendeangabe|vermerke)"/g)].map((m) => m[1]);
+    const reihenfolge = [...html.matchAll(/id="(rucksendeangabe|vermerke)"/g)].map((m) => m[1]);
     assertEqual(reihenfolge.join(','), 'rucksendeangabe,vermerke', 'Rücksende vor dem Vermerk');
   });
 
-  it('positioniert den Postvermerk absolut unter der Ruecksendezeile', async () => {
+  it('positioniert den Postvermerk im Raster unter der Ruecksendezeile', async () => {
     const roh = await (await fetch('/website/css/sheet-multipage.css')).text();
     const css = roh.replace(/\/\*[\s\S]*?\*\//g, '');
-    /* Zonenmodell: der Vermerk ist Flex-Kind der Zusatzzone und kann die
-       Anschriftzone nicht verschieben (eigene, feste Hoehe). */
-    const block = (css.match(/#vermerke\s*\{([^}]*)\}/) || [])[1] ?? '';
-    assert(block !== '', 'Regel #vermerke gefunden');
-    assert(block.includes('position: absolute') === false, 'nicht mehr absolut (Zonen-Flex)');
-    const zusatz = (css.match(/#zusatzzone\s*\{([^}]*)\}/) || [])[1] ?? '';
-    assert(/height:\s*17\.7mm/.test(zusatz), 'Zusatzzone hat feste Hoehe');
+    assert(!/#vermerke[^{]*\{[^}]*position:\s*absolute/.test(css), 'nicht absolut (Raster-Flex)');
+    assert(/#vermerke\s*\{\s*padding-right:\s*0\s*;?\s*\}/.test(css), 'eigene Zeile ohne Padding');
   });
 });
 

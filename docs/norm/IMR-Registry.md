@@ -310,8 +310,8 @@ werden so gelesen, wie sie benannt sind:
 
 | Token (base.css) | Wert A/B | DIN Tab. B.1 | Δ | Wird im CSS verwendet als |
 |---|---:|---:|---:|---|
-| `--geometrie-anschriftfeld-y-a-mm` / `-b-mm` | 28,9 / 45,8 | Feldoberkante (5,0 mm über Zeile 13) | ±0,0 | Oberkante des Feldes; die Zonen tragen 17,7 + 27,3 mm |
-| `+ 12,7 mm` = 3 Schreibzeilen (Tab. B.1: 50,8 / 59,2 / 63,5) | 46,7 / 63,7 | Empfängeranschrift 46,6 / 63,5 | +0,1 / +0,2 | Zonengrenze `#anschriftzone` (`sheet-multipage.css`) |
+| `--geometrie-anschriftfeld-y-a-mm` / `-b-mm` | 28,9 / 45,8 | Feldoberkante (5,0 mm über Zeile 13) | ±0,0 | Oberkante des Feldes; die Rasterzeilen tragen 17,7 + 27,3 mm |
+| `+ 12,7 mm` = 3 Schreibzeilen (Tab. B.1: 50,8 / 59,2 / 63,5) | 46,7 / 63,7 | Empfängeranschrift 46,6 / 63,5 | +0,1 / +0,2 | Zonengrenze (Rasterzeile 4, `#empfaenger-firma`, `sheet-multipage.css`) |
 | `--geometrie-briefkopf-y-a-mm` / `-b-mm` | 27 / 45 | (19.4.2 nennt nur die Feldhöhe) | — | nur im stillgelegten `sheet.css` |
 
 Die Anschriftzone liegt 12,7 mm unter der Blockoberkante — genau drei
@@ -344,7 +344,7 @@ Kontakt-Atome der Absendergruppe MAY hier instantiiert werden (siehe Platzierung
 | `durchwahl` | `<din-durchwahl>` | 20.8 *(interpretiert)* | atom | nein | DIN-Leitwort ist „Telefon" |
 | `email-direkt` | `<din-email-direkt>` | 20.8 | atom | nein | Leitwort „E-Mail" |
 | `internet` | `<din-internet>` | 20.8 | atom | nein | Internetadresse |
-| `bezugszeichen` | `<din-bezugszeichen>` | 20.8 | atom | ja, `#bezugszeichen` | Sammelatom der Leitwörter |
+| `bezugszeichen` | `<din-bezugszeichen>` | 20.8 | atom | nein | Sammelatom der Leitwörter (nicht instanziiert) |
 
 ---
 
@@ -362,14 +362,14 @@ Normative Kollisionsvermeidung (ehemals ADR-BETREFF): Falzmarken dürfen nicht i
 | `anrede` | `<input id="anrede">` | 20.9.4 | atom | ja, `#anrede` |  |
 | `text` | `<din-text>` | 20.10 | atom | ja, `#text` | mehrzeilig |
 | `grussformel` | `<input id="grussformel">` | 20.11 | atom | ja, `#grussformel` | DIN: „Gruß" |
-| `unternehmensbezeichnung` | `<din-unternehmensbezeichnung>` | 20.12 | atom | ja, `#unternehmensbezeichnung` |  |
+| `unternehmensbezeichnung` | `<din-unternehmensbezeichnung>` | 20.12 | atom | nein | nicht instanziiert |
 | `unterschrift` | `<input id="unterschrift">` | 20.13 | atom | ja, `#unterschrift` | DIN: „Angabe der Unterzeichnenden" |
-| `zusaetze` | `<din-zusaetze>` | 20.14 | atom | ja, `#zusaetze` |  |
-| `anlagenvermerk` | `<din-anlagenvermerk>` | 20.15.2 | container | ja, `#anlagenvermerk` | Container; Kinder: `label.anlagen-heading`, `din-anlagen-angabe` (Wrapper) |
-| `anlagen-angabe` | `<din-anlagen-angabe>` | 20.15.2 | container | nein | Wrapper um `<textarea id="anlagen-angabe">`; kein contenteditable ([[ADR-ANLAGEN-TEXTAREA]]) |
-| `verteilvermerk` | `<din-verteilvermerk>` | 20.15.3 | atom | ja, `#verteilvermerk` |  |
-| `beglaubigungsvermerk` | `<din-beglaubigungsvermerk>` | 20.16 | atom | ja, `#beglaubigungsvermerk` |  |
-| `werbliche-elemente` | `<din-werbliche-elemente>` | 20.18 | atom | ja, `#werbliche-elemente` |  |
+| `zusaetze` | `<din-zusaetze>` | 20.14 | atom | nein | nicht instanziiert |
+| `anlagenvermerk` | `<din-anlagenvermerk>` | 20.15.2 | container | ja, `#anlagenvermerk` | Container; Kinder: `label.anlagen-heading`, `textarea#anlagen-angabe` |
+| `anlagen-angabe` | `<din-anlagen-angabe>` | 20.15.2 | container | nein | entfallen 2026-12-11; `<textarea id="anlagen-angabe">` steht direkt im Anlagenvermerk |
+| `verteilvermerk` | `<din-verteilvermerk>` | 20.15.3 | atom | nein | nicht instanziiert |
+| `beglaubigungsvermerk` | `<din-beglaubigungsvermerk>` | 20.16 | atom | nein | nicht instanziiert |
+| `werbliche-elemente` | `<din-werbliche-elemente>` | 20.18 | atom | nein | nicht instanziiert |
 
 Blocksatz und Silbentrennung sind Rendering.
 
@@ -683,11 +683,11 @@ Normative maschinenlesbare Fassung für Geometrie, verbotene Aliase und Komposit
       "export": false
     },
     "din-bezugszeichen": {
-      "id": "bezugszeichen",
+      "id": null,
       "role": "atom",
       "dinSection": "20.8",
       "source": "DIN",
-      "inDom": true,
+      "inDom": false,
       "export": false
     },
     "din-betreff": {
@@ -726,11 +726,11 @@ Normative maschinenlesbare Fassung für Geometrie, verbotene Aliase und Komposit
       "eingabe": "input"
     },
     "din-unternehmensbezeichnung": {
-      "id": "unternehmensbezeichnung",
+      "id": null,
       "role": "atom",
       "dinSection": "20.12",
       "source": "DIN",
-      "inDom": true,
+      "inDom": false,
       "export": false
     },
     "din-unterschrift": {
@@ -743,11 +743,11 @@ Normative maschinenlesbare Fassung für Geometrie, verbotene Aliase und Komposit
       "eingabe": "input"
     },
     "din-zusaetze": {
-      "id": "zusaetze",
+      "id": null,
       "role": "atom",
       "dinSection": "20.14",
       "source": "DIN",
-      "inDom": true,
+      "inDom": false,
       "export": false
     },
     "din-anlagenvermerk": {
@@ -763,32 +763,32 @@ Normative maschinenlesbare Fassung für Geometrie, verbotene Aliase und Komposit
       "role": "container",
       "dinSection": "20.15.2",
       "source": "DIN",
-      "inDom": true,
+      "inDom": false,
       "export": false,
-      "note": "Wrapper um <textarea id=\"anlagen-angabe\">; kein contenteditable (ADR-ANLAGEN-TEXTAREA)"
+      "note": "entfallen 2026-12-11; <textarea id=\"anlagen-angabe\"> steht direkt im Anlagenvermerk"
     },
     "din-verteilvermerk": {
-      "id": "verteilvermerk",
+      "id": null,
       "role": "atom",
       "dinSection": "20.15.3",
       "source": "DIN",
-      "inDom": true,
+      "inDom": false,
       "export": false
     },
     "din-beglaubigungsvermerk": {
-      "id": "beglaubigungsvermerk",
+      "id": null,
       "role": "atom",
       "dinSection": "20.16",
       "source": "DIN",
-      "inDom": true,
+      "inDom": false,
       "export": false
     },
     "din-werbliche-elemente": {
-      "id": "werbliche-elemente",
+      "id": null,
       "role": "atom",
       "dinSection": "20.18",
       "source": "DIN",
-      "inDom": true,
+      "inDom": false,
       "export": false
     },
     "din-fuss-firma": {

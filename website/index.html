@@ -22,28 +22,22 @@
     <meta property="og:image:alt" content="DIN-BriefNEO – Brief-Editor nach DIN 5008">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://grapefruit89.github.io/DIN-BriefNEO/og-image.png">
-    <!-- CSP: keine 'unsafe-inline'/'unsafe-eval'. Es gibt kein layers.css;
-         alle Styles kommen aus den vier externen Dateien unter css/. Der Boot
-         ist ein externes Classic-Script (js/boot.js), daher braucht die CSP
-         weder Inline-Hash noch Nonce. connect-src erlaubt nur die
-         A38-Allowlist (optionale Tier-2-Fach-API, ohne Key tot). -->
+    
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self' data: blob:; img-src 'self' data: blob:; connect-src 'self' https://api.geoapify.com https://api-eu.geoapify.com http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'">
     <title>DIN-BriefNEO | Pure Refactored</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2036%2036'%3E%3Crect%20width%3D'36'%20height%3D'26'%20y%3D'5'%20fill%3D'%23ccd6dd'%20rx%3D'4'%2F%3E%3Cpath%20stroke%3D'%2399aab5'%20stroke-linecap%3D'round'%20stroke-width%3D'2'%20d%3D'm2%2029%2013-13m6%200%2013%2013'%2F%3E%3Cpath%20fill%3D'%2399aab5'%20d%3D'M4%205h28a4%204%200%200%201%204%204v2L21%2025a5%205%200%200%201-6%200L0%2011V9a4%204%200%200%201%204-4'%2F%3E%3Cpath%20fill%3D'%23e1e8ed'%20d%3D'M4%205h28a4%204%200%200%201%204%204L21%2022a4%204%200%200%201-6%200L0%209a4%204%200%200%201%204-4'%2F%3E%3C%2Fsvg%3E">
-    <!-- Font-Preload: die Schrift muss im ~100-ms-Fenster von font-display
-         `optional` ankommen, sonst bleibt dieser Aufruf beim Fallback. -->
+    
     <link rel="preload" href="fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/base.css?v=live9">
     <link rel="stylesheet" href="css/sidebar.css?v=live32">
-    <link rel="stylesheet" href="css/sheet-common.css?v=common4">
-    <link rel="stylesheet" href="css/sheet-multipage.css?v=multi5">
+    <link rel="stylesheet" href="css/sheet-common.css?v=common5">
+    <link rel="stylesheet" href="css/sheet-multipage.css?v=multi6">
     <script src="js/boot.js?v=boot2"></script>
     <script type="module" src="js/boot-state.js?v=bs3"></script>
     <script type="module" src="js/main.js?v=live14"></script>
   </head>
   <body>
-    <!-- Inline-Sprite (Lucide-Pfade): currentColor, ein Look, keine Emoji-
-         Abhaengigkeit. Nutzung: <svg class="icon"><use href="#i-print"/></svg> -->
+    
     <svg class="icon-sprite" width="0" height="0" aria-hidden="true" focusable="false">
       <defs>
         <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
@@ -91,10 +85,6 @@
           </seitenleiste-aktionen>
         </seitenleiste-kopf>
 
-        <!-- Ansicht: Brief oder Einstellungen. Radiogruppe statt Checkbox —
-             der Zustand steht im Namen, die Pfeiltasten schalten nativ, und es
-             gibt EIN sichtbares Label statt zwei (WCAG 2.5.3, Befund B14).
-             Optik = dieselbe Segment-Pille wie Form A/B. -->
         <fieldset class="seitenleiste-modus">
           <legend class="sr-only">Ansicht</legend>
           <seitenleiste-segmente class="segmented-control">
@@ -124,18 +114,11 @@
           </seitenleiste-zeile>
         </seitenleiste-schnellstart>
 
-        <!-- Zone 1: Brief-Steuerung. Der sichtbare Zonentitel entfaellt hier
-             (2026-11-22, Nutzerwunsch) - fuer Screenreader bleibt er als
-             sr-only-Ueberschrift stehen, damit die h3-Gruppen keinen Waisen
-             haben und die Zone einen Namen behaelt. -->
         <section id="zone-dokument" class="seitenleiste-zone" aria-labelledby="zone-dokument-titel">
           <h2 id="zone-dokument-titel" class="sr-only">Brief</h2>
 
           <!-- Adressen zuerst: der Brief beginnt mit dem Empfaenger. -->
-          <!-- Popover der Feld-Vorschlaege. Sie stehen im Top-Layer und werden
-               per CSS-Anchor am jeweiligen Feld positioniert; der DOM-Ort ist
-               beliebig. Bis 2026-11-22 lagen sie in der "Anschrift suchen"-
-               Box (entfallen) — deshalb stehen sie jetzt fuer sich. -->
+          
           <ul id="plz-suggestions-popover" popover="auto" class="vorschlag-liste nicht-drucken" role="listbox" aria-label="PLZ-Vorschläge"></ul>
           <ul id="strasse-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken" role="listbox" aria-label="Straßen-Vorschläge"></ul>
           <ul id="anrede-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken" role="listbox" aria-label="Anrede-Varianten"></ul>
@@ -171,8 +154,7 @@
           <seitenleiste-gruppe class="seitenleiste-subgroup">
             <seitenleiste-feld class="seitenleiste-field-group">
               <h3 class="seitenleiste-label" id="titel-textformatierung">Textformatierung</h3>
-              <!-- aria-labelledby statt aria-label: der Name kommt aus der
-                   sichtbaren Ueberschrift und wird nicht zweimal vorgelesen. -->
+              
               <seitenleiste-zeile class="seitenleiste-btn-row" role="group" aria-labelledby="titel-textformatierung">
                 <button type="button" id="btn-bold" class="icon-btn"
                         aria-pressed="false" aria-label="Fett (Strg+B)" title="Fett (Strg+B)">
@@ -190,9 +172,6 @@
             </seitenleiste-feld>
           </seitenleiste-gruppe>
 
-          <!-- 4. Zusatzblöcke: haptische Rast-Schalter statt nackter Checkboxen.
-               Ein fieldset spart die früheren switch-row-Divs und gruppiert die
-               drei Brief-Optionen semantisch (Legende sichtbar). -->
           <fieldset class="seitenleiste-field-group seitenleiste-latch-group">
             <legend class="seitenleiste-label">Brief-Optionen</legend>
             <seitenleiste-ratsche class="latch-item">
@@ -230,8 +209,7 @@
           <!-- 1. Format & Ansicht -->
           <fieldset class="seitenleiste-field-group">
             <legend class="seitenleiste-label">DIN-Brief Layout</legend>
-            <!-- Eigene Klasse: dieser Schalter haengt an `data-layout` (B63),
-                 nicht an :checked. Begruendung in sidebar.css. -->
+            
             <seitenleiste-segmente class="segmented-control segmented-control-layout">
               <input type="radio" name="layout-form" id="btn-form-a" value="form-a" class="sr-only">
               <label for="btn-form-a" title="Form A: Hoher Briefkopf (27mm)">Form A</label>
@@ -248,11 +226,7 @@
                 <span class="btn-latch-led" aria-hidden="true"></span>
               </label>
             </seitenleiste-ratsche>
-            <!-- Frueher stand hier eine eigene Hinweiszeile in 11 px Grau.
-                 Sie war der einzige Ort, an dem die Leiste unter 700 px
-                 Hoehe gequetscht werden musste — und sah gedraengt aus.
-                 Der Satz lebt jetzt als Tooltip am Schalter und als
-                 Beschreibung fuer Screenreader weiter. -->
+            
             <p class="sr-only" id="unterrand-hinweis">Aus = 20 mm (DIN-5008-Standard). An = 30 mm: mehr Abstand zum Fußblock, nicht normgerecht, aber zulässig.</p>
           </fieldset>
 
@@ -267,10 +241,7 @@
         </section>
 
         <!-- Zone 3: Grundeinstellungen & Setup -->
-        <!-- Keine sichtbare h2: der Modus-Schalter darueber heisst bereits
-             "Einstellungen". Der Zonenname bleibt als aria-label, damit die
-             Zone ein Landmark bleibt (ein section-Element ohne Namen ist
-             generic und taucht in der Landmark-Liste nicht auf). -->
+        
         <section id="zone-setup" class="seitenleiste-zone seitenleiste-setup" aria-label="Einstellungen">
           <seitenleiste-inhalt class="seitenleiste-setup-content">
             <h3 class="seitenleiste-label">Typografie</h3>
@@ -361,8 +332,6 @@
                 </label>
               </seitenleiste-ratsche>
 
-              <!-- Werkbank ist immer sichtbar: der Einzelseiten-Modus ist
-                   stillgelegt (ADR-EINSEITEN-STILLGELEGT). -->
               <seitenleiste-werkbank class="seitenleiste-subgroup workbench-box">
                 <header class="workbench-header">
                   <strong class="workbench-title"><svg class="icon" aria-hidden="true"><use href="#i-file-text"></use></svg> Mehrseiten-Workbench</strong>
@@ -419,9 +388,7 @@
 
         <!-- Zone 4: Fester Fußbereich -->
         <seitenleiste-fuss role="group" id="zone-aktionen" class="seitenleiste-footer" aria-labelledby="zone-aktionen-titel">
-          <!-- Name nennt beide Inhalte: der Speicherstatus und das Zuruecksetzen.
-               "Aktionen" verschwieg den Status, "Status" das Zuruecksetzen
-               (Befund B15/B3). -->
+          
           <h2 id="zone-aktionen-titel" class="sr-only">Status &amp; Zurücksetzen</h2>
           <seitenleiste-status class="save-status-row">
             <span id="save-status" class="save-status saved" title="Alle Änderungen gespeichert">Gespeichert</span>
@@ -431,10 +398,8 @@
       </aside>
       <main id="viewport">
         <h1 class="sr-only">DIN-BriefNEO – Brief-Editor nach DIN 5008</h1>
+        <!-- Container bleibt: Zentrierung und Druck-Umbau hängen daran. -->
         <div id="brief-ansicht">
-          <!-- Geometrie (210x297, Form A/B-Y, Falz/Loch) steht als SSoT in
-               website/css/base.css, Abschnitt "2a. DIN-5008-GEOMETRIE".
-               Keine data-*-Geometrie mehr hier (tools/laws.mjs prueft das). -->
           <din-blatt class="blatt-theme seite-1"
             role="article"
             writingsuggestions="false"
@@ -443,30 +408,14 @@
             <din-falzmarke-2 data-w="8"></din-falzmarke-2>
             <din-lochmarke data-w="12"></din-lochmarke>
             <din-briefkopf hidden></din-briefkopf>
-            <!-- Guard: contenteditable="plaintext-only" + enterkeyhint. Umbrueche sind NICHT
-                 nativ gesperrt — die Sperre lebt in enforceLineLimits.
-                 Verbindlicher Text: js/document.js — Law Catalog A55/A49. -->
-            <!-- DIN 5008 19.4.3/4: EIN Block. Die Rücksendeangabe ist die oberste
-                 Zeile des Anschriftfelds (17,7-mm-Zusatz-/Vermerkzone), kein
-                 eigenes Element daneben. data-x/data-w erbt sie vom Container
-                 (SSoT). -->
             <din-anschriftfeld id="anschriftfeld" role="group" aria-label="Anschriftfeld"
               data-x="25" data-w="85" data-h="45" data-font="10">
-              <!-- data-autofill-aus: Feld-Fähigkeit, kein Feldzustand. Wird vom
-                   Testbrief-Addon und vom OG-Image-Werkzeug gesetzt; ein echtes
-                   Nutzereingreifen (isTrusted) hebt die Sperre wieder auf.
-                   Herkunft/„vom Nutzer gesetzt" stehen dagegen im Zustand
-                   (letterState.meta), nicht als Attribut im DOM. -->
-              <div id="zusatzzone" role="group" aria-label="Zusatz- und Vermerkzone">
-                <input type="text" id="rucksendeangabe" data-font="7" data-atom placeholder="Ihr Name, Ihre Straße 1, 12345 Musterstadt" aria-label="Absender (Rücksendezeile)" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="120">
-                <input type="text" id="vermerke" data-atom data-font="8" placeholder="Postvermerk" aria-label="Postvermerk" autocomplete="off" spellcheck="false" autocapitalize="words" maxlength="80">
-              </div>
-              <div id="anschriftzone" role="group" aria-label="Anschriftzone">
-                <input type="text" id="empfaenger-firma" data-atom placeholder="Firma / Institution (optional)" aria-label="Firma" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="50">
-                <input type="text" id="empfaenger-name" data-atom placeholder="Empfänger Name" aria-label="Name des Empfängers" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
-                <input type="text" id="empfaenger-strasse" data-atom placeholder="Straße &amp; Hausnummer" aria-label="Straße und Hausnummer" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
-                <input type="text" id="empfaenger-ort" data-atom placeholder="PLZ &amp; Ort" aria-label="Postleitzahl und Ort" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
-              </div>
+              <input type="text" id="rucksendeangabe" data-font="7" data-atom placeholder="Ihr Name, Ihre Straße 1, 12345 Musterstadt" aria-label="Absender (Rücksendezeile)" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="120">
+              <input type="text" id="vermerke" data-atom data-font="8" placeholder="Postvermerk" aria-label="Postvermerk" autocomplete="off" spellcheck="false" autocapitalize="words" maxlength="80">
+              <input type="text" id="empfaenger-firma" data-atom placeholder="Firma / Institution (optional)" aria-label="Firma" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="50">
+              <input type="text" id="empfaenger-name" data-atom placeholder="Empfänger Name" aria-label="Name des Empfängers" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
+              <input type="text" id="empfaenger-strasse" data-atom placeholder="Straße &amp; Hausnummer" aria-label="Straße und Hausnummer" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
+              <input type="text" id="empfaenger-ort" data-atom placeholder="PLZ &amp; Ort" aria-label="Postleitzahl und Ort" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
             </din-anschriftfeld>
             <din-infoblock id="infoblock" data-x="125" data-w="65" data-font="8.5" role="group" aria-label="Infoblock">
               <input type="text" id="absender-name" data-atom class="single-line" placeholder="Vor- und Nachname" aria-label="Name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" maxlength="50">
@@ -475,39 +424,19 @@
               <input type="tel" id="absender-tel" data-atom class="single-line" placeholder="Telefon (optional)" aria-label="Telefonnummer" autocomplete="off" inputmode="tel" spellcheck="false" enterkeyhint="next" maxlength="50">
               <input type="email" id="absender-mail" data-atom class="single-line" placeholder="E-Mail (optional)" aria-label="E-Mail-Adresse" autocomplete="off" inputmode="email" autocapitalize="none" spellcheck="false" enterkeyhint="done" maxlength="50">
               <input type="text" id="datum" data-atom data-font="10" class="single-line" data-feldtyp="systemwert" placeholder="2. September 2026" aria-label="Datum" autocomplete="off" spellcheck="false" enterkeyhint="done" maxlength="30">
-              <!-- Nativer Datumsdialog (date-picker.js): unsichtbar am Feld
-                   verankert, öffnet per showPicker() aus dem Klick, schreibt
-                   das Ergebnis ins Textfeld zurück. Erscheint nie im Druck. -->
               <input type="date" id="datum-nativ" class="datum-nativ nicht-drucken" tabindex="-1" aria-hidden="true" autocomplete="off">
-              <din-bezugszeichen id="bezugszeichen" hidden></din-bezugszeichen>
             </din-infoblock>
             <din-kern id="kern" role="region" aria-label="Briefkern">
               <div id="spacer" aria-hidden="true"></div>
-              <!-- Betreff: mehrzeilig wie Papier (2026-12-02). Ein <input>
-                   kann nicht umbrechen und scrollte bei langem Text seitlich.
-                   `rows="1"` + `field-sizing: content` laesst das Feld mit dem
-                   Inhalt wachsen; die Grenze (zwei Zeilen) steht in den
-                   Blatt-Stilen. Enter und mehrzeiliges Einfuegen glaettet
-                   document.js. Kein contenteditable: dort sitzt der
-                   Cursor-/Scroll-Sprung, der gerade behoben wurde. -->
               <textarea id="betreff" rows="1" data-feldtyp="betreff" data-font="12" placeholder="Betreffzeile hier eingeben" aria-label="Betreff" autocomplete="off" spellcheck="true" autocapitalize="sentences" maxlength="140"></textarea>
               <input type="text" id="anrede" data-atom data-font="10.5" class="single-line" placeholder="Sehr geehrte Damen und Herren," aria-label="Anrede" autocomplete="off" spellcheck="false" autocapitalize="sentences" maxlength="70">
               <din-text id="text" data-font="10.5" data-feldtyp="rich mehrzeilig" role="textbox" aria-multiline="true" contenteditable="true" enterkeyhint="enter" spellcheck="true" autocapitalize="sentences" writingsuggestions="false" data-placeholder="Schreiben Sie hier den eigentlichen Inhalt Ihres Briefes…" aria-label="Text"></din-text>
               <input type="text" id="grussformel" data-atom data-font="10.5" class="single-line" placeholder="Mit freundlichen Grüßen" aria-label="Grußformel" autocomplete="off" spellcheck="false" autocapitalize="sentences" maxlength="45">
-              <din-unternehmensbezeichnung id="unternehmensbezeichnung" hidden></din-unternehmensbezeichnung>
-              <div class="unterschrift-zeile">
-                <din-zusaetze id="zusaetze" hidden></din-zusaetze>
-                <input type="text" id="unterschrift" data-atom data-font="10.5" class="single-line" enterkeyhint="done" placeholder="Ihr getippter Name" aria-label="Getippter Name unter der Unterschrift" autocomplete="off" spellcheck="false" autocapitalize="words" maxlength="45">
-              </div>
+              <input type="text" id="unterschrift" data-atom data-font="10.5" class="single-line" enterkeyhint="done" placeholder="Ihr getippter Name" aria-label="Getippter Name unter der Unterschrift" autocomplete="off" spellcheck="false" autocapitalize="words" maxlength="45">
               <din-anlagenvermerk id="anlagenvermerk" data-margin-top="12.69">
                 <label for="anlagen-angabe" class="anlagen-heading">Anlagen</label>
-                <din-anlagen-angabe>
-                  <textarea id="anlagen-angabe" name="anlagen-angabe" rows="2" data-feldtyp="mehrzeilig" spellcheck="false" autocapitalize="sentences" writingsuggestions="false" aria-label="Anlagen – eine pro Zeile" placeholder="eine Anlage pro Zeile"></textarea>
-                </din-anlagen-angabe>
+                <textarea id="anlagen-angabe" name="anlagen-angabe" rows="2" data-feldtyp="mehrzeilig" spellcheck="false" autocapitalize="sentences" writingsuggestions="false" aria-label="Anlagen – eine pro Zeile" placeholder="eine Anlage pro Zeile"></textarea>
               </din-anlagenvermerk>
-              <din-verteilvermerk id="verteilvermerk" hidden></din-verteilvermerk>
-              <din-beglaubigungsvermerk id="beglaubigungsvermerk" hidden></din-beglaubigungsvermerk>
-              <din-werbliche-elemente id="werbliche-elemente" hidden></din-werbliche-elemente>
             </din-kern>
             <div id="folgekoepfe" aria-hidden="true"></div>
             <din-geschaeftsangaben id="geschaeftsangaben" data-font="7.5" role="region" aria-label="Geschäftsangaben Fußzeile">
@@ -536,10 +465,7 @@
         </div>
       </main>
     </div>
-    <!-- Guard: nativer Popover-Toast im Top-Layer, Uebergaenge via @starting-style.
-         Verbindlicher Text: js/core.js — Law Catalog A56. -->
-    <!-- Guard: role="status"/aria-live="polite" ist Pflicht, keine Success-Toasts.
-         Verbindlicher Text: js/core.js bei Constants.TOASTS. -->
+
     <div id="hinweis-v4" popover="auto" class="hinweis-container type-info nicht-drucken" role="status" aria-live="polite" aria-atomic="true">
       <span id="hinweis-message"></span>
       <button type="button" id="hinweis-close" aria-label="Schließen" popovertarget="hinweis-v4" popovertargetaction="hide">×</button>
@@ -563,8 +489,7 @@
         </div>
       </form>
     </dialog>
-    <!-- Genau ein Tab pro Profil (B81, tab-lock.js). showModal macht den Rest
-         inert; "Hier übernehmen" gibt die Web-Lock-Sperre im anderen Tab frei. -->
+    
     <dialog id="tab-sperre" class="glass-dialog nicht-drucken" aria-labelledby="tab-sperre-titel">
       <h2 id="tab-sperre-titel" class="din-info-title">Der Brief ist schon offen</h2>
       <div class="din-info-content">
@@ -590,9 +515,6 @@
       </div>
     </dialog>
 
-    <!-- Debug-Panel: statisches Markup, per CSS am Schalter sichtbar (kein
-         Ein-/Ausblenden in JS). Die Werte schreibt debug-panel.js; das × ist
-         ein <label> auf denselben Schalter und schaltet ihn damit nativ aus. -->
     <aside id="debug-panel" class="debug-panel nicht-drucken" role="complementary" aria-label="Entwickler-Informationen">
       <section class="debug-spalte">
         <header class="debug-kopf">
@@ -692,7 +614,5 @@
       </section>
     </aside>
 
-    <!-- Setzt den gespeicherten UI-Zustand (Form, Postvermerk, Schalter) vor
-         dem ersten Paint; ohne ihn springt die Anzeige beim Hard-Reload. -->
       </body>
 </html>

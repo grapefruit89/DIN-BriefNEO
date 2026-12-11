@@ -287,10 +287,6 @@ din-anlagenvermerk {
   margin-bottom: 0;
 }
 
-din-anlagen-angabe {
-  display: block;
-}
-
 #anlagen-angabe {
   display: block;
   appearance: none;
@@ -501,7 +497,6 @@ din-anlagen-angabe {
    Klasse nicht (geprueft 2026-11-12, Befund B12/S4). Die Regel traf nichts;
    die Feld-Chrom-Regeln weiter oben decken input und #text gemeinsam ab. */
 
-#anschriftfeld > *,
 #infoblock > * {
   flex-shrink: 0;
 }
@@ -522,13 +517,9 @@ din-anlagen-angabe {
 #absender-tel,
 #absender-mail { color: var(--blatt-schwach); }
 
-.unterschrift-zeile {
-  position: relative;
-  /* Kein eigener Abstand: #grussformel setzt mit margin-bottom 12.69mm
-     (3 Rasterzeilen à 4,23mm) bereits den Abstand. 10px brachen das Raster. */
-  margin-top: 0;
+/* Unterschrift: eigener Block im Kern, im Mehrseiter nicht trennen. */
+#unterschrift {
   break-inside: avoid;
-  flex-shrink: 0;
 }
 
 #unterschriftsbild-vorschau:not([src]),

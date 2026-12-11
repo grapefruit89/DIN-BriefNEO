@@ -38,7 +38,7 @@ din-blatt[data-fokus]:has(#text:focus-within) :is(
   #datum,
   #anrede,
   #grussformel,
-  .unterschrift-zeile,
+  #unterschrift,
   din-anlagenvermerk,
   din-geschaeftsangaben,
   din-falzmarke-1,

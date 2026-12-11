@@ -32,8 +32,7 @@ zurückbauen, nicht verteidigen.
 | G8 | Der kopierte Verbindungstext muss für einen Agenten **ohne** Inspector, CDP und MCP direkt ausführbar sein (curl-Zeilen, zwei Schritte). | manuell geprüft (Messung am laufenden Kanal 8765) |
 | G9 | **No-Fly: WebMCP.** `document.modelContext`, `window.dinBriefAgent` und jeder browser-eingebaute Agenten-Transport sind verboten — es gibt genau **einen** Weg in den Brief, den Live-Kanal. Nicht vorschlagen, nicht einbauen, nicht erwähnen. | `tools/no-fly.mjs` (CI + pre-commit) + `tools/antipatterns/project.json` → P47 (Katalog A69) |
 
-G1 vs. G7: ein 900-px-Blatt ist 1273 px hoch und scrollt auf einem 1080er-Monitor
-zwangsläufig. Physik, kein Grund, das Blatt zu verkleinern (G1 gilt).
+G1 vs. G7: ein 900-px-Blatt ist 1273 px hoch und scrollt auf einem 1080er-Monitor zwangsläufig — Physik, kein Grund, das Blatt zu verkleinern (G1 gilt).
 
 Neue Gesetze kommen nur durch den Nutzer dazu: Satz zitieren, ID vergeben,
 Probe in `test/all.js` ergänzen, hier eintragen.
@@ -47,6 +46,7 @@ Probe in `test/all.js` ergänzen, hier eintragen.
 3. **Persistenz & Datenintegrität:** `localStorage` nur für Text-Entwürfe (`din_draft`); `IndexedDB` für Binär-Blobs. Kein Base64 in JS-Modulen (Law A64).
 4. **Verfassungsschutz:** `.trash/` ist eine geschützte Invariante und darf nicht gelöscht werden. `website/fonts/` enthält die produktiven `.woff2`-Dateien.
 5. **Verworfen bleibt verworfen:** Abgelehnte Features in `docs/90-archive/` oder `docs/30-meta/DECISION-LOG.md` werden niemals ohne expliziten Nutzerauftrag reaktiviert.
+6. **Addon-Architektur:** Neue optionale Funktionen leben gekapselt unter `website/addons/<name>/` mit `activate()`/`dispose()`; Details in [`website/addons/README.md`](website/addons/README.md). Kein Feature-Creep im Kern (G6).
 
 ---
 

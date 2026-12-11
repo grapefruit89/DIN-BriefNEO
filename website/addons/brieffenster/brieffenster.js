@@ -22,23 +22,31 @@ export function umschlagGeometrie() {
 
 /**
  * Sichtfenster-Geometrie in Millimetern für DIN lang (DL, 220 × 110 mm).
+ * Das Fenster sitzt im Umschlag FEST bei 20 mm / 15 mm (90 × 45 mm, 4 mm
+ * Radius); nur der Umschlag wandert mit der Form, damit das Fenster über dem
+ * Anschriftfeld liegt (DIN 678 / Wickelfaltung).
  * @param {'form-a' | 'form-b' | string} [form]
  */
 export function fensterGeometrie(form = 'form-b') {
-  /* Oberkante = Anschriftfeld-Oberkante aus base.css (SSoT):
-     28,9 mm (Form A) / 45,8 mm (Form B). Nur so liegt das 45 mm hohe Feld
-     vollständig im 45 mm hohen Fenster; 27/45 waren die Briefkopf-Oberkanten
-     und schnitten unten 1,9/0,8 mm ab (gemessen 2026-12-11). */
-  const topMm = form === 'form-a' ? 28.9 : 45.8;
+  /* Anschriftfeld-Oberkante aus base.css (SSoT): 28,9 mm (Form A) /
+     45,8 mm (Form B). Der Umschlag beginnt 15 mm über dem Fenster, also bei
+     13,9 / 30,8 mm; das Fenster selbst bleibt im Umschlag immer bei 15 mm. */
+  const anschriftTopMm = form === 'form-a' ? 28.9 : 45.8;
+  const fensterTopMm = 15;
   return {
+    /* Sichtfenster relativ zum Briefblatt (= absoluter Prüfrahmen). */
     leftMm: 20,
-    topMm,
+    topMm: anschriftTopMm,
     widthMm: 90,
     heightMm: 45,
+    radiusMm: 4,
+    /* Feste Fensterlage im Umschlag und die daraus folgende Umschlagkante. */
+    fensterTopMm,
+    umschlagTopMm: Number((anschriftTopMm - fensterTopMm).toFixed(2)),
     rueckTopMm: 5,
     rueckHeightMm: 17.7,
     rightMm: 110,
-    bottomMm: topMm + 45
+    bottomMm: anschriftTopMm + 45
   };
 }
 
@@ -116,16 +124,13 @@ export function activate(ctx = {}) {
   overlay.style.width = `${UMSCHLAG.widthMm}mm`;
   overlay.style.height = `${UMSCHLAG.heightMm}mm`;
 
-  /* Vier Papiertonnen um das Sichtfenster: oben, rechts, unten, links.
-     Zusammen ergeben sie die Umschlagflaeche mit echter Aussparung; der
-     Fensterrahmen liegt auf den Stosskanten. */
+  /* Eine blickdichte Papierflaeche mit echtem 4-mm-Stanzfenster. Die Maske
+     schneidet das Fenster exakt bei 20/15 mm (90 × 45 mm) aus; dadurch bleibt
+     kein Betreff durchscheinen und die Ecken sind rund. */
   const envelope = document.createElement('div');
   envelope.className = 'brieffenster-envelope';
-  const panels = ['top', 'right', 'bottom', 'left'].map((seite) => {
-    const el = document.createElement('div');
-    el.className = `brieffenster-panel brieffenster-panel--${seite}`;
-    return el;
-  });
+  const flaeche = document.createElement('div');
+  flaeche.className = 'brieffenster-flaeche';
   const fenster = document.createElement('div');
   fenster.className = 'brieffenster-fenster';
   const klappe = document.createElement('div');
@@ -138,7 +143,7 @@ export function activate(ctx = {}) {
   const badge = document.createElement('span');
   badge.className = 'brieffenster-badge';
   badge.hidden = true;
-  envelope.append(...panels, fenster, klappe, frankierung, rand);
+  envelope.append(flaeche, fenster, klappe, frankierung, rand);
   overlay.append(envelope, badge);
   blatt.append(overlay);
 
@@ -146,10 +151,14 @@ export function activate(ctx = {}) {
   const zeichne = (form) => {
     const f = fensterGeometrie(form);
     overlay.dataset.form = form;
+    /* Das Fenster ist im Umschlag fix (20/15 mm); der ganze Umschlag wandert
+       mit der Form, damit das Fenster auf dem Anschriftfeld sitzt. */
+    overlay.style.top = `${f.umschlagTopMm}mm`;
     overlay.style.setProperty('--bf-win-left', `${f.leftMm}mm`);
-    overlay.style.setProperty('--bf-win-top', `${f.topMm}mm`);
+    overlay.style.setProperty('--bf-win-top', `${f.fensterTopMm}mm`);
     overlay.style.setProperty('--bf-win-width', `${f.widthMm}mm`);
     overlay.style.setProperty('--bf-win-height', `${f.heightMm}mm`);
+    overlay.style.setProperty('--bf-win-radius', `${f.radiusMm}mm`);
   };
 
   const pruefen = () => {

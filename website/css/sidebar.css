@@ -111,6 +111,29 @@ aside.seitenleiste,
   gap: var(--space-xs);
 }
 
+/* Der Brieffenster-Schalter ist vom Einstellungs- ins Brief-Menue gewandert
+   (DIN-Brief Layout). Die zusaetzliche Zeile wird im Brief-Modus
+   ausschliesslich ueber Weissraum zurueckgeholt: keine Hoehe, kein
+   Bedienelement und keine Beschriftung aendert sich. */
+#zone-dokument {
+  gap: 2px;
+}
+
+#zone-dokument .seitenleiste-subgroup {
+  gap: 4px;
+}
+
+#zone-dokument .seitenleiste-field-group {
+  gap: 2px;
+}
+
+/* Vier Latch-Zeilen im Brief-Modus (Falz, Anlagen, Unterrand, Brieffenster)
+   auf 28 px: dieselbe Hoehe wie .btn-kompakt, damit das Budget ohne
+   Scrollen haelt. Icons, Text und LED bleiben zentriert. */
+#zone-dokument .btn-latch {
+  height: 28px;
+}
+
 /* Agenten-Block: enger als die Standard-Untergruppe (8px), zwei Zeilen. */
 .agenten-block {
   gap: var(--space-sm);

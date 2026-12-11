@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 459 Fälle abdecken"
+title: "Test-Dossier: was die 462 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 459 Fälle in 122 Gruppen.
+**Zahl:** 462 Fälle in 122 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -40,13 +40,13 @@ dick** ein Bereich abgedeckt ist.
 | State: reine Funktionen & Wire-Roundtrip (D1 Stufe 1) | 10 |
 | 51-storage: Primitive KISS Funktionen & STORAGE_KEYS | 9 |
 | Anrede-Varianten (Auswahl am Feld, 2026-11-22) | 9 |
+| Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples) | 9 |
 | formatTelefonnummer (DIN 5008 11.3.2) | 9 |
 | SalutationEngine: Anrede-Ableitung (pure Funktion & KISS) | 9 |
 | Geo-Cache: Ringspeicher im localStorage (2026-11-22) | 8 |
 | PLZ-Daten-Integration (Teil 1: echte Datensätze) | 7 |
 | Anschriftfeld — DIN-Zone reserviert | 6 |
 | applyMicroTypography & formatElementMicroTypography (DIN 5008 § 7.2 & § 8.2 — Plan 10) | 6 |
-| Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples) | 6 |
 | FontFeature: Minimalistischer 2-Zustände Font-Button & Kaskade | 6 |
 | Geschäftsangaben (Addon, § 35a GmbHG) | 6 |
 | Textformatierung — Toolbar | 6 |

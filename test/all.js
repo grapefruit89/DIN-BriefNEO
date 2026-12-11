@@ -2,7 +2,7 @@
 // (Draft-Sanitizing/XSS) über die ECHTE Code-Route (localStorage → loadDraft),
 // plus Draft-Roundtrip und Undo/Redo. Kein Framework, keine Mocks.
 
-import { ALLTAGS_HOOKS, bekanntheitsScore, bezeichne, buildAnschriftLines, expandText, Figurenkatalog, FLOSKELN, floskele, franchiseKey, generateNerdText, generiereTestEmail, generiereTestTelefon, getCharHook, hatWonkaBezug, istATier, plzNeuWuerfeln, randomBetreff, resolveFahrzeug, resolvePlz, sindIdentisch, slugify, SZENARIEN, setField as setTestbriefField, toT9, waehleAnker, waehleBesetzung, waehleSzenario } from '../website/addons/testbrief/testbrief.js';
+import { ALLTAGS_HOOKS, bekanntheitsScore, bezeichne, buildAnschriftLines, expandText, Figurenkatalog, FLOSKELN, floskele, franchiseKey, generateNerdText, generiereTestEmail, generiereTestTelefon, getCharHook, hatWonkaBezug, istATier, plzNeuWuerfeln, randomBetreff, resolveFahrzeug, resolvePlz, sindIdentisch, slugify, SZENARIEN, setField as setTestbriefField, toT9, waehleAnker, waehleAnredeVariante, waehleBesetzung, waehleSzenario } from '../website/addons/testbrief/testbrief.js';
 import { AddressData, AddressIntelligence, verkuerzeName, BUNDESLAENDER, buildFirmenIndex, buildOrtIndex, farbenFuerListe, flacheVorschlaege, getDistrict, GRUPPE_AB_PLZ, initSenderSync, normalizePostcode, ORT_FARBEN, resolveCity, resolvePostcode, ortsVorschlaege, istOrt, vorschlagZusatz } from '../website/js/address.js';
 import { adressRelevanz, ermittleGeoBias, GEO_BIAS_TTL_MS, strassenSuchPfad } from '../website/js/geoapify-addon.js';
 import { AddressData as AddressDataDirect, AddressIntelligence as AddressIntelligenceDirect, BUNDESLAENDER as BUNDESLAENDERDirect, buildFirmenIndex as buildFirmenIndexDirect, buildOrtIndex as buildOrtIndexDirect, getDistrict as getDistrictDirect, normalizePostcode as normalizePostcodeDirect, resolveCity as resolveCityDirect, resolvePostcode as resolvePostcodeDirect } from '../website/js/address-data.js';
@@ -5465,7 +5465,7 @@ describe('Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples)', () => {
     const linesBatman = buildAnschriftLines(batmanFigur);
     assertEqual(linesBatman.length, 4);
     assertEqual(linesBatman[0], 'Wayne Enterprises');
-    assertEqual(linesBatman[1], 'Herr Bruce Wayne, gen. „Batman“');
+    assertEqual(linesBatman[1], 'Herr Bruce Wayne');
     assertEqual(linesBatman[2], 'Wayne Manor');
     assertEqual(linesBatman[3], '07089 Gotham City');
 
@@ -5500,6 +5500,65 @@ describe('Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples)', () => {
     assertEqual(linesBatgirl[0], 'Frau Batgirl');
     assertEqual(linesBatgirl[1], 'Clocktower Plaza 1');
     assert(linesBatgirl[2] === '10115 Gotham City' || linesBatgirl[2] === '10117 Gotham City', 'PLZ aus Optionen gewählt');
+  });
+
+  it('Anzeigename nutzt den buergerlichen Namen und nie „, gen. …“', () => {
+    const shaggy = {
+      name: 'Shaggy Rogers',
+      buergerlicherName: 'Norville Rogers',
+      anredePraefix: 'Herr',
+      geschlecht: 'm',
+      firma: 'Mystery Inc.',
+      strasse: 'Mystery Lane 13',
+      plz: '10115',
+      ort: 'Coolsville'
+    };
+    const lines = buildAnschriftLines(shaggy);
+    assert(lines.includes('Herr Norville Rogers'), 'buergerlicher Name steht in der Anschrift');
+    assert(lines.every((l) => !l.includes('gen.')), 'kein Alias-Zusatz in der Anschrift');
+
+    const ohneBuergerlich = buildAnschriftLines({
+      name: 'Batgirl',
+      anredePraefix: 'Frau',
+      geschlecht: 'f',
+      firma: '',
+      strasse: 'Clocktower Plaza 1',
+      plz: '',
+      ort: 'Gotham City'
+    });
+    assert(ohneBuergerlich.includes('Frau Batgirl'), 'ohne buergerlichen Namen bleibt der Name');
+  });
+
+  it('zieht alle passenden Anredeformen gleichverteilt (Popover-Liste)', () => {
+    /** @type {Set<string>} */
+    const alle = new Set();
+    const stile = new Set();
+    for (let i = 0; i < 240; i++) {
+      const v = waehleAnredeVariante('Herr Norville Rogers', 'Mystery Inc.', 14, () => i / 240);
+      alle.add(v.anrede);
+      stile.add(v.style);
+    }
+    assertEqual(stile.size, 3, 'formal, hoeflich und locker kommen vor');
+    assert([...alle].some((a) => a.startsWith('Sehr geehrter Herr Rogers')), 'formale Basis');
+    assert([...alle].some((a) => a.startsWith('Sehr verehrter Herr Rogers')), 'sehr verehrt');
+    assert([...alle].some((a) => a.startsWith('Guten Tag Herr Rogers')), 'hoeflich');
+    assert([...alle].some((a) => a.startsWith('Hallo Herr Rogers')), 'locker');
+    assert([...alle].some((a) => a.startsWith('Lieber Herr Rogers')), 'persoenlich');
+    assert([...alle].every((a) => !a.includes('gen.')), 'kein Alias-Zusatz');
+
+    const morgen = waehleAnredeVariante('Herr Norville Rogers', 'Mystery Inc.', 8, () => 0.55);
+    assertEqual(morgen.anrede, 'Guten Morgen Herr Rogers,', 'Tageszeit-Variante 8 Uhr');
+  });
+
+  it('nimmt bei fehlendem Ansprechpartner die Firmen-/Team-Formen', () => {
+    /** @type {Set<string>} */
+    const alle = new Set();
+    for (let i = 0; i < 120; i++) {
+      alle.add(waehleAnredeVariante('', 'Wayne Enterprises', 14, () => i / 120).anrede);
+    }
+    assert(alle.has('Sehr geehrte Damen und Herren,'), 'neutraler DIN-Standard');
+    assert([...alle].some((a) => a.includes('Team der Wayne Enterprises')), 'Team-Form');
+    assert(alle.has('Hallo zusammen,'), 'lockere Team-Form');
   });
 
   it('koppelt anredePraefix mit SalutationEngine für normgerechte DIN-Anrede', () => {

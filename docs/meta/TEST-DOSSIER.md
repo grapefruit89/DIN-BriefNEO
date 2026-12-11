@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 465 Fälle abdecken"
+title: "Test-Dossier: was die 467 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 465 Fälle in 122 Gruppen.
+**Zahl:** 467 Fälle in 122 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -62,6 +62,7 @@ dick** ein Bereich abgedeckt ist.
 | AddressDomain: Reine PLZ- und Adressauflösung (Phase 3) | 4 |
 | Amtliche Gemeinden je PLZ (OpenPLZ, 2026-12-10) | 4 |
 | Anlagen-Migration | 4 |
+| Brieffenster-Addon (DIN 5008, Form A/B) | 4 |
 | D1 Stufe 4: Undo/Redo als Patch-Stack | 4 |
 | D1 Stufe 6: Import ohne Reload | 4 |
 | D2: ein Wert-Schreiber, eine Allowlist (ersetzt B69-Selektor-Ratsche) | 4 |
@@ -78,9 +79,9 @@ dick** ein Bereich abgedeckt ist.
 | toggleInlineFormat — Bold | 4 |
 | toggleInlineFormat — Italic | 4 |
 | Vorschlagslisten: Hoehe bis 20 mm vor den Blatt-Unterrand (2026-11-22) | 4 |
+| Addon-Lebenszyklus (activate/dispose) | 3 |
 | Agenten-Kanal ohne Debug-Port (live-bridge.js, 2026-12-02) | 3 |
 | Anschriftfelder als <input>: Speichern, Reset, Grenzen | 3 |
-| Brieffenster-Addon (DIN 5008, Form A/B) | 3 |
 | D1 Stufe 3: Zustand und DOM driften nicht auseinander | 3 |
 | Datum überlebt den Reload (F5, Batch 05) | 3 |
 | DraftManager: Anlagen-Restore (M2 Datenverlust-Fix) | 3 |
@@ -98,7 +99,6 @@ dick** ein Bereich abgedeckt ist.
 | Variable Font: eine Datei fuer 400/600/700 | 3 |
 | Absatzabstand im Fließtext | 2 |
 | Absender-Ort: PLZ-Praefix und Loeschen (2026-11-22) | 2 |
-| Addon-Lebenszyklus (activate/dispose) | 2 |
 | AddressData: Reine Datenlogik und Entkopplungs-Parität (P1a) | 2 |
 | Anschriftfeld — Rücksendeangabe gruppiert | 2 |
 | Ansicht ist eine Radiogruppe, kein Checkbox-Trick (Befund B14) | 2 |

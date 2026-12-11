@@ -1,22 +1,167 @@
 /* website/addons/brieffenster/brieffenster.css
- * DIN-5008-Sichtfenster (Form A/B) als reines Röntgen-Overlay.
- * pointer-events: none; im Druck vollständig ausgeblendet.
+ * DIN-Lang-Umschlag-Vorschau (Form A/B) als WYSIWYG-Overlay.
+ * 220 × 110 mm Papier, 90 × 45 mm Sichtfenster; pointer-events: none.
+ * Im Druck vollständig ausgeblendet.
  */
 
 .brieffenster-overlay {
+  /* Fensterlage: setzt brieffenster.js je Form (A: 27 mm, B: 45 mm). */
+  --bf-win-left: 20mm;
+  --bf-win-top: 45mm;
+  --bf-win-width: 90mm;
+  --bf-win-height: 45mm;
+
+  /* Papier: an das Blatt gekoppelt, damit der Umschlag im Nachtmodus mit
+     abdunkelt. Leicht wärmer als das Briefpapier, damit die Kante lesbar ist. */
+  --bf-papier: color-mix(
+    in oklch,
+    var(--blatt-hintergrund, oklch(1 0 0)) 88%,
+    light-dark(oklch(0.72 0.04 82), oklch(0.5 0.03 80))
+  );
+  --bf-kante: color-mix(in oklch, var(--blatt-text, oklch(0.25 0.02 80)) 20%, transparent);
+  --bf-fenster: color-mix(in oklch, var(--blatt-text, oklch(0.25 0.02 80)) 28%, transparent);
+
   position: absolute;
+  left: 0;
+  top: 0;
   box-sizing: border-box;
-  border: 1px dashed color-mix(in oklch, currentColor 55%, transparent);
-  border-radius: 1mm;
   pointer-events: none;
-  z-index: 6;
+  /* Ueber allen Blattfeldern (z-index 10): der Umschlag muss den Briefkopf
+     wirklich verdecken. Das Sichtfenster ist eine echte Aussparung, die
+     Adressfelder darunter bleiben sichtbar und (pointer-events: none)
+     bedienbar. */
+  z-index: 50;
+  /* Der Schatten liegt unter dem Umschlag und macht ihn als aufliegendes
+     Papier lesbar; er verdeckt das Sichtfenster nicht. */
+  filter: drop-shadow(0 0.35mm 0.7mm oklch(0.2 0.02 70 / 0.22))
+    drop-shadow(0 2.2mm 5mm oklch(0.2 0.02 70 / 0.26));
 }
 
-.brieffenster-trenn {
+.brieffenster-envelope {
+  position: absolute;
+  inset: 0;
+  /* Minimal durchscheinend: der Brief darunter bleibt zu 3 % sichtbar. */
+  opacity: 0.97;
+}
+
+/* Vier Papiertonnen um das Fenster. Der 0,25-mm-Schatten schließt
+   Subpixel-Fugen zwischen den Tonnen, ohne das Fenster zu verdecken. */
+.brieffenster-panel {
+  position: absolute;
+  background: var(--bf-papier);
+  box-shadow: 0 0 0 0.25mm var(--bf-papier);
+}
+
+.brieffenster-panel--top {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--bf-win-top);
+}
+
+.brieffenster-panel--right {
+  left: calc(var(--bf-win-left) + var(--bf-win-width));
+  right: 0;
+  top: var(--bf-win-top);
+  height: var(--bf-win-height);
+}
+
+.brieffenster-panel--bottom {
+  left: 0;
+  right: 0;
+  top: calc(var(--bf-win-top) + var(--bf-win-height));
+  bottom: 0;
+}
+
+.brieffenster-panel--left {
+  left: 0;
+  width: var(--bf-win-left);
+  top: var(--bf-win-top);
+  height: var(--bf-win-height);
+}
+
+/* Sichtfenster: keine Fläche, nur Rahmen und Innenkante. */
+.brieffenster-fenster {
+  position: absolute;
+  left: var(--bf-win-left);
+  top: var(--bf-win-top);
+  width: var(--bf-win-width);
+  height: var(--bf-win-height);
+  box-sizing: border-box;
+  border: 0.35mm solid var(--bf-fenster);
+  border-radius: 1mm;
+  box-shadow:
+    inset 0 0 0 0.15mm oklch(1 0 0 / 0.35),
+    inset 0 0.7mm 1.4mm oklch(0.2 0.02 70 / 0.18);
+}
+
+/* Untere Klappe: flacher V-Schnitt nahe der Unterkante. */
+.brieffenster-klappe {
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1px dashed color-mix(in oklch, currentColor 40%, transparent);
+  bottom: 0;
+  height: 14mm;
+  background:
+    linear-gradient(
+        to top right,
+        transparent calc(50% - 0.1mm),
+        var(--bf-kante) calc(50% - 0.1mm),
+        var(--bf-kante) calc(50% + 0.1mm),
+        transparent calc(50% + 0.1mm)
+      )
+      left bottom / 50% 100% no-repeat,
+    linear-gradient(
+        to top left,
+        transparent calc(50% - 0.1mm),
+        var(--bf-kante) calc(50% - 0.1mm),
+        var(--bf-kante) calc(50% + 0.1mm),
+        transparent calc(50% + 0.1mm)
+      )
+      right bottom / 50% 100% no-repeat;
+}
+
+/* Frankierzone oben rechts, bewusst nur angedeutet. */
+.brieffenster-frankierung {
+  position: absolute;
+  right: 8mm;
+  top: 7mm;
+  display: grid;
+  place-items: center;
+  width: 40mm;
+  height: 30mm;
+  box-sizing: border-box;
+  border: 0.3mm dashed var(--bf-kante);
+  border-radius: 0.6mm;
+  color: color-mix(in oklch, var(--blatt-text) 34%, transparent);
+  font: 600 3mm/1 var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+/* Formwechsel: Fenster und Tonnen wandern mit derselben Kurve wie das
+   Anschriftfeld (sheet-common.css), damit der Umschlag nicht springt. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .brieffenster-panel--top {
+    transition: height 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  .brieffenster-panel--right,
+  .brieffenster-panel--left,
+  .brieffenster-panel--bottom,
+  .brieffenster-fenster {
+    transition: top 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+}
+
+/* Umschlagkante zuletzt: liegt über den Tonnen und schließt die Außenkante. */
+.brieffenster-rand {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 0.3mm solid var(--bf-kante);
+  border-radius: 0.5mm;
 }
 
 .brieffenster-badge {
@@ -39,6 +184,6 @@
 
 @media print {
   .brieffenster-overlay {
-    display: none;
+    display: none !important;
   }
 }

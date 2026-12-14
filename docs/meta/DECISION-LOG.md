@@ -7649,3 +7649,7 @@ Nutzerauftrag: `#toggle-fuss` („Geschäftszeile (Fußblock)“) bleibt ausschl
 
 - **Gates:** `npm run check:fast` bündelt die schnellen Entwicklungs-Gates inkl. `fuzz-fouc --smoke` (8 Eckfälle); `npm run check:full` enthält die volle 128er-FOUC-Matrix. GitHub Actions führt `check:full` aus; AGENTS.md verankert die Regel (Entwicklung nur `check:fast`, `check:full` nur vor `git push`/bei Boot-/CSS-Ladeketten).
 - **Fuzzer:** 4 parallele Browser-Worker mit isolierten Profilen, 50 ms CSS-Delay, Testbrief-Phase mit deterministischem Seed und `pagehide`-Save-Flush, Hektik-/Dialog-Sequenzen; Smoke ca. 8 s, Volllauf 42,7 s, `check:fast` 12,9 s, `check:full` 43,3 s. Der nach dem Umbau ungenutzte `/__blank`-Endpunkt in `tools/runtime.mjs` wurde entfernt.
+
+## 2026-12-15 — Absatzabstand 4,5 → 1,5 mm zurückgestellt
+
+Nutzerentscheidung: Eine volle Rasterzeile (4,5 mm, seit `4780d7d` vom 2026-12-10) wirkte wie eine leere Zeile bzw. ein „Jumbo-Landeplatz“. Absätze bleiben mit **1,5 mm** sichtbar getrennt, in Bildschirm (`sheet-common.css`) und Druck (`sheet-multipage.css`) identisch. Test auf 1,5 mm und „kleiner als eine halbe Rasterzeile“ angepasst (509 Tests).

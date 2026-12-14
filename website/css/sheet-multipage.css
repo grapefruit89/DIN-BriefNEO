@@ -601,11 +601,10 @@ din-blatt {
 
 
   #text p {
-    /* 4,5 mm = eine Zeile des Rasters — gleicher Wert wie auf dem Schirm,
-       sonst paginiert der Druck anders als die Vorschau. Nutzerentscheidung
-       2026-12-10: <p>-Absaetze und pre-line-Leerzeilen (\n\n) muessen exakt
-       gleich viel Abstand erzeugen. */
-    margin: 0 0 4.5mm 0 !important;
+    /* 1,5 mm — gleicher Wert wie auf dem Schirm, sonst paginiert der Druck
+       anders als die Vorschau. Nutzerentscheidung 2026-12-15: sichtbarer
+       Absatzabstand, aber keine volle Leerzeile (4,5 mm wirkte zu gross). */
+    margin: 0 0 1.5mm 0 !important;
   }
 
   #text p:last-child {

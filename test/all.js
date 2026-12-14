@@ -6142,29 +6142,28 @@ describe('Testbrief: direkter Snapshot, nur die PLZ-Erkennung ist gesperrt', () 
 
 describe('Absatzabstand im Fließtext', () => {
   /* DIN 5008 laesst den Absatzabstand der Software. Nutzerentscheidung
-   * 2026-12-10: genau eine Zeile des 4,5-mm-Rasters. Damit erzeugen
-   * HTML-<p>-Absaetze und Plain-Text-Absaetze (\n\n, greift ueber
-   * `white-space: pre-line`) denselben vertikalen Abstand; vorher standen
-   * 1,5 mm gegen eine volle Leerzeile (4,5 mm) im selben Feld.
+   * 2026-12-15: 1,5 mm — sichtbarer Abstand, aber keine volle Leerzeile
+   * (4,5 mm wirkte wie ein Jumbo-Landeplatz).
    * Messhistorie (PDF, pdftotext -bbox, Zeilenraster 4,52 mm):
    *   4,5mm -> 5,03mm Luft, 2,9mm -> 2,89mm, 2,25mm -> 2,54mm,
    *   1,5mm -> 2,02mm.
    * Der Wert steht in BEIDEN Dateien, sonst paginiert der Druck anders als
    * die Vorschau. */
-  const ABSATZ = 4.5;
+  const ABSATZ = 1.5;
 
-  it('setzt in Bildschirm und Druck denselben Absatzabstand (4,5 mm)', async () => {
+  it('setzt in Bildschirm und Druck denselben Absatzabstand (1,5 mm)', async () => {
     for (const datei of ['/website/css/sheet-common.css', '/website/css/sheet-multipage.css']) {
       const css = await (await fetch(datei)).text();
       const block = (css.match(/#text p\s*\{([^}]*)\}/) || [])[1] ?? '';
       assert(block !== '', `Regel #text p in ${datei}`);
-      assert(/margin:\s*0 0 4\.5mm 0/.test(block), `4,5mm (${datei})`);
-      assert(/1\.5mm/.test(block) === false, `kein 1,5mm mehr (${datei})`);
+      assert(/margin:\s*0 0 1\.5mm 0/.test(block), `1,5mm (${datei})`);
+      assert(/4\.5mm/.test(block) === false, `kein 4,5mm mehr (${datei})`);
     }
   });
 
-  it('entspricht genau einer Zeile des 4,5-mm-Rasters', () => {
-    assertEqual(ABSATZ, 4.5, `Absatzabstand ${ABSATZ}mm ist eine Rasterzeile`);
+  it('bleibt sichtbar, aber unter einer halben Rasterzeile', () => {
+    assertEqual(ABSATZ, 1.5, `Absatzabstand ${ABSATZ}mm`);
+    assert(ABSATZ < 2.25, 'kleiner als eine halbe Rasterzeile');
   });
 });
 

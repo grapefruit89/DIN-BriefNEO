@@ -59,17 +59,47 @@ async function holeMitFailover(pfad, controller) {
 export const GEO_BIAS_TTL_MS = 24 * 60 * 60 * 1000;
 
 /**
+ * Naehe-Anker aus dem eigenen Datenbestand: Absender-Ort -> PLZ -> Kreis.
+ * Rein lokal, kein Netz. Gibt null zurueck, sobald irgendetwas fehlt —
+ * dann greift die naechste Stufe.
+ * @returns {[number, number] | null}
+ */
+function kreisAnkerAusAbsender() {
+  const ortFeld = feld('absender-ort');
+  const roh = String(Field.getValue(ortFeld) || '').trim();
+  if (!roh) return null;
+  const plzTreffer = roh.match(/\b(\d{5})\b/);
+  let plz = plzTreffer ? plzTreffer[1] : '';
+  if (!plz) {
+    /* Ohne PLZ: kanonischen Ortsnamen aufloesen. Die Tippliste liefert
+       kanonische Namen, die Kleinform deckt abweichende Schreibweise ab. */
+    const kanonisch = AddressIntelligence.ortLowerIndex?.get(roh.toLowerCase()) || roh;
+    const plzs = AddressIntelligence.ortIndex?.get(kanonisch);
+    if (Array.isArray(plzs) && plzs.length) plz = plzs[0];
+  }
+  if (!plz) return null;
+  const kreisKey = AddressIntelligence.getKreisKey(plz);
+  if (!kreisKey) return null;
+  const anker = AddressIntelligence.kreisAnker?.get(kreisKey);
+  return Array.isArray(anker) && anker.length === 2 ? /** @type {[number, number]} */ (anker) : null;
+}
+
+/**
  * Naehe-Punkt fuer die Strassensuche — drei Stufen, keine davon ein neuer
  * Empfaenger:
  *
  *   1. `din_sender_coords` — Koordinaten der **Absender-PLZ**. Sie entstehen
  *      lokal beim Tippen der PLZ und kosten 0 Netzanfragen.
  *      Das ist der genaueste Punkt, den die App ohne Zutun hat.
- *   2. IP-Standort ueber Geoapify (`/v1/ipinfo`), 24 h zwischengespeichert.
+ *   2. **Kreis-Anker** aus dem eigenen Datenbestand (`kreisAnker` in
+ *      orte.json.gz, Wikidata P36/P625, CC0): `#absender-ort` -> PLZ ->
+ *      Kreis-Schluessel -> Koordinate. Kreis-Ebene (~3-10 km), 0 Netzanfragen,
+ *      kein zusaetzlicher Empfaenger. Greift nur, wenn 1. leer ist.
+ *   3. IP-Standort ueber Geoapify (`/v1/ipinfo`), 24 h zwischengespeichert.
  *      Derselbe Empfaenger wie jede Strassensuche, dieselbe Datenkategorie
  *      (die IP sieht Geoapify ohnehin bei jeder Suche) — kein neuer Abfluss.
  *      Gemessen 2026-11-22: Stadt-Ebene, ~5 km genau (Troisdorf -> Siegburg).
- *   3. nichts — dann geht die Suche **ohne** `bias` raus. Das ist bewusst
+ *   4. nichts — dann geht die Suche **ohne** `bias` raus. Das ist bewusst
  *      besser als ein fester Punkt (frueher Bonn): ohne Bias nutzt Geoapify
  *      die Client-IP als Kontext, was fuer den Nutzer naeher liegt als eine
  *      fremde Stadt (gemessen 2026-11-22: ohne bias kamen regionale Treffer).
@@ -79,7 +109,7 @@ export const GEO_BIAS_TTL_MS = 24 * 60 * 60 * 1000;
  * matches" (Address Autocomplete API). Alle Treffer bleiben, die nahen oben.
  *
  * @param {string} [key]
- * @returns {Promise<{ lat: number, lon: number, quelle: 'absender' | 'ip', ort?: string, ts?: number } | null>}
+ * @returns {Promise<{ lat: number, lon: number, quelle: 'absender' | 'kreis' | 'ip', ort?: string, ts?: number } | null>}
  */
 export async function ermittleGeoBias(key) {
   const absender = /** @type {{ lat?: number, lon?: number } | null} */ (
@@ -88,6 +118,11 @@ export async function ermittleGeoBias(key) {
   if (typeof absender?.lat === 'number' && typeof absender?.lon === 'number') {
     return { lat: absender.lat, lon: absender.lon, quelle: 'absender' };
   }
+
+  /* Kreis-Anker: lokal, kostenlos, ohne Empfaenger. Bewusst VOR dem
+     IP-Standort — der ist groeber und der einzige Pfad mit Netzanfrage. */
+  const anker = kreisAnkerAusAbsender();
+  if (anker) return { lat: anker[0], lon: anker[1], quelle: 'kreis' };
 
   const zwischen = /** @type {{ lat?: number, lon?: number, ts?: number, ort?: string } | null} */ (
     loadJSON(STORAGE_KEYS.geoBias, null)

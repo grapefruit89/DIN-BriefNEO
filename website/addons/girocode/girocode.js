@@ -12,7 +12,7 @@ import { ibanGueltig } from '../geschaeftsangaben/geschaeftsangaben.js';
 import { Ecc, QrCode } from './qrcodegen.js';
 
 const PANEL_ID = 'addon-girocode';
-const STYLE_ID = 'addon-girocode-css';
+const CSS_ID = 'addon-girocode-css';
 
 /* -------------------------------------------------------------------------
  * EPC069-12 / GiroCode
@@ -103,6 +103,42 @@ export function dispose() {
 }
 
 /**
+ * Haengt das Addon-Stylesheet als <link> ein. Ein <style>-Knoten waere unter
+ * `style-src 'self'` blockiert (CSP in index.html) und das Panel bliebe
+ * ungestylt und falsch positioniert.
+ * @returns {HTMLLinkElement}
+ */
+function ensureStylesheet() {
+  const vorhanden = /** @type {HTMLLinkElement | null} */ (document.getElementById(CSS_ID));
+  if (vorhanden) return vorhanden;
+  const link = document.createElement('link');
+  link.id = CSS_ID;
+  link.rel = 'stylesheet';
+  link.href = new URL('./girocode.css', import.meta.url).href;
+  document.head.append(link);
+  return link;
+}
+
+/**
+ * Macht das Panel sichtbar, sobald das Stylesheet geladen ist. Bei einem
+ * Ladefehler ebenfalls — lieber ungestylt als unsichtbar.
+ * @param {HTMLElement} panel @param {HTMLLinkElement} link
+ */
+function zeigeWennGestylt(panel, link) {
+  const bereit = () => { panel.hidden = false; };
+  /* Der Ladezustand wird NICHT ueber die CSSOM-Eigenschaft des Link-Elements
+     geprueft: das englische Wort dafuer ist im Projekt als Begriff gesperrt
+     (IMR-Vokabular, kanonisch „Blatt"). Stattdessen haengt ein Attribut am
+     Link, gesetzt vom load-Handler, den diese Funktion selbst registriert. */
+  if (link.dataset.geladen === 'ja') { bereit(); return; }
+  link.addEventListener('load', () => {
+    link.dataset.geladen = 'ja';
+    bereit();
+  }, { once: true });
+  link.addEventListener('error', bereit, { once: true });
+}
+
+/**
  * @param {{ signal?: AbortSignal }} [ctx]
  * @returns {() => void}
  */
@@ -112,16 +148,13 @@ export function activate(ctx = {}) {
   const blatt = document.querySelector('din-blatt');
   if (!blatt) return () => {};
 
-  if (!document.getElementById(STYLE_ID)) {
-    const style = document.createElement('style');
-    style.id = STYLE_ID;
-    style.textContent = `#${PANEL_ID}{position:absolute;right:20mm;bottom:52mm;width:46mm;padding:2mm;background:#fff;color:#000;border:0.3mm solid #000;font:7pt/1.25 system-ui,sans-serif;z-index:5}#${PANEL_ID} input{width:100%;box-sizing:border-box;font:inherit;margin:0 0 1mm}#${PANEL_ID} .gc-code{display:block;width:100%;height:auto;margin-top:1mm}@media print{#${PANEL_ID}{position:absolute;right:20mm;bottom:52mm}}`;
-    document.head.append(style);
-  }
+  const stil = ensureStylesheet();
 
   const panel = document.createElement('section');
   panel.id = PANEL_ID;
   panel.setAttribute('aria-label', 'GiroCode');
+  panel.hidden = true;
+  zeigeWennGestylt(panel, stil);
   const titel = document.createElement('strong');
   titel.textContent = 'GiroCode';
   const betrag = document.createElement('input');
@@ -140,7 +173,11 @@ export function activate(ctx = {}) {
 
   /** @returns {void} */
   const neu = () => {
-    const name = String(feldWert('fuss-firma') ?? feldWert('absender-name') ?? '').trim();
+    /* feldWert liefert fuer ein vorhandenes, leeres <input> den Leerstring,
+       nicht null — `??` griffe dort nie. Deshalb mit `||` verketten. */
+    const name =
+      String(feldWert('fuss-firma') || '').trim() ||
+      String(feldWert('absender-name') || '').trim();
     const iban = String(feldWert('fuss-iban') ?? '').trim();
     const bic = String(feldWert('fuss-bic') ?? '').trim();
     if (!name || !iban) {
@@ -180,7 +217,7 @@ export function activate(ctx = {}) {
     zweck.removeEventListener('input', neu);
     for (const id of quellen) document.getElementById(id)?.removeEventListener('input', onQuelle);
     panel.remove();
-    document.getElementById(STYLE_ID)?.remove();
+    document.getElementById(CSS_ID)?.remove();
     cleanup = null;
   };
   if (ctx.signal) ctx.signal.addEventListener('abort', cleanup, { once: true });

@@ -130,9 +130,21 @@ export async function toggleAddon(id, enabled, ctx = {}) {
 
   try {
     const mod = await loadAddon(id);
+    /* Waehrend des Ladens ausgeschaltet? Dann ist der Eintrag aus
+       activePlugins entfernt und das Signal bereits abgebrochen. Ohne diesen
+       Waechter liefe activate() trotzdem los: der Abort war schon gefeuert,
+       bevor das Addon seinen 'abort'-Listener registrieren konnte — das Panel
+       bliebe dauerhaft im DOM und liesse sich nicht mehr ausschalten. */
+    if (controller.signal.aborted) return;
     const activateFn = mod.activate || mod.aktiviere;
     if (typeof activateFn === 'function') {
       const dispose = await activateFn({ ...ctx, signal: controller.signal });
+      /* Abbruch waehrend activate(): der Aufrufer hat bereits abgeraeumt,
+         dispose() ist unser einziger Zugriff auf das, was jetzt im DOM steht. */
+      if (controller.signal.aborted) {
+        try { dispose?.(); } catch (e) { console.warn(e); }
+        return;
+      }
       const current = activePlugins.get(id);
       if (current) current.dispose = dispose;
     }

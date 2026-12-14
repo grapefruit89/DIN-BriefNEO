@@ -27,7 +27,7 @@ import { applyState, applyValue, commitElement, hydrateStateFromDom, initStateBi
 import { deriveSalutation, SALUTATION_TONES, salutationVarianten, tageszeitGruss, SalutationEngine, SalutationFeature } from '../website/js/salutation.js';
 import { netzHinweisText, SettingsManager } from '../website/js/settings.js';
 import { SignatureFeature } from '../website/js/signature.js';
-import { BLATTRAND_PX, satzspiegelHoehe } from '../website/js/suggestion-list.js';
+import { BLATTRAND_PX, markiereAktiv, satzspiegelHoehe, verbindeCombobox } from '../website/js/suggestion-list.js';
 import { geoCacheGroesse, geoCacheHash, geoCacheHole, geoCacheLeeren, geoCacheNutzung, geoCacheSetze, geoCacheZaehle, RING_MAX_BYTES } from '../website/js/geo-cache.js';
 import { blockText } from '../website/js/debug-panel.js';
 import { assert, assertEqual, describe, it, run } from './runner.js';
@@ -598,8 +598,13 @@ describe('Geschäftsangaben (Addon, § 35a GmbHG)', () => {
   it('§ 35a: nennt genau die fehlenden Pflichtangaben', async () => {
     const { fehlendeAngaben, PFLICHTANGABEN } = await import('../website/addons/geschaeftsangaben/geschaeftsangaben.js');
     const alle = Object.fromEntries(PFLICHTANGABEN.map((a) => [a.key, 'x']));
-    assertEqual(fehlendeAngaben(alle).vollstaendig, true, 'alle gesetzt');
-    const ohne = { ...alle, 'fuss-hrb': '   ' };
+    /* § 35a GmbHG nennt die Geschaeftsfuehrer, § 80 AktG den Vorstand: genau
+       eines der beiden Felder ist Pflicht, nicht das Vorstandsfeld allein. */
+    assertEqual(fehlendeAngaben({ ...alle, 'fuss-gf': 'Max' }).vollstaendig, true, 'GmbH mit Geschaeftsfuehrung');
+    assertEqual(fehlendeAngaben({ ...alle, 'fuss-vorstand': 'Erika' }).vollstaendig, true, 'AG mit Vorstand');
+    assertEqual(fehlendeAngaben(alle).vollstaendig, false, 'ohne Organ unvollstaendig');
+    assertEqual(fehlendeAngaben(alle).fehlend[0].key, 'fuss-gf', 'Organ wird benannt');
+    const ohne = { ...alle, 'fuss-gf': 'Max', 'fuss-hrb': '   ' };
     const r = fehlendeAngaben(ohne);
     assertEqual(r.vollstaendig, false, 'eine fehlt');
     assertEqual(r.fehlend.length, 1, 'genau eine');
@@ -874,7 +879,7 @@ describe('D1 Stufe 2: Save-Pfad über toWire ist byte-gleich', () => {
     seed();
     mustField().dispatchEvent(new Event('input', { bubbles: true }));
     const ort = /** @type {HTMLElement} */ (document.getElementById('empfaenger-ort'));
-    ort.textContent = '53111 Bonn';
+    Field.setValue(ort, '53111 Bonn');
     ort.dispatchEvent(new Event('input', { bubbles: true }));
     setMeta(letterState, 'empfaenger-ort', { herkunft: 'auto' });
 
@@ -914,7 +919,7 @@ describe('D1 Stufe 2: Save-Pfad über toWire ist byte-gleich', () => {
       fuss.remove();
       unsetMeta(letterState, 'empfaenger-ort', 'herkunft');
       unsetMeta(letterState, 'datum', 'userSet');
-      ort.textContent = '';
+      Field.setValue(ort, '');
       ort.dispatchEvent(new Event('input', { bubbles: true }));
     }
   });
@@ -933,7 +938,7 @@ describe('D1 Stufe 3: Zustand und DOM driften nicht auseinander', () => {
     applyValue('anrede', 'Sehr geehrte Damen und Herren,', 'logic');
     /* Nutzer-Änderung nach dem Autofill */
     const ort = /** @type {HTMLElement} */ (document.getElementById('empfaenger-ort'));
-    ort.textContent = '53111 Bonn-Zentrum';
+    Field.setValue(ort, '53111 Bonn-Zentrum');
     ort.dispatchEvent(new Event('input', { bubbles: true }));
 
     assertEqual(toWire(letterState), collectDraft(), 'Zustand und DOM sind deckungsgleich');
@@ -1226,16 +1231,16 @@ describe('initSenderSync: Nutzertext überlebt Undo/Restore', () => {
       tippe(name, 'Max Mustermann');
       tippe(strasse, 'Musterweg 1');
       tippe(ort, '12345 Musterstadt');
-      assertEqual(rueck.textContent, 'M. Mustermann • Musterweg 1 • 12345 Musterstadt', 'Auto-Zeile entsteht');
-      assertEqual(unterschrift.textContent, 'Max Mustermann', 'Maschinenschrift übernimmt den Namen');
+      assertEqual(Field.getValue(rueck), 'M. Mustermann • Musterweg 1 • 12345 Musterstadt', 'Auto-Zeile entsteht');
+      assertEqual(Field.getValue(unterschrift), 'Max Mustermann', 'Maschinenschrift übernimmt den Namen');
 
       tippe(rueck, 'EIGENE ZEILE VON HAND');
       // Undo/Redo und Reset publizieren genau dieses Event.
       eventBus.publish(Events.DOCUMENT_CHANGED, { draft: {} });
       tippe(name, 'Moritz Baumeister');
 
-      assertEqual(rueck.textContent, 'EIGENE ZEILE VON HAND', 'Handzeile bleibt nach dem Namens-Edit stehen');
-      assertEqual(unterschrift.textContent, 'Moritz Baumeister', 'Maschinenschrift folgt weiterhin dem Namen');
+      assertEqual(Field.getValue(rueck), 'EIGENE ZEILE VON HAND', 'Handzeile bleibt nach dem Namens-Edit stehen');
+      assertEqual(Field.getValue(unterschrift), 'Moritz Baumeister', 'Maschinenschrift folgt weiterhin dem Namen');
     } finally {
       els.forEach((el) => el.remove());
     }
@@ -1324,7 +1329,7 @@ describe('D1 Stufe 6: Import ohne Reload', () => {
     assertEqual(letterState.werte.brieftext, 'IMPORTIERT', 'RAM trägt den importierten Wert');
     assertEqual(letterState.werte['empfaenger-ort'], '53111 Bonn');
     assertEqual(fieldText(), 'IMPORTIERT', 'DOM zeigt den importierten Wert');
-    assertEqual(document.getElementById('empfaenger-ort')?.textContent, '53111 Bonn');
+    assertEqual(Field.getValue(document.getElementById('empfaenger-ort')), '53111 Bonn');
     assertEqual(historyGeleert, true, 'Historie wird geleert');
     assertEqual(letterDate, 1, 'Datum wird nachgezogen (kein datum__dirty im Import)');
     assertEqual(fakeSettings.settings.layout, 'form-a', 'Einstellungen in-place übernommen');
@@ -3280,6 +3285,15 @@ describe('window.dinApi: Brief-Schnittstelle für Agenten (2026-11-22)', () => {
     const gut = api.datum('2026-11-22');
     assertEqual(gut.ok, true);
     assertEqual(gut.datum, '22. November 2026');
+    /* Die Langform ist selbst gueltige Eingabe (llms.txt verspricht das).
+       Vorher parste formatDatum nur ISO und TT.MM.JJJJ, die Langform galt als
+       Fehler — und werkzeuge.js deutete ok:false als "ist schon Langform". */
+    const lang = api.datum('22. November 2026');
+    assertEqual(lang.ok, true, 'Langform wird angenommen');
+    assertEqual(lang.datum, '22. November 2026', 'Langform bleibt Langform');
+    const kurz = api.datum('22.11.2026');
+    assertEqual(kurz.ok, true, 'TT.MM.JJJJ wird angenommen');
+    assertEqual(kurz.datum, '22. November 2026');
     const schlecht = api.datum('irgendwann');
     assertEqual(schlecht.ok, false, 'unbekanntes Datum wird abgelehnt');
   });
@@ -3577,6 +3591,30 @@ describe('Straßen-Nähe: woher der Bias kommt (2026-11-22)', () => {
     assertEqual(aufrufe.length, 0, 'ohne Key wird nicht gefragt');
   });
 
+  it('Kreis-Anker schlaegt den IP-Abruf (lokal, ohne Netz)', async () => {
+    const ort = document.createElement('input');
+    ort.id = 'absender-ort';
+    ort.value = '53840 Troisdorf';
+    document.body.append(ort);
+    try {
+      localStorage.removeItem(STORAGE_KEYS.senderCoords);
+      const { ergebnis, aufrufe } = await mitFetch({ ok: false }, () => ermittleGeoBias('KEY'));
+      assert(ergebnis, 'Punkt vorhanden');
+      assertEqual(ergebnis.quelle, 'kreis', 'Kreis-Anker statt IP');
+      assertEqual(aufrufe.length, 0, 'keine Netzanfrage');
+      assert(Math.abs(ergebnis.lat - 50.801) < 0.05, `lat plausibel (${ergebnis.lat})`);
+
+      /* Ohne PLZ: kanonischer Ortsname ueber den Ort-Index. */
+      ort.value = 'Troisdorf';
+      const ohnePlz = await mitFetch({ ok: false }, () => ermittleGeoBias('KEY'));
+      assertEqual(ohnePlz.ergebnis.quelle, 'kreis', 'Stadtname genuegt');
+      assertEqual(ohnePlz.aufrufe.length, 0, 'auch hier kein Netz');
+    } finally {
+      ort.remove();
+      localStorage.removeItem(STORAGE_KEYS.geoBias);
+    }
+  });
+
   it('HTTP-Fehler ergibt keinen Punkt und schreibt keinen Cache', async () => {
     const { ergebnis } = await mitFetch({ ok: false, status: 404 }, () => ermittleGeoBias('KEY'));
     assertEqual(ergebnis, null);
@@ -3704,6 +3742,17 @@ describe('PLZ-Daten-Integration (Teil 1: echte Datensätze)', () => {
     assert(ready, 'AddressIntelligence erfolgreich initialisiert');
     assert(AddressIntelligence.plzToCity.size >= 10000, 'Über 10.000 Orte geladen');
     assert(AddressIntelligence.grosskunden.size >= 2500, 'Über 2.500 Großkunden/Behörden geladen');
+  });
+
+  it('liefert einen Naehe-Anker je Kreis (Kreisstadt, sonst Kreis)', () => {
+    assertEqual(AddressIntelligence.kreisAnker.size, 400, 'ein Anker je Kreis im Bestand');
+    const troisdorf = AddressIntelligence.kreisAnker.get('05382');
+    assert(Array.isArray(troisdorf), 'Rhein-Sieg-Kreis hat einen Anker');
+    /* Siegburg (Kreisstadt) liegt bei 50.80/7.20; drei Nachkommastellen. */
+    assert(Math.abs((troisdorf?.[0] ?? 0) - 50.801) < 0.05, `lat plausibel (${troisdorf?.[0]})`);
+    assert(Math.abs((troisdorf?.[1] ?? 0) - 7.204) < 0.05, `lon plausibel (${troisdorf?.[1]})`);
+    const muenchen = AddressIntelligence.kreisAnker.get('09184');
+    assert(Math.abs((muenchen?.[0] ?? 0) - 48.138) < 0.05, 'kreisfreie Stadt = ihr eigener Punkt');
   });
 
   it('Test 1: 01053 löst auf Dresden und Großkunde Commerzbank AG (Firma)', () => {
@@ -4146,7 +4195,7 @@ describe('PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill)', () =>
 
     for (let idx = 0; idx < fixture.length; idx++) {
       const s = fixture[idx];
-      ortEl.textContent = s.input;
+      Field.setValue(ortEl, s.input);
       ortEl.dispatchEvent(new InputEvent('input', {
         bubbles: true,
         inputType: s.isDelete ? 'deleteContentBackward' : 'insertText'
@@ -4177,7 +4226,7 @@ describe('PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill)', () =>
     const ortEl = /** @type {HTMLElement} */ (document.getElementById('empfaenger-ort'));
     const popover = /** @type {HTMLElement} */ (document.getElementById('plz-suggestions-popover'));
 
-    ortEl.textContent = 'bonn';
+    Field.setValue(ortEl, 'bonn');
     ortEl.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
     await new Promise(r => setTimeout(r, 250));
 
@@ -4201,12 +4250,67 @@ describe('PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill)', () =>
     const ortEl = /** @type {HTMLElement} */ (document.getElementById('empfaenger-ort'));
     const popover = /** @type {HTMLElement} */ (document.getElementById('plz-suggestions-popover'));
 
-    ortEl.textContent = 'bonndorf';
+    Field.setValue(ortEl, 'bonndorf');
     ortEl.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
     await new Promise(r => setTimeout(r, 250));
 
-    assertEqual(ortEl.textContent, '79848 Bonndorf');
+    assertEqual(Field.getValue(ortEl), '79848 Bonndorf');
     assertEqual(popover.querySelectorAll('li').length, 0);
+  });
+
+  it('Test 30c: Vorschlagsliste traegt die WAI-ARIA-Combobox-Angaben', async () => {
+    /* Befund 2026-12-14: `aria-expanded` stand am Feld, aber ohne
+       `role="combobox"` ignorierte ein Screenreader es; die markierte Zeile
+       war nur farblich sichtbar. Der Test prueft die vier Angaben an der
+       echten Route (wireDOM -> Eingabe -> Pfeiltaste). */
+    const feld = document.createElement('input');
+    const liste = document.createElement('ul');
+    liste.id = 'test-combobox-liste';
+    document.body.append(feld, liste);
+    try {
+      verbindeCombobox(feld, liste);
+      assertEqual(feld.getAttribute('role'), 'combobox', 'role=combobox am Feld');
+      assertEqual(feld.getAttribute('aria-autocomplete'), 'list');
+      assertEqual(feld.getAttribute('aria-controls'), 'test-combobox-liste');
+      assertEqual(feld.getAttribute('aria-expanded'), 'false');
+      const zeile = document.createElement('li');
+      zeile.id = 'test-combobox-liste-opt-0';
+      markiereAktiv(feld, zeile);
+      assertEqual(feld.getAttribute('aria-activedescendant'), 'test-combobox-liste-opt-0');
+      markiereAktiv(feld, null);
+      assertEqual(feld.hasAttribute('aria-activedescendant'), false, 'ohne Zeile entfernt');
+    } finally {
+      feld.remove();
+      liste.remove();
+    }
+
+    AddressIntelligence.wireDOM();
+    const ortEl = /** @type {HTMLElement} */ (document.getElementById('empfaenger-ort'));
+    const popover = /** @type {HTMLElement} */ (document.getElementById('plz-suggestions-popover'));
+
+    assertEqual(ortEl.getAttribute('role'), 'combobox', 'Ort-Feld ist die Combobox');
+    assertEqual(ortEl.getAttribute('aria-controls'), 'plz-suggestions-popover');
+
+    Field.setValue(ortEl, 'bonn');
+    ortEl.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
+    await new Promise(r => setTimeout(r, 250));
+    assertEqual(ortEl.getAttribute('aria-expanded'), 'true', 'geoeffnete Liste meldet expanded');
+
+    const items = [...popover.querySelectorAll('li.suggestion-item')];
+    const ersteId = items[0]?.id || '';
+    assert(ersteId.startsWith('plz-suggestions-popover-opt-'), `Zeilen haben stabile IDs (${ersteId})`);
+
+    ortEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    const aktiv = ortEl.getAttribute('aria-activedescendant') || '';
+    assert(aktiv.length > 0, 'Pfeiltaste setzt aria-activedescendant');
+    const aktivEl = document.getElementById(aktiv);
+    assert(aktivEl instanceof HTMLElement, `aria-activedescendant zeigt auf ein Element (${aktiv})`);
+    assertEqual(aktivEl?.getAttribute('role'), 'option', 'Ziel ist eine Option');
+
+    ortEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await new Promise(r => setTimeout(r, 50));
+    assertEqual(ortEl.getAttribute('aria-expanded'), 'false', 'Escape schliesst die Liste');
+    assertEqual(ortEl.hasAttribute('aria-activedescendant'), false, 'aktive Zeile wird geraeumt');
   });
 
   it('Test 31: Konsistente Trefferzahlen bei gleicher Eingabe vorwärts vs rückwärts (boch)', async () => {
@@ -4215,18 +4319,18 @@ describe('PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill)', () =>
     const popover = /** @type {HTMLElement} */ (document.getElementById('plz-suggestions-popover'));
 
     // Vorwärts zu "boch"
-    ortEl.textContent = 'boch';
+    Field.setValue(ortEl, 'boch');
     ortEl.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
     await new Promise(r => setTimeout(r, 250));
     const forwardCount = popover.querySelectorAll('li').length;
 
     // Weiter zu "bochu"
-    ortEl.textContent = 'bochu';
+    Field.setValue(ortEl, 'bochu');
     ortEl.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
     await new Promise(r => setTimeout(r, 250));
 
     // Rückwärts zu "boch"
-    ortEl.textContent = 'boch';
+    Field.setValue(ortEl, 'boch');
     ortEl.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }));
     await new Promise(r => setTimeout(r, 250));
     const backwardCount = popover.querySelectorAll('li').length;
@@ -4253,7 +4357,7 @@ describe('PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill)', () =>
 
     for (let idx = 0; idx < fixture.length; idx++) {
       const step = fixture[idx];
-      ortEl.textContent = step.text;
+      Field.setValue(ortEl, step.text);
       ortEl.dispatchEvent(new InputEvent('input', {
         bubbles: true,
         inputType: step.isDelete ? 'deleteContentBackward' : 'insertText',
@@ -4262,18 +4366,18 @@ describe('PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill)', () =>
       /* 220 ms: die 5-Ziffern-Ergaenzung wartet 180 ms, damit Weitertippen
          nicht verdoppelt (2026-11-22). */
       await new Promise(r => setTimeout(r, 220));
-      assertEqual(ortEl.textContent, step.expectValue, `Schritt ${idx + 1} ("${step.text}"): Wert = "${step.expectValue}"`);
+      assertEqual(Field.getValue(ortEl), step.expectValue, `Schritt ${idx + 1} ("${step.text}"): Wert = "${step.expectValue}"`);
     }
 
     // Zusätzlicher Check: Feld ist leer, nun "53884" frisch getippt -> Auto-Fill greift wieder!
-    ortEl.textContent = '53884';
+    Field.setValue(ortEl, '53884');
     ortEl.dispatchEvent(new InputEvent('input', {
       bubbles: true,
       inputType: 'insertText',
       data: '4'
     }));
     await new Promise(r => setTimeout(r, 220));
-    assertEqual(ortEl.textContent, '53884 Mechernich', 'Frisch getipptes 53884 füllt wieder');
+    assertEqual(Field.getValue(ortEl), '53884 Mechernich', 'Frisch getipptes 53884 füllt wieder');
   });
 
   it('Test 30: Sortierung Städte vor Firmen: "bon" liefert Städte (Bonn...) vor Firmen (BonusCard)', () => {
@@ -4543,16 +4647,18 @@ describe('SalutationFeature: Auto-Seed & Undo-Härtung (meta.userSet Synchronisa
       anredeEl.id = 'anrede';
       document.body.appendChild(anredeEl);
     }
-    let grussEl = document.getElementById('grussformel');
+    let grussEl = /** @type {HTMLElement | null} */ (document.getElementById('grussformel'));
     if (!grussEl) {
-      grussEl = document.createElement('div');
-      grussEl.id = 'grussformel';
-      grussEl.setAttribute('contenteditable', 'plaintext-only');
-      document.body.appendChild(grussEl);
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.id = 'grussformel';
+      input.setAttribute('data-atom', '');
+      document.body.appendChild(input);
+      grussEl = input;
     }
 
-    nameEl.textContent = 'Herr Dr. Müller';
-    anredeEl.textContent = 'Manuelle Anrede';
+    Field.setValue(nameEl, 'Herr Dr. Müller');
+    Field.setValue(anredeEl, 'Manuelle Anrede');
     setMeta(letterState, 'anrede', { userSet: true });
 
     const feature = new SalutationFeature();
@@ -4562,16 +4668,16 @@ describe('SalutationFeature: Auto-Seed & Undo-Härtung (meta.userSet Synchronisa
     assertEqual(letterState.meta.anrede?.userSet, true);
 
     // Simuliere Undo zu automatisch abgeleiteter Anrede
-    anredeEl.textContent = 'Sehr geehrter Herr Dr. Müller,';
+    Field.setValue(anredeEl, 'Sehr geehrter Herr Dr. Müller,');
     eventBus.publish(Events.DOCUMENT_CHANGED);
 
     assertEqual(letterState.meta.anrede?.userSet, undefined, 'userSet wird nach Undo gelöscht');
 
     // Simuliere auch Undo für Grußformel
-    grussEl.textContent = 'Beste Grüße vorab';
+    Field.setValue(grussEl, 'Beste Grüße vorab');
     setMeta(letterState, 'grussformel', { userSet: true });
 
-    grussEl.textContent = 'Mit freundlichen Grüßen';
+    Field.setValue(grussEl, 'Mit freundlichen Grüßen');
     eventBus.publish(Events.DOCUMENT_CHANGED);
 
     assertEqual(letterState.meta.grussformel?.userSet, undefined, 'userSet der Grußformel wird nach Undo gelöscht');
@@ -4584,20 +4690,23 @@ describe('SalutationFeature: Auto-Seed & Undo-Härtung (meta.userSet Synchronisa
     const hole = (id) => {
       let el = /** @type {HTMLElement | null} */ (document.getElementById(id));
       if (!el) {
-        el = document.createElement('div');
-        el.id = id;
-        document.body.append(el);
+        /* Wie in der App: native <input data-atom> statt contenteditable-Div. */
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.id = id;
+        input.setAttribute('data-atom', '');
+        document.body.append(input);
+        el = input;
       }
-      if (!el.hasAttribute('contenteditable')) el.setAttribute('contenteditable', 'plaintext-only');
       return el;
     };
     const nameEl = hole('empfaenger-name');
     const anredeEl = hole('anrede');
     const grussEl = hole('grussformel');
 
-    nameEl.textContent = 'Herr Dr. Müller';
-    anredeEl.textContent = '';
-    grussEl.textContent = '';
+    Field.setValue(nameEl, 'Herr Dr. Müller');
+    Field.setValue(anredeEl, '');
+    Field.setValue(grussEl, '');
     for (const el of [anredeEl, grussEl]) {
       unsetMeta(letterState, el.id, 'userSet');
     }
@@ -4610,8 +4719,8 @@ describe('SalutationFeature: Auto-Seed & Undo-Härtung (meta.userSet Synchronisa
     try {
       // resetDraft() und Undo/Redo publizieren genau dieses Event.
       eventBus.publish(Events.DOCUMENT_CHANGED, { draft: {} });
-      assertEqual(anredeEl.textContent.trim(), 'Sehr geehrter Herr Dr. Müller,', 'Anrede wird aus dem Namen abgeleitet');
-      assertEqual(grussEl.textContent.trim(), 'Mit freundlichen Grüßen', 'Grußformel wird formal gesetzt');
+      assertEqual(Field.getValue(anredeEl).trim(), 'Sehr geehrter Herr Dr. Müller,', 'Anrede wird aus dem Namen abgeleitet');
+      assertEqual(Field.getValue(grussEl).trim(), 'Mit freundlichen Grüßen', 'Grußformel wird formal gesetzt');
     } finally {
       feature.destroy();
     }
@@ -5562,11 +5671,11 @@ describe('Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples)', () => {
     try {
       fuelleBrief(sender, recipient, [], '', waehleSzenario(() => 0));
       assertEqual(document.documentElement.getAttribute('data-testbrief'), 'true', 'Testbrief-Modus aktiv');
-      const empfStrasseText = String(document.getElementById('empfaenger-strasse')?.textContent || '').trim();
+      const empfStrasseText = String(Field.getValue(document.getElementById('empfaenger-strasse')) || '').trim();
       assert(empfStrasseText !== '', 'Empfaengerstrasse ist gefuellt');
       assert(!empfStrasseText.includes('gen.'), 'kein Alias-Zusatz');
       const empfName = document.getElementById('empfaenger-name');
-      assert(!String(empfName?.textContent || '').includes('gen. „'), 'Name ohne Alias-Zusatz');
+      assert(!String(Field.getValue(empfName) || '').includes('gen. „'), 'Name ohne Alias-Zusatz');
     } finally {
       document.documentElement.removeAttribute('data-testbrief');
     }
@@ -5845,7 +5954,7 @@ describe('Testbrief: direkter Snapshot, nur die PLZ-Erkennung ist gesperrt', () 
     el.removeAttribute('data-autofill-aus');
     setTestbriefField('empfaenger-ort', 'Japan');
     assertEqual(el.getAttribute('data-autofill-aus'), 'true', 'PLZ-Erkennung gesperrt');
-    assertEqual(el.textContent, 'Japan', 'Wert steht direkt im Feld');
+    assertEqual(Field.getValue(el), 'Japan', 'Wert steht direkt im Feld');
   });
 
   it('sperrt Felder ohne PLZ-Bezug nicht', () => {
@@ -5853,7 +5962,7 @@ describe('Testbrief: direkter Snapshot, nur die PLZ-Erkennung ist gesperrt', () 
     el.removeAttribute('data-autofill-aus');
     setTestbriefField('anrede', 'Sehr geehrte Damen und Herren,');
     assertEqual(el.getAttribute('data-autofill-aus'), null, 'keine Sperre noetig');
-    assertEqual(el.textContent, 'Sehr geehrte Damen und Herren,', 'Wert steht direkt im Feld');
+    assertEqual(Field.getValue(el), 'Sehr geehrte Damen und Herren,', 'Wert steht direkt im Feld');
   });
 });
 
@@ -5920,6 +6029,28 @@ describe('Anschriftfelder als <input>: Speichern, Reset, Grenzen', () => {
     assert(binder.includes('DOCUMENT_SAVE_REQUESTED'), 'Binder stößt den Save an');
   });
 
+  it('Empfaengerfelder tragen enterkeyhint="next"', async () => {
+    const doc = await ladeDoc();
+    for (const id of ['rucksendeangabe', 'vermerke', 'empfaenger-firma', 'empfaenger-name', 'empfaenger-strasse', 'empfaenger-ort']) {
+      assertEqual(doc.getElementById(id)?.getAttribute('enterkeyhint'), 'next', `${id}: enterkeyhint next`);
+    }
+  });
+
+  it('Datei-Uploads nutzen showPicker() statt click()', async () => {
+    /* Gemessen 2026-12-14: showPicker() oeffnet auch bei `display:none`
+       (alle drei Inputs, je eigene Nutzergeste). Baseline: Chrome 99,
+       Firefox 101, Safari 16 (BCD, auch fuer file_input). */
+    const vertrag = {
+      '/website/js/font-feature.js': 'fontUploader?.showPicker()',
+      '/website/js/signature.js': 'uploader?.showPicker()',
+      '/website/js/persistence.js': 'importInput.showPicker()',
+    };
+    for (const [datei, muster] of Object.entries(vertrag)) {
+      const src = await (await fetch(datei)).text();
+      assert(src.includes(muster), `${datei} enthaelt ${muster}`);
+    }
+  });
+
   it('begrenzt die Laenge nativ per maxlength', async () => {
     const doc = await ladeDoc();
     const erwartet = { rucksendeangabe: 120, 'empfaenger-firma': 50, 'empfaenger-name': 45, 'empfaenger-strasse': 45, 'empfaenger-ort': 45 };
@@ -5939,18 +6070,18 @@ describe('D2: Fingerprint verhindert den zweiten Boot-Schreibvorgang', () => {
 
     /* Der Boot hat den Wert gesetzt; wir stellen den DOM absichtlich auf einen
        anderen Wert. Ohne Fingerprint wuerde loadDraft ihn ueberschreiben. */
-    el.textContent = 'DOM-BLEIBT';
+    Field.setValue(el, 'DOM-BLEIBT');
     const dm = new DraftManager();
     assert(dm.loadDraft(), 'Entwurf geladen');
-    assertEqual(el.textContent, 'DOM-BLEIBT', 'kein zweiter DOM-Schreibvorgang');
+    assertEqual(Field.getValue(el), 'DOM-BLEIBT', 'kein zweiter DOM-Schreibvorgang');
     assertEqual(letterState.werte['empfaenger-ort'], 'BOOT-STAND', 'Zustand ist trotzdem der Entwurf');
     assertEqual(readBootFingerprint(), null, 'Fingerprint ist einmalig verbraucht');
 
     /* Zweiter Load (Multi-Tab) schreibt wieder — der Fingerprint gilt nur fuer
        den einen Boot. */
     dm.loadDraft();
-    assertEqual(el.textContent, 'BOOT-STAND', 'zweiter Load projiziert in den DOM');
-    el.textContent = '';
+    assertEqual(Field.getValue(el), 'BOOT-STAND', 'zweiter Load projiziert in den DOM');
+    Field.setValue(el, '');
     dm.destroy();
   });
 
@@ -5958,11 +6089,11 @@ describe('D2: Fingerprint verhindert den zweiten Boot-Schreibvorgang', () => {
     const el = /** @type {HTMLElement} */ (document.getElementById('empfaenger-ort'));
     saveJSON(STORAGE_KEYS.draft, { 'empfaenger-ort': 'AUS-DRAFT' });
     clearBootFingerprint();
-    el.textContent = '';
+    Field.setValue(el, '');
     const dm = new DraftManager();
     dm.loadDraft();
-    assertEqual(el.textContent, 'AUS-DRAFT', 'ohne Fingerprint wird projiziert');
-    el.textContent = '';
+    assertEqual(Field.getValue(el), 'AUS-DRAFT', 'ohne Fingerprint wird projiziert');
+    Field.setValue(el, '');
     dm.destroy();
   });
 });
@@ -5972,19 +6103,19 @@ describe('B4: Undo-Historie nach fremdem Entwurf', () => {
     const el = /** @type {HTMLElement} */ (document.getElementById('empfaenger-ort'));
     const dm = new DraftManager();
 
-    el.textContent = 'ERSTER';
+    Field.setValue(el, 'ERSTER');
     dm.saveDraft();
-    el.textContent = 'ZWEITER';
+    Field.setValue(el, 'ZWEITER');
     dm.saveDraft(); // jetzt liegt ERSTER auf dem Undo-Stapel
 
     /* Fremder Stand, wie ihn der Multi-Tab-Sync oder ein Reload bringt. */
     saveJSON(STORAGE_KEYS.draft, { 'empfaenger-ort': 'FREMD' });
     dm.loadDraft();
-    assertEqual(el.textContent, 'FREMD', 'fremder Stand geladen');
+    assertEqual(Field.getValue(el), 'FREMD', 'fremder Stand geladen');
 
     dm.undo();
-    assertEqual(el.textContent, 'FREMD', 'Undo hat den fremden Stand nicht ueberschrieben');
-    el.textContent = '';
+    assertEqual(Field.getValue(el), 'FREMD', 'Undo hat den fremden Stand nicht ueberschrieben');
+    Field.setValue(el, '');
     dm.destroy();
   });
 });
@@ -6630,10 +6761,10 @@ describe('D2: ein Wert-Schreiber, eine Allowlist (ersetzt B69-Selektor-Ratsche)'
       html: 'NICHT',
     });
 
-    assertEqual(ort.textContent, 'ERLAUBT', 'Allowlist-Feld wird geschrieben');
+    assertEqual(Field.getValue(ort), 'ERLAUBT', 'Allowlist-Feld wird geschrieben');
     assertEqual(fremd.textContent, '', 'fremdes div bleibt leer');
     assertEqual(knopf.textContent, knopfVorher, 'Button bleibt unberuehrt');
-    ort.textContent = '';
+    Field.setValue(ort, '');
     fremd.remove();
   });
 
@@ -7352,16 +7483,26 @@ describe('Fristenrechner-Addon (§ 193 BGB, offline)', () => {
 });
 
 describe('Addon-Lebenszyklus (activate/dispose)', () => {
-  it('GiroCode und Fristenrechner erscheinen und verschwinden restlos', () => {
+  it('GiroCode und Fristenrechner erscheinen und verschwinden restlos', async () => {
+    /** @param {HTMLLinkElement} link */
+    const warteAufCss = (link) => new Promise((ok, fehler) => {
+      if (link.sheet) return ok(undefined);
+      link.addEventListener('load', () => ok(undefined), { once: true });
+      link.addEventListener('error', () => fehler(new Error(`Stylesheet nicht geladen: ${link.href}`)), { once: true });
+    });
     const blatt = document.createElement('din-blatt');
     document.body.append(blatt);
     try {
       giroActivate({});
       assert(document.getElementById('addon-girocode'), 'GiroCode-Panel vorhanden');
-      assert(document.getElementById('addon-girocode-css'), 'GiroCode-Style injiziert');
+      const giroCss = document.getElementById('addon-girocode-css');
+      assert(giroCss, 'GiroCode-Stylesheet eingebunden');
+      assertEqual(giroCss?.tagName, 'LINK', 'als <link>, nicht als <style> (CSP style-src self)');
+      await warteAufCss(/** @type {HTMLLinkElement} */ (giroCss));
+      assert(/** @type {HTMLLinkElement} */ (giroCss).sheet, 'GiroCode-CSS laedt (kein 404, kein CSP-Block)');
       giroDispose();
       assert(!document.getElementById('addon-girocode'), 'GiroCode-Panel entfernt');
-      assert(!document.getElementById('addon-girocode-css'), 'GiroCode-Style entfernt');
+      assert(!document.getElementById('addon-girocode-css'), 'GiroCode-Stylesheet entfernt');
     } finally {
       blatt.remove();
       giroDispose();
@@ -7369,10 +7510,42 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
 
     fristActivate({});
     assert(document.getElementById('addon-fristenrechner'), 'Fristenrechner-Panel vorhanden');
-    assert(document.getElementById('addon-fristenrechner-css'), 'Fristenrechner-Style injiziert');
+    const fristCss = document.getElementById('addon-fristenrechner-css');
+    assert(fristCss, 'Fristenrechner-Stylesheet eingebunden');
+    assertEqual(fristCss?.tagName, 'LINK', 'als <link>, nicht als <style> (CSP style-src self)');
+    await warteAufCss(/** @type {HTMLLinkElement} */ (fristCss));
+    assert(/** @type {HTMLLinkElement} */ (fristCss).sheet, 'Fristenrechner-CSS laedt (kein 404, kein CSP-Block)');
     fristDispose();
     assert(!document.getElementById('addon-fristenrechner'), 'Fristenrechner-Panel entfernt');
     assert(!document.getElementById('addon-fristenrechner-css'), 'Fristenrechner-Style entfernt');
+  });
+
+  it('GiroCode nimmt den Absendernamen, wenn #fuss-firma leer ist', () => {
+    const blatt = document.createElement('din-blatt');
+    const firma = document.createElement('input');
+    firma.id = 'fuss-firma';
+    const name = document.createElement('input');
+    name.id = 'absender-name';
+    name.value = 'Erika Mustermann';
+    const iban = document.createElement('input');
+    iban.id = 'fuss-iban';
+    iban.value = 'DE89370400440532013000';
+    document.body.append(blatt, firma, name, iban);
+    try {
+      giroActivate({});
+      const status = document.querySelector('#addon-girocode output');
+      /* Vorher: `??` auf '' — feldWert liefert fuer ein leeres <input> den
+         Leerstring, nicht null, also fiel der Name nie auf #absender-name
+         zurueck und es hiess "Name und IBAN fehlen." */
+      assert(status, 'Status-Ausgabe vorhanden');
+      assert(!/fehlen/i.test(status?.textContent ?? ''), `Name aus #absender-name (Status: "${status?.textContent}")`);
+    } finally {
+      giroDispose();
+      blatt.remove();
+      firma.remove();
+      name.remove();
+      iban.remove();
+    }
   });
 
   it('nutzt die kompakte Franklin-WebP-Marke', async () => {

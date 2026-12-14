@@ -17,6 +17,7 @@
  */
 
 import { Events, eventBus } from './core.js';
+import { leseDatum } from './date-picker.js';
 import { collectDraft, draftFieldIds } from './document.js';
 import { stripHtmlToPlaintext } from './draft-model.js';
 import { feldWert } from './field.js';
@@ -296,10 +297,16 @@ function adresse(rolle, daten = {}) {
  * @returns {ApiOk | ApiFehler}
  */
 function datum(eingabe) {
-  const formatiert = formatDatum(String(eingabe || ''), { format: 'alpha' });
-  if (!formatiert || formatiert === String(eingabe || '')) {
+  const roh = String(eingabe ?? '').trim();
+  /* Eine Wahrheit fuer das LESEN: leseDatum kennt ISO, TT.MM.JJJJ und die
+     deutsche Langform. Vorher parste formatDatum, das nur die ersten beiden
+     versteht — eine bereits formatierte Langform galt damit als Fehler, und
+     werkzeuge.js musste den Fehlerpfad als "ist schon Langform" auslegen. */
+  const gelesen = leseDatum(roh);
+  if (!gelesen) {
     return { ok: false, fehler: `Datum "${eingabe}" nicht erkannt (ISO, TT.MM.JJJJ oder Langform)` };
   }
+  const formatiert = formatDatum(gelesen, { format: 'alpha' });
   schreibe('datum', formatiert);
   return { ok: true, datum: formatiert };
 }

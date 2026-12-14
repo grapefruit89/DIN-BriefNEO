@@ -1,36 +1,36 @@
 # DIN-BriefNEO — Modul-Architektur & Codebase-Landkarte (`website/js/`)
 
-> **Stand:** 09. November 2026  
-> **Umfang:** 16 Dateien, 6.922 Zeilen JavaScript / TypeScript-Definitionen  
+> **Stand:** 14. Dezember 2026  
+> **Umfang:** 33 Module (Messwert vom 2026-12-14, `ls website/js/*.js`; keine gepflegte Zahl)  
 > **Plattform:** Reines natives Chromium 150+ Baseline (Zero-Polyfill, Zero-Dependency, ES Modules)
 
 ---
 
-## 1. Modul-Übersicht & Metriken
+## 1. Modul-Übersicht
 
-| Datei | Zeilen | Typ | Primäre Verantwortung | Abhängigkeiten (Imports) |
-|---|:---:|---|---|---|
-| [`boot.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/boot.js) | 67 | Script / Head | FOUC-Schutz, Pre-Paint-Theme & Font-Initialisierung | *keine* (synchron vor DOM) |
-| [`boot-state.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/boot-state.js) | 67 | Script / Body | Setzt den gespeicherten UI-Zustand (Form, Postvermerk, Schalter) vor dem ersten Paint | *keine* (synchron, liest localStorage) |
-| [`webapi.d.ts`](file:///home/moritz/repos/DIN-BriefNEO/website/js/webapi.d.ts) | 47 | Typisierung | Ambient Types für Bleeding-Edge-APIs (`Temporal`, `ariaNotify`) | *keine* |
-| [`binary-storage.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/binary-storage.js) | 129 | Service | IndexedDB-Speicher für Blobs (Custom Fonts, Unterschriften) | *keine* (autark) |
-| [`addons.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/addons.js) | 185 | Controller | Addon-Manager & Plugin-Punkt (B52, On-Demand-Loader) | `core` |
-| [`multipage-controller.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/multipage-controller.js) | 149 | Layout-Engine | Mehrseiten-Brief (CSSStyleSheet-Injektion, Folgeköpfe) | *keine* (DOM/CSSOM) |
-| [`core.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/core.js) | 266 | Foundation | EventBus (`Events`), Popover-Toast-System (`#hinweis-v4`), Guards | *keine* (autark) |
-| [`schema.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/schema.js) | 28 | Daten | Kanonische Feld-Reihenfolge (Schema v5), geteilt von Export & Zustand | *keine* (reine Daten) |
-| [`state.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/state.js) | 250 | State | Briefzustand im RAM (`werte`/`meta`/`rev`/`ids`) + Patch-API | `schema` |
-| [`state-binding.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/state-binding.js) | 175 | Binding | DOM↔Zustand: ein input/change-Listener, `render()`, Echo-Regel | `core`, `document`, `state` |
-| [`font-feature.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/font-feature.js) | 283 | Feature | Preset-Auswahl, Custom-Font-Upload (WOFF2/TTF/OTF), CSS Font Loading API | `binary-storage`, `core`, `persistence` |
-| [`signature.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/signature.js) | 310 | Feature | Unterschrift & Stempel (Upload, Canvas-Kompression, Drag/Rotate) | `binary-storage`, `core` |
-| [`settings.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/settings.js) | 324 | Feature / UI | Einstellungs-Panel, Form A/B, Theme-Switch, Quota-Visualisierung | `core`, `persistence`, `font-feature` |
-| [`main.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/main.js) | 334 | Orchestrator | App-Bootstrapper, Verdrahtung aller Manager & Listener | `core`, `settings`, `draft`, `address`, `signature`, `font-feature` |
-| [`salutation.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/salutation.js) | 344 | Domain / Feature | KISS-Anrede-Engine (DIN 5008 Fallback, Titel, Partikel, Auto-Seed) | `core`, `persistence` |
-| [`format.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/format.js) | 407 | Domain / Pure | Normative DIN-5008-Formatierer (Datum, Uhrzeit, IBAN, Telefon, Geld) | *keine* (zustandslos) |
-| [`draft-manager.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/draft-manager.js) | 424 | Controller | Autosave-Lifecycle, Undo/Redo-Stack, Snapshot-Historie | `core`, `document`, `persistence` |
-| [`document.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/document.js) | 636 | DOM-Utils | Sanitizer, Caret-Berechnung, Tastatur-Schutz (`UIProtections`) | `format` |
-| [`persistence.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/persistence.js) | 742 | Storage-Hub | LocalStorage IO, DINLetter JSON-Payload Schema, Temporal-Datum | `core` |
-| [`address-data.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/address-data.js) | 918 | Domain / Pure | Autarke Offline-Suche, Decompression, Columnar Binary Search, Grosskunden | *keine* (100 % DOM-frei) |
-| [`address.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/address.js) | 976 | Domain / UI | Autocomplete-Popover UI, Tastatur-Pfeilnavigation, Re-Export-Fassade | `address-data`, `core`, `document`, `persistence` |
+| Datei | Typ | Primäre Verantwortung | Abhängigkeiten (Imports) |
+|---|---|---|---|
+| [`boot.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/boot.js) | Script / Head | FOUC-Schutz, Pre-Paint-Theme & Font-Initialisierung | *keine* (synchron vor DOM) |
+| [`boot-state.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/boot-state.js) | Script / Body | Setzt den gespeicherten UI-Zustand (Form, Postvermerk, Schalter) vor dem ersten Paint | *keine* (synchron, liest localStorage) |
+| [`webapi.d.ts`](file:///home/moritz/repos/DIN-BriefNEO/website/js/webapi.d.ts) | Typisierung | Ambient Types für Bleeding-Edge-APIs (`Temporal`, `ariaNotify`) | *keine* |
+| [`binary-storage.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/binary-storage.js) | Service | IndexedDB-Speicher für Blobs (Custom Fonts, Unterschriften) | *keine* (autark) |
+| [`addons.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/addons.js) | Controller | Addon-Manager & Plugin-Punkt (B52, On-Demand-Loader) | `core` |
+| [`multipage-controller.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/multipage-controller.js) | Layout-Engine | Mehrseiten-Brief (CSSStyleSheet-Injektion, Folgeköpfe) | *keine* (DOM/CSSOM) |
+| [`core.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/core.js) | Foundation | EventBus (`Events`), Popover-Toast-System (`#hinweis-v4`), Guards | *keine* (autark) |
+| [`schema.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/schema.js) | Daten | Kanonische Feld-Reihenfolge (Schema v5), geteilt von Export & Zustand | *keine* (reine Daten) |
+| [`state.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/state.js) | State | Briefzustand im RAM (`werte`/`meta`/`rev`/`ids`) + Patch-API | `schema` |
+| [`state-binding.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/state-binding.js) | Binding | DOM↔Zustand: ein input/change-Listener, `render()`, Echo-Regel | `core`, `document`, `state` |
+| [`font-feature.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/font-feature.js) | Feature | Preset-Auswahl, Custom-Font-Upload (WOFF2/TTF/OTF), CSS Font Loading API | `binary-storage`, `core`, `persistence` |
+| [`signature.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/signature.js) | Feature | Unterschrift & Stempel (Upload, Canvas-Kompression, Drag/Rotate) | `binary-storage`, `core` |
+| [`settings.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/settings.js) | Feature / UI | Einstellungs-Panel, Form A/B, Theme-Switch, Quota-Visualisierung | `core`, `persistence`, `font-feature` |
+| [`main.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/main.js) | Orchestrator | App-Bootstrapper, Verdrahtung aller Manager & Listener | `core`, `settings`, `draft`, `address`, `signature`, `font-feature` |
+| [`salutation.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/salutation.js) | Domain / Feature | KISS-Anrede-Engine (DIN 5008 Fallback, Titel, Partikel, Auto-Seed) | `core`, `persistence` |
+| [`format.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/format.js) | Domain / Pure | Normative DIN-5008-Formatierer (Datum, Uhrzeit, IBAN, Telefon, Geld) | *keine* (zustandslos) |
+| [`draft-manager.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/draft-manager.js) | Controller | Autosave-Lifecycle, Undo/Redo-Stack, Snapshot-Historie | `core`, `document`, `persistence` |
+| [`document.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/document.js) | DOM-Utils | Sanitizer, Caret-Berechnung, Tastatur-Schutz (`UIProtections`) | `format` |
+| [`persistence.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/persistence.js) | Storage-Hub | LocalStorage IO, DINLetter JSON-Payload Schema, Temporal-Datum | `core` |
+| [`address-data.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/address-data.js) | Domain / Pure | Autarke Offline-Suche, Decompression, Columnar Binary Search, Grosskunden | *keine* (100 % DOM-frei) |
+| [`address.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/address.js) | Domain / UI | Autocomplete-Popover UI, Tastatur-Pfeilnavigation, Re-Export-Fassade | `address-data`, `core`, `document`, `persistence` |
 
 ---
 
@@ -73,9 +73,15 @@ Die Module folgen einem hierarchischen Schichtenmodell (von unbeeinflussten Grun
 
 ## 3. Detail-Analyse der Dateien
 
+> **Geltungsbereich:** Dieser Abschnitt beschreibt die **tragenden** Module
+> (Boot, Kern, Fach-Engines, UI-Controller). Die vollständige, maschinell
+> geprüfte Dateiliste führt `map.md` (Wegweiser-Gate: `node tools/fitness.mjs
+> repo-map`). Eine Liste, die jede Datei mit Zeilenzahl nachführt, driftet —
+> deshalb steht hier keine Zeilenzahl mehr (Befund 2026-12-14).
+
 ### 3.1 Fundament & Basisdienste (Layer 0 & 1)
 
-#### [`core.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/core.js) (267 Zeilen)
+#### [`core.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/core.js)
 * **Zweck:** Rückgrat der losen Kopplung und Benachrichtigungen.
 * **Exports:** `eventBus`, `createEventBus()`, `Events`, `Constants`, `initToastSystem()`, `showToast()`, `notify()`, `showPopoverSafe()`, `hidePopoverSafe()`.
 * **Details:**
@@ -83,7 +89,7 @@ Die Module folgen einem hierarchischen Schichtenmodell (von unbeeinflussten Grun
   - Native Toast-Verwaltung über die Popover-API (`#hinweis-v4`) ohne externe Bibliotheken.
   - Sichere Popover-Transitionen mit `try/catch`-Guards (`showPopoverSafe`/`hidePopoverSafe`).
 
-#### [`format.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/format.js) (446 Zeilen)
+#### [`format.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/format.js)
 * **Zweck:** Zustandsloses, normgerechtes Parsen und Formatieren nach DIN 5008.
 * **Exports:** `formatTelefonnummer()`, `formatDatum()`, `formatUhrzeit()`, `formatIban()`, `formatPostfach()`, `formatGeldbetrag()`, `applyLetterDate()`, `applyMicroTypography()`.
 * **Details:**
@@ -91,14 +97,14 @@ Die Module folgen einem hierarchischen Schichtenmodell (von unbeeinflussten Grun
   - Nutzt `Intl.DateTimeFormat`, `Intl.NumberFormat` und `Temporal.PlainDate`.
   - Vorwahlen-Formatierung ohne fehleranfällige Raten-Heuristiken.
 
-#### [`binary-storage.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/binary-storage.js) (130 Zeilen)
+#### [`binary-storage.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/binary-storage.js)
 * **Zweck:** Asynchroner Binärspeicher im Browser via IndexedDB (`din_brief_binary_db`).
 * **Exports:** `saveBlob()`, `loadBlob()`, `deleteBlob()`.
 * **Details:**
   - Speichert Custom Fonts (`.woff2`) und Unterschriftsbilder isoliert von `localStorage`.
   - Multi-Tab-sicher via `onversionchange`-Handshake und Transaktions-Abort-Absicherung (`tx.onabort`).
 
-#### [`persistence.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/persistence.js) (758 Zeilen)
+#### [`persistence.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/persistence.js)
 * **Zweck:** Textuelle Persistenz in `localStorage`, Schema-Serialisierung und Dateitransfer.
 * **Exports:** `loadJSON()`, `saveJSON()`, `buildDinLetterPayload()`, `parseDinLetterPayload()`, `buildDINLetterJSON()`, `registerDraftCollector()`, `initImportExport()`, `applyLetterDate()`, `applyImportedData()`.
 * **Details:**
@@ -110,7 +116,7 @@ Die Module folgen einem hierarchischen Schichtenmodell (von unbeeinflussten Grun
 
 ### 3.2 Fach- & Text-Engines (Layer 2)
 
-#### [`salutation.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/salutation.js) (345 Zeilen)
+#### [`salutation.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/salutation.js)
 * **Zweck:** Automatische Ableitung von Anrede und Grußformel.
 * **Exports:** `deriveSalutation()`, `SalutationEngine`, `SalutationFeature`, `SALUTATION_TONES`.
 * **Details:**
@@ -119,7 +125,7 @@ Die Module folgen einem hierarchischen Schichtenmodell (von unbeeinflussten Grun
   - Erkennt Namenspartikel (`von`, `van der`), dreht Komma-Notation (`Müller, Hans`) und übernimmt akademische Grade (`Dr.`, `Prof.`).
   - Synchronisiert `meta.userSet` sauber nach Undo/Redo-Aktionen.
 
-#### [`document.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/document.js) (680 Zeilen)
+#### [`document.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/document.js)
 * **Zweck:** DOM-Operationen im Briefblatt, Rich-Text-Schutz, Caret-Steuerung und Mikro-Typografie.
 * **Exports:** `UIProtections`, `formatElementMicroTypography()`, `sanitizeRichText()`, `getCaretCharacterOffset()`, `setCaretCharacterOffset()`, `setCaretToEnd()`, `collectDraft()`.
 * **Details:**
@@ -127,7 +133,7 @@ Die Module folgen einem hierarchischen Schichtenmodell (von unbeeinflussten Grun
   - Verhindert versehentliches Löschen von Pflicht-Elementen (Backspace-Guards).
   - Berechnet pixelgenaue Caret-Offsets in verschachtelten DOM-Knoten.
 
-#### [`address-data.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/address-data.js) (918 Zeilen)
+#### [`address-data.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/address-data.js)
 * **Zweck:** Autarke In-Memory-Adressdaten, Gzip-Dekomprimierung, Prefix- und Firmen-Indizes sowie Binary Search.
 * **Exports:** `AddressIntelligence` (Core Engine), `AddressData` (unveränderliche Fassade), `resolvePostcode()`, `resolveCity()`, `normalizePostcode()`, `getDistrict()`, `buildOrtIndex()`, `buildFirmenIndex()`, `lowerBound()`, `normalizeText()`, `fetchGzipJson()`, `BUNDESLAENDER`.
 * **Details:**
@@ -136,12 +142,17 @@ Die Module folgen einem hierarchischen Schichtenmodell (von unbeeinflussten Grun
   - Führt Binary-Search (`lowerBound`) direkt auf columnar sortierten Arrays aus (< 5 ms Reaktionszeit).
   - Web-Worker- und Node.js-fähig ohne Mocks.
 
-#### [`address.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/address.js) (976 Zeilen)
+#### [`address.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/address.js)
 * **Zweck:** DOM-Verdrahtung, Autocomplete-Popover (`#plz-suggestions-popover`), Tastaturnavigation und Re-Export-Fassade.
 * **Exports:** Re-exportiert alle Datensymbole aus `address-data.js` (100 % rückwärtskompatibel) plus `initSenderSync()`, `bindListSelection()`, `wireUniversalInput()`, `renderUniversalSuggestions()`.
 * **Details:**
   - Schützt State-Leaks durch gezielten `targetLock`-Reset.
-  - Verwaltet Tastatur-Pfeilnavigation, `aria-expanded`/`aria-activedescendant` und Popover-Positionierung.
+  - Verwaltet Tastatur-Pfeilnavigation und Popover-Positionierung. Die
+    ARIA-Verdrahtung der Liste (`role="combobox"`, `aria-controls`,
+    `aria-expanded`, `aria-activedescendant`) liegt in
+    [`suggestion-list.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/suggestion-list.js)
+    (`verbindeCombobox()` / `markiereAktiv()`) und wird von `address.js` und
+    den drei übrigen Listen gemeinsam genutzt.
   - Synchronisiert Absenderdaten bei Bedarf (`initSenderSync`).
 
 * **Zweck:** Intelligentes Auslesen unstrukturierter Adressen aus Web-Impressen oder E-Mail-Signaturen.
@@ -154,7 +165,7 @@ Die Module folgen einem hierarchischen Schichtenmodell (von unbeeinflussten Grun
 
 ### 3.3 UI-Controller & Layout (Layer 3 & 4)
 
-#### [`multipage-controller.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/multipage-controller.js) (126 Zeilen)
+#### [`multipage-controller.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/multipage-controller.js)
 * **Zweck:** Verwaltung von Folgeseiten und normgerechten Folgeköpfen (DIN 5008 Form A/B).
 * **Exports:** `mountMultipage()` — einmaliger Mount, kein Teardown (ADR-EINSEITEN-STILLGELEGT).
 * **Details:**
@@ -162,7 +173,7 @@ Die Module folgen einem hierarchischen Schichtenmodell (von unbeeinflussten Grun
   - Arbeitet mit CSS Custom Properties (`--i`, `--seite`, `--luecke`) statt inline JS-Top-Styles.
   - Schaltet den Klassen-Status `is-multipage` auf dem Dokument um.
 
-#### [`draft-manager.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/draft-manager.js) (422 Zeilen)
+#### [`draft-manager.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/draft-manager.js)
 * **Zweck:** Undo/Redo-Verwaltung und automatisches Zwischenspeichern.
 * **Exports:** `DraftManager`.
 * **Details:**
@@ -170,7 +181,7 @@ Die Module folgen einem hierarchischen Schichtenmodell (von unbeeinflussten Grun
   - Debounced Auto-Save auf Inaktivität (500 ms) via EventBus.
   - Informiert Screenreader per nativer `Document.ariaNotify`-API.
 
-#### [`settings.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/settings.js) (324 Zeilen)
+#### [`settings.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/settings.js)
 * **Zweck:** Steuerung der Seitenleiste und Benutzerkonfiguration (Layout, Theme, Hilfslinien, Plugins).
 * **Exports:** `SettingsManager`, `FONT_PRESETS` (Re-Export).
 * **Details:**
@@ -179,7 +190,7 @@ Die Module folgen einem hierarchischen Schichtenmodell (von unbeeinflussten Grun
   - Visualisierung der `navigator.storage.estimate()` Speichernutzung.
   - Reine synchrone Settings-Verwaltung ohne Blob- oder Font-Abhängigkeiten.
 
-#### [`font-feature.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/font-feature.js) (449 Zeilen)
+#### [`font-feature.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/font-feature.js)
 * **Zweck:** Preset-Auswahl, Custom-Font-Upload (WOFF2/TTF/OTF), CSS Font Loading API Injection und Persistenz.
 * **Exports:** `FontFeature`, `FONT_PRESETS`.
 * **Details:**
@@ -188,7 +199,7 @@ Die Module folgen einem hierarchischen Schichtenmodell (von unbeeinflussten Grun
   - 2-Zustände-Button mit 400-KB-Validierung.
   - Speichert Custom-Font-Blob in IndexedDB (`binary-storage.js`).
 
-#### [`signature.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/signature.js) (310 Zeilen)
+#### [`signature.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/signature.js)
 * **Zweck:** Einbindung und Ausrichtung von Unterschrifts- und Stempelbildern.
 * **Exports:** `SignatureFeature`.
 * **Details:**
@@ -196,7 +207,7 @@ Die Module folgen einem hierarchischen Schichtenmodell (von unbeeinflussten Grun
   - Performance-Optimierung: Cached BoundingClientRect beim PointerDown statt Move-Pixel-Flooding.
   - Speichert komprimierte Bilddaten als Blob im `binary-storage`.
 
-#### [`main.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/main.js) (334 Zeilen)
+#### [`main.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/main.js)
 * **Zweck:** Zentrale Initialisierung der Gesamtanwendung.
 * **Details:**
   - Instanziiert alle Controller, bindet Druck- und Reset-Dialoge.

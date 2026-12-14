@@ -24,7 +24,7 @@
     <meta name="twitter:image" content="https://grapefruit89.github.io/DIN-BriefNEO/og-image.png">
     
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self' data: blob:; img-src 'self' data: blob:; connect-src 'self' https://api.geoapify.com https://api-eu.geoapify.com http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; worker-src 'none'">
-    <title>DIN-BriefNEO | Pure Refactored</title>
+    <title translate="no">DIN-BriefNEO | Pure Refactored</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2036%2036'%3E%3Crect%20width%3D'36'%20height%3D'26'%20y%3D'5'%20fill%3D'%23ccd6dd'%20rx%3D'4'%2F%3E%3Cpath%20stroke%3D'%2399aab5'%20stroke-linecap%3D'round'%20stroke-width%3D'2'%20d%3D'm2%2029%2013-13m6%200%2013%2013'%2F%3E%3Cpath%20fill%3D'%2399aab5'%20d%3D'M4%205h28a4%204%200%200%201%204%204v2L21%2025a5%205%200%200%201-6%200L0%2011V9a4%204%200%200%201%204-4'%2F%3E%3Cpath%20fill%3D'%23e1e8ed'%20d%3D'M4%205h28a4%204%200%200%201%204%204L21%2022a4%204%200%200%201-6%200L0%209a4%204%200%200%201%204-4'%2F%3E%3C%2Fsvg%3E">
     
     <link rel="preload" href="fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -158,18 +158,18 @@
             <seitenleiste-feld class="seitenleiste-field-group">
               <h3 class="seitenleiste-label" id="titel-textformatierung">Textformatierung</h3>
               
-              <seitenleiste-zeile class="seitenleiste-btn-row" role="group" aria-labelledby="titel-textformatierung">
-                <button type="button" id="btn-bold" class="icon-btn"
-                        aria-pressed="false" aria-label="Fett (Strg+B)" title="Fett (Strg+B)">
-                  <b aria-hidden="true">B</b>
+              <seitenleiste-zeile class="seitenleiste-btn-row format-reihe" role="group" aria-labelledby="titel-textformatierung">
+                <button type="button" id="btn-bold" class="btn btn-format" aria-pressed="false" aria-keyshortcuts="Control+B Meta+B">
+                  <span class="format-label">Fett</span>
+                  <kbd class="format-taste" aria-hidden="true">Strg+B</kbd>
                 </button>
-                <button type="button" id="btn-italic" class="icon-btn"
-                        aria-pressed="false" aria-label="Kursiv (Strg+I)" title="Kursiv (Strg+I)">
-                  <i aria-hidden="true">I</i>
+                <button type="button" id="btn-italic" class="btn btn-format" aria-pressed="false" aria-keyshortcuts="Control+I Meta+I">
+                  <span class="format-label">Kursiv</span>
+                  <kbd class="format-taste" aria-hidden="true">Strg+I</kbd>
                 </button>
-                <button type="button" id="btn-quote" class="icon-btn"
-                        aria-pressed="false" aria-label="Zitat (Strg+Q)" title="Zitat (Strg+Q)">
-                  <span aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-quote"></use></svg></span>
+                <button type="button" id="btn-quote" class="btn btn-format" aria-pressed="false" aria-keyshortcuts="Control+Q Meta+Q">
+                  <span class="format-label">Zitat</span>
+                  <kbd class="format-taste" aria-hidden="true">Strg+Q</kbd>
                 </button>
               </seitenleiste-zeile>
             </seitenleiste-feld>
@@ -401,7 +401,7 @@
         </seitenleiste-fuss>
       </aside>
       <main id="viewport">
-        <h1 class="sr-only">DIN-BriefNEO – Brief-Editor nach DIN 5008</h1>
+        <h1 class="sr-only"><span translate="no">DIN-BriefNEO</span> – Brief-Editor nach <span translate="no">DIN 5008</span></h1>
         <!-- Container bleibt: Zentrierung und Druck-Umbau hängen daran. -->
         <div id="brief-ansicht">
           <din-blatt class="blatt-theme seite-1"
@@ -414,12 +414,12 @@
             <din-briefkopf hidden></din-briefkopf>
             <din-anschriftfeld id="anschriftfeld" role="group" aria-label="Anschriftfeld"
               data-x="25" data-w="85" data-h="45" data-font="10">
-              <input type="text" id="rucksendeangabe" data-font="7" data-atom placeholder="Ihr Name, Ihre Straße 1, 12345 Musterstadt" aria-label="Absender (Rücksendezeile)" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="120">
-              <input type="text" id="vermerke" data-atom data-font="8" placeholder="Postvermerk" aria-label="Postvermerk" autocomplete="off" spellcheck="false" autocapitalize="words" maxlength="80">
-              <input type="text" id="empfaenger-firma" data-atom placeholder="Firma / Institution (optional)" aria-label="Firma" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="50">
-              <input type="text" id="empfaenger-name" data-atom placeholder="Empfänger Name" aria-label="Name des Empfängers" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
-              <input type="text" id="empfaenger-strasse" data-atom placeholder="Straße &amp; Hausnummer" aria-label="Straße und Hausnummer" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
-              <input type="text" id="empfaenger-ort" data-atom placeholder="PLZ &amp; Ort" aria-label="Postleitzahl und Ort" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
+              <input type="text" id="rucksendeangabe" data-font="7" data-atom enterkeyhint="next" placeholder="Ihr Name, Ihre Straße 1, 12345 Musterstadt" aria-label="Absender (Rücksendezeile)" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="120">
+              <input type="text" id="vermerke" data-atom data-font="8" enterkeyhint="next" placeholder="Postvermerk" aria-label="Postvermerk" autocomplete="off" spellcheck="false" autocapitalize="words" maxlength="80">
+              <input type="text" id="empfaenger-firma" data-atom enterkeyhint="next" placeholder="Firma / Institution (optional)" aria-label="Firma" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="50">
+              <input type="text" id="empfaenger-name" data-atom enterkeyhint="next" placeholder="Empfänger Name" aria-label="Name des Empfängers" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
+              <input type="text" id="empfaenger-strasse" data-atom enterkeyhint="next" placeholder="Straße &amp; Hausnummer" aria-label="Straße und Hausnummer" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
+              <input type="text" id="empfaenger-ort" data-atom enterkeyhint="next" placeholder="PLZ &amp; Ort" aria-label="Postleitzahl und Ort" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
             </din-anschriftfeld>
             <din-infoblock id="infoblock" data-x="125" data-w="65" data-font="8.5" role="group" aria-label="Infoblock">
               <input type="text" id="absender-name" data-atom class="single-line" placeholder="Vor- und Nachname" aria-label="Name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" maxlength="50">
@@ -528,11 +528,11 @@
         <section class="debug-block debug-nacht">
           <header class="debug-block-kopf">
             <strong>Nacht-Helligkeit</strong>
-            <output id="dbg-nacht-wert">0,50</output>
+            <output id="dbg-nacht-wert" for="dbg-nacht">0,50</output>
           </header>
           <input type="range" id="dbg-nacht" min="38" max="68" step="1" value="50"
                  aria-label="Grundhelligkeit der Nachtpalette">
-          <output id="dbg-kontrast" class="debug-kontrast" aria-live="polite"></output>
+          <output id="dbg-kontrast" class="debug-kontrast" for="dbg-nacht dbg-palette" aria-live="polite"></output>
           <small id="dbg-nacht-status">Regler bewegen — Wert wird dauerhaft gespeichert.</small>
         </section>
         <section class="debug-block debug-palette">
@@ -563,7 +563,7 @@
             <li><button type="button" id="dbg-einheit-prozent" class="btn" aria-pressed="false">%</button></li>
             <li><button type="button" id="dbg-breite-plus" class="btn" aria-label="Blatt größer">+</button></li>
           </menu>
-          <output id="dbg-breite-wert">900 px</output>
+          <output id="dbg-breite-wert" for="dbg-breite-minus dbg-breite-plus">900 px</output>
           <menu class="debug-zoom-zeile">
             <li><button type="button" id="dbg-breite-einpassen" class="btn">Einpassen</button></li>
             <li><button type="button" id="dbg-breite-original" class="btn" hidden

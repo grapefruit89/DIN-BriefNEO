@@ -411,7 +411,7 @@ export class FontFeature {
         if (btn.dataset.fontState === 'loaded') {
           this.resetFont();
         } else {
-          this.fontUploader?.click();
+          this.fontUploader?.showPicker();
         }
       });
     }

@@ -81,6 +81,37 @@ export function klemmeAnSatzspiegel(popover, feldEl) {
 }
 
 /**
+ * Verbindet ein Feld mit seiner Vorschlagsliste nach dem WAI-ARIA-Combobox-
+ * Muster (APG „Combobox with Listbox Popup"). Vier Angaben gehoeren dazu:
+ * `role="combobox"` am Feld, `aria-controls` auf die Liste, `aria-expanded`
+ * fuer offen/geschlossen und `aria-activedescendant` fuer die markierte Zeile.
+ *
+ * Ohne `role="combobox"` ignoriert ein Screenreader `aria-expanded` am
+ * Textfeld und liest die Liste nie vor — die Pfeiltasten bewegen dann eine
+ * Auswahl, die nur farblich sichtbar ist (Befund 2026-12-14).
+ * @param {HTMLElement} feld
+ * @param {HTMLElement} popover
+ */
+export function verbindeCombobox(feld, popover) {
+  if (!popover.id) return;
+  feld.setAttribute('role', 'combobox');
+  feld.setAttribute('aria-autocomplete', 'list');
+  feld.setAttribute('aria-controls', popover.id);
+  if (!feld.hasAttribute('aria-expanded')) feld.setAttribute('aria-expanded', 'false');
+}
+
+/**
+ * Meldet die markierte Zeile, OHNE den Fokus aus dem Feld zu nehmen — genau
+ * dafuer ist `aria-activedescendant` da. Ohne ID wird die Angabe entfernt.
+ * @param {HTMLElement} feld
+ * @param {HTMLElement | null | undefined} li
+ */
+export function markiereAktiv(feld, li) {
+  if (li?.id) feld.setAttribute('aria-activedescendant', li.id);
+  else feld.removeAttribute('aria-activedescendant');
+}
+
+/**
  * @typedef {object} Vorschlag
  * @property {string} text        Haupttext, z. B. "Kettelerstraße 5"
  * @property {string} [zusatz]    Zusatz, z. B. "· 53844 Troisdorf"
@@ -118,6 +149,7 @@ export function initVorschlagsliste(cfg) {
   if (!(feld instanceof HTMLElement) || !(popover instanceof HTMLElement)) {
     return { zerstoeren: () => {} };
   }
+  verbindeCombobox(feld, popover);
 
   /** @type {any} */
   let timer = null;
@@ -137,6 +169,7 @@ export function initVorschlagsliste(cfg) {
     items.forEach((li, i) => {
       li.setAttribute('aria-selected', i === index ? 'true' : 'false');
     });
+    markiereAktiv(feld, items[index]);
   };
 
   /** @param {Vorschlag[]} liste */
@@ -147,6 +180,9 @@ export function initVorschlagsliste(cfg) {
     liste.forEach((v, index) => {
       const li = document.createElement('li');
       li.className = 'suggestion-item';
+      /* Stabile ID fuer aria-activedescendant. Die Liste wird bei jedem
+         Tastendruck neu gebaut — die ID folgt dem Index, nicht dem Eintrag. */
+      if (popover.id) li.id = `${popover.id}-opt-${index}`;
       li.dataset.typ = v.gruppe ? 'stadt' : 'adresse';
       if (v.gruppe) li.dataset.gruppe = v.gruppe;
       li.setAttribute('role', 'option');
@@ -185,6 +221,7 @@ export function initVorschlagsliste(cfg) {
     cfg.beiWahl(v);
     hidePopoverSafe(popover);
     feld.setAttribute('aria-expanded', 'false');
+    feld.removeAttribute('aria-activedescendant');
     unterdrueckt = false;
     /** @type {any} */ (feld).focus?.();
   };
@@ -249,6 +286,7 @@ export function initVorschlagsliste(cfg) {
   const beiBlur = () => {
     hidePopoverSafe(popover);
     feld.setAttribute('aria-expanded', 'false');
+    feld.removeAttribute('aria-activedescendant');
   };
 
   /** @param {KeyboardEvent} ev */
@@ -276,9 +314,11 @@ export function initVorschlagsliste(cfg) {
       unterdrueckt = true;
       hidePopoverSafe(popover);
       feld.setAttribute('aria-expanded', 'false');
+      feld.removeAttribute('aria-activedescendant');
     } else if (ev.key === 'Tab') {
       hidePopoverSafe(popover);
       feld.setAttribute('aria-expanded', 'false');
+      feld.removeAttribute('aria-activedescendant');
     }
   };
 
@@ -290,6 +330,7 @@ export function initVorschlagsliste(cfg) {
   return {
     zerstoeren: () => {
       if (timer) clearTimeout(timer);
+      feld.removeAttribute('aria-activedescendant');
       feld.removeEventListener('click', beiKlick);
       feld.removeEventListener('input', beiEingabe);
       feld.removeEventListener('blur', beiBlur);

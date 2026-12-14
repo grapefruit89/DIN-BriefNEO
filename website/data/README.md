@@ -32,6 +32,11 @@ Alles hier wird von `tools/content.mjs` erzeugt — keine Datei von Hand editier
     ["05382068"]
   ],
 
+  "kreisAnker": {
+    "05382": [50.801, 7.204],
+    "09184": [48.138, 11.575]
+  },
+
   "quelle": {
     "ort":      "OpenPLZ API (Destatis GV100 + OSM, ODbL)",
     "ortsteil": "Altbestand (OSM, legacy)",
@@ -47,6 +52,10 @@ Alles hier wird von `tools/content.mjs` erzeugt — keine Datei von Hand editier
   dieser PLZ (Primärgemeinde zuerst). Leer bei reinen Postfach-/Großkunden-PLZ.
 - `ort`, `kreis`, `state`, `kreisKey` beschreiben die Primärgemeinde und bleiben
   für alle bestehenden Aufrufer unverändert.
+- `kreisAnker[kreisKey] = [lat, lon]` — **ein** Nähe-Punkt je Kreis, auf drei
+  Nachkommastellen (~100 m). Quelle ist die Koordinate der Kreisstadt
+  (Wikidata `P36` → `P625`), ersatzweise der Kreis selbst (`P625`). Rein für
+  `bias=proximity` und den Offline-Bias gedacht, nicht als Adresse.
 
 ## Herkunft und Belastbarkeit
 
@@ -56,6 +65,7 @@ Alles hier wird von `tools/content.mjs` erzeugt — keine Datei von Hand editier
 | PLZ-Gebiete und ihre Gemeindezuordnung | **OpenStreetMap**-Relationen über die OpenPLZ API | community, nicht amtlich |
 | Ortsteile | Altbestand aus der früheren GeoNames-Ableitung | community |
 | Verwaltungssitz des Kreises | **Wikidata** `P440` → `P36` | community, geprüft |
+| Nähe-Anker (Kreisstadt) | **Wikidata** `P36`/`P625` (sonst `P625` des Kreises) | community, CC0 |
 
 Eine amtliche deutsche PLZ-Datenbank gibt es nicht frei verfügbar (siehe
 <https://www.openplzapi.org/de/sources/>); die PLZ-Ebene ist deshalb

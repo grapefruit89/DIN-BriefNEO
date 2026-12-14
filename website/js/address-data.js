@@ -479,6 +479,15 @@ export class AddressIntelligence {
   /** @type {Map<string, { name: string, kreisKey: string, kreisstadt: boolean }>} Gemeinde je AGS. */
   static gemeinden = new Map();
 
+  /**
+   * Naehe-Anker je Kreis: 5-stelliger Kreis-Schluessel -> [lat, lon]
+   * (drei Nachkommastellen, ~100 m). Quelle: Wikidata P36/P625, gebaut von
+   * tools/content.mjs. Additiv — aeltere Datensaetze ohne das Feld laufen
+   * unveraendert weiter (dann ist die Map leer).
+   * @type {Map<string, [number, number]>}
+   */
+  static kreisAnker = new Map();
+
   /** @type {Map<string, string[]>} Amtliche Gemeinden (AGS) je PLZ. */
   static plzGemeinden = new Map();
 
@@ -688,7 +697,7 @@ export class AddressIntelligence {
           if (!aufsteigend) {
             /* Nicht nur melden: eine Binaersuche auf unsortierten Daten liefert
                still falsche Treffer. Sortieren kostet nur im Fehlerfall etwas
-               (B8-Review 2026-11-12). Der Build (build_plz_data.mjs) sortiert
+               (B8-Review 2026-11-12). Der Build (tools/content.mjs plz) sortiert
                bereits; ein Test wacht zusaetzlich darueber. */
             console.error('[AddressIntelligence] plzList war nicht aufsteigend sortiert - sortiere nach.');
             /* toSorted() statt Kopie + sort() (modern-web-guidance,
@@ -718,6 +727,14 @@ export class AddressIntelligence {
           if (kr) AddressIntelligence.kreis.set(p, kr);
           const krk = kreisKeyArr[i];
           if (krk) AddressIntelligence.kreisKey.set(p, krk);
+        }
+
+        /* Kreis-Anker (optional, additiv): Kreis-Schluessel -> [lat, lon]. */
+        const ankerDict = plzData.kreisAnker && typeof plzData.kreisAnker === 'object' ? plzData.kreisAnker : {};
+        for (const [key, koord] of Object.entries(ankerDict)) {
+          if (Array.isArray(koord) && typeof koord[0] === 'number' && typeof koord[1] === 'number') {
+            AddressIntelligence.kreisAnker.set(key, [koord[0], koord[1]]);
+          }
         }
 
         /* Amtliche Gemeinden: AGS-Dictionary + PLZ-Zuordnung. Aeltere Dateien

@@ -114,8 +114,9 @@ function briefSchreiben(argumente) {
   if (datum) {
     const formatiert = api.datum(datum);
     if (formatiert?.ok) gesetzt.push('datum');
-    // Schon eine Langform? Dann schreibt api.datum nicht (ok:false) und der
-    // Wert geht unverändert ins Feld, statt still zu verschwinden.
+    // api.datum versteht ISO, TT.MM.JJJJ und die deutsche Langform. Hier landet
+    // nur noch, was keine dieser drei Formen ist; der Wert wird protokolliert
+    // und unverändert geschrieben, statt still zu verschwinden.
     else notiere(api.setzen('datum', datum), 'datum', gesetzt, fehler);
   }
 

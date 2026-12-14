@@ -7635,3 +7635,13 @@ und System wandern nach `Einstellungen`; bestehende Vertraege (`#btn-form-a`,
   Trennlinie und kompakterem Status.
 - **Tests:** h3-Hierarchie (4), Brief-Reihenfolge, Ausgabegruppe und neue
   Struktur-/Addon-Probe nachgezogen; 504 Tests grün, X-Ray 324 Fälle 0 Befunde.
+
+## 2026-12-14 — SVG-Unterschrift + Floating-Ghost-Label für Anlagen (`e8d9d83`)
+
+- **SVG-Upload:** `signature.js` akzeptiert `image/svg+xml` und `.svg` als Fallback bei leerem MIME-Type; SVG wird bereinigt (`<script>`, `on*`, `javascript:`-Links entfernt), fehlende `width`/`height` werden aus der `viewBox` ergänzt und als Vektor-Blob in IndexedDB gespeichert. Test für viewBox-only-SVG inkl. 300×100-Rendering ergänzt (505 Tests).
+- **Anlagen:** `<textarea id="anlagen-angabe">` nutzt `placeholder=" "`; `.anlagen-heading` ist ein einziges fettes Floating-Ghost-Label (leer/unfokussiert auf der Eingabezeile, fokussiert/gefüllt per Individual-`translate` in der Überschriftenposition, `color: inherit`), Textarea im Ruhezustand einzeilig; leerer Druck bleibt `display: none`.
+
+## 2026-12-14 — Gate-Split + paralleler FOUC-Fuzzer (`56b36a2`)
+
+- **Gates:** `npm run check:fast` bündelt die schnellen Entwicklungs-Gates inkl. `fuzz-fouc --smoke` (8 Eckfälle); `npm run check:full` enthält die volle 128er-FOUC-Matrix. GitHub Actions führt `check:full` aus; AGENTS.md verankert die Regel (Entwicklung nur `check:fast`, `check:full` nur vor `git push`/bei Boot-/CSS-Ladeketten).
+- **Fuzzer:** 4 parallele Browser-Worker mit isolierten Profilen, 50 ms CSS-Delay, Testbrief-Phase mit deterministischem Seed und `pagehide`-Save-Flush, Hektik-/Dialog-Sequenzen; Smoke ca. 8 s, Volllauf 42,7 s, `check:fast` 12,9 s, `check:full` 43,3 s. Der nach dem Umbau ungenutzte `/__blank`-Endpunkt in `tools/runtime.mjs` wurde entfernt.

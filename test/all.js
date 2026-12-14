@@ -6712,6 +6712,8 @@ describe('Sidebar-Bereinigung 2026-12-14: Brief, Einstellungen, Kopf, Popover', 
     }
     assert(!html.includes('<seitenleiste-inhalt'), 'seitenleiste-inhalt entfernt');
     assert(!html.includes('<seitenleiste-status'), 'seitenleiste-status entfernt');
+    assert(!html.includes('<seitenleiste-feld'), 'seitenleiste-feld entfernt');
+    assert(!html.includes('<seitenleiste-ratsche'), 'seitenleiste-ratsche entfernt');
     const footer = doc.getElementById('zone-aktionen');
     assert(footer?.querySelector(':scope > #save-status'), 'save-status direkt im Footer');
     assert(footer?.querySelector(':scope > #btn-reset'), 'btn-reset direkt im Footer');

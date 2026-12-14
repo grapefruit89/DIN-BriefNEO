@@ -592,7 +592,7 @@ function checkStructuralLaws(repoRoot) {
     violations.push({
       file: 'website/index.html',
       line: 1,
-      message: `Checkbox-Ratsche verletzt: ${rawCheckboxMatch.length} nackte Checkbox(en) gefunden. Alle Schalter müssen als haptische Rast-Buttons (<seitenleiste-ratsche> mit .sr-only und .btn-latch) ausgeführt sein.`
+      message: `Checkbox-Ratsche verletzt: ${rawCheckboxMatch.length} nackte Checkbox(en) gefunden. Alle Schalter müssen als haptische Rast-Buttons (.sr-only + .btn-latch) ausgeführt sein.`
     });
   }
 

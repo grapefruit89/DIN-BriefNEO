@@ -10,8 +10,6 @@ seitenleiste-segmente,
 seitenleiste-schnellstart,
 seitenleiste-zeile,
 seitenleiste-gruppe,
-seitenleiste-feld,
-seitenleiste-ratsche,
 seitenleiste-agent,
 seitenleiste-fuss {
   display: block;
@@ -35,16 +33,10 @@ seitenleiste-gruppe {
   gap: var(--space-md);
 }
 
-seitenleiste-feld,
 .seitenleiste-field-group {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
-}
-
-seitenleiste-ratsche {
-  position: relative;
-  width: 100%;
 }
 
 seitenleiste-fuss,
@@ -52,6 +44,15 @@ seitenleiste-fuss,
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
+}
+
+/* Die sr-only-Schalter sitzen jetzt direkt in der Gruppe statt in einem
+   frueheren Ratsche-Wrapper. Die Gruppe ist ihr Bezugsrahmen, damit sie im
+   Scrollbereich der Zone bleiben und nicht den Wurzel-scrollHeight aufblaehen
+   (Sidebar-X-Ray 1024x600 Einstellungen: sonst 614/600). */
+.seitenleiste-field-group,
+.seitenleiste-subgroup {
+  position: relative;
 }
 
 /* --- SIDEBAR --- */
@@ -119,7 +120,7 @@ aside.seitenleiste,
 }
 
 #zone-dokument .seitenleiste-subgroup {
-  gap: 4px;
+  gap: 2px;
 }
 
 #zone-dokument .seitenleiste-field-group {
@@ -761,11 +762,6 @@ input[type="checkbox"][switch] {
   border: none;
   padding: 0;
   margin: 0;
-}
-
-.latch-item {
-  position: relative;
-  width: 100%;
 }
 
 .btn-latch {
@@ -1701,8 +1697,8 @@ aside select {
    Der Fußzeilen-Schalter wird nur angeboten, wenn das Addon in den
    Einstellungen aktiv ist. Standard ist aus: die Anwendung verhaelt sich ohne
    das Addon wie vorher (kein Fussblock, keine Zusatzfelder). */
-:root:not([data-plugin-geschaeftsangaben="true"]) [data-addon="geschaeftsangaben"]:not(:has(#toggle-fuss)),
-:root[data-plugin-geschaeftsangaben="false"] [data-addon="geschaeftsangaben"]:not(:has(#toggle-fuss)) {
+:root:not([data-plugin-geschaeftsangaben="true"]) [data-addon="geschaeftsangaben"]:not([for="toggle-fuss"]),
+:root[data-plugin-geschaeftsangaben="false"] [data-addon="geschaeftsangaben"]:not([for="toggle-fuss"]) {
   display: none;
 }
 
@@ -1911,8 +1907,8 @@ aside select {
 }
 
 body:has(:is(din-falzmarke-1, din-falzmarke-2, din-lochmarke):hover)
-  .latch-item:has(#toggle-falzmarken) .btn-latch,
-body:has(din-geschaeftsangaben:hover) .latch-item:has(#toggle-fuss) .btn-latch {
+  #toggle-falzmarken + .btn-latch,
+body:has(din-geschaeftsangaben:hover) #toggle-fuss + .btn-latch {
   border-color: var(--accent-color);
 }
 

@@ -116,49 +116,45 @@
 
           <!-- 1. Textformatierung -->
           <seitenleiste-gruppe class="seitenleiste-subgroup">
-            <seitenleiste-feld class="seitenleiste-field-group">
-              <h3 class="seitenleiste-label" id="titel-textformatierung">Textformatierung</h3>
-              <seitenleiste-zeile class="seitenleiste-btn-row format-reihe">
-                <button type="button" id="btn-bold" class="btn btn-format" data-pressed="false">
-                  <span class="format-label">Fett</span>
-                  <kbd class="format-taste">Strg+B</kbd>
-                </button>
-                <button type="button" id="btn-italic" class="btn btn-format" data-pressed="false">
-                  <span class="format-label">Kursiv</span>
-                  <kbd class="format-taste">Strg+I</kbd>
-                </button>
-                <button type="button" id="btn-quote" class="btn btn-format" data-pressed="false">
-                  <span class="format-label">Zitat</span>
-                  <kbd class="format-taste">Strg+Q</kbd>
-                </button>
-              </seitenleiste-zeile>
-            </seitenleiste-feld>
+            <h3 class="seitenleiste-label" id="titel-textformatierung">Textformatierung</h3>
+            <seitenleiste-zeile class="seitenleiste-btn-row format-reihe">
+              <button type="button" id="btn-bold" class="btn btn-format" data-pressed="false">
+                <span class="format-label">Fett</span>
+                <kbd class="format-taste">Strg+B</kbd>
+              </button>
+              <button type="button" id="btn-italic" class="btn btn-format" data-pressed="false">
+                <span class="format-label">Kursiv</span>
+                <kbd class="format-taste">Strg+I</kbd>
+              </button>
+              <button type="button" id="btn-quote" class="btn btn-format" data-pressed="false">
+                <span class="format-label">Zitat</span>
+                <kbd class="format-taste">Strg+Q</kbd>
+              </button>
+            </seitenleiste-zeile>
           </seitenleiste-gruppe>
 
           <!-- 2. Postvermerk -->
           <seitenleiste-gruppe class="seitenleiste-subgroup">
-            <seitenleiste-feld class="seitenleiste-field-group">
-              <label for="seitenleiste-postvermerk-select" class="seitenleiste-label">Postvermerk</label>
-              <select id="seitenleiste-postvermerk-select" class="seitenleiste-select">
-                <option value="">— kein —</option>
-                <optgroup label="Versandarten">
-                  <option value="Einschreiben">Einschreiben</option>
-                  <option value="Einschreiben Einwurf">Einschreiben Einwurf</option>
-                  <option value="Einschreiben Rückschein">Einschreiben Rückschein</option>
-                  <option value="Einschreiben Wert">Einschreiben Wert</option>
-                  <option value="Warensendung">Warensendung</option>
-                  <option value="Büchersendung">Büchersendung</option>
-                  <option value="Einschreiben / Rückschein / Persönlich">Einschreiben / Rückschein / Persönlich</option>
-                </optgroup>
-                <optgroup label="Vertraulichkeit">
-                  <option value="Persönlich">Persönlich</option>
-                  <option value="Vertraulich">Vertraulich</option>
-                  <option value="Persönlich / Vertraulich">Persönlich / Vertraulich</option>
-                  <option value="Nicht nachsenden!">Nicht nachsenden!</option>
-                  <option value="Bei Umzug mit neuer Anschrift zurück">Bei Umzug mit neuer Anschrift zurück</option>
-                </optgroup>
-              </select>
-            </seitenleiste-feld>
+            <label for="seitenleiste-postvermerk-select" class="seitenleiste-label">Postvermerk</label>
+            <select id="seitenleiste-postvermerk-select" class="seitenleiste-select">
+              <option value="">— kein —</option>
+              <optgroup label="Versandarten">
+                <option value="Einschreiben">Einschreiben</option>
+                <option value="Einschreiben Einwurf">Einschreiben Einwurf</option>
+                <option value="Einschreiben Rückschein">Einschreiben Rückschein</option>
+                <option value="Einschreiben Wert">Einschreiben Wert</option>
+                <option value="Warensendung">Warensendung</option>
+                <option value="Büchersendung">Büchersendung</option>
+                <option value="Einschreiben / Rückschein / Persönlich">Einschreiben / Rückschein / Persönlich</option>
+              </optgroup>
+              <optgroup label="Vertraulichkeit">
+                <option value="Persönlich">Persönlich</option>
+                <option value="Vertraulich">Vertraulich</option>
+                <option value="Persönlich / Vertraulich">Persönlich / Vertraulich</option>
+                <option value="Nicht nachsenden!">Nicht nachsenden!</option>
+                <option value="Bei Umzug mit neuer Anschrift zurück">Bei Umzug mit neuer Anschrift zurück</option>
+              </optgroup>
+            </select>
           </seitenleiste-gruppe>
 
           <!-- 3. DIN-Layout & Marken (Brief-Vertrag: bleibt in zone-dokument) -->
@@ -170,58 +166,52 @@
               <input type="radio" name="layout-form" id="btn-form-b" value="form-b" class="sr-only" checked>
               <label for="btn-form-b" title="Form B: Tiefer Briefkopf (45mm)">Form B</label>
             </seitenleiste-segmente>
-            <seitenleiste-ratsche class="latch-item">
-              <input type="checkbox" id="btn-rand-u-30" class="sr-only">
-              <label for="btn-rand-u-30" class="btn-latch" title="Aus = 20 mm (DIN-5008-Standard). An = 30 mm: mehr Abstand zum Fußblock, nicht normgerecht, aber zulässig.">
-                <span class="btn-latch-left">
-                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-ruler"></use></svg></span>
-                  <span class="btn-latch-text">Unterrand 30 mm</span>
-                </span>
-                <span class="btn-latch-led"></span>
-              </label>
-            </seitenleiste-ratsche>
-            <seitenleiste-ratsche class="latch-item">
-              <input type="checkbox" id="toggle-falzmarken" class="sr-only" checked>
-              <label for="toggle-falzmarken" class="btn-latch">
-                <span class="btn-latch-left">
-                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-scissors"></use></svg></span>
-                  <span class="btn-latch-text">Falz- &amp; Lochmarken</span>
-                </span>
-                <span class="btn-latch-led"></span>
-              </label>
-            </seitenleiste-ratsche>
+            <input type="checkbox" id="btn-rand-u-30" class="sr-only">
+            <label for="btn-rand-u-30" class="btn-latch" title="Aus = 20 mm (DIN-5008-Standard). An = 30 mm: mehr Abstand zum Fußblock, nicht normgerecht, aber zulässig.">
+              <span class="btn-latch-left">
+                <span class="btn-latch-icon"><svg class="icon"><use href="#i-ruler"></use></svg></span>
+                <span class="btn-latch-text">Unterrand 30 mm</span>
+              </span>
+              <span class="btn-latch-led"></span>
+            </label>
+            <input type="checkbox" id="toggle-falzmarken" class="sr-only" checked>
+            <label for="toggle-falzmarken" class="btn-latch">
+              <span class="btn-latch-left">
+                <span class="btn-latch-icon"><svg class="icon"><use href="#i-scissors"></use></svg></span>
+                <span class="btn-latch-text">Falz- &amp; Lochmarken</span>
+              </span>
+              <span class="btn-latch-led"></span>
+            </label>
           </fieldset>
 
           <!-- 4. Fußzeile anzeigen (aktiviert das Addon bei Bedarf mit) -->
           <fieldset class="seitenleiste-field-group seitenleiste-latch-group">
             <legend class="seitenleiste-label">Fußzeile anzeigen</legend>
-            <seitenleiste-ratsche class="latch-item" data-addon="geschaeftsangaben">
-              <input type="checkbox" id="toggle-fuss" class="sr-only">
-              <label for="toggle-fuss" class="btn-latch">
-                <span class="btn-latch-left">
-                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-building"></use></svg></span>
-                  <span class="btn-latch-text">Geschäftszeile (Fußblock)</span>
-                </span>
-                <span class="btn-latch-led"></span>
-              </label>
-            </seitenleiste-ratsche>
+            <input type="checkbox" id="toggle-fuss" class="sr-only">
+            <label for="toggle-fuss" class="btn-latch" data-addon="geschaeftsangaben">
+              <span class="btn-latch-left">
+                <span class="btn-latch-icon"><svg class="icon"><use href="#i-building"></use></svg></span>
+                <span class="btn-latch-text">Geschäftszeile (Fußblock)</span>
+              </span>
+              <span class="btn-latch-led"></span>
+            </label>
           </fieldset>
 
           <!-- 5. Unterschrift / Stempel -->
-          <seitenleiste-feld class="seitenleiste-field-group">
+          <seitenleiste-gruppe class="seitenleiste-field-group">
             <span class="seitenleiste-label">Unterschrift / Stempel</span>
             <button type="button" id="btn-unterschrift-aktion" class="btn w-full" data-state="empty">
               <svg class="icon"><use href="#i-pen"></use></svg> Unterschrift / Stempel laden
             </button>
             <input type="file" id="unterschriftsbild-datei" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden">
-          </seitenleiste-feld>
+          </seitenleiste-gruppe>
 
         </section>
 
         <!-- Zone 3: Grundeinstellungen & Setup -->
         
         <section id="zone-setup" class="seitenleiste-zone seitenleiste-setup">
-          <seitenleiste-feld class="seitenleiste-field-group">
+          <seitenleiste-gruppe class="seitenleiste-field-group">
             <label for="select-schriftart" class="seitenleiste-label">Schriftart / Stil</label>
             <select id="select-schriftart" class="seitenleiste-select w-full">
               <optgroup label="Standard">
@@ -232,9 +222,9 @@
               <svg class="icon"><use href="#i-font"></use></svg> Eigene Schriftart laden
             </button>
             <input type="file" id="font-uploader" accept=".woff2,.ttf,.otf" class="hidden">
-          </seitenleiste-feld>
+          </seitenleiste-gruppe>
 
-          <seitenleiste-feld class="seitenleiste-field-group">
+          <seitenleiste-gruppe class="seitenleiste-field-group">
             <p class="key-zeile">
               <label for="input-geoapify-key" class="seitenleiste-label">Geoapify API-Key</label>
               <a
@@ -252,50 +242,42 @@
               spellcheck="false"
               placeholder="Key einfügen (optional für Adress-Vorschläge)…">
             <small id="geoapify-status" class="input-status-hint"></small>
-          </seitenleiste-feld>
+          </seitenleiste-gruppe>
 
           <seitenleiste-gruppe class="seitenleiste-subgroup">
             <h3 class="seitenleiste-label">Erweiterungen (Plugins)</h3>
-            <seitenleiste-ratsche class="latch-item">
-              <input type="checkbox" id="plugin-geschaeftsangaben" class="sr-only" data-addon-toggle="geschaeftsangaben">
-              <label for="plugin-geschaeftsangaben" class="btn-latch">
-                <span class="btn-latch-left">
-                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-building"></use></svg></span>
-                  <span class="btn-latch-text">Geschäftsangaben (§ 35a)</span>
-                </span>
-                <span class="btn-latch-led"></span>
-              </label>
-            </seitenleiste-ratsche>
-            <seitenleiste-ratsche class="latch-item">
-              <input type="checkbox" id="plugin-girocode" class="sr-only" data-addon-toggle="girocode">
-              <label for="plugin-girocode" class="btn-latch">
-                <span class="btn-latch-left">
-                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-link"></use></svg></span>
-                  <span class="btn-latch-text">GiroCode (EPC-QR)</span>
-                </span>
-                <span class="btn-latch-led"></span>
-              </label>
-            </seitenleiste-ratsche>
-            <seitenleiste-ratsche class="latch-item">
-              <input type="checkbox" id="plugin-fristenrechner" class="sr-only" data-addon-toggle="fristenrechner">
-              <label for="plugin-fristenrechner" class="btn-latch">
-                <span class="btn-latch-left">
-                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-file-text"></use></svg></span>
-                  <span class="btn-latch-text">Fristenrechner</span>
-                </span>
-                <span class="btn-latch-led"></span>
-              </label>
-            </seitenleiste-ratsche>
-            <seitenleiste-ratsche class="latch-item">
-              <input type="checkbox" id="toggle-debug" class="sr-only">
-              <label for="toggle-debug" class="btn-latch">
-                <span class="btn-latch-left">
-                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-bug"></use></svg></span>
-                  <span class="btn-latch-text">Debug-Panel</span>
-                </span>
-                <span class="btn-latch-led"></span>
-              </label>
-            </seitenleiste-ratsche>
+            <input type="checkbox" id="plugin-geschaeftsangaben" class="sr-only" data-addon-toggle="geschaeftsangaben">
+            <label for="plugin-geschaeftsangaben" class="btn-latch">
+              <span class="btn-latch-left">
+                <span class="btn-latch-icon"><svg class="icon"><use href="#i-building"></use></svg></span>
+                <span class="btn-latch-text">Geschäftsangaben (§ 35a)</span>
+              </span>
+              <span class="btn-latch-led"></span>
+            </label>
+            <input type="checkbox" id="plugin-girocode" class="sr-only" data-addon-toggle="girocode">
+            <label for="plugin-girocode" class="btn-latch">
+              <span class="btn-latch-left">
+                <span class="btn-latch-icon"><svg class="icon"><use href="#i-link"></use></svg></span>
+                <span class="btn-latch-text">GiroCode (EPC-QR)</span>
+              </span>
+              <span class="btn-latch-led"></span>
+            </label>
+            <input type="checkbox" id="plugin-fristenrechner" class="sr-only" data-addon-toggle="fristenrechner">
+            <label for="plugin-fristenrechner" class="btn-latch">
+              <span class="btn-latch-left">
+                <span class="btn-latch-icon"><svg class="icon"><use href="#i-file-text"></use></svg></span>
+                <span class="btn-latch-text">Fristenrechner</span>
+              </span>
+              <span class="btn-latch-led"></span>
+            </label>
+            <input type="checkbox" id="toggle-debug" class="sr-only">
+            <label for="toggle-debug" class="btn-latch">
+              <span class="btn-latch-left">
+                <span class="btn-latch-icon"><svg class="icon"><use href="#i-bug"></use></svg></span>
+                <span class="btn-latch-text">Debug-Panel</span>
+              </span>
+              <span class="btn-latch-led"></span>
+            </label>
           </seitenleiste-gruppe>
 
           <seitenleiste-gruppe class="seitenleiste-subgroup test-demo">
@@ -318,16 +300,14 @@
               <button type="button" class="agenten-info" popovertarget="agenten-info"
                      >info</button>
             </header>
-            <seitenleiste-ratsche class="latch-item">
-              <input type="checkbox" id="toggle-agent-kanal" class="sr-only">
-              <label for="toggle-agent-kanal" class="btn-latch">
-                <span class="btn-latch-left">
-                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-bot"></use></svg></span>
-                  <span class="btn-latch-text">Zugriff erlauben</span>
-                </span>
-                <span class="btn-latch-led"></span>
-              </label>
-            </seitenleiste-ratsche>
+            <input type="checkbox" id="toggle-agent-kanal" class="sr-only">
+            <label for="toggle-agent-kanal" class="btn-latch">
+              <span class="btn-latch-left">
+                <span class="btn-latch-icon"><svg class="icon"><use href="#i-bot"></use></svg></span>
+                <span class="btn-latch-text">Zugriff erlauben</span>
+              </span>
+              <span class="btn-latch-led"></span>
+            </label>
             <small id="agenten-kanal-status" class="agenten-kanal-status">aus</small>
             <p id="agenten-netz-hinweis" class="agenten-netz-hinweis" hidden></p>
             <button type="button" id="btn-agent-konfig" class="btn w-full agenten-kopieren"

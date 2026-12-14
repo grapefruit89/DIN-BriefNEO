@@ -163,6 +163,48 @@ describe('sanitizeRichText — Kursiv', () => {
     assert(!html.includes('<script>'), 'script-Tag wird gestrippt');
   });
 });
+
+describe('Sanitizer: Mutation-XSS-Muster (B108)', () => {
+  /** @param {string} html @returns {HTMLElement} */
+  const box = (html) => {
+    const d = document.createElement('div');
+    d.append(sanitizeRichText(html));
+    return d;
+  };
+  const AKTIV = ['script', 'iframe', 'img', 'style', 'object', 'embed', 'link', 'meta', 'base', 'form', 'input', 'template', 'svg', 'math'];
+
+  /** @param {string} name @param {string} html */
+  const pruefe = (name, html) => {
+    const d = box(html);
+    const knoten = [...d.querySelectorAll('*')];
+    for (const el of knoten) {
+      assertEqual(el.attributes.length, 0, `${name}: ${el.nodeName} traegt keine Attribute`);
+    }
+    const aktive = knoten.filter((el) => AKTIV.includes(el.nodeName.toLowerCase())).map((el) => el.nodeName);
+    assertEqual(aktive.length, 0, `${name}: keine aktiven Knoten (${aktive.join(',') || 'keine'})`);
+  };
+
+  it('SVG mit script', () => pruefe('SVG', '<svg><script>alert(1)</script></svg>'));
+  it('MathML/mglyph mit style+img', () => pruefe('MathML', '<math><mtext><table><mglyph><style><img src=x onerror=alert(1)></style></mglyph></table></mtext></math>'));
+  it('verschachtelte Formulare', () => pruefe('Formular', '<form><math><mtext><form><input name=x></form></mtext></math>'));
+  it('template', () => pruefe('template', '<template><img src=x onerror=alert(1)></template>'));
+  it('noscript mit Titel-Ausbruch', () => pruefe('noscript', '<noscript><p title="</noscript><img src=x onerror=alert(1)>">'));
+  it('foreignObject mit iframe srcdoc', () => pruefe('foreignObject', '<svg><foreignObject><iframe srcdoc="<script>alert(1)<\\/script>"></iframe></foreignObject></svg>'));
+  it('annotation-xml', () => pruefe('annotation-xml', '<math><annotation-xml encoding="text/html"><img src=x onerror=alert(1)></annotation-xml></math>'));
+  it('ontoggle-Handler', () => pruefe('ontoggle', '<details open ontoggle=alert(1)>x</details>'));
+  it('javascript:-Link', () => pruefe('javascript', '<a href="javascript:alert(1)">x</a>'));
+  it('Klassiker: img onerror + script', () => pruefe('Klassiker', '<img src=x onerror=alert(1)><script>alert(2)</script>'));
+
+  it('erlaubte Tags behalten ihren Inhalt, verlieren aber jedes Attribut', () => {
+    const d = box('<b class="x" onclick="alert(1)">fett</b><i style="color:red">kursiv</i>');
+    assertEqual(d.querySelectorAll('b').length, 1, 'b bleibt');
+    assertEqual(d.querySelectorAll('i').length, 1, 'i bleibt');
+    assertEqual(d.querySelector('b')?.attributes.length, 0, 'b ohne Attribute');
+    assertEqual(d.querySelector('i')?.attributes.length, 0, 'i ohne Attribute');
+    assertEqual(d.textContent, 'fettkursiv', 'Text bleibt');
+  });
+});
+
 describe('toggleInlineFormat — Bold', () => {
   /** @param {HTMLElement} el @param {number} start @param {number} ende */
   const auswahl = (el, start, ende) => {

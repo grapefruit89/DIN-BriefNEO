@@ -299,7 +299,7 @@ din-anlagenvermerk {
   inset-inline-start: 0;
   top: 0;
   display: block;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.4;
   margin: 0;
   color: var(--blatt-schwach);
@@ -319,6 +319,7 @@ din-anlagenvermerk {
 #anlagenvermerk:focus-within .anlagen-heading,
 #anlagenvermerk:has(#anlagen-angabe:not(:placeholder-shown)) .anlagen-heading {
   color: inherit;
+  font-weight: 700;
   translate: 0 0;
 }
 

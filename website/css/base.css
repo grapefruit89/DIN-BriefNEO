@@ -496,6 +496,13 @@ body {
   --blatt-breite: 210;
   --blatt-hoehe: 297;
 
+  /* DIN-Zeilenraster: eine Schreibzeile (12 pt) und die Zusatz-/Vermerkzone
+     (DIN 5008 Tab. B.1, Fussnote a). Alle Rastermasse sind Vielfache davon:
+     8,46 = 2 Zeilen, 9,24 = Zone - 2 Zeilen, 12,69 = 3 Zeilen,
+     13,47 = Zone - 1 Zeile. */
+  --raster-zeile: 4.23mm;
+  --raster-zusatz: 17.7mm;
+
   /* System-Atome: Lochmarke, Falzmarken (DIN 19.8) */
   --geometrie-lochmarke-y-mm: 148.5;
   --geometrie-falzmarke-1-y-a-mm: 87;

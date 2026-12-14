@@ -227,14 +227,14 @@ din-blatt {
     z-index: 10;
   }
 
-  /* Eine Schreibzeile = 4,23mm (DIN Tab. B.1, Fussnote a). */
+  /* Eine Schreibzeile = --raster-zeile (DIN Tab. B.1, Fussnote a). */
   #rucksendeangabe,
   #vermerke {
     width: 100%;
-    height: 4.23mm;
-    min-height: 4.23mm;
-    max-height: 4.23mm;
-    line-height: 4.23mm;
+    height: var(--raster-zeile);
+    min-height: var(--raster-zeile);
+    max-height: var(--raster-zeile);
+    line-height: var(--raster-zeile);
     /* Kein Margin: jede Zeile ist genau eine Rasterzeile, sonst schiebt der
        Vermerk-Margin (0,59mm) die Rücksendezeile aus dem Raster. */
     margin: 0;
@@ -251,11 +251,11 @@ din-blatt {
     /* 17,7-mm-Zusatz-/Vermerkzone: mit Vermerk stehen zwei Zeilen unten
        (2 × 4,23mm), ohne Vermerk rutscht die Rücksendezeile auf die
        unterste Zeile (17,7 - 4,23 = 13,47mm). */
-    margin-top: 9.24mm;
+    margin-top: calc(var(--raster-zusatz) - 2 * var(--raster-zeile));
   }
 
   #anschriftfeld:not(:has(#vermerke:not(:placeholder-shown))) #rucksendeangabe {
-    margin-top: 13.47mm;
+    margin-top: calc(var(--raster-zusatz) - var(--raster-zeile));
   }
 
   /* Genau eine Zeile (KISS): kein Umbruch in die Anschriftzone. */
@@ -306,7 +306,7 @@ din-blatt {
        hatte der Bildschirm hier 25mm (--rand-o), der Druck 0 — deshalb stand
        der Betreff auf dem Schirm 25mm tiefer als im PDF (gemessen 2026-11-11:
        105,11 vs 80,11mm). */
-    padding: 25mm var(--rand-r) 0 var(--rand-l);
+    padding: var(--rand-o) var(--rand-r) 0 var(--rand-l);
     background-origin: border-box;
     column-count: 1;
     column-height: var(--nutz);
@@ -349,7 +349,7 @@ din-blatt {
        Vorher stand hier 6.65mm (312cc67) — das ergab 80,11mm und damit
        -15,62mm Abstand zum Infoblock-Ende, also mitten im Infoblock. */
     margin-top: 0;
-    margin-bottom: 8.46mm;
+    margin-bottom: calc(2 * var(--raster-zeile));
     text-wrap: balance;
   }
 
@@ -357,7 +357,7 @@ din-blatt {
     display: block;
     font-size: 10.5pt;
     line-height: 1.4;
-    margin-bottom: 4.23mm;
+    margin-bottom: var(--raster-zeile);
   }
 
   #text {
@@ -379,8 +379,8 @@ din-blatt {
   #grussformel {
     display: block;
     font-size: 10.5pt;
-    margin-top: 4.23mm;
-    margin-bottom: 12.69mm;
+    margin-top: var(--raster-zeile);
+    margin-bottom: calc(3 * var(--raster-zeile));
     break-after: avoid;
   }
 
@@ -490,9 +490,9 @@ din-blatt {
 
 @page {
   size: A4;
-  margin: 25mm 0 var(--rand-u) 0;
+  margin: var(--rand-o) 0 var(--rand-u) 0;
   @top-left {
-    padding-left: 25mm;
+    padding-left: var(--rand-o);
     font: 9pt var(--font-system-stack, sans-serif);
     color: var(--farbe-text-dunkel);
     vertical-align: middle;
@@ -512,7 +512,7 @@ din-blatt {
      Papierkante zurueckgezogen, damit die absoluten Blattkoordinaten
      (Betreff 107/89mm, Fuss 241mm) stimmen. Nur der Unterrand kommt aus
      @page, nicht aus geklontem Padding (gemessen 2026-11-12). */
-  margin: 25mm 0 var(--rand-u) 0;
+  margin: var(--rand-o) 0 var(--rand-u) 0;
   @top-left { content: none !important; }
   @top-right { content: none !important; }
 }
@@ -567,7 +567,7 @@ din-blatt {
     transform: none !important;
     /* -25mm: hebt den Oberrand aus @page wieder auf, damit das Blatt bei
        Papierkante 0 beginnt (sonst wandern alle absoluten Y-Werte um 25mm). */
-    margin: -25mm 0 0 0 !important;
+    margin: calc(-1 * var(--rand-o)) 0 0 0 !important;
     min-width: 210mm !important;
     height: auto !important;
     /* ohne das ragt das 297mm-Blatt 20mm ueber die Seite und erzeugt ein
@@ -578,7 +578,7 @@ din-blatt {
 
   #kern {
     min-height: 0 !important;
-    padding: 25mm 20mm 0 25mm !important; /* Oberrand aus dem Band, Unterrand aus @page */
+    padding: var(--rand-o) var(--rand-r) 0 var(--rand-l) !important; /* Oberrand aus dem Band, Unterrand aus @page */
     /* Unterrand fuer JEDE Seite, nicht nur die letzte: ein fragmentierter
        Block bekommt padding-bottom sonst nur am Blockende (gemessen
        2026-11-11: padding-bottom allein aenderte nichts, Seite 1 lief
@@ -642,7 +642,7 @@ din-blatt {
 @media print {
   @scope (din-blatt) {
     body[data-seiten="1"] :scope {
-      margin: -25mm 0 0 0 !important;
+      margin: calc(-1 * var(--rand-o)) 0 0 0 !important;
     }
   }
 }

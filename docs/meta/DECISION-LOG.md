@@ -34,6 +34,8 @@ sections:
   - 2026-12-14-kreis-anker-aus-wikidata-statt-geonames-datenluecken
   - 2026-12-14-vorschlagslisten-als-wai-aria-combobox-doku-drift-entfernt
   - 2026-12-14-attribut-durchgang-enterkeyhint-translate-showpicker-autofill
+  - 2026-12-14-zielplattform-chromium-155-mobil-kein-ziel
+  - 2026-12-14-doktrin-chromium-155-keine-cross-browser-arbeit
 ---
 # Chronologisches Entscheidungs-Log: DECISION-LOG.md
 
@@ -7259,3 +7261,224 @@ Nicht umgesetzt, weil ohne Nutzen oder ohne Beleg: `autofocus` in Dialogen
 `inert` (Dialog macht den Rest bereits inert), `hidden="until-found"`
 (braucht `beforematch`-Logik). Die Empfängerfelder in `test/index.html` sind
 seit demselben Tag native Inputs; die Tests laufen damit über den realen Pfad.
+
+## 2026-12-14 — Zielplattform: ausschließlich Chromium 155+, mobil kein Ziel
+
+Zwei Festlegungen des Nutzers, nachgezogen in den aktiven Doku-Decls:
+
+1. **Chromium 155+ ist die einzige Zielplattform.** Firefox und Safari sind kein
+   Ziel und bekommen keine Fallbacks oder Abzweige; ihre CSS-Unterstützung läuft
+   den hier genutzten Features zu weit hinterher. Die Baseline-Angabe „150+"
+   stand in 20 aktiven Doku-Stellen und ist auf „155+" gezogen
+   (GUIDELINES-BROWSER-UPSTREAM, longevity-guidelines, ADR-CSS, ADR-JS,
+   ADR-HTML, ADR-OFFLINE, testing-guide, READMEs, webapi.d.ts, Roadmap u. a.).
+   `docs/archive/**` und datierte Einträge dieses Logs bleiben unverändert.
+2. **Mobile Bedienung ist kein Ziel.** Die App ist 1:1 auf den Monitor
+   ausgelegt. Eine mobile Nutzung käme als eigene App oder Plugin, nicht als
+   responsive Variante dieses Editors. Steht jetzt in `spec.md` unter „Bewusst
+   nicht in dieser Spec" und in der Baseline-Guideline.
+
+Die frühere Empfehlung „Firefox-Smoke-Test" ist damit erledigt: sie war eine
+Empfehlung gegen eine bewusste Entscheidung, kein Befund.
+
+## 2026-12-14 — Doktrin: ausschließlich Chromium 155+, keine Cross-Browser-Arbeit
+
+Nutzer, wörtlich: „das sollten wir als Projekt-Doktrin ein für alle mal fest
+verankern! kein Agent der Welt soll auf die Idee kommen ‚hey das funktioniert ja
+nur für Chromium lass mal schnell umbauen!'" und „nein hier wird **nichts**
+umgebaut, das bleibt alles so".
+
+Verankert an vier Stellen, damit es nicht nur ein Absatz ist:
+
+1. **`AGENTS.md` G10** — Nutzer-Gesetz: nur Chromium 155+, keine
+   Firefox-/Safari-Fallbacks, keine Polyfills, keine Browser-Weichen, kein Umbau
+   für andere Engines; mobil nur als eigene App/Plugin.
+2. **`docs/norm/Immutable-Law-Catalog.md` A70** — HARD BAN mit derselben Liste;
+   Begründung: die genutzten CSS-Features (Anchor Positioning,
+   `appearance: base-select`, Popover, `closedby`) sind in anderen Engines nicht
+   verfügbar.
+3. **`tools/antipatterns/project.json` P48** — Critical-Regex über
+   `website/**/*.js|css|html`: `navigator.userAgent/vendor/platform`,
+   Vendor-Prefixe, `@supports not`, Polyfills, `browserslist`/
+   `baseline-browser-mapping`. Läuft in Fitness, CI und Pre-Commit.
+4. **Probe in `test/all.js`** — prüft, dass G10/A70/der Geltungsbereich in
+   `GUIDELINES-BROWSER-UPSTREAM.md` stehen, und scannt die von
+   `website/index.html` geladenen Ressourcen auf dieselben Muster.
+
+Ersatzregel: Fehlt eine API, wird das Feature gestrichen — nicht nachgebaut.
+Die Baseline-Angabe stand zuvor an 29 Stellen in 20 aktiven Doku-Dateien auf
+„150+"; sie ist auf „155+" gezogen. `docs/archive/**` und datierte Einträge
+dieses Logs bleiben unverändert.
+
+**B111 entfernt.** Die Screenreader-Stichprobe war am selben Tag als
+Backlog-Punkt erfunden worden, ohne Auftrag (G6). Sie ist ersatzlos gestrichen;
+die ARIA-Attribute der Vorschlagslisten sind nicht Gegenstand dieser
+Entscheidung.
+
+## 2026-12-14 — B103: Test-Fixture kommt aus der App, nicht aus der Hand
+
+Die Unit-Test-Seite `test/index.html` war ein Nachbau der App und ist
+abgedriftet: das Fließtextfeld hieß dort `#brieftext`, in `website/index.html`
+und im Schema (`DOCUMENT_SCHEMA_V5`) heißt es `text`. 32 Teststellen prüften
+damit einen Feldnamen, den das Produkt nicht kennt; der Ctrl+Q-Zweig in
+`document.js` (`target.id === 'text'`) war über die Fixture nie erreichbar.
+
+Umgestellt:
+
+1. **Ein Name.** Fixture und Tests nutzen `#text`. Die 479 Tests laufen damit
+   erstmals über den realen Schema-Schlüssel. Dabei fielen drei echte
+   Doppelgärten auf: Tests bauten eigene `div#text` und hängten sie zusätzlich
+   zur Fixture ins Dokument. Diese Tests benutzen jetzt das Fixture-Feld und
+   leeren es danach, statt es zu entfernen.
+2. **Generiert statt gepflegt.** `tools/fixture.mjs` kopiert acht Felder
+   (`text`, `anlagen-angabe`, `betreff`, `empfaenger-firma`, `empfaenger-name`,
+   `empfaenger-strasse`, `empfaenger-ort`, `anrede`) per ID aus
+   `website/index.html` zwischen die Marker `fixture:felder:start/end`.
+   `--check` bricht mit Exit 1 bei Abweichung ab; verdrahtet in
+   `package.json` (`check:fixture`), CI (`.github/workflows/fitness.yml`) und
+   im Pre-Commit (Stufe 6b).
+   Bewusst **nicht** kopiert: die übrigen Atom-Felder. Ein Vollblatt würde den
+   Entwurf/Zustand der Tests verändern (Byte-gleich-Vergleiche).
+
+Mutationsprobe: ein zusätzliches Attribut an `#betreff` in der App →
+`--check` exit 1; zurückgenommen → exit 0. `npm test`: 479/479.
+
+## 2026-12-14 — B104: ein Bedien-Gerüst für alle Vorschlagslisten
+
+`address.js` hatte einen 215-Zeilen-Renderer plus eigene Tastatur
+(`renderUniversalSuggestions`, `handleKeyNav`, `bindListSelection`,
+`navigiereListe`), während `suggestion-list.js` dasselbe für die drei übrigen
+Listen tat. Nach dem ARIA-Durchgang vom selben Tag mussten alle Angaben in
+beiden Pfaden gepflegt werden.
+
+Jetzt:
+
+- **`verbindeListe(cfg)`** in `suggestion-list.js` ist das einzige Gerüst:
+  ARIA (`role=combobox`, `aria-controls`, `aria-expanded`,
+  `aria-activedescendant`), Pfeile mit optionalem Umlauf, Enter, Escape, Tab,
+  Blur, Klick-Delegation und das Öffnen/Schließen.
+- **`cfg.felder[]`** erlaubt mehrere Comboboxen auf einem Popover (Ort, Firma,
+  Absender-Ort). `cfg.zeichne` zeichnet die Zeilen, `cfg.beiWahl` entscheidet
+  die Fachlogik und gibt `'offen'` bzw. `true` zurück, wenn die Liste offen
+  bleiben soll (Stadt → PLZ-Unterliste).
+- **`initVorschlagsliste`** (Tippen → `hole` → `rendere`) baut auf demselben
+  Gerüst auf; vier Listen, ein Gerüst.
+- Beim Neuaufbau wird kein `aria-activedescendant` mehr gesetzt. Die erste
+  Zeile ist weiterhin vorausgewählt (`aria-selected="true"`, Enter wählt sie),
+  aber „aktiv" wird sie erst durch die Pfeiltaste — sonst läse ein Screenreader
+  eine Zeile vor, die der Nutzer nie erreicht hat.
+- `address.js` verliert 511 Zeilen Umbau (netto ~120 Zeilen weniger) und behält
+  nur `zeichneUniversal` (Farbe, Badge, Zusatz) und `waehleUniversal`
+  (Unterliste, Feld-Füllung, `targetLock`).
+
+Grep-Beleg: `aria-activedescendant` steht nur noch in `suggestion-list.js`
+(8 Stellen) und einem README-Satz. `npm test`: 479/479; Typ-Prüfung und
+`tools/fitness.mjs` grün. Die bestehenden UI-Tests 29–32 laufen unverändert.
+
+## 2026-12-14 — Baseline auf Chromium 158+ gezogen
+
+Nutzer-Vorgabe: die Zielplattform ist **158+**, nicht 155+. Die Angabe „155+"
+stand in 38 Stellen in 25 aktiven Dateien (AGENTS G10, A70, Baseline-Guideline,
+Longevity, ADRs, Testing-Guide, READMEs, `webapi.d.ts`, Antipattern-Katalog und
+die G10-Probe in `test/all.js`); alle sind auf „158+" gezogen. `docs/archive/**`
+und datierte Einträge dieses Logs bleiben als Historie auf ihrem Stand.
+
+Die mechanische Probe in `test/all.js` (`describe('G10: Nur Chromium 158+ …')`)
+prüft jetzt, dass G10 und die Baseline-Guideline „158+" nennen; ein Rückfall auf
+155+ macht den Lauf rot. Chromium Stable im Haus: 158.0.8127.88, Chromium Dev
+161.0.8198.0 — 158+ ist damit die laufende Version, nicht ein Zukunftswert.
+
+## 2026-12-14 — B106: Wikidata-Cache auf den Bestand gekürzt
+
+**Gemessen:** 730 Kreis-Schlüssel im Cache, 400 im aktuellen OpenPLZ-Bestand
+(`kreisKey` in `website/data/orte.json.gz`), 330 ohne Bezug. Es waren **keine
+Dubletten** — je totem Schlüssel genau ein Eintrag, meist nach
+Gebietsreformen.
+
+**Änderung:** `buildPlzData` filtert beim `--fetch` (und beim Alias
+`--download`) nach dem Abruf auf die Schlüssel, die OpenPLZ aktuell führt;
+sonst hätte jeder Quartalslauf die 330 Einträge wieder nachgeladen. Der
+Bestand ist offline auf 400 gekürzt (`tools/data/wikidata_kreissitze.json`).
+
+**Nachweis:** Neubau aus den Caches meldet „Kreis-Anker: 400 Koordinaten",
+`git diff -- website/data/` ist leer (`orte.json.gz` byte-gleich), Cache
+730 → 400 Schlüssel. Eine Item-ID als Provenienz wurde **nicht** ergänzt: die
+SPARQL-Abfrage liefert `?item`, der Cache speichert sie nicht; das wäre ein
+eigener Schritt und für den Anker nicht nötig.
+
+## 2026-12-14 — B107: stille Fehlerpfade klassifiziert, fünf sichtbar gemacht
+
+**Gemessen:** 108 `catch`-Fundstellen in `website/js` und `website/addons`.
+Die Inventur nach Datei (Stellen · Einordnung):
+
+| Datei | Stellen | Einordnung |
+|---|---:|---|
+| `persistence.js` | 14 | 7 Speicher-Proben (absichtlich still), 5 Export/Import melden bereits, 2 Metadaten-Fallbacks |
+| `geo-cache.js` | 11 | Quota/Privatmodus — der Ring bleibt unsichtbar (absichtlich) |
+| `draft-manager.js` | 9 | Status-Rendering und Publish; Speicherfehler setzt Status + UI (versorgt) |
+| `geoapify-addon.js` | 8 | offline, Abort, Failover (absichtlich still) |
+| `main.js` | 5 | Boot-Fehler über `zeigeBootFehler`; Debug-Panel; Zähler |
+| `format.js` | 5 | Datums-Fallbacks — die Anzeige darf nicht brechen |
+| `debug-panel.js` | 5 | Dev-Werkzeug |
+| `core.js` | 5 | Feature-Erkennung, ViewTransition-Fallback |
+| `addons.js` | 5 | **3 gefixt** (Aktivierung, Aktion, Toggle), 2 `dispose`-Cleanup |
+| `document.js` | 4 | Auswahl-Fallback, experimentelle `ariaNotify` |
+| `binary-storage.js` | 4 | Rückgaben werden von den Aufrufern geprüft |
+| `werkzeuge.js` | 3 | Fehlerobjekte für den Agentenkanal |
+| `settings.js` | 3 | Berechtigungs-Proben; Kopierknopf zeigt den Zustand |
+| `font-feature.js` | 3 | 2 melden bereits, 1 Dev-Endpunkt |
+| `draft-model.js` | 3 | optionale Fingerprints |
+| `boot-state.js` / `boot.js` | 6 | kaputtes JSON → Defaults; Boot-Fehler wird geloggt |
+| `signature.js` | 2 | Dekodierung meldet; **Kompression gefixt** |
+| `live-bridge.js` | 2 | Agent weg — der nächste Aufruf kommt über den Kanal |
+| `date-picker.js` | 2 | ungültiges Datum, verweigerter Dialog |
+| `addons/brieffenster` | 2 | Warten auf Animationen/Decode |
+| `address-data.js` | 2 | Offline-Kern: **einmalige Meldung ergänzt** |
+| `state-binding.js` | 1 | wirft weiter, der Importpfad meldet |
+| `export-markdown.js` | 1 | Rückgabe `false`; **Aufrufer meldet jetzt** |
+| `addons/fristenrechner`, `addons/girocode`, `addons/testbrief` | 3 | Fallback, Statusfeld, Dev-Daten |
+
+**Gefixt (5 Stellen):**
+1. `signature.js` — scheitert `convertToBlob`, kommt `SIGNATURE.SAVE_ERROR`
+   statt nur `console.warn`.
+2. `addons.js` — fehlgeschlagene Aktivierung und fehlgeschlagene Aktion melden
+   `SYSTEM.ADDON_ERROR`; der Toggle-Fang verhindert unbehandelte Ablehnungen.
+3. `persistence.js` — `exportiereMarkdown()` liefert `false`; der Klick auf
+   „Markdown exportieren" meldet jetzt `DRAFT.EXPORT_ERROR`.
+4. `address.js` — schlägt der Offline-Kern beim ersten Fokus fehl, kommt
+   einmalig `SYSTEM.ORTE_ERROR` (kein Dauer-Toast bei jedem Feld).
+
+**Bewusst still bleiben:** Speicher-/Feature-Proben, Quota-Fälle,
+Datums-Fallbacks, Abort/Offline im Geoapify-Pfad und das Debug-Panel. Ein Toast
+pro Tastendruck wäre dort Rauschen, kein Nutzen.
+
+Tests: zwei neue Fälle (Signatur-Kompression, unbekanntes Addon) prüfen die
+Meldung über den EventBus.
+
+## 2026-12-14 — B109: Quartals-Datenjob auf ein Vokabular und einen Lauf
+
+- Workflow `update_plz_data.yml` ruft jetzt `plz --fetch` (kanonisch);
+  `--download` bleibt als Alias im Werkzeug, die Hilfe nennt beides.
+- Der Job fährt die Integritätsgates mit
+  `node tools/runtime.mjs test --allow-missing-browser` und
+  `node test/corpus/run.js` — derselbe Schalter wie in `fitness.yml`. Fehlt auf
+  dem Runner Chrome, bricht der Datenjob nicht mehr ab.
+- `ADR-COLUMNAR-DATA.md` spricht ebenfalls von `--fetch`.
+
+Ein echter `workflow_dispatch`-Probelauf ist von hier aus nicht möglich; er
+bleibt der letzte offene Nachweis (YAML und Befehle sind geprüft).
+
+## 2026-12-14 — B108: Mutation-XSS als Regressionsgitter
+
+Zehn bekannte Bypass-Muster laufen als Tests durch `sanitizeRichText` (SVG mit
+`script`, MathML/`mglyph`, verschachtelte Formulare, `<template>`,
+`<noscript>`-Titelbruch, `foreignObject` mit `iframe srcdoc`, `annotation-xml`,
+`ontoggle`, `javascript:`-Link, `img onerror` + `script`). Gemessen im echten
+Browser: alle zehn werden entschärft — kein Element trägt ein Attribut, kein
+aktiver Knoten bleibt.
+
+Der Sanitizer erzeugt jedes erlaubte Element neu und kopiert keine Attribute;
+unbekannte Elemente werden ausgepackt. Die Tests sind damit ein Gitter gegen
+spätere „Optimierungen", keine belegte Lücke. Nebenbefund: der Quelltext
+entschärfter Skripte bleibt als sichtbarer Text stehen (z. B. „alert(1)") —
+harmlos, nicht Teil der Zusicherung.

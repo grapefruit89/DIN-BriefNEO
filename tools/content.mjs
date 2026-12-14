@@ -343,6 +343,16 @@ export async function buildPlzData(argv = process.argv.slice(2)) {
     if (Object.keys(wikidata).length < 300) {
       throw new Error(`Wikidata lieferte nur ${Object.keys(wikidata).length} Kreisschluessel (erwartet > 300) - Cache bleibt unveraendert.`);
     }
+    /* B106: Wikidata liefert auch Kreise, die es nach Gebietsreformen nicht
+       mehr gibt (gemessen 2026-12-14: 730 Schluessel, 400 im Bestand). Nur die
+       Kreise behalten, die OpenPLZ aktuell fuehrt - sonst waechst der tote
+       Bestand bei jedem Quartalslauf wieder nach. */
+    const aktuelleKreise = new Set(openplzRoh.map((e) => e.kreisKey).filter(Boolean));
+    const ohneBezug = Object.keys(wikidata).filter((k) => !aktuelleKreise.has(k));
+    if (ohneBezug.length) {
+      wikidata = Object.fromEntries(Object.entries(wikidata).filter(([k]) => aktuelleKreise.has(k)));
+      console.log(`      Wikidata: ${ohneBezug.length} Kreisschluessel ohne aktuellen Bezug verworfen.`);
+    }
     schreibeCaches(openplzRoh, wikidata);
   } else {
     openplzRoh = ladeCache(OPENPLZ_CACHE, 'OpenPLZ-Cache').eintraege;
@@ -735,7 +745,7 @@ export function syncBacklog(argv = process.argv.slice(2)) {
   const tabelle = [
     '## Übersicht',
     '',
-    `${eintraege.length} offene Punkte. Details unterhalb, nach Art gruppiert.`,
+    `${eintraege.length} ${eintraege.length === 1 ? 'offener Punkt' : 'offene Punkte'}. Details unterhalb, nach Art gruppiert.`,
     '',
     '| Nr | Aufgabe | Aufwand | Nutzen |',
     '|---|---|:---:|:---:|',
@@ -1299,7 +1309,7 @@ Kanonischer Daten- und Inhaltsmanager.
 
 Befehle:
   plz          Baut das verlustfreie Columnar-PLZ-Asset (orte.json.gz)
-               Optionen: --download, --neu
+               Optionen: --fetch (kanonisch; --download ist Alias), --neu
   grosskunden  Kompiliert das Großkundenverzeichnis (grosskunden.json.gz)
   backlog      Synchronisiert die BACKLOG.md Übersichtstabelle
                Optionen: --check (prüft auf Drift)

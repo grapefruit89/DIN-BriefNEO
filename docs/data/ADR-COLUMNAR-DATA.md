@@ -68,7 +68,7 @@ Kanonische spaltenbasierte Datenbank aller 10.189 deutschen Postleitzahlen:
 * `ort`: Offizieller Gemeindename / Hauptort.
 * `district`: Eingemeindete Ortsteile, Stadtteile oder Leitbereiche (oder `null`).
 * `state`: 2-Zeichen ISO-3166-2:DE Bundesland-Code (`NW`, `BY`, `BE`, `BW`, `HE`, etc.).
-* `kreis`: Landkreis bzw. kreisfreie Stadt aus der Quelle (`null` ohne `--download`).
+* `kreis`: Landkreis bzw. kreisfreie Stadt aus der Quelle (`null` ohne `--fetch`).
 * `kreisKey`: 5-stelliger Kreisschlüssel (`09374`) — trennt gleichnamige Orte in
   verschiedenen Landkreisen (Neustadt an der Waldnaab vs. Neustadt am Kulm).
   Bewusste Grenze: Gemeinden desselben Landkreises bleiben ununterscheidbar

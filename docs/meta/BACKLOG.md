@@ -4,7 +4,7 @@ title: "Backlog — offene Baustellen nach Aufwand und ROI"
 type: reference
 status: active
 created: '2026-10-02'
-updated: '2026-12-08'
+updated: '2026-12-14'
 tags:
   - din-briefneo
   - meta
@@ -52,10 +52,12 @@ denselben IDs, damit Verweise (z. B. `B7`) weiter auflösen.
 
 ## Übersicht
 
-0 offene Punkte. Details unterhalb, nach Art gruppiert.
+1 offener Punkt. Details unterhalb, nach Art gruppiert.
 
 | Nr | Aufgabe | Aufwand | Nutzen |
 |---|---|:---:|:---:|
+| **B110** | `document.js` und `address.js` thematisch teilen | L | ⭐ |
+
 ## 🏗️ Architektur & Technik
 
 Schulden, Gates, Messbarkeit. Diese Punkte ändern, **wie** die App gebaut ist.
@@ -73,6 +75,19 @@ Was bewusst **nicht** angefasst wird: `sheet-multipage.css` (56 `!important`
 sind der eingefrorene B59-Komplex), `suggestion-list.js` (die Höhenklemmung
 kann CSS Anchor Positioning nicht), `debug-panel.js` und `testbrief.js` (beide
 lazy, 0 Byte im Nutzerbetrieb).
+
+**Reihenfolge (Stand 2026-12-14):** B110 nur, wenn `document.js` oder
+`address.js` ohnehin inhaltlich angefasst werden.
+
+### B110 · `document.js` und `address.js` thematisch teilen · **L** · ⭐
+**Kontext:** `document.js` 1070, `address.js` 1026 (nach B104), `address-data.js` 1393,
+`persistence.js` 912, `testbrief.js` 1848 Zeilen (80 KiB, Fitness-Hinweis).
+**Ziel:** Bei der nächsten inhaltlichen Berührung thematisch trennen, kein
+Big Bang.
+**Umsetzung:** `document.js` → Sanitizer / Caret / Format / Blockquote;
+`address.js` → Renderer / Tastatur / Verdrahtung; `testbrief.js` → Daten /
+Generator.
+**Abnahme:** Keine Verhaltensänderung, Tests grün, Fitness-Hinweis verschwindet.
 
 ## ✨ Neue Features
 

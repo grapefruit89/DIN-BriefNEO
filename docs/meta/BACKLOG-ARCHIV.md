@@ -4,7 +4,7 @@ title: "Backlog — erledigte und abgelehnte Einträge"
 type: reference
 status: active
 created: '2026-11-14'
-updated: '2026-12-08'
+updated: '2026-12-14'
 tags:
   - din-briefneo
   - meta
@@ -127,3 +127,10 @@ Lebende Liste: [[BACKLOG]]. Nummern und Vergaberegeln: [[ID-REGISTER]].
 | B100 | Geoapify als eigenes, austauschbares Addon | erledigt | 2026-12-08 | `1348296` — `address.js` 1581 → 1071 Zeilen (offline, kein Netz), neu `geoapify-addon.js` 576 Zeilen mit `initGeoapifyAddon()`/`sucheStrassen()`; `brief_strasse_suchen` repariert (relativer Pfad → 404) |
 | B101 | Demo-Daten des Musterbriefs verkleinern | gewollt | 2026-12-08 | `figuren.json` bleibt vollstaendig: eigene, lazy geladene Tabelle (0 Byte im Schreibbetrieb), traegt die Beispielvielfalt des Musterbriefs. Keine Kuerzung ohne Funktionsverlust |
 | B102 | Farbcodierung der Ortsvorschlaege auf den Pruefstand | gewollt | 2026-12-08 | Bleibt: gewollte visuelle Blockbildung zusammen gehoerender PLZs/Orte in der Liste. JS (`farbenFuerListe`) und die 21 CSS-Regeln sind bewusst doppelt vorhanden |
+| B103 | Test-Fixture aus der echten Seite generieren | erledigt | 2026-12-14 | DECISION-LOG |
+| B104 | Einen Renderer für alle Vorschlagslisten | erledigt | 2026-12-14 | DECISION-LOG |
+| B106 | Wikidata-Cache auf genutzte Kreise reduzieren | erledigt | 2026-12-14 | DECISION-LOG |
+| B107 | Fehlerpfade inventarisieren, nutzerrelevante sichtbar machen | erledigt | 2026-12-14 | DECISION-LOG |
+| B108 | Sanitizer-Tests um Mutation-XSS erweitern | erledigt | 2026-12-14 | DECISION-LOG |
+| B109 | Quartals-Datenjob härten | erledigt | 2026-12-14 | DECISION-LOG |
+| B111 | Screenreader-Stichprobe für Combobox und Dialoge | abgelehnt | 2026-12-14 | Feature-Creep (G6) ohne Auftrag; ersatzlos entfernt, nicht wieder einbauen. Siehe DECISION-LOG |

@@ -4,7 +4,7 @@ title: "ID-Register — Nummernkreise, Vergabe und Auslauf"
 type: reference
 status: active
 created: '2026-11-17'
-updated: '2026-11-22'
+updated: '2026-12-14'
 tags:
   - din-briefneo
   - meta
@@ -60,12 +60,12 @@ Format: Präfix in Großbuchstaben, Zahl ohne Trennzeichen, im Fließtext in Bac
 
 | Präfix | Bedeutung | Quelle der Wahrheit | Bereich | Maschinell geprüft |
 |---|---|---|---|---|
-| `A` | Immutable Law (Norm oder Verbot) | `docs/norm/Immutable-Law-Catalog.md` | A1–A69 | `tools/laws.mjs` |
+| `A` | Immutable Law (Norm oder Verbot) | `docs/norm/Immutable-Law-Catalog.md` | A1–A70 | `tools/laws.mjs` |
 | `H` | HARD BAN / PREFERRED innerhalb des Law Catalog | `docs/norm/Immutable-Law-Catalog.md` | H1–H11 | Teil von `tools/laws.mjs` |
 | `C` | Farb-Fallback-Kette (Stufenfolge) | `docs/norm/Immutable-Law-Catalog.md` (A16–A20) | C1 | `tools/laws.mjs` |
-| `P` | Projekt-Antipattern-Regel mit `max_violations`-Ratsche | `tools/antipatterns/project.json` | P1–P47 | `tools/fitness.mjs` |
+| `P` | Projekt-Antipattern-Regel mit `max_violations`-Ratsche | `tools/antipatterns/project.json` | P1–P48 | `tools/fitness.mjs` |
 | `W` | Web-Antipattern-Regel (Browser-/Plattformmuster, nicht projektspezifisch) | `tools/antipatterns/web.json` | W2–W11 | `tools/fitness.mjs` |
-| `B` | Backlog-Punkt: offen oder abgeschlossen | `docs/meta/BACKLOG.md` (offen), `docs/meta/BACKLOG-ARCHIV.md` (erledigt) | B6–B102 | `tools/content.mjs backlog` (Tabelle), `tools/laws.mjs ids` (Auflösbarkeit) |
+| `B` | Backlog-Punkt: offen oder abgeschlossen | `docs/meta/BACKLOG.md` (offen), `docs/meta/BACKLOG-ARCHIV.md` (erledigt) | B6–B110 | `tools/content.mjs backlog` (Tabelle), `tools/laws.mjs ids` (Auflösbarkeit) |
 
 **`W4` ist eine Regel, kein Gesetz.** Die ID existiert (`tools/antipatterns/web.json`:
 Zero-HEX-Farbsystem), aber drei Stellen nennen sie „Law W4" — ein Law mit dieser Nummer
@@ -100,7 +100,7 @@ Keine neuen Nummern. Auflösung über die Alias-Tabelle.
 | `E1` | Treffer aus dem Dateinamen `PHASE1-SQLITE-VEC-IMPLEMENTATION.md`. Es gibt **keinen** E-Kreis. |
 | `FTS5` | SQLite-Technik, kein Nummernkreis. |
 | `B96` | OCR-Artefakt im Normzitat `docs/norm/din5008.md` (Wortumbruch „baw. B96. eertce"). Kein Backlog-Punkt. |
-| `Chrome 150`, `DIN 5008` | Version bzw. Norm, keine ID. |
+| `Chrome 155`, `DIN 5008` | Version bzw. Norm, keine ID. |
 
 ## Alias-Tabelle (alt → heute)
 

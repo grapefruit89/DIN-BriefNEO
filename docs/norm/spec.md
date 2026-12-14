@@ -91,5 +91,10 @@ Akzeptanz:
 - Easter-Egg-Diagnosepaneele
 - Feldlisten des aktuellen HTML
 - Container-Query-Rezepte, Viewport-Höhen in `vh`
+- **Mobile Bedienung** (Entscheidung 2026-12-14): Die App ist 1:1 auf den Monitor
+  ausgelegt. Eine mobile Nutzung ist kein Ziel; falls sie kommt, dann als eigene
+  App oder Plugin — nicht als responsive Variante dieses Editors.
+- **Cross-Browser-Fallbacks**: Ziel ist ausschließlich Chromium 158+ (siehe
+  [[GUIDELINES-BROWSER-UPSTREAM]]). Keine Firefox-/Safari-Abzweige.
 
 Solche Themen liegen in Roadmap, ADR oder Implementation.

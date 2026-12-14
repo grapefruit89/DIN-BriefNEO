@@ -808,6 +808,26 @@
       ],
       "replacement": "Live-Kanal nutzen: website/js/werkzeuge.js + website/js/live-bridge.js + tools/runtime.mjs live.",
       "exemptions": []
+    },
+    {
+      "id": "P48",
+      "catalog_ref": [
+        "A70"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "Cross-Browser-Umbau und Fallbacks fuer andere Engines sind Catalog HARD BAN A70. Zielplattform ist ausschliesslich Chromium 158+; keine Firefox-/Safari-Zweige, keine Polyfills, keine Vendor-Prefixe, keine Browser-Weichen. Fehlt eine API, wird das Feature gestrichen, nicht nachgebaut.",
+      "pattern": "navigator\\.(?:userAgent|vendor|platform)|(?<![\\w])-(?:webkit|moz|ms|o)-[a-z]|@supports\\s+not\\b|[Pp]olyfill|[Bb]rowserslist|baseline-browser-mapping",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*)",
+      "file_patterns": [
+        "*.js",
+        "*.css",
+        "*.html"
+      ],
+      "replacement": "Native Chromium-158+-API ohne Abzweig nutzen; Feature streichen statt Cross-Browser-Fallback bauen.",
+      "exemptions": []
     }
   ]
 }

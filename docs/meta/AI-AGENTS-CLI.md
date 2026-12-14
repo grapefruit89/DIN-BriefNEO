@@ -82,7 +82,7 @@ Lokal analog `http://127.0.0.1:8088/`.
 Nicht in die Foundation kopieren. In die Agent-Instructions:
 
 ```text
-DIN-BriefNEO: Vanilla HTML/CSS/JS, Zero-Build, Chrome 150+.
+DIN-BriefNEO: Vanilla HTML/CSS/JS, Zero-Build, Chrome 158+.
 HTML = Dokumentstruktur und DIN-Fakten.
 CSS = Darstellung.
 JS = nur Dynamik, Persistenz, erlaubte Fach-APIs.

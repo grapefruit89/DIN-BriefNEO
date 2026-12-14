@@ -20,13 +20,19 @@ code_links:
   - tools/content.mjs
 depends_on:
 ---
-# Upstream Ground-Truth & Browser-Features (Chromium 150+)
+# Upstream Ground-Truth & Browser-Features (Chromium 158+)
 
 ## 1. Zweck & Leitprinzip
 
 Dieses Dokument definiert den verbindlichen Standard für die Recherche und Nutzung moderner Web-Plattform-Features im Projekt DIN-BriefNEO.
 
-> **Leitprinzip:** Vor dem Entwurf spekulativer JavaScript-Workarounds, komplexer Polyfills oder heuristischer Layout-Rechnungen **MUSS** geprüft werden, ob Chromium (ab Version 150+) das Feature bereits nativ im C++-Compositor oder DOM bereitstellt.
+> **Leitprinzip:** Vor dem Entwurf spekulativer JavaScript-Workarounds, komplexer Polyfills oder heuristischer Layout-Rechnungen **MUSS** geprüft werden, ob Chromium (ab Version 158+) das Feature bereits nativ im C++-Compositor oder DOM bereitstellt.
+
+**Geltungsbereich (Entscheidung 2026-12-14):** Zielplattform ist **ausschließlich
+Chromium 158+**. Firefox und Safari sind kein Ziel und erhalten keine Fallbacks
+oder Abzweige — ihre CSS-Unterstützung läuft den hier genutzten Features zu weit
+hinterher. Mobile Bedienung ist ebenfalls **kein Ziel**: die App ist 1:1 auf dem
+Monitor ausgelegt; eine mobile Nutzung wäre eine eigene App oder ein Plugin.
 
 ### Schutz vor Halluzinationen
 LLM-Trainingskorpora unterliegen oft einem Wissensstopp oder spiegeln veraltete Diskussionsstände wider:

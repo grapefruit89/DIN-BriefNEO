@@ -82,13 +82,13 @@
       "severity": "critical",
       "check": "regex",
       "category": "css",
-      "description": "Hersteller-Praefixe im CSS (-webkit-, -moz-, -ms-). Chrome 155+ braucht keine. Stattdessen die Standard-Eigenschaft nutzen (z. B. backdrop-filter, user-select, appearance).",
+      "description": "Hersteller-Praefixe im CSS (-webkit-, -moz-, -ms-). Chrome 158+ braucht keine. Stattdessen die Standard-Eigenschaft nutzen (z. B. backdrop-filter, user-select, appearance).",
       "pattern": "-webkit-|-moz-|-ms-",
       "file_patterns": [
         "*.css"
       ],
       "exemptions": [],
-      "no_catalog_ref_reason": "Kein A-Gesetz: eine reine Browser-Plattform-Regel. Chrome 155+ unterstuetzt alle genutzten Eigenschaften ohne Praefix; Praefixe sind Ballast ohne Nutzen (Longevity: null Wartung)."
+      "no_catalog_ref_reason": "Kein A-Gesetz: eine reine Browser-Plattform-Regel. Chrome 158+ unterstuetzt alle genutzten Eigenschaften ohne Praefix; Praefixe sind Ballast ohne Nutzen (Longevity: null Wartung)."
     },
     {
       "id": "B7",

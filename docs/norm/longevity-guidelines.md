@@ -27,7 +27,7 @@ Das ist ein Ziel, keine mythische „W3C-Garantie der Abwärtskompatibilität“
 
 ### 1.1 Projekt-Baseline
 
-**Einzige projektweite Baseline: Chrome 150+.** (Longevity-Entscheidung 2026-09-10: bewusste Spezialisierung auf Chrome-only; keine Multi-Browser-Matrix, kein `baseline-browser-mapping`. Veraltende APIs altern selbstständig raus, solange der Rollforward-Kurs gehalten wird.)
+**Einzige projektweite Baseline: Chrome 158+.** (Longevity-Entscheidung 2026-09-10: bewusste Spezialisierung auf Chrome-only; keine Multi-Browser-Matrix, kein `baseline-browser-mapping`. Veraltende APIs altern selbstständig raus, solange der Rollforward-Kurs gehalten wird.)
 
 Andere Dokumente nennen keine zweite Zahl. Eine Anhebung der Baseline ist eine Longevity-Entscheidung plus ADR, kein stilles Editieren verstreuter Versionszahlen.
 

@@ -166,7 +166,7 @@ zur Umsetzung gehört, nicht zur Bestandsaufnahme.
 
 | Frage | Antwort |
 |---|---|
-| Gibt es `@layer`-Unterstützung? | Ja, Chrome 99+. Baseline ist 150+. |
+| Gibt es `@layer`-Unterstützung? | Ja, Chrome 99+. Baseline ist 158+. |
 | Zählt `@page` als Druckkontext? | Ja — im Faktenblatt (`tools/batch-facts.mjs`) so behandelt. |
 | Sind die fünf `container-type: normal !important` tot? | Nein. Sie schalten `container-type: size` aus `base.css:291` ab; `cqw`/`cqh` sind in `base.css:234/237` in Gebrauch. |
 | Ist `#spacer { display: block !important }` nötig? | Ja. `sheet-common.css:51` setzt `display: none`. |

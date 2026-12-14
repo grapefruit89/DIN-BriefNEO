@@ -18,7 +18,7 @@ interface Element {
 }
 
 /**
- * Minimal-Subset der ECMAScript Temporal API (Chromium 150+ Baseline).
+ * Minimal-Subset der ECMAScript Temporal API (Chromium 158+ Baseline).
  * Deklariert die im Projekt produktiv genutzten PlainDate-, ZonedDateTime- und Now-Typen.
  */
 declare namespace Temporal {

@@ -34,7 +34,7 @@ DIN-BriefNEO setzt auf ein kompromissloses, zweistufiges Testkonzept: Eine headl
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                      Säule 1: Unit-Testsuite                            │
 │  test/all.js (183 Tests) in test/index.html                            │
-│  ➔ Headless Chromium 150+ via tools/runtime.mjs test (CDP Protocol)      │
+│  ➔ Headless Chromium 158+ via tools/runtime.mjs test (CDP Protocol)      │
 │  ➔ Befehl: npm test                                                     │
 └─────────────────────────────────────────────────────────────────────────┘
                                      │
@@ -50,7 +50,7 @@ DIN-BriefNEO setzt auf ein kompromissloses, zweistufiges Testkonzept: Eine headl
 
 ## 1. Säule 1: Headless Unit-Testsuite (`test/all.js`)
 
-Die Unit-Testsuite validiert alle Module unter realen Browserbedingungen gegen die DOM- und Web-Plattform-APIs von Chromium 150+.
+Die Unit-Testsuite validiert alle Module unter realen Browserbedingungen gegen die DOM- und Web-Plattform-APIs von Chromium 158+.
 
 ### Testumfang & Kategorien
 - **DraftManager & Speicherschutz (B53, B54):** Autosave-Debounce, EventBus-Synchronisation, QuotaExceededError-Schutz und `ariaNotify`-Fallback.

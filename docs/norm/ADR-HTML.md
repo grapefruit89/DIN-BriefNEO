@@ -30,7 +30,7 @@ sections:
 
 Klassische Web-Editoren und Office-Nachbildungen leiden häufig unter unübersichtlichen, tief verschachtelten `<div>`-Strukturen, fragilen JavaScript-Dialog-Bibliotheken und asynchron montierten DOM-Knoten. Solche Ansätze führen zu unvorhersehbarem Tastaturfokus, Barrierefreiheitslücken und `z-index`-Konflikten.
 
-In DIN-Brief Neo ist die HTML-Architektur als **minimalistischer, semantischer Dokumenten- und Komponentenbaum** aufgebaut. Durch den konsequenten Einsatz moderner Web-Platform-Standards (Chrome 150+ / Baseline 2024–2026) übernimmt die HTML-Ebene deklarativ Aufgaben, die früher hunderte Zeilen JavaScript erforderten:
+In DIN-Brief Neo ist die HTML-Architektur als **minimalistischer, semantischer Dokumenten- und Komponentenbaum** aufgebaut. Durch den konsequenten Einsatz moderner Web-Platform-Standards (Chrome 158+ / Baseline 2024–2026) übernimmt die HTML-Ebene deklarativ Aufgaben, die früher hunderte Zeilen JavaScript erforderten:
 - Vollständige Trennung von DIN-Geometriebereichen über semantische Custom Elements (`<din-*>`).
 - Native Top-Layer-Platzierung für Popovers, Kontext-Toolbars und Toasts ohne `z-index`.
 - Deklarative Modal-Steuerung über native Command Invoker (`commandfor`, `command`).

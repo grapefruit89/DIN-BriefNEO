@@ -72,7 +72,7 @@ Ablauf: Seite öffnen → Einstellungen → *Agent verbinden* → „Zugriff erl
 einschalten → „Verbindung kopieren" → Block in den Agenten einfügen. Der Agent
 arbeitet dann mit `curl` gegen `http://127.0.0.1:8765`.
 
-**Erste Verbindung in Chrome 150+:** Der Browser fragt einmal nach Zugriff auf
+**Erste Verbindung in Chrome 158+:** Der Browser fragt einmal nach Zugriff auf
 das lokale Netzwerk („Local Network Access"). Ohne diese Freigabe bleibt der
 Kanal im Zustand *verbinden* hängen — `GET /api` antwortet dann zwar, aber mit
 `tab: false`, und im Tab bleibt der `EventSource` auf `CONNECTING`. Die

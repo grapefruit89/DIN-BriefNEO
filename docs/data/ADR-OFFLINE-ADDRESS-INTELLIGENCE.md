@@ -33,7 +33,7 @@ Mit der Erstellung des optimierten, nur **68 KB** großen Gzip-gepackten PLZ/Ort
 
 ### 1. Primärquelle: Lokales Brotli-Dictionary (Tier 1)
 - Die ca. 70,5 KB große Binärdatei `de_plz_ort.json.br` dient als autoritative, lokale Datenquelle für alle PLZ- und Ortsabfragen.
-- Die Dekomprimierung erfolgt nativ über die Standard-Browser-API `DecompressionStream('brotli')` (unterstützt ab Chrome 117+, voll kompatibel mit Baseline Chrome 150+).
+- Die Dekomprimierung erfolgt nativ über die Standard-Browser-API `DecompressionStream('brotli')` (unterstützt ab Chrome 117+, voll kompatibel mit Baseline Chrome 158+).
 - Das resultierende Mapping (PLZ ↔ Ort) wird als indizierte Lookup-Tabelle im Hauptspeicher gehalten.
 - **Bidirektionale Zero-Latency-Vervollständigung:**
   - Eingabe einer 5-stelligen PLZ führt sofort und synchron zur automatischen Befüllung des Ortsnamens.

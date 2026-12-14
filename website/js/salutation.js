@@ -312,6 +312,8 @@ export class SalutationFeature {
   init() {
     /* Kein eigenes Auswahlfeld mehr (2026-11-22): die Tonalitaet kommt aus der
        Anrede-Wahl (#uebernehme -> #setStyle) und liegt in den Einstellungen. */
+    const draft = loadJSON(STORAGE_KEYS.draft, null);
+    const entwurf = draft && typeof draft === 'object' ? draft : null;
     this.#seedAuto();
 
     document.getElementById('empfaenger-name')?.addEventListener('input', () => this.#update('anrede'));
@@ -338,12 +340,18 @@ export class SalutationFeature {
      * Dialog-Listener waere ein zweiter Pfad fuer denselben Zustand (und ein
      * zweiter Speicherimpuls). Deshalb haengt hier beides: erst vorhandenen
      * Auto-Text als solchen markieren, dann leere Felder fuellen. */
-    this.#unsubDocChanged = eventBus.subscribe(Events.DOCUMENT_CHANGED, () => {
+    this.#unsubDocChanged = eventBus.subscribe(Events.DOCUMENT_CHANGED, (/** @type {any} */ payload) => {
+      /* Nach „Brief zurücksetzen" bleiben Anrede und Grußformel leer, damit
+         ihre Ghost-Platzhalter erscheinen; erst Nutzereingaben seeden neu. */
+      if (payload?.origin === 'reset') return;
       this.#seedAuto();
       this.refresh();
     });
 
-    this.refresh();
+    /* Gespeicherte Entwuerfe behalten auch leere Anrede/Grussfelder (Ghost):
+       nur beim echten Kaltstart ohne Entwurf vorbefuellen. */
+    if (!entwurf || !('anrede' in entwurf)) this.#update('anrede', true);
+    if (!entwurf || !('grussformel' in entwurf)) this.#update('grussformel', true);
   }
 
   /**

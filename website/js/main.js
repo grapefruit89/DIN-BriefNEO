@@ -164,7 +164,12 @@ function initApp() {
     );
     if (!pvAuswahl || pvAuswahl.value !== pvWert) syncPostvermerkFromSidebar(pvWert);
   });
-  bootStep('Briefdatum', () => applyLetterDate());
+  bootStep('Briefdatum', () => {
+    const draft = loadJSON(STORAGE_KEYS.draft, null);
+    /* Nach „Brief zurücksetzen" steht `datum: ""` im Entwurf: der
+       Ghost-Platzhalter bleibt, statt beim Reload wieder heute zu setzen. */
+    if (!draft || typeof draft !== 'object' || !('datum' in draft)) applyLetterDate();
+  });
 
   const uiProtections = kritischerWert('UI-Schutz-Objekt', () => new UIProtections());
   bootStep('UI-Schutz', () => uiProtections.init());
@@ -366,7 +371,6 @@ function initApp() {
         /* Ein Reset beendet den Testbrief-Modus: sonst blieben die
            Placeholder-Ghosttexte auf dem geleerten Blatt unsichtbar. */
         document.documentElement.removeAttribute('data-testbrief');
-        applyLetterDate();
         AddressIntelligence.targetLock = null;
       });
     }

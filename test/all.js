@@ -27,7 +27,7 @@ import { applyState, applyValue, commitElement, hydrateStateFromDom, initStateBi
 import { deriveSalutation, SALUTATION_TONES, salutationVarianten, tageszeitGruss, SalutationEngine, SalutationFeature } from '../website/js/salutation.js';
 import { netzHinweisText, SettingsManager } from '../website/js/settings.js';
 import { SignatureFeature } from '../website/js/signature.js';
-import { BLATTRAND_PX, markiereAktiv, satzspiegelHoehe, verbindeCombobox } from '../website/js/suggestion-list.js';
+import { BLATTRAND_PX, markiereAktiv, satzspiegelHoehe, verbindeCombobox, verbindeListe } from '../website/js/suggestion-list.js';
 import { geoCacheGroesse, geoCacheHash, geoCacheHole, geoCacheLeeren, geoCacheNutzung, geoCacheSetze, geoCacheZaehle, RING_MAX_BYTES } from '../website/js/geo-cache.js';
 import { blockText } from '../website/js/debug-panel.js';
 import { assert, assertEqual, describe, it, run } from './runner.js';
@@ -4299,6 +4299,70 @@ describe('PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill)', () =>
     await new Promise(r => setTimeout(r, 50));
     assertEqual(ortEl.getAttribute('aria-expanded'), 'false', 'Escape schliesst die Liste');
     assertEqual(ortEl.hasAttribute('aria-activedescendant'), false, 'aktive Zeile wird geraeumt');
+  });
+
+  it('Test 30d: Ein Geruest bedient mehrere Felder auf einem Popover (B104)', async () => {
+    const a = document.createElement('input');
+    const b = document.createElement('input');
+    a.setAttribute('aria-label', 'Feld A (Test)');
+    b.setAttribute('aria-label', 'Feld B (Test)');
+    const pop = document.createElement('ul');
+    pop.id = 'probe-multi-popover';
+    pop.setAttribute('popover', 'manual');
+    document.body.append(a, b, pop);
+
+    /** @type {string[]} */
+    const gewaehlt = [];
+    let offenHalten = false;
+    const liste = verbindeListe({
+      felder: [a, b],
+      popover: pop,
+      zeichne: (eintraege, el) => {
+        eintraege.forEach((v, i) => {
+          const li = document.createElement('li');
+          li.dataset.index = String(i);
+          li.setAttribute('role', 'option');
+          li.setAttribute('aria-selected', 'false');
+          li.textContent = String(v);
+          el.appendChild(li);
+        });
+      },
+      beiWahl: (v) => {
+        gewaehlt.push(String(v));
+        return offenHalten;
+      }
+    });
+
+    try {
+      b.focus();
+      liste.rendere(['Troisdorf', 'Bonn'], {});
+      assertEqual(b.getAttribute('aria-expanded'), 'true', 'Feld B meldet expanded');
+      assertEqual(a.getAttribute('aria-expanded'), 'false', 'Feld A bleibt zu');
+
+      b.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      assertEqual(b.getAttribute('aria-activedescendant'), 'probe-multi-popover-opt-0', 'Markierung haengt am fokussierten Feld');
+      assertEqual(a.hasAttribute('aria-activedescendant'), false, 'das andere Feld traegt keine Markierung');
+
+      b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      assertEqual(gewaehlt[0], 'Troisdorf', 'Enter waehlt die markierte Zeile');
+      assertEqual(pop.matches(':popover-open'), false, 'nach der Wahl schliesst die Liste');
+
+      offenHalten = true;
+      b.focus();
+      liste.rendere(['Bonn'], {});
+      b.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      assertEqual(pop.matches(':popover-open'), true, 'beiWahl=true laesst die Liste offen (Unterliste)');
+
+      b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      assertEqual(pop.matches(':popover-open'), false, 'Escape schliesst');
+      assertEqual(a.getAttribute('aria-expanded'), 'false', 'alle Felder melden zu');
+    } finally {
+      liste.zerstoeren();
+      a.remove();
+      b.remove();
+      pop.remove();
+    }
   });
 
   it('Test 31: Konsistente Trefferzahlen bei gleicher Eingabe vorwärts vs rückwärts (boch)', async () => {

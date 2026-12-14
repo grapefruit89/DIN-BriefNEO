@@ -2,7 +2,7 @@
 
 > **Stand:** 14. Dezember 2026  
 > **Umfang:** 33 Module (Messwert vom 2026-12-14, `ls website/js/*.js`; keine gepflegte Zahl)  
-> **Plattform:** Reines natives Chromium 150+ Baseline (Zero-Polyfill, Zero-Dependency, ES Modules)
+> **Plattform:** Reines natives Chromium 158+ Baseline (Zero-Polyfill, Zero-Dependency, ES Modules)
 
 ---
 
@@ -144,15 +144,15 @@ Die Module folgen einem hierarchischen Schichtenmodell (von unbeeinflussten Grun
 
 #### [`address.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/address.js)
 * **Zweck:** DOM-Verdrahtung, Autocomplete-Popover (`#plz-suggestions-popover`), Tastaturnavigation und Re-Export-Fassade.
-* **Exports:** Re-exportiert alle Datensymbole aus `address-data.js` (100 % rückwärtskompatibel) plus `initSenderSync()`, `bindListSelection()`, `wireUniversalInput()`, `renderUniversalSuggestions()`.
+* **Exports:** Re-exportiert alle Datensymbole aus `address-data.js` (100 % rückwärtskompatibel) plus `initSenderSync()` und `wireUniversalInput()`.
 * **Details:**
   - Schützt State-Leaks durch gezielten `targetLock`-Reset.
-  - Verwaltet Tastatur-Pfeilnavigation und Popover-Positionierung. Die
-    ARIA-Verdrahtung der Liste (`role="combobox"`, `aria-controls`,
-    `aria-expanded`, `aria-activedescendant`) liegt in
+  - Zeichnet die reiche PLZ-/Firmenzeile (`zeichneUniversal`) und entscheidet
+    die Auswahl (`waehleUniversal`). Bedienung, Tastatur und ARIA liegen im
+    gemeinsamen Gerüst
     [`suggestion-list.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/suggestion-list.js)
-    (`verbindeCombobox()` / `markiereAktiv()`) und wird von `address.js` und
-    den drei übrigen Listen gemeinsam genutzt.
+    (`verbindeListe()` mit `cfg.felder`, `cfg.zeichne`, `cfg.beiWahl`) — dasselbe
+    Gerüst trägt alle vier Vorschlagslisten.
   - Synchronisiert Absenderdaten bei Bedarf (`initSenderSync`).
 
 * **Zweck:** Intelligentes Auslesen unstrukturierter Adressen aus Web-Impressen oder E-Mail-Signaturen.
@@ -236,4 +236,4 @@ Vor jeder Änderung an diesen Dateien müssen folgende Qualitäts-Gates grün bl
 2. **Biome Linter:** `npm run check` (0 Fehler, 0 Warnungen über alle 18 JavaScript-Dateien).
 3. **Antipattern-Gate:** `npm run check:antipatterns` (Alle 36 Architektur-Regeln müssen strikt erfüllt sein).
 4. **Keine Legacy-Dateien:** Keine `new Date()` oder `Date.now()` Konstrukte in `website/js/` (B2 Hard Ban $\rightarrow$ `Temporal`).
-5. **Chromium 150+ Baseline:** Keine Polyfills, keine Cross-Browser-Abzweige für Firefox/Safari.
+5. **Chromium 158+ Baseline:** Keine Polyfills, keine Cross-Browser-Abzweige für Firefox/Safari.

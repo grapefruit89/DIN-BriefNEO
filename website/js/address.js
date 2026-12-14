@@ -25,13 +25,13 @@ import {
   resolveCity,
   resolvePostcode
 } from './address-data.js';
-import { Events, eventBus, hidePopoverSafe, showPopoverSafe } from './core.js';
+import { Events, eventBus, hidePopoverSafe } from './core.js';
 import { setCaretToEnd } from './document.js';
 import { Field } from './field.js';
 import { formatZahl } from './format.js';
 import { letterState, setMeta } from './state.js';
 import { applyValue, commitElement } from './state-binding.js';
-import { klemmeAnSatzspiegel, markiereAktiv, verbindeCombobox } from './suggestion-list.js';
+import { verbindeListe } from './suggestion-list.js';
 
 export {
   AddressData,
@@ -64,72 +64,6 @@ export function feld(id) {
     feldCache.set(id, el);
   }
   return el;
-}
-
-/**
- * Bewegt die Auswahl in einer ARIA-Listbox mit Umlauf und markiert sie.
- * Beide Vorschlagslisten (offline und Geoapify) nutzen dieselbe Routine.
- * @param {HTMLElement[]} items
- * @param {number} von Index der aktuellen Auswahl (-1 = keine)
- * @param {1 | -1} richtung
- * @returns {number} neuer Index
- */
-function navigiereListe(items, von, richtung) {
-  const naechster = von < 0
-    ? (richtung > 0 ? 0 : items.length - 1)
-    : (von + richtung + items.length) % items.length;
-  for (const [idx, item] of items.entries()) {
-    item.setAttribute('aria-selected', String(idx === naechster));
-  }
-  items[naechster]?.scrollIntoView({ block: 'nearest' });
-  return naechster;
-}
-
-/**
- * Eine Delegation pro Popover statt zwei Listener pro Eintrag. Die Vorschlags-
- * listen werden bei jedem Tastendruck neu gebaut (`replaceChildren`); Listener
- * an den Einträgen würden dabei jedes Mal neu allokiert und verworfen.
- */
-/** @type {WeakMap<Element, {items: any[], select: (item: any) => void, guard: boolean}>} */
-const listSelectionState = new WeakMap();
-
-/**
- * @param {HTMLElement | null} popoverEl
- * @param {any[]} items
- * @param {(item: any) => void} select
- */
-export function bindListSelection(popoverEl, items, select) {
-  if (!popoverEl) return;
-  listSelectionState.set(popoverEl, { items, select, guard: false });
-  if (popoverEl.dataset.delegated === 'true') return;
-  popoverEl.dataset.delegated = 'true';
-
-  /** @param {Event} e */
-  const handle = (e) => {
-    const target = e.target instanceof Element ? e.target.closest('li[data-index]') : null;
-    if (!(target instanceof HTMLElement)) return;
-    const state = listSelectionState.get(popoverEl);
-    if (!state) return;
-
-    if (e.type === 'keydown') {
-      const ke = /** @type {KeyboardEvent} */ (e);
-      if (ke.key !== 'Enter' && ke.key !== ' ') return;
-      e.preventDefault();
-    } else if (e.type === 'mousedown') {
-      e.preventDefault(); /* Fokus im Eingabefeld halten (Desktop) */
-      state.guard = true;
-      setTimeout(() => { state.guard = false; }, 100);
-    } else if (state.guard) {
-      return; /* click nach mousedown: bereits behandelt */
-    }
-
-    const item = state.items[Number(target.dataset.index)];
-    if (item) state.select(item);
-  };
-
-  popoverEl.addEventListener('mousedown', handle);
-  popoverEl.addEventListener('click', handle);
-  popoverEl.addEventListener('keydown', handle);
 }
 
 /**
@@ -277,8 +211,8 @@ AddressIntelligence.wireDOM = function wireDOM() {
       clearTimeout(firmaDebounceTimer);
       firmaDebounceTimer = null;
     }
-    hidePopoverSafe(suggestionsPopover);
-    suggestionsPopover.replaceChildren();
+    plzListe?.schliessen();
+    plzListe?.leeren();
   };
 
   // userEditing wird im input-Handler direkt aus event.inputType abgeleitet
@@ -395,11 +329,10 @@ AddressIntelligence.wireDOM = function wireDOM() {
             /* Stadtsammelzeile ("Neustadt (9 PLZs)"): erst die PLZ zeigen. */
             if ((item.plzCount || 0) > 1 && !item.plz) {
               zeichneAbsender(AddressIntelligence.lookupCityPlzs(item.city), true);
-              return true;
+              return 'offen';
             }
             schreibeAbsender(item.plz || '', item.city || item.name || '');
             setCaretToEnd(absOrtEl);
-            hidePopoverSafe(suggestionsPopover);
             return true;
           }
         }
@@ -463,67 +396,16 @@ AddressIntelligence.wireDOM = function wireDOM() {
     });
   }
 
-  // Keyboard navigation in suggestions popover
-  /** @param {KeyboardEvent} e */
-  const handleKeyNav = (e) => {
-    if (!suggestionsPopover.matches(':popover-open')) return;
-
-    const items = Array.from(suggestionsPopover.querySelectorAll('li:not([aria-disabled="true"])'));
-    if (items.length === 0) return;
-
-    const feldEl = e.currentTarget instanceof HTMLElement ? e.currentTarget : null;
-    const currentIndex = items.findIndex(item => item.getAttribute('aria-selected') === 'true');
-
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      const neu = navigiereListe(
-        /** @type {HTMLElement[]} */ (items),
-        currentIndex,
-        e.key === 'ArrowDown' ? 1 : -1
-      );
-      /* Die Auswahl bleibt im Feld; der Screenreader erfaehrt die markierte
-         Zeile ueber aria-activedescendant (WAI-ARIA-Combobox). */
-      if (feldEl) markiereAktiv(feldEl, /** @type {HTMLElement} */ (items[neu]));
-    } else if (e.key === 'Enter') {
-      if (items.length > 0) {
-        e.preventDefault();
-        const targetIndex = Math.max(currentIndex, 0);
-        items[targetIndex]?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-      }
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      hidePopoverSafe(suggestionsPopover);
-      if (feldEl) feldEl.removeAttribute('aria-activedescendant');
-    }
-  };
-
-  /* Alle drei Felder fuellen dasselbe Popover: Tab/Blur schliesst die Liste
-     (Hover ist kein Zustand, gemeldet 2026-11-22), keydown navigiert sie.
-     Ohne den keydown hier reagierte die Absender-Liste nicht auf Pfeile/Enter
-     (gemessen 2026-11-22). */
-  const comboboxFelder = /** @type {HTMLElement[]} */ (
-    [empfOrtEl, empfFirmaEl, absOrtEl].filter((el) => el instanceof HTMLElement)
-  );
-  for (const el of comboboxFelder) {
-    verbindeCombobox(el, suggestionsPopover);
-    el.addEventListener('blur', () => {
-      hidePopoverSafe(suggestionsPopover);
-      el.removeAttribute('aria-activedescendant');
-    });
-    /* Tippen entwertet die markierte Zeile sofort — der Neuaufbau ist
-       debounced, die Markierung darf nicht so lange auf eine alte ID zeigen. */
-    el.addEventListener('input', () => el.removeAttribute('aria-activedescendant'));
-    el.addEventListener('keydown', handleKeyNav);
-  }
-  /* Ein Popover, drei Comboboxen: `aria-expanded` folgt dem nativen
-     `toggle`-Ereignis, damit es keinen zweiten Zustandspfad gibt. */
-  suggestionsPopover.addEventListener('toggle', (e) => {
-    const offen = /** @type {ToggleEvent} */ (e).newState === 'open';
-    for (const el of comboboxFelder) {
-      /* Eine Liste, drei Felder: nur das fokussierte Feld ist „expanded". */
-      el.setAttribute('aria-expanded', String(offen && document.activeElement === el));
-      if (!offen) el.removeAttribute('aria-activedescendant');
-    }
+  /* Ein Popover, drei Felder — Bedienung, ARIA und Tastatur kommen aus dem
+     gemeinsamen Geruest (B104). Die Fachlogik steckt in zeichneUniversal und
+     waehleUniversal. */
+  plzListe = verbindeListe({
+    felder: [empfOrtEl, empfFirmaEl, absOrtEl],
+    popover: suggestionsPopover,
+    umlauf: true,
+    zeichne: zeichneUniversal,
+    beiWahl: waehleUniversal,
+    nachWahl: () => {}
   });
 };
 
@@ -708,213 +590,198 @@ function ersterStadtteil(district, city) {
 /* @review 2026-11-22 EINZIGER Renderer fuer Ortslisten (Empfaenger + Absender).
    Optionen: nurOrte (keine Firmen im Absender), beiWahl (eigene Auswahl).
    Nicht wieder eine zweite Kopie daneben bauen. */
-function renderUniversalSuggestions(matches, totalCount, ortEl, firmaEl, strasseEl, popoverEl, anchorEl = null, isPlzList = false, optionen = {}) {
-  /* Neuaufbau: die Markierung der alten Liste ist damit ungueltig. Das
-     fokussierte Feld ist der Traeger — anchorEl ist bei den Ort-Pfaden null. */
-  if (document.activeElement instanceof HTMLElement) {
-    document.activeElement.removeAttribute('aria-activedescendant');
-  }
-  const render = () => {
-    popoverEl.replaceChildren();
+/** @type {ReturnType<typeof verbindeListe> | null} */
+let plzListe = null;
 
-    /**
-     * @param {string} cls
-     * @param {string} text
-     * @returns {HTMLSpanElement}
-     */
-    const span = (cls, text) => {
-      const s = document.createElement('span');
-      s.className = cls;
-      Field.setValue(s, text);
-      return s;
-    };
-
-    /** @param {any} item */
-    const selectItem = (item) => {
-      /* Eigene Auswahl (Absender-Ort): der Aufrufer entscheidet, was mit dem
-         Treffer passiert, und meldet mit `true`, dass er ihn behandelt hat. */
-      if (optionen.beiWahl?.(item)) return;
-      /* Stadtteil-Gruppe (grosse Stadt): deren PLZ anzeigen. */
-      if (Array.isArray(item.plzs)) {
-        renderUniversalSuggestions(item.plzs, item.plzs.length, ortEl, firmaEl, strasseEl, popoverEl, anchorEl, true);
-        return;
-      }
-      // Stadt mit mehreren PLZs: sofort die PLZ-Liste öffnen.
-      if (item.typ === 'Stadt' && !item.isSinglePlz) {
-        const plzs = AddressIntelligence.lookupCityPlzs(item.city);
-        renderUniversalSuggestions(plzs, plzs.length, ortEl, firmaEl, strasseEl, popoverEl, anchorEl, true);
-        return;
-      }
-
-      const auswahl = AddressIntelligence.applySelection(item, ortEl, firmaEl, strasseEl);
-      for (const id of auswahl.auto) {
-        const el = document.getElementById(id);
-        if (el) commitElement(el, 'auto', { renderIt: false });
-      }
-      AddressIntelligence.targetLock = { city: item.city, plz: item.plz };
-      setCaretToEnd(anchorEl || ortEl);
-      eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: false });
-      hidePopoverSafe(popoverEl);
-    };
-
-    /* Exakte Stadt-Treffer (city_plzs) zeigen ALLE PLZ dieser Stadt; nur
-       gemischte Vorschlagslisten werden auf die Listengroesse gekappt. */
-    /* Reihenfolge: erst Orte (Stadtteile), dann Behörden/Gerichte, dann Firmen.
-       Innerhalb der Blöcke bleibt die Trefferreihenfolge erhalten. */
-    const rang = (/** @type {any} */ e) => {
-      const t = (e.typ || 'Stadt').toLowerCase();
-      if (t === 'stadt') return 0;
-      if (t === 'behörde' || t === 'behoerde' || t === 'gericht') return 1;
-      return 2;
-    };
-    /* Der Absender zeigt nur Orte: eine Stadt bringt aus lookupCityPlzs auch
-       ihre Grossempfaenger mit, die gehoeren nicht in die Ruecksendezeile.
-       Bei einer Grossempfaenger-PLZ (53840 = BwConsulting, city Troisdorf)
-       bleibt der ORT der Text der Zeile - der Betrieb gehoert ins Firmenfeld,
-       nicht in die Rucksendezeile (gemeldet 2026-11-22). */
-    const quelle = optionen.nurOrte
-      ? matches.filter(istOrt).map((e) => {
-          if (e.city && e.name && e.city !== e.name) {
-            return { ...e, name: e.city, typ: 'Stadt' };
-          }
-          return e;
-        })
-      : matches;
-    const eintraege = flacheVorschlaege(quelle, isPlzList ? Number.POSITIVE_INFINITY : maxSuggestions())
-      .toSorted((a, b) => {
-        const ra = rang(a);
-        const rb = rang(b);
-        if (ra !== rb) return ra - rb;
-        /* Innerhalb von Block 1: Zeilen MIT Stadtteil zuerst, die ohne
-           Zusatzangabe (219 von 284 in Berlin) nach hinten. */
-        if (ra === 0) {
-          const ha = a.district ? 0 : 1;
-          const hb = b.district ? 0 : 1;
-          if (ha !== hb) return ha - hb;
-        }
-        return 0;
-      });
-
-    if (!eintraege.length) {
-      hidePopoverSafe(popoverEl);
-      return;
-    }
-
-    /* Farbe: alle PLZ einer Stadt tragen denselben Ton (Stadt + Land + Kreis).
-       Das Bundesland und der Kreis trennen nur Gleichnamige in verschiedenen
-       Regionen - dort bleibt der Name mehrdeutig. */
-    const farben = farbenFuerListe(eintraege, (e) => (e.plz ? AddressIntelligence.getKreisKey(e.plz) : ''));
-
-    /* Kommt ein Ortsname in dieser Liste in mehreren Kreisen vor? Nur dann
-       zeigt die Zusatzspalte den Kreis. */
-    /** @type {Map<string, Set<string>>} */
-    const kreiseJeName = new Map();
-    for (const e of eintraege) {
-      const n = e.name || e.city || '';
-      if (!n) continue;
-      let set = kreiseJeName.get(n);
-      if (!set) {
-        set = new Set();
-        kreiseJeName.set(n, set);
-      }
-      set.add(e.plz ? AddressIntelligence.getKreisKey(e.plz) || '' : '');
-    }
-
-    eintraege.forEach((item, index) => {
-      const li = document.createElement('li');
-      li.className = 'suggestion-item';
-      /* Stabile ID fuer aria-activedescendant am Feld (WAI-ARIA-Combobox).
-         Die Liste wird bei jedem Tastendruck neu gebaut; der Index ist stabil. */
-      if (popoverEl.id) li.id = `${popoverEl.id}-opt-${index}`;
-      li.setAttribute('role', 'option');
-      li.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
-      /* Ortsfarbe: verschiedene Orte = verschiedene Toene, gleiche Stadt
-         durchgehend gleich (siehe farbenFuerListe). */
-      /* Großempfänger/Behörden bekommen KEINE Ortsfarbe: sie sind keine Orte,
-         und eine lange Liste davon soll ruhig bleiben (2026-11-22). */
-      if ((item.typ || 'Stadt') === 'Stadt') li.dataset.ortFarbe = farben[index];
-
-      // Typ als Datum ins Markup; das Aussehen entscheidet das CSS (beide Listen).
-      const typLower = (item.typ || '').toLowerCase();
-      li.dataset.typ = typLower === 'behörde' ? 'behoerde' : typLower || 'city';
-      /* Kreisstadt = voller Ton, uebrige Gemeinden desselben Kreises = leicht.
-         Ohne amtliche Gemeinde (Altbestand) bleibt es beim bisherigen Vollton. */
-      if ((item.typ || 'Stadt') === 'Stadt' && typeof item.kreisstadt === 'boolean') {
-        li.dataset.ortStufe = item.kreisstadt ? 'voll' : 'leicht';
-      }
-
-      const leftWrapper = document.createElement('span');
-      leftWrapper.className = 'suggestion-main';
-
-      // PLZ falls vorhanden
-      if (item.plz) {
-        leftWrapper.appendChild(span('plz-val', item.plz));
-        leftWrapper.appendChild(document.createTextNode(' '));
-      }
-
-      // Name
-      leftWrapper.appendChild(span('city-val', verkuerzeName(item.name)));
-
-      /* Kein [Firma]/[Behörde]-Badge mehr: der Typ steckt in der Farbe des
-         Balkens und der Schrift (CSS, data-typ). Die Stadt steht als Zusatz. */
-      if (item.typ && item.typ !== 'Stadt') {
-        leftWrapper.appendChild(span('city-sub', `· ${item.city}`));
-      } else if (!item.isSinglePlz && (item.plzCount || 0) > 1) {
-        leftWrapper.appendChild(span('city-sub', `· ${formatZahl(item.plzCount)} PLZs`));
-      }
-
-      li.appendChild(leftWrapper);
-
-      /* Zusatz in fester Rangfolge: Stadtteil, sonst Grossempfaenger-Name,
-         sonst Landkreis (siehe vorschlagZusatz). Nur Anzeige - der Klick
-         fuellt weiterhin allein das Ortsfeld. */
-      const mehrereKreise = (kreiseJeName.get(item.name || item.city || '')?.size || 0) > 1;
-      const zusatz = vorschlagZusatz(item, { mehrereKreise });
-      const extraText = zusatz ? `· ${zusatz}` : '';
-      /* WCAG 1.4.1 ("Farbe nie als einziges Mittel"): Bei Firmen, Behoerden und
-         Gerichten steckt der Typ sonst NUR in der Farbe (data-typ -> color).
-         Deshalb zusaetzlich als Text - im Tooltip und fuer Vorleseprogramme
-         (.sr-only), ohne die Liste lauter zu machen (Vorgabe 2026-11-22). */
-      const typWort = item.typ && item.typ !== 'Stadt' ? String(item.typ) : '';
-      const titelZusatz = typWort || zusatz;
-      if (titelZusatz) li.title = `${item.name || item.city || ''} — ${titelZusatz}`;
-      if (typWort) {
-        const nurVorlesen = document.createElement('span');
-        nurVorlesen.className = 'sr-only';
-        nurVorlesen.textContent = ` — ${typWort}`;
-        li.appendChild(nurVorlesen);
-      }
-      if (extraText) {
-        li.appendChild(document.createTextNode(' '));
-        li.appendChild(span('district-val', extraText));
-      }
-
-      li.dataset.index = String(index);
-      popoverEl.appendChild(li);
-    });
-
-    // Hinweiszeile wenn mehr Treffer als Limit vorhanden (NICHT bei reinen PLZ-Listen einer Stadt!)
-    // Valide ARIA-Hierarchie: Als li[role="option"][aria-disabled="true"] im ul[role="listbox"]
-    const maxItems = maxSuggestions();
-    if (!isPlzList && totalCount > maxItems) {
-      const hintLi = document.createElement('li');
-      hintLi.className = 'suggestion-hint';
-      hintLi.setAttribute('role', 'option');
-      hintLi.setAttribute('aria-disabled', 'true');
-      hintLi.setAttribute('aria-selected', 'false');
-      Field.setValue(hintLi, `${formatZahl(totalCount)} Treffer – tippe weiter`);
-      popoverEl.appendChild(hintLi);
-    }
-
-    bindListSelection(popoverEl, eintraege, selectItem);
-    /* So weit nach unten wie das Blatt erlaubt (20 mm Rand) — weniger
-       Scrollen bei langen Listen (Vorgabe 2026-11-22). */
-    klemmeAnSatzspiegel(popoverEl, /** @type {HTMLElement} */ (anchorEl || ortEl));
+/**
+ * Zeichnet die reiche Zeile der PLZ-/Firmenliste: PLZ | Name | Zusatz,
+ * Ortsfarbe und Typ. Keine Listener — Klick und Tastatur kommen aus dem
+ * gemeinsamen Geruest (`verbindeListe`).
+ * @param {any[]} eintraege
+ * @param {HTMLElement} popoverEl
+ * @param {Record<string, any>} meta
+ */
+function zeichneUniversal(eintraege, popoverEl, meta) {
+  const span = (/** @type {string} */ cls, /** @type {string} */ text) => {
+    const s = document.createElement('span');
+    s.className = cls;
+    Field.setValue(s, text);
+    return s;
   };
 
-  render();
+  /* Farbe: alle PLZ einer Stadt tragen denselben Ton (Stadt + Land + Kreis).
+     Das Bundesland und der Kreis trennen nur Gleichnamige in verschiedenen
+     Regionen - dort bleibt der Name mehrdeutig. */
+  const farben = farbenFuerListe(eintraege, (e) => (e.plz ? AddressIntelligence.getKreisKey(e.plz) : ''));
 
-  showPopoverSafe(popoverEl);
+  /* Kommt ein Ortsname in dieser Liste in mehreren Kreisen vor? Nur dann
+     zeigt die Zusatzspalte den Kreis. */
+  /** @type {Map<string, Set<string>>} */
+  const kreiseJeName = new Map();
+  for (const e of eintraege) {
+    const n = e.name || e.city || '';
+    if (!n) continue;
+    let set = kreiseJeName.get(n);
+    if (!set) {
+      set = new Set();
+      kreiseJeName.set(n, set);
+    }
+    set.add(e.plz ? AddressIntelligence.getKreisKey(e.plz) || '' : '');
+  }
+
+  eintraege.forEach((item, index) => {
+    const li = document.createElement('li');
+    li.className = 'suggestion-item';
+    li.setAttribute('role', 'option');
+    li.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
+
+    if ((item.typ || 'Stadt') === 'Stadt') li.dataset.ortFarbe = farben[index];
+
+    const typLower = (item.typ || '').toLowerCase();
+    li.dataset.typ = typLower === 'behörde' ? 'behoerde' : typLower || 'city';
+    if ((item.typ || 'Stadt') === 'Stadt' && typeof item.kreisstadt === 'boolean') {
+      li.dataset.ortStufe = item.kreisstadt ? 'voll' : 'leicht';
+    }
+
+    const leftWrapper = document.createElement('span');
+    leftWrapper.className = 'suggestion-main';
+
+    if (item.plz) {
+      leftWrapper.appendChild(span('plz-val', item.plz));
+      leftWrapper.appendChild(document.createTextNode(' '));
+    }
+
+    leftWrapper.appendChild(span('city-val', verkuerzeName(item.name)));
+
+    if (item.typ && item.typ !== 'Stadt') {
+      leftWrapper.appendChild(span('city-sub', `· ${item.city}`));
+    } else if (!item.isSinglePlz && (item.plzCount || 0) > 1) {
+      leftWrapper.appendChild(span('city-sub', `· ${formatZahl(item.plzCount)} PLZs`));
+    }
+
+    li.appendChild(leftWrapper);
+
+    const mehrereKreise = (kreiseJeName.get(item.name || item.city || '')?.size || 0) > 1;
+    const zusatz = vorschlagZusatz(item, { mehrereKreise });
+    const extraText = zusatz ? `· ${zusatz}` : '';
+    const typWort = item.typ && item.typ !== 'Stadt' ? String(item.typ) : '';
+    const titelZusatz = typWort || zusatz;
+    if (titelZusatz) li.title = `${item.name || item.city || ''} — ${titelZusatz}`;
+    if (typWort) {
+      const nurVorlesen = document.createElement('span');
+      nurVorlesen.className = 'sr-only';
+      nurVorlesen.textContent = ` — ${typWort}`;
+      li.appendChild(nurVorlesen);
+    }
+    if (extraText) {
+      li.appendChild(document.createTextNode(' '));
+      li.appendChild(span('district-val', extraText));
+    }
+
+    li.dataset.index = String(index);
+    popoverEl.appendChild(li);
+  });
+
+  if (!meta.isPlzList && meta.gesamt > maxSuggestions()) {
+    const hintLi = document.createElement('li');
+    hintLi.className = 'suggestion-hint';
+    hintLi.setAttribute('role', 'option');
+    hintLi.setAttribute('aria-disabled', 'true');
+    hintLi.setAttribute('aria-selected', 'false');
+    Field.setValue(hintLi, `${formatZahl(meta.gesamt)} Treffer – tippe weiter`);
+    popoverEl.appendChild(hintLi);
+  }
+}
+
+/**
+ * Auswahl in der PLZ-/Firmenliste: Unterliste oeffnen oder Felder fuellen.
+ * @param {any} item
+ * @param {{ feld: HTMLElement, meta: Record<string, any> }} ctx
+ * @returns {boolean} true = Liste bleibt offen (Unterliste)
+ */
+function waehleUniversal(item, ctx) {
+  const meta = ctx.meta;
+  const behandelt = meta.optionen?.beiWahl?.(item);
+  if (behandelt === 'offen') return true;
+  if (behandelt) return false;
+
+  if (Array.isArray(item.plzs)) {
+    renderUniversalSuggestions(item.plzs, item.plzs.length, meta.ortEl, meta.firmaEl, meta.strasseEl, meta.popoverEl, meta.anchorEl, true, meta.optionen);
+    return true;
+  }
+  if (item.typ === 'Stadt' && !item.isSinglePlz) {
+    const plzs = AddressIntelligence.lookupCityPlzs(item.city);
+    renderUniversalSuggestions(plzs, plzs.length, meta.ortEl, meta.firmaEl, meta.strasseEl, meta.popoverEl, meta.anchorEl, true, meta.optionen);
+    return true;
+  }
+
+  const auswahl = AddressIntelligence.applySelection(item, meta.ortEl, meta.firmaEl, meta.strasseEl);
+  for (const id of auswahl.auto) {
+    const el = document.getElementById(id);
+    if (el) commitElement(el, 'auto', { renderIt: false });
+  }
+  AddressIntelligence.targetLock = { city: item.city, plz: item.plz };
+  setCaretToEnd(meta.anchorEl || meta.ortEl);
+  eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: false });
+  return false;
+}
+
+/**
+ * Berechnet die Treffer und uebergibt sie an das gemeinsame Listengeraet.
+ * @param {any[]} matches
+ * @param {number} totalCount
+ * @param {HTMLElement} ortEl
+ * @param {HTMLElement | null} firmaEl
+ * @param {HTMLElement | null} strasseEl
+ * @param {HTMLElement} popoverEl
+ * @param {HTMLElement | null} [anchorEl]
+ * @param {boolean} [isPlzList]
+ * @param {Record<string, any>} [optionen]
+ */
+function renderUniversalSuggestions(matches, totalCount, ortEl, firmaEl, strasseEl, popoverEl, anchorEl = null, isPlzList = false, optionen = {}) {
+  const rang = (/** @type {any} */ e) => {
+    const t = (e.typ || 'Stadt').toLowerCase();
+    if (t === 'stadt') return 0;
+    if (t === 'behörde' || t === 'behoerde' || t === 'gericht') return 1;
+    return 2;
+  };
+  const quelle = optionen.nurOrte
+    ? matches.filter(istOrt).map((e) => {
+        if (e.city && e.name && e.city !== e.name) {
+          return { ...e, name: e.city, typ: 'Stadt' };
+        }
+        return e;
+      })
+    : matches;
+  const eintraege = flacheVorschlaege(quelle, isPlzList ? Number.POSITIVE_INFINITY : maxSuggestions())
+    .toSorted((a, b) => {
+      const ra = rang(a);
+      const rb = rang(b);
+      if (ra !== rb) return ra - rb;
+      if (ra === 0) {
+        const ha = a.district ? 0 : 1;
+        const hb = b.district ? 0 : 1;
+        if (ha !== hb) return ha - hb;
+      }
+      return 0;
+    });
+
+  if (!eintraege.length) {
+    plzListe?.schliessen();
+    plzListe?.leeren();
+    return;
+  }
+
+  plzListe?.rendere(eintraege, {
+    gesamt: totalCount,
+    isPlzList,
+    ortEl,
+    firmaEl,
+    strasseEl,
+    popoverEl,
+    anchorEl,
+    optionen
+  });
 }
 
 /**

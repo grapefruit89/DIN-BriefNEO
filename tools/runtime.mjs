@@ -191,6 +191,11 @@ export async function startStaticServer(root = REPO_ROOT, wunschPort = 0) {
   const fontsOrdner = findeFontsOrdner(root);
   const server = http.createServer((req, res) => {
     const url = new URL(req.url || '/', 'http://127.0.0.1');
+    if (url.pathname === '/__blank') {
+      res.writeHead(200, { ...NO_CACHE, 'Content-Type': 'text/html; charset=utf-8' })
+        .end('<!doctype html><html lang="de"><head><meta charset="utf-8"><title>warmup</title></head><body></body></html>');
+      return;
+    }
     if (url.pathname === '/__geokey') {
       const key = liesDevGeokey();
       if (!key) {

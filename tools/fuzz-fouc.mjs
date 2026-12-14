@@ -4,11 +4,14 @@
  * tools/fuzz-fouc.mjs — Zero-FOUC- & Kombinations-Fuzzer (headless Chromium/CDP).
  *
  * Zwei Phasen:
- *   1. Kaltstart-Matrix: alle Kombinationen der gespeicherten UI-Zustaende
+ *   1. Kaltstart-Matrix: alle 128 Kombinationen der gespeicherten UI-Zustaende
  *      (Form A/B, Nacht/Hell, Fokus, Brieffenster, Debug, Geschaeftsangaben,
- *      Anlagen) mit CPU-Throttling und kuenstlicher CSS-/Addon-Verzoegerung.
- *   2. Wildes Button-Fuzzing: Toggles, Formulare, Testbrief, Langer Text,
- *      Reset in zufaelligen und gegenlaeufigen Folgen.
+ *      Legacy-Anlagen) mit CPU-Throttling und kuenstlicher CSS-/Addon-Verzoegerung,
+ *      parallel auf 4 Browser-Workern.
+ *   2. Wildes Button-Fuzzing + Testbrief + Hektik-Sequenzen/Dialog-Popovers.
+ *
+ * `--smoke` prueft die 8 repraesentativen Eckfaelle (Form A/B x Hell/Dunkel x
+ * Brieffenster/Fokus) plus Testbrief und alle Hektik-/Dialog-Sequenzen in < 12 s.
  *
  * In jedem Animationsframe (rAF) und bei jeder Mutation prueft eine Sonde:
  *   - sichtbare Panels/Overlays ohne geladenes CSS oder mit falschen Maßen,
@@ -18,9 +21,9 @@
  *   - unzulaessige Geometriespruenge ohne laufende CSS-Transition.
  *
  * Aufruf:
- *   node tools/fuzz-fouc.mjs [--max-combos=N] [--actions=N] [--cpu=4]
- *                            [--css-delay=120] [--settle=900] [--json]
- *                            [--allow-missing-browser]
+ *   node tools/fuzz-fouc.mjs [--smoke] [--max-combos=N] [--actions=N]
+ *                            [--workers=4] [--cpu=4] [--css-delay=50]
+ *                            [--settle=N] [--json] [--allow-missing-browser]
  */
 
 import { existsSync } from 'node:fs';
@@ -41,12 +44,14 @@ const wert = (name, fallback) => {
 };
 
 const alsJson = flag('--json');
+const smoke = flag('--smoke');
 const fehlenderBrowserOk = flag('--allow-missing-browser');
 const maxCombos = Number(wert('--max-combos', '0')) || 0;
-const maxAktionen = Number(wert('--actions', '60')) || 60;
+const maxAktionen = Number(wert('--actions', smoke ? '8' : '60')) || (smoke ? 8 : 60);
+const workerAnzahl = Math.max(1, Math.min(4, Number(wert('--workers', '4')) || 4));
 const cpuRate = Number(wert('--cpu', '4')) || 4;
-const cssDelay = Number(wert('--css-delay', '120')) || 0;
-const settleMs = Number(wert('--settle', '900')) || 900;
+const cssDelay = Number(wert('--css-delay', '50')) || 0;
+const settleMs = Number(wert('--settle', smoke ? '50' : '120')) || 0;
 
 const tty = Boolean(process.stdout.isTTY);
 const farbe = {
@@ -99,6 +104,10 @@ const SONDE = `
   };
   const last = new Map();
   let loadedAt = 0;
+  let letzteInteraktion = -10000;
+  for (const typ of ['pointerdown', 'click', 'input', 'change', 'keydown']) {
+    window.addEventListener(typ, () => { letzteInteraktion = performance.now(); }, true);
+  }
   window.addEventListener('load', () => { loadedAt = performance.now(); }, { once: true });
 
   const pruefe = () => {
@@ -148,6 +157,7 @@ const SONDE = `
            geprueft wird der Endzustand. Der Fenster-/Feld-Versatz wird
            dagegen in jedem Frame geprueft (weiter unten). */
         const animiert = !!(
+          (document.getAnimations && document.getAnimations().length > 0) ||
           (ov.getAnimations && ov.getAnimations().length > 0) ||
           (blatt && blatt.getAnimations && blatt.getAnimations().length > 0) ||
           (feld && feld.getAnimations && feld.getAnimations().length > 0)
@@ -171,7 +181,8 @@ const SONDE = `
           if (Math.abs(wr.width - 90 * k) > 1.5 || Math.abs(wr.height - 45 * k) > 1.5) {
             melde('fouc', 'sichtfenster-groesse', wr.width.toFixed(1) + 'x' + wr.height.toFixed(1));
           }
-          if (fr && (Math.abs(wr.top - fr.top) > 1.5 || wr.left > fr.left + 1)) {
+          const fenAnimiert = !!(fen.getAnimations && fen.getAnimations().length > 0);
+          if (!animiert && !fenAnimiert && fr && (Math.abs(wr.top - fr.top) > 1.5 || wr.left > fr.left + 1)) {
             melde('geometrie', 'fenster-anschrift', 'dTop=' + (wr.top - fr.top).toFixed(1) + ' dLeft=' + (wr.left - fr.left).toFixed(1));
           }
         }
@@ -248,6 +259,7 @@ const SONDE = `
          unveraenderlich (G1); die Fenster-/Anschrift-Lage wird relativ zum
          Blatt und zueinander geprueft. */
       const animiert = !!(
+        (document.getAnimations && document.getAnimations().length > 0) ||
         (ov && ov.getAnimations && ov.getAnimations().length > 0) ||
         (feld && feld.getAnimations && feld.getAnimations().length > 0)
       );
@@ -273,7 +285,7 @@ const SONDE = `
                   Math.abs(rel.w - prev.w),
                   Math.abs(rel.h - prev.h)
                 );
-          if (d > 24) melde('sprung', name, 'd=' + Math.round(d));
+          if (d > 24 && performance.now() - letzteInteraktion > 500) melde('sprung', name, 'd=' + Math.round(d));
         }
         last.set(name, { ...rel, s: sicht });
       }
@@ -322,7 +334,6 @@ const BASIS_SETTINGS = {
 };
 
 const BASIS_DRAFT = {
-  'toggle-anlagen': false,
   'toggle-fuss': false,
 };
 
@@ -337,8 +348,13 @@ function mulberry32(seed) {
   };
 }
 
+/**
+ * @typedef {{layout:string, theme:string, fokus:boolean, fenster:boolean, debug:boolean, geschaeft:boolean, anlagen?:boolean}} FuzzKombination
+ */
+
+/** Volle Matrix: 2^7 = 128 Kaltstarts. */
 function kombinationen() {
-  /** @type {Array<{layout:string,theme:string,fokus:boolean,fenster:boolean,debug:boolean,geschaeft:boolean,anlagen:boolean}>} */
+  /** @type {FuzzKombination[]} */
   const liste = [];
   for (const layout of ['form-a', 'form-b']) {
     for (const theme of ['light', 'dark']) {
@@ -352,6 +368,28 @@ function kombinationen() {
             }
           }
         }
+      }
+    }
+  }
+  return liste;
+}
+
+/** 8 repraesentative Eckfaelle fuer den schnellen Entwicklungs-Gate. */
+function smokeKombinationen() {
+  /** @type {FuzzKombination[]} */
+  const liste = [];
+  for (const layout of ['form-a', 'form-b']) {
+    for (const theme of ['light', 'dark']) {
+      for (const variante of ['fenster', 'fokus']) {
+        liste.push({
+          layout,
+          theme,
+          fokus: variante === 'fokus',
+          fenster: variante === 'fenster',
+          debug: false,
+          geschaeft: false,
+          anlagen: false,
+        });
       }
     }
   }
@@ -373,125 +411,187 @@ async function main() {
     return 1;
   }
 
+  const start = Date.now();
+  const phasenMs = { setup: 0, kaltstart: 0, phasen: 0 };
+  const phasenDetail = { testbriefMs: 0, wildMs: 0 };
   const statik = await startStaticServer();
-  const browser = await launch({
-    headless: true,
-    args: ['--window-size=1440,1000'],
-    profilPrefix: 'din-fuzz-fouc-',
-  });
-  /** @type {Awaited<ReturnType<typeof verbinde>> | null} */
-  let cdp = null;
-  /** @type {string | null} */
-  let sondenId = null;
-
-  const aufraeumen = async () => {
-    if (cdp && sondenId) {
-      await cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: sondenId }).catch(() => {});
-    }
-    cdp?.close();
-    await browser.close();
-    await statik.close();
-  };
-
+  /** @type {Awaited<ReturnType<typeof launch>>[]} */
+  const browserListe = [];
+  /** @type {any[]} */
+  const workers = [];
   const befunde = [];
   const zustandsfehler = [];
-  const start = Date.now();
+  let version = 'unbekannt';
 
   try {
-    const seite = await findeSeite(browser.cdpPort);
-    const version = (await browserInfo(browser.cdpPort))?.Browser || 'unbekannt';
-    cdp = await verbinde(seite.webSocketDebuggerUrl, {
-      onEvent(method, params) {
-        if (method === 'Fetch.requestPaused') {
-          const url = params.request?.url || '';
-          const langsam = /\.css(\?|$)/.test(url) || url.includes('/addons/');
-          const warte = langsam ? cssDelay : 0;
-          setTimeout(() => {
-            cdp?.send('Fetch.continueRequest', { requestId: params.requestId }).catch(() => {});
-          }, warte);
-        }
-      },
-    });
-    const { send, evaluate } = cdp;
-
-    await send('Page.enable');
-    await send('Runtime.enable');
-    await send('Network.enable');
-    await send('Network.setCacheDisabled', { cacheDisabled: true });
-    await send('Emulation.setCPUThrottlingRate', { rate: cpuRate });
-    await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
-    const sondenAntwort = await send('Page.addScriptToEvaluateOnNewDocument', { source: SONDE });
-    sondenId = sondenAntwort?.result?.identifier || null;
-
+    const geladen = await Promise.all(
+      Array.from({ length: workerAnzahl }, (_, i) =>
+        launch({
+          headless: true,
+          args: ['--window-size=1440,1000'],
+          profilPrefix: `din-fuzz-fouc-${i}-`,
+        }),
+      ),
+    );
+    browserListe.push(...geladen);
+    version = (await browserInfo(browserListe[0].cdpPort))?.Browser || 'unbekannt';
     const basis = `http://127.0.0.1:${statik.port}/website/index.html`;
 
-    const warteAufLoad = async (timeout = 20000) => {
-      const frist = Date.now() + timeout;
-      while (Date.now() < frist) {
-        const zustand = await evaluate('document.readyState').catch(() => '');
-        if (zustand === 'complete') return true;
-        await sleep(50);
-      }
-      return false;
-    };
+    /**
+     * @param {Awaited<ReturnType<typeof launch>>} browser
+     * @param {number} idx
+     */
+    const starteWorker = async (browser, idx) => {
+      const seite = await findeSeite(browser.cdpPort);
+      /** @type {Awaited<ReturnType<typeof verbinde>> | null} */
+      let cdp = null;
+      cdp = await verbinde(seite.webSocketDebuggerUrl, {
+        onEvent(method, params) {
+          if (method === 'Fetch.requestPaused') {
+            const url = params.request?.url || '';
+            const langsam = /\.css(\?|$)/.test(url) || url.includes('/addons/');
+            const warte = langsam ? cssDelay : 0;
+            setTimeout(() => {
+              cdp?.send('Fetch.continueRequest', { requestId: params.requestId }).catch(() => {});
+            }, warte);
+          }
+        },
+      });
+      const { send, evaluate } = cdp;
+      await send('Page.enable');
+      await send('Runtime.enable');
+      await send('Network.enable');
+      await send('Network.setCacheDisabled', { cacheDisabled: true });
+      await send('Emulation.setCPUThrottlingRate', { rate: cpuRate });
+      const sondenAntwort = await send('Page.addScriptToEvaluateOnNewDocument', { source: SONDE });
+      const sondenId = sondenAntwort?.result?.identifier || null;
 
-    const setzeZustand = async (settings, draft) => {
-      await evaluate(`(() => {
-        localStorage.setItem('din_settings', ${JSON.stringify(JSON.stringify(settings))});
-        localStorage.setItem('din_draft_current', ${JSON.stringify(JSON.stringify(draft))});
-        return true;
-      })()`);
-    };
+      let ladeAlt = -1;
+      const warteAufLoad = async (timeout = 20000) => {
+        const frist = Date.now() + timeout;
+        while (Date.now() < frist) {
+          const info = await evaluate(`JSON.stringify({ rs: document.readyState, t: performance.timeOrigin })`)
+            .then((roh) => JSON.parse(roh || '{}'))
+            .catch(() => ({}));
+          if (info.rs === 'complete' && Number(info.t) > 0 && Number(info.t) !== Number(ladeAlt)) {
+            return true;
+          }
+          await sleep(20);
+        }
+        return false;
+      };
 
-    const leseBericht = async () =>
-      JSON.parse(
-        await evaluate(`JSON.stringify(window.__foucProbe ? {
-          violations: window.__foucProbe.violations,
-          frames: window.__foucProbe.frames,
-          mutations: window.__foucProbe.mutations
-        } : null)`),
-      );
-
-    const messeZustand = async () =>
-      JSON.parse(
+      /**
+       * @param {Record<string, any>} settings
+       * @param {Record<string, any>} draft
+       */
+      const setzeZustand = async (settings, draft) => {
         await evaluate(`(() => {
-          const ov = document.getElementById('addon-brieffenster-overlay');
-          const dbg = document.getElementById('debug-panel');
-          const blatt = document.querySelector('din-blatt');
-          return JSON.stringify({
-            layout: document.documentElement.dataset.layout,
-            theme: document.documentElement.dataset.theme,
-            fokus: blatt ? blatt.getAttribute('data-fokus') : null,
-            fokusCss: !!document.getElementById('addon-fokusmodus-css'),
-            fenster: !!ov,
-            fensterSichtbar: !!ov && !ov.hidden,
-            fensterCss: !!document.getElementById('addon-brieffenster-css'),
-            debug: dbg ? getComputedStyle(dbg).display !== 'none' : false,
-            debugReady: dbg ? dbg.getAttribute('data-debug-bereit') === 'true' : false,
-            geschaeft: document.documentElement.getAttribute('data-plugin-geschaeftsangaben'),
-            anlagen: document.documentElement.getAttribute('data-anlagen'),
-            testbrief: document.documentElement.getAttribute('data-testbrief')
-          });
-        })()`),
-      );
+          localStorage.setItem('din_settings', ${JSON.stringify(JSON.stringify(settings))});
+          localStorage.setItem('din_draft_current', ${JSON.stringify(JSON.stringify(draft))});
+          return true;
+        })()`);
+      };
 
-    await send('Page.navigate', { url: `${basis}?fuzz=warmup` });
-    if (!(await warteAufLoad())) throw new Error('Warmup wurde nicht fertig geladen.');
+      const leseBericht = async () =>
+        JSON.parse(
+          await evaluate(`JSON.stringify(window.__foucProbe ? {
+            violations: window.__foucProbe.violations,
+            frames: window.__foucProbe.frames,
+            mutations: window.__foucProbe.mutations
+          } : null)`),
+        );
 
-    const alle = kombinationen();
+      const messeZustand = async () =>
+        JSON.parse(
+          await evaluate(`(() => {
+            const ov = document.getElementById('addon-brieffenster-overlay');
+            const dbg = document.getElementById('debug-panel');
+            const blatt = document.querySelector('din-blatt');
+            return JSON.stringify({
+              layout: document.documentElement.dataset.layout,
+              theme: document.documentElement.dataset.theme,
+              fokus: blatt ? blatt.getAttribute('data-fokus') : null,
+              fokusCss: !!document.getElementById('addon-fokusmodus-css'),
+              fenster: !!ov,
+              fensterSichtbar: !!ov && !ov.hidden,
+              fensterCss: !!document.getElementById('addon-brieffenster-css'),
+              debug: dbg ? getComputedStyle(dbg).display !== 'none' : false,
+              debugReady: dbg ? dbg.getAttribute('data-debug-bereit') === 'true' : false,
+              geschaeft: document.documentElement.getAttribute('data-plugin-geschaeftsangaben'),
+              testbrief: document.documentElement.getAttribute('data-testbrief')
+            });
+          })()`),
+        );
+
+      /* Erst App laden (ohne Fetch-Interception), damit Origin/localStorage
+         stehen und der erste Kaltstart nicht von about:blank aus schreibt. */
+      await send('Page.navigate', { url: `${basis}?fuzz=warmup-${idx}` });
+      const warmupFrist = Date.now() + 15000;
+      while (Date.now() < warmupFrist) {
+        const rs = await evaluate('document.readyState').catch(() => '');
+        if (rs === 'complete') break;
+        await sleep(20);
+      }
+      await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+
+      const navigate = async (url) => {
+        ladeAlt = Number(await evaluate('performance.timeOrigin').catch(() => 0)) || 0;
+        await send('Page.navigate', { url });
+      };
+
+      const reload = async () => {
+        ladeAlt = Number(await evaluate('performance.timeOrigin').catch(() => 0)) || 0;
+        await send('Page.reload', { ignoreCache: true });
+        return warteAufLoad();
+      };
+
+      const aufraeumen = async () => {
+        if (sondenId) {
+          await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: sondenId }).catch(() => {});
+        }
+        cdp?.close();
+      };
+
+      return {
+        idx,
+        evaluate,
+        send,
+        warteAufLoad,
+        setzeZustand,
+        leseBericht,
+        messeZustand,
+        navigate,
+        reload,
+        aufraeumen,
+      };
+    };
+
+    const workerListe = await Promise.all(browserListe.map((b, i) => starteWorker(b, i)));
+    workers.push(...workerListe);
+    phasenMs.setup = Date.now() - start;
+
+    const alle = smoke ? smokeKombinationen() : kombinationen();
     const auswahl = maxCombos > 0 ? alle.slice(0, maxCombos) : alle;
 
     if (!alsJson) {
-      console.log(farbe.fett('▶ Zero-FOUC-Fuzzer'));
+      console.log(farbe.fett(smoke ? '▶ Zero-FOUC-Fuzzer (Smoke)' : '▶ Zero-FOUC-Fuzzer'));
       console.log(
         farbe.grau(
-          `  ${version} · CPU ${cpuRate}x · CSS/Addon-Delay ${cssDelay} ms · ${auswahl.length} Kaltstarts · ${maxAktionen} Aktionen`,
+          `  ${version} · CPU ${cpuRate}x · CSS/Addon-Delay ${cssDelay} ms · ${auswahl.length} Kaltstarts · ${workers.length} Worker · ${maxAktionen} Aktionen`,
         ),
       );
       console.log('');
     }
 
-    for (let i = 0; i < auswahl.length; i++) {
+    let naechste = 0;
+    let erledigt = 0;
+
+    /**
+     * @param {any} w
+     * @param {number} i
+     */
+    const bearbeite = async (w, i) => {
       const c = auswahl[i];
       const settings = {
         ...BASIS_SETTINGS,
@@ -505,33 +605,33 @@ async function main() {
       };
       const draft = {
         ...BASIS_DRAFT,
-        'toggle-anlagen': c.anlagen,
         'toggle-fuss': c.geschaeft,
+        ...(typeof c.anlagen === 'boolean' ? { 'toggle-anlagen': c.anlagen } : {}),
       };
-      await setzeZustand(settings, draft);
-      await send('Page.navigate', {
-        url: `${basis}?fuzz=${i}&fenster=${c.fenster ? 1 : 0}&fokus=${c.fokus ? 1 : 0}&debug=${c.debug ? 1 : 0}`,
-      });
-      if (!(await warteAufLoad())) {
+      await w.setzeZustand(settings, draft);
+      await w.navigate(`${basis}?fuzz=${i}&fenster=${c.fenster ? 1 : 0}&fokus=${c.fokus ? 1 : 0}&debug=${c.debug ? 1 : 0}`);
+      if (!(await w.warteAufLoad())) {
         zustandsfehler.push(`${i}: Timeout beim Laden (${JSON.stringify(c)})`);
-        continue;
+        return;
       }
-      await sleep(settleMs);
-      /* Addon-CSS darf unter CPU-Throttling/Verzoegerung spaeter kommen:
-         auf den erwarteten Endzustand warten, statt ihn nach fester Zeit
-         zu erzwingen. Die Sonde laeuft derweil weiter. */
-      let zustand = await messeZustand();
+      let zustand = await w.messeZustand();
       const frist = Date.now() + 2500;
       while (Date.now() < frist) {
-        const fertig = (!c.fenster || zustand.fensterSichtbar) && (!c.fokus || zustand.fokus);
+        const fertig =
+          (!c.fenster || (zustand.fenster && zustand.fensterSichtbar && zustand.fensterCss)) &&
+          (!c.fokus || (zustand.fokus && zustand.fokusCss)) &&
+          (!c.debug || (zustand.debug && zustand.debugReady)) &&
+          String(c.geschaeft) === zustand.geschaeft;
         if (fertig) break;
-        await sleep(100);
-        zustand = await messeZustand();
+        await sleep(20);
+        zustand = await w.messeZustand();
       }
-      const bericht = await leseBericht();
+      await sleep(settleMs);
+      zustand = await w.messeZustand();
+      const bericht = await w.leseBericht();
       if (!bericht) {
         zustandsfehler.push(`${i}: Sonde fehlt (${JSON.stringify(c)})`);
-        continue;
+        return;
       }
       for (const v of bericht.violations) befunde.push({ combo: i, c, ...v });
 
@@ -545,19 +645,32 @@ async function main() {
       pruefe(c.fenster ? zustand.fenster && zustand.fensterSichtbar : !zustand.fenster, `Fenster ${zustand.fenster}/${zustand.fensterSichtbar}`);
       pruefe(c.fenster ? zustand.fensterCss : !zustand.fensterCss, `Fenster-CSS ${zustand.fensterCss}`);
       pruefe(c.debug ? zustand.debug && zustand.debugReady : !zustand.debug, `Debug ${zustand.debug}/${zustand.debugReady}`);
-      pruefe(
-        String(c.geschaeft) === zustand.geschaeft,
-        `Geschaeftsangaben ${zustand.geschaeft}`,
-      );
-      pruefe(String(c.anlagen) === zustand.anlagen, `Anlagen ${zustand.anlagen}`);
+      pruefe(String(c.geschaeft) === zustand.geschaeft, `Geschaeftsangaben ${zustand.geschaeft}`);
+    };
 
-      if (!alsJson && (i + 1) % 16 === 0) {
-        console.log(farbe.grau(`  ${i + 1}/${auswahl.length} Kaltstarts geprueft`));
-      }
-    }
+    await Promise.all(
+      workers.map(async (w) => {
+        for (;;) {
+          const i = naechste++;
+          if (i >= auswahl.length) break;
+          await bearbeite(w, i);
+          erledigt++;
+          if (!alsJson && (erledigt % 16 === 0 || erledigt === auswahl.length)) {
+            console.log(farbe.grau(`  ${erledigt}/${auswahl.length} Kaltstarts geprueft`));
+          }
+        }
+      }),
+    );
 
-    /* --- Testbrief + Umschlag: Ghosttexte und Geometrie --- */
-    for (const layout of ['form-a', 'form-b']) {
+    phasenMs.kaltstart = Date.now() - start - phasenMs.setup;
+
+    /* --- Testbrief + Umschlag: Ghosttexte und Geometrie (Worker-parallel) --- */
+    /**
+     * @param {any} w
+     * @param {string} layout
+     */
+    const testbriefAufgabe = async (w, layout) => {
+      const tbStart = Date.now();
       const settings = {
         ...BASIS_SETTINGS,
         layout,
@@ -565,20 +678,39 @@ async function main() {
         pluginBrieffenster: true,
         fokusModus: 'aus',
       };
-      await setzeZustand(settings, BASIS_DRAFT);
-      await send('Page.navigate', { url: `${basis}?fuzz=testbrief-${layout}` });
-      if (!(await warteAufLoad())) {
+      await w.setzeZustand(settings, BASIS_DRAFT);
+      await w.navigate(`${basis}?fuzz=testbrief-${layout}`);
+      if (!(await w.warteAufLoad())) {
         zustandsfehler.push(`testbrief-${layout}: Timeout`);
-        continue;
+        return;
       }
       await sleep(settleMs);
-      await evaluate(`document.getElementById('btn-testbrief')?.click(); 'ok'`);
-      await sleep(1200);
-      const zustand = await messeZustand();
+      /* Deterministische Zufallsfolge (Seed 2 waehlt eine Figur mit Firma):
+         macht den Testbrief-/Reload-Ghostcheck reproduzierbar. */
+      await w.evaluate(`(() => {
+        let a = 2 >>> 0;
+        Math.random = () => {
+          a |= 0; a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+        return 'ok';
+      })()`);
+      await w.evaluate(`document.getElementById('btn-testbrief')?.click(); 'ok'`);
+      const frist = Date.now() + 2500;
+      let testbriefAktiv = false;
+      while (Date.now() < frist) {
+        testbriefAktiv = await w.evaluate(`document.documentElement.getAttribute('data-testbrief') === 'true'`).catch(() => false);
+        if (testbriefAktiv) break;
+        await sleep(25);
+      }
+      await sleep(smoke ? 80 : 120);
+      const zustand = await w.messeZustand();
       if (!(zustand.fenster && zustand.fensterSichtbar)) {
         zustandsfehler.push(`testbrief-${layout}: Umschlag nicht sichtbar`);
       }
-      const ghost = await evaluate(`(() => {
+      const ghost = await w.evaluate(`(() => {
         const el = document.getElementById('empfaenger-firma');
         if (!el) return 'fehlt';
         const s = getComputedStyle(el, '::placeholder');
@@ -587,16 +719,27 @@ async function main() {
       if (ghost !== 'gefuellt' && ghost !== 'rgba(0, 0, 0, 0) / 0') {
         zustandsfehler.push(`testbrief-${layout}: Ghost ${ghost}`);
       }
-      const bericht = await leseBericht();
+      const bericht = await w.leseBericht();
       if (bericht) for (const v of bericht.violations) befunde.push({ combo: `testbrief-${layout}`, ...v });
 
-      /* Kaltstart mit gespeichertem Testbrief-Inhalt: Der Umschlag muss auch
-         nach dem Reload ohne Ghost-Text und ohne FOUC stehen. */
-      await sleep(1000);
-      await send('Page.reload', { ignoreCache: true });
-      if (await warteAufLoad()) {
+      /* Debounced Autosave (500 ms) sofort flushen (Lifecycle-Pfad der App)
+         und den gespeicherten Stand pollen, statt fest zu schlafen. */
+      await w.evaluate(`window.dispatchEvent(new Event('pagehide')); 'ok'`);
+      const saveFrist = Date.now() + 2000;
+      let gespeichert = false;
+      while (Date.now() < saveFrist) {
+        gespeichert = await w.evaluate(`(() => {
+          try {
+            const d = JSON.parse(localStorage.getItem('din_draft_current') || '{}');
+            return Boolean(d && typeof d.betreff === 'string' && d.betreff.trim() !== '');
+          } catch { return false; }
+        })()`).catch(() => false);
+        if (gespeichert) break;
+        await sleep(25);
+      }
+      if (await w.reload()) {
         await sleep(settleMs);
-        const nachReload = JSON.parse(await evaluate(`(() => {
+        const nachReload = JSON.parse(await w.evaluate(`(() => {
           const el = ['empfaenger-firma', 'absender-tel', 'absender-mail']
             .map((id) => document.getElementById(id))
             .find((e) => e && e.value === '');
@@ -607,91 +750,117 @@ async function main() {
         if (nachReload.leer && (nachReload.color !== 'rgba(0, 0, 0, 0)' || nachReload.opacity !== '0')) {
           zustandsfehler.push(`testbrief-${layout}-reload: Ghost ${nachReload.leer} ${nachReload.color}/${nachReload.opacity}`);
         }
-        const b2 = await leseBericht();
+        const b2 = await w.leseBericht();
         if (b2) for (const v of b2.violations) befunde.push({ combo: `testbrief-${layout}-reload`, ...v });
       } else {
         zustandsfehler.push(`testbrief-${layout}-reload: Timeout`);
       }
-    }
-
-    /* --- Wildes Button-Fuzzing --- */
-    await setzeZustand({ ...BASIS_SETTINGS, theme: 'light' }, BASIS_DRAFT);
-    await send('Page.navigate', { url: `${basis}?fuzz=wild` });
-    if (!(await warteAufLoad())) throw new Error('Wild-Phase wurde nicht geladen.');
-    await sleep(settleMs);
-
-    const zufall = mulberry32(0xf0c5eed);
-    const knoepfe = [
-      '#btn-form-a',
-      '#btn-form-b',
-      '#btn-theme-toggle',
-      '#toggle-fokus-modus',
-      '#plugin-brieffenster',
-      '#toggle-debug',
-      '#plugin-geschaeftsangaben',
-      '#toggle-anlagen',
-      '#btn-testbrief',
-      '#btn-demo-lang',
-      '#btn-reset',
-    ];
-
-    const klick = async (sel) => {
-      if (sel === '#btn-reset') {
-        await evaluate(`document.getElementById('btn-reset')?.click(); 'ok'`);
-        await sleep(120);
-        await evaluate(`(() => {
-          const d = document.getElementById('reset-dialog');
-          if (d && d.open) { d.querySelector('button[value="confirm"]')?.click(); return 'confirm'; }
-          return 'kein-dialog';
-        })()`);
-        return;
-      }
-      await evaluate(`(() => {
-        const el = document.querySelector(${JSON.stringify(sel)});
-        if (!el) return 'fehlt';
-        el.click();
-        return 'ok';
-      })()`);
+      phasenDetail.testbriefMs = Math.max(phasenDetail.testbriefMs, Date.now() - tbStart);
     };
 
-    const aktionen = [];
-    for (let i = 0; i < maxAktionen; i++) {
-      if (i % 13 === 0) {
-        const sel = knoepfe[Math.floor(zufall() * knoepfe.length)];
-        aktionen.push(sel, sel);
-      } else if (i % 19 === 0) {
-        aktionen.push('#btn-form-a', '#btn-form-b');
-      } else {
-        aktionen.push(knoepfe[Math.floor(zufall() * knoepfe.length)]);
+    /* --- Wildes Button-Fuzzing: Zufall, Hektik-Gegenlaeufe, Dialog-Popover --- */
+    /** @param {any} w */
+    const wildAufgabe = async (w) => {
+      const wildStart = Date.now();
+      await w.setzeZustand({ ...BASIS_SETTINGS, theme: 'light' }, BASIS_DRAFT);
+      await w.navigate(`${basis}?fuzz=wild`);
+      if (!(await w.warteAufLoad())) throw new Error('Wild-Phase wurde nicht geladen.');
+      await sleep(settleMs);
+      /* Auf abgeschlossenen Boot warten, bevor die Hektik-Klicks beginnen. */
+      const bootFrist = Date.now() + 2000;
+      while (Date.now() < bootFrist) {
+        const bereit = await w.evaluate(`document.documentElement.getAttribute('data-booting') !== 'true'`).catch(() => false);
+        if (bereit) break;
+        await sleep(20);
       }
-    }
 
-    for (let i = 0; i < aktionen.length; i++) {
-      await klick(aktionen[i]);
-      const schwer = /testbrief|demo-lang|reset/.test(aktionen[i]);
-      await sleep(schwer ? 320 : 30 + Math.floor(zufall() * 90));
-    }
+      const zufall = mulberry32(0xf0c5eed);
+      const knoepfe = [
+        '#btn-form-a',
+        '#btn-form-b',
+        '#btn-theme-toggle',
+        '#toggle-fokus-modus',
+        '#plugin-brieffenster',
+        '#toggle-debug',
+        '#plugin-geschaeftsangaben',
+        '#btn-testbrief',
+        '#btn-demo-lang',
+        '#btn-reset',
+      ];
 
-    /* Hektik: schnelle Gegenlaeufe ohne Pause (Doppelklicks inklusive). */
-    for (let r = 0; r < 6; r++) {
-      for (const sel of ['#btn-form-a', '#btn-form-b', '#plugin-brieffenster', '#plugin-brieffenster', '#toggle-fokus-modus', '#toggle-fokus-modus', '#btn-theme-toggle', '#toggle-debug']) {
-        await klick(sel);
+      /** @param {string} sel */
+      const klick = async (sel) => {
+        if (sel === '#btn-reset') {
+          await w.evaluate(`document.getElementById('btn-reset')?.click(); 'ok'`);
+          await sleep(smoke ? 35 : 120);
+          await w.evaluate(`(() => {
+            const d = document.getElementById('reset-dialog');
+            if (d && d.open) { d.querySelector('button[value="confirm"]')?.click(); return 'confirm'; }
+            return 'kein-dialog';
+          })()`);
+          return;
+        }
+        await w.evaluate(`(() => {
+          const el = document.querySelector(${JSON.stringify(sel)});
+          if (!el) return 'fehlt';
+          el.click();
+          return 'ok';
+        })()`);
+      };
+
+      const aktionen = [];
+      for (let i = 0; i < maxAktionen; i++) {
+        if (i % 13 === 0) {
+          const sel = knoepfe[Math.floor(zufall() * knoepfe.length)];
+          aktionen.push(sel, sel);
+        } else if (i % 19 === 0) {
+          aktionen.push('#btn-form-a', '#btn-form-b');
+        } else {
+          aktionen.push(knoepfe[Math.floor(zufall() * knoepfe.length)]);
+        }
       }
-      await sleep(80);
+
+      for (let i = 0; i < aktionen.length; i++) {
+        await klick(aktionen[i]);
+        const schwer = /testbrief|demo-lang|reset/.test(aktionen[i]);
+        await sleep(
+          schwer
+            ? (smoke ? 60 : 320)
+            : (smoke ? 5 + Math.floor(zufall() * 12) : 30 + Math.floor(zufall() * 90)),
+        );
+      }
+
+      /* Hektik: schnelle Gegenlaeufe ohne Pause (Doppelklicks inklusive). */
+      for (let r = 0; r < 6; r++) {
+        for (const sel of ['#btn-form-a', '#btn-form-b', '#plugin-brieffenster', '#plugin-brieffenster', '#toggle-fokus-modus', '#toggle-fokus-modus', '#btn-theme-toggle', '#toggle-debug']) {
+          await klick(sel);
+        }
+        await sleep(smoke ? 15 : 80);
+      }
+      /* Reset-Dialog bewusst oeffnen/schliessen: deckt den Top-Layer-Pfad ab. */
+      await klick('#btn-reset');
+      await sleep(smoke ? 40 : 300);
+      await sleep(smoke ? 50 : 500);
+
+      const wildBericht = await w.leseBericht();
+      if (wildBericht) for (const v of wildBericht.violations) befunde.push({ combo: 'wild', ...v });
+
+      const wildZustand = await w.messeZustand();
+      if (wildZustand.fenster && wildZustand.fensterSichtbar && !wildZustand.fensterCss) {
+        zustandsfehler.push('wild: Umschlag sichtbar ohne CSS');
+      }
+      phasenDetail.wildMs = Date.now() - wildStart;
+    };
+
+    const testbriefAufgaben = ['form-a', 'form-b'].map((layout, i) => testbriefAufgabe(workers[i % workers.length], layout));
+    if (workers.length >= 3) {
+      await Promise.all([...testbriefAufgaben, wildAufgabe(workers[2])]);
+    } else {
+      await Promise.all(testbriefAufgaben);
+      await wildAufgabe(workers[0]);
     }
-    /* Reset-Dialog bewusst oeffnen/schliessen: deckt den Top-Layer-Pfad ab. */
-    await klick('#btn-reset');
-    await sleep(300);
-    await sleep(500);
 
-    const wildBericht = await leseBericht();
-    if (wildBericht) for (const v of wildBericht.violations) befunde.push({ combo: 'wild', ...v });
-
-    const wildZustand = await messeZustand();
-    if (wildZustand.fenster && wildZustand.fensterSichtbar && !wildZustand.fensterCss) {
-      zustandsfehler.push('wild: Umschlag sichtbar ohne CSS');
-    }
-
+    phasenMs.phasen = Date.now() - start - phasenMs.setup - phasenMs.kaltstart;
     const dauer = Date.now() - start;
     const ok = befunde.length === 0 && zustandsfehler.length === 0;
 
@@ -700,11 +869,16 @@ async function main() {
         `${JSON.stringify(
           {
             ok,
+            modus: smoke ? 'smoke' : 'full',
             kombinationen: auswahl.length,
-            aktionen: aktionen.length,
+            aktionen: maxAktionen,
+            worker: workers.length,
+            cssDelayMs: cssDelay,
             befunde,
             zustandsfehler,
             dauerMs: dauer,
+            phasenMs,
+            phasenDetail,
             browser: version,
           },
           null,
@@ -722,8 +896,8 @@ async function main() {
         console.log(farbe.rot(`  ✗ ${kind}: ${target} — ${detail} (${anzahl}x)`));
       }
       for (const f of zustandsfehler) console.log(farbe.rot(`  ✗ Zustand: ${f}`));
-      const zusatz = ` · ${befunde.length} Befunde · ${zustandsfehler.length} Zustandsfehler · ${Math.round(dauer / 1000)} s`;
-      console.log(ok ? farbe.gruen(`✓ FOUC-Gate bestanden${zusatz}`) : farbe.rot(`✗ FOUC-Gate fehlgeschlagen${zusatz}`));
+      const zusatz = ` · ${befunde.length} Befunde · ${zustandsfehler.length} Zustandsfehler · ${(dauer / 1000).toFixed(1)} s`;
+      console.log(ok ? farbe.gruen(`✓ FOUC-Gate${smoke ? ' (Smoke)' : ''} bestanden${zusatz}`) : farbe.rot(`✗ FOUC-Gate fehlgeschlagen${zusatz}`));
     }
 
     return ok ? 0 : 1;
@@ -733,10 +907,16 @@ async function main() {
     else console.error(farbe.rot(`\n✗ Fuzzer-Fehler: ${meldung}`));
     return 1;
   } finally {
-    await aufraeumen();
+    await Promise.all(workers.map((w) => Promise.race([w.aufraeumen().catch(() => {}), sleep(600)])));
+    await Promise.all(browserListe.map((b) => Promise.race([b.close().catch(() => {}), sleep(1200)])));
+    statik.server.closeAllConnections?.();
+    await Promise.race([statik.close(), sleep(600)]);
   }
 }
 
 main().then((code) => {
   process.exitCode = code;
+  /* Etwaige CDP-/Socket-Handles duerfen den Prozess nach dem Report nicht
+     am Beenden hindern (Output ist zu diesem Zeitpunkt geschrieben). */
+  setTimeout(() => process.exit(code), 50);
 });

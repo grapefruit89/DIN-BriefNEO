@@ -6582,7 +6582,8 @@ describe('Anlagen aus Inhalt, Fusszeile als Root-Attribut (ADR-KISS-MINIMAL-JS)'
     assert(common.includes('translate: 0 1.4em;'), 'Ruhezustand: Label sitzt unten auf der Eingabezeile');
     assert(common.includes('#anlagenvermerk:focus-within .anlagen-heading'), 'Fokus hebt das Label nach oben');
     assert(common.includes('#anlagenvermerk:has(#anlagen-angabe:not(:placeholder-shown)) .anlagen-heading'), 'Inhalt haelt das Label oben');
-    assert(common.includes('font-weight: 700;'), 'Label bleibt fett');
+    assert(common.includes('font-weight: 400;'), 'Ghost-Label startet normalgewichtig');
+    assert(common.includes('font-weight: 700;'), 'Aktives Label wird fett');
     assert(common.includes('color: var(--blatt-schwach);'), 'Ghost-Farbe fuer leere Anlagen');
     assert(common.includes('color: inherit;') && common.includes('translate: 0 0;'), 'Aktiv: dunkle Farbe und Ueberschriftenposition');
     assert(common.includes('#anlagen-angabe::placeholder {\n  color: transparent;'), 'Textarea-Platzhalter nicht doppelt');

@@ -80,7 +80,7 @@ const MESSUNG = `(() => {
 /** @type {{ schritt: string, breite: number, links: number, scrollt: boolean, soll: boolean, ok: boolean }[]} */
 const schritte = [];
 
-const warteAufMessung = async (sollScrollen, timeout = 6000) => {
+const warteAufMessung = async (sollScrollen, timeout = 12000) => {
   const frist = Date.now() + timeout;
   while (Date.now() < frist) {
     const m = await cdp.evaluate(MESSUNG);
@@ -95,6 +95,7 @@ const pruefe = async (schritt, sollScrollen) => {
   schritte.push({ schritt, breite: m?.breite ?? 0, links: m?.links ?? 0, scrollt: m?.scrollt ?? false, soll: sollScrollen, ok });
 };
 
+await warteAufMessung(false, 12000);
 await pruefe('eine Seite', false);
 
 /* Mehrseitig: der Addon-Text liefert echte 3 Seiten (keine Attrappe). */

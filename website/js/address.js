@@ -510,6 +510,9 @@ AddressIntelligence.wireDOM = function wireDOM() {
       hidePopoverSafe(suggestionsPopover);
       el.removeAttribute('aria-activedescendant');
     });
+    /* Tippen entwertet die markierte Zeile sofort — der Neuaufbau ist
+       debounced, die Markierung darf nicht so lange auf eine alte ID zeigen. */
+    el.addEventListener('input', () => el.removeAttribute('aria-activedescendant'));
     el.addEventListener('keydown', handleKeyNav);
   }
   /* Ein Popover, drei Comboboxen: `aria-expanded` folgt dem nativen
@@ -517,7 +520,8 @@ AddressIntelligence.wireDOM = function wireDOM() {
   suggestionsPopover.addEventListener('toggle', (e) => {
     const offen = /** @type {ToggleEvent} */ (e).newState === 'open';
     for (const el of comboboxFelder) {
-      el.setAttribute('aria-expanded', String(offen));
+      /* Eine Liste, drei Felder: nur das fokussierte Feld ist „expanded". */
+      el.setAttribute('aria-expanded', String(offen && document.activeElement === el));
       if (!offen) el.removeAttribute('aria-activedescendant');
     }
   });
@@ -705,6 +709,11 @@ function ersterStadtteil(district, city) {
    Optionen: nurOrte (keine Firmen im Absender), beiWahl (eigene Auswahl).
    Nicht wieder eine zweite Kopie daneben bauen. */
 function renderUniversalSuggestions(matches, totalCount, ortEl, firmaEl, strasseEl, popoverEl, anchorEl = null, isPlzList = false, optionen = {}) {
+  /* Neuaufbau: die Markierung der alten Liste ist damit ungueltig. Das
+     fokussierte Feld ist der Traeger — anchorEl ist bei den Ort-Pfaden null. */
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.removeAttribute('aria-activedescendant');
+  }
   const render = () => {
     popoverEl.replaceChildren();
 

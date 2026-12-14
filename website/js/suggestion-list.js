@@ -176,6 +176,9 @@ export function initVorschlagsliste(cfg) {
   const zeichne = (liste) => {
     eintraege = liste;
     popover.replaceChildren();
+    /* Die alte Markierung gilt fuer die alte Liste: nach dem Neuaufbau zeigt
+       aria-activedescendant sonst auf eine ID, die es nicht mehr gibt. */
+    feld.removeAttribute('aria-activedescendant');
     const aktuell = String(wert() || '').trim();
     liste.forEach((v, index) => {
       const li = document.createElement('li');
@@ -245,6 +248,7 @@ export function initVorschlagsliste(cfg) {
         showPopoverSafe(popover);
       } else {
         hidePopoverSafe(popover);
+        feld.removeAttribute('aria-activedescendant');
       }
       return;
     }

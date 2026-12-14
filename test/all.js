@@ -6712,8 +6712,11 @@ describe('Strukturvertrag liegt nicht in der Design-Schicht (Befund B15)', () =>
     assert(pos('Textformatierung') > -1 && pos('Postvermerk') > -1, 'Formatierung und Postvermerk vorhanden');
     assert(pos('Textformatierung') < pos('Postvermerk'), 'Textformatierung vor Postvermerk');
     assert(pos('Postvermerk') < pos('DIN-Layout & Marken'), 'Postvermerk vor Layout/Marken');
-    assert(pos('DIN-Layout & Marken') < pos('Fußzeile anzeigen'), 'Layout vor Fusszeile');
-    assert(pos('Fußzeile anzeigen') < pos('Unterschrift / Stempel'), 'Fusszeile vor Unterschrift');
+    assert(pos('DIN-Layout & Marken') < pos('Geschäftszeile (Fußblock)'), 'Layout vor Fusszeile');
+    assert(pos('Geschäftszeile (Fußblock)') < pos('Unterschrift / Stempel'), 'Fusszeile vor Unterschrift');
+    const layoutGroup = zone.querySelector('fieldset');
+    assert(layoutGroup?.querySelector('#toggle-falzmarken'), 'Falzmarken bleiben in der Layout-Gruppe');
+    assert(layoutGroup?.querySelector('#toggle-fuss'), 'Fusszeile sitzt wieder in derselben Gruppe wie die Marken');
     for (const id of ['btn-bold', 'btn-italic', 'btn-quote', 'seitenleiste-postvermerk-select', 'btn-form-a', 'btn-form-b', 'btn-rand-u-30', 'toggle-falzmarken', 'toggle-fuss', 'btn-unterschrift-aktion']) {
       assert(zone.querySelector(`#${id}`), `${id} bleibt in zone-dokument`);
     }

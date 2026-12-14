@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 470 Fälle abdecken"
+title: "Test-Dossier: was die 493 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 470 Fälle in 122 Gruppen.
+**Zahl:** 493 Fälle in 126 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -33,10 +33,11 @@ dick** ein Bereich abgedeckt ist.
 
 | Gruppe | Fälle |
 |---|---:|
-| PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill) | 45 |
+| PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill) | 47 |
 | Testbrief: Thema, Besetzung und Szenario | 19 |
 | Import/Export: DIN-Brief-JSON-Payload (pure Funktionen) | 16 |
 | Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples) | 13 |
+| Sanitizer: Mutation-XSS-Muster (B108) | 11 |
 | PLZ-Vorschlaege: Ausklappen ab 8, Ortsfarben (2026-11-13) | 10 |
 | State: reine Funktionen & Wire-Roundtrip (D1 Stufe 1) | 10 |
 | 51-storage: Primitive KISS Funktionen & STORAGE_KEYS | 9 |
@@ -44,21 +45,22 @@ dick** ein Bereich abgedeckt ist.
 | formatTelefonnummer (DIN 5008 11.3.2) | 9 |
 | SalutationEngine: Anrede-Ableitung (pure Funktion & KISS) | 9 |
 | Geo-Cache: Ringspeicher im localStorage (2026-11-22) | 8 |
-| PLZ-Daten-Integration (Teil 1: echte Datensätze) | 7 |
+| PLZ-Daten-Integration (Teil 1: echte Datensätze) | 8 |
+| Addon-Lebenszyklus (activate/dispose) | 6 |
 | Anschriftfeld — DIN-Zone reserviert | 6 |
 | applyMicroTypography & formatElementMicroTypography (DIN 5008 § 7.2 & § 8.2 — Plan 10) | 6 |
 | FontFeature: Minimalistischer 2-Zustände Font-Button & Kaskade | 6 |
 | Geschäftsangaben (Addon, § 35a GmbHG) | 6 |
+| Straßen-Nähe: woher der Bias kommt (2026-11-22) | 6 |
 | Textformatierung — Toolbar | 6 |
 | window.dinApi: Brief-Schnittstelle für Agenten (2026-11-22) | 6 |
-| Addon-Lebenszyklus (activate/dispose) | 5 |
+| Anschriftfelder als <input>: Speichern, Reset, Grenzen | 5 |
 | Betreff — unter Falzmarke 1 (DIN 20.9.2) | 5 |
 | Caret in nativen Feldern (Befund B12) | 5 |
 | GiroCode-Addon (EPC069-12, offline) | 5 |
 | ortsVorschlaege: eine Wahrheit fuer Feld und Debug (2026-11-22) | 5 |
 | parseDinLetterPayload — Schema-Reihenfolge | 5 |
 | SettingsManager: Drill-Down Modus-Umschaltung (Seitenleiste) | 5 |
-| Straßen-Nähe: woher der Bias kommt (2026-11-22) | 5 |
 | Strukturvertrag liegt nicht in der Design-Schicht (Befund B15) | 5 |
 | AddressDomain: Reine PLZ- und Adressauflösung (Phase 3) | 4 |
 | Amtliche Gemeinden je PLZ (OpenPLZ, 2026-12-10) | 4 |
@@ -81,7 +83,6 @@ dick** ein Bereich abgedeckt ist.
 | toggleInlineFormat — Italic | 4 |
 | Vorschlagslisten: Hoehe bis 20 mm vor den Blatt-Unterrand (2026-11-22) | 4 |
 | Agenten-Kanal ohne Debug-Port (live-bridge.js, 2026-12-02) | 3 |
-| Anschriftfelder als <input>: Speichern, Reset, Grenzen | 3 |
 | D1 Stufe 3: Zustand und DOM driften nicht auseinander | 3 |
 | Datum überlebt den Reload (F5, Batch 05) | 3 |
 | DraftManager: Anlagen-Restore (M2 Datenverlust-Fix) | 3 |
@@ -102,6 +103,7 @@ dick** ein Bereich abgedeckt ist.
 | AddressData: Reine Datenlogik und Entkopplungs-Parität (P1a) | 2 |
 | Anschriftfeld — Rücksendeangabe gruppiert | 2 |
 | Ansicht ist eine Radiogruppe, kein Checkbox-Trick (Befund B14) | 2 |
+| B107: stille Fehlerpfade melden | 2 |
 | B52 Addon-Plugin-Vertrag (Poka-Yoke) | 2 |
 | CSS: Feld-Chrom gilt für contenteditable UND native Felder | 2 |
 | D1 Stufe 2: Save-Pfad über toWire ist byte-gleich | 2 |
@@ -112,6 +114,7 @@ dick** ein Bereich abgedeckt ist.
 | DraftManager: Stabilitäts-Audit & Quota-Fehlerbehandlung (B54) | 2 |
 | Druck: Absätze und @page-Regel | 2 |
 | Eingabe-Sperre bei voller Feldbreite (A49-Ausnahme) | 2 |
+| G10: Nur Chromium 158+ (Nutzer-Gesetz) | 2 |
 | Init degradiert statt abzubrechen (Invariante 2026-11-22) | 2 |
 | Jedes Fokusziel hat eine benannte Gruppe (B75) | 2 |
 | Layout Stability / Zero CLS | 2 |
@@ -150,6 +153,7 @@ dick** ein Bereich abgedeckt ist.
 | feldWert: kanonischer Feldwert-Leser (field.js) | 1 |
 | Import ist atomar (Befund B13) | 1 |
 | initSenderSync: Nutzertext überlebt Undo/Restore | 1 |
+| Kontrast-Spiegel deckt die Tokens (keine zweite Wahrheit) | 1 |
 | Popover-Anker (Ratsche gegen CSS-Kollateralschaden, 2026-11-22) | 1 |
 | Rücksendeangabe — Text-Breite | 1 |
 | Seitenleiste hat eine Ueberschriften-Hierarchie (Befund B14) | 1 |

@@ -21,12 +21,12 @@ jobs:
         with:
           node-version: '22'
 
-      # `plz --download` holt OpenPLZ (PLZ + Gemeinden) und Wikidata (Kreissitz),
+      # `plz --fetch` holt OpenPLZ (PLZ + Gemeinden) und Wikidata (Kreissitz),
       # schreibt beide Caches unter tools/data/ erst nach vollstaendigem Abruf
       # und bricht bei Netzfehlern ab, ohne den alten Stand zu ueberschreiben.
       - name: Build Columnar PLZ & Grosskunden Datasets
         run: |
-          node tools/content.mjs plz --download
+          node tools/content.mjs plz --fetch
           node tools/content.mjs grosskunden
 
       - name: Provide Biome (Version from biome.json)
@@ -34,7 +34,10 @@ jobs:
 
       - name: Run Integrity Gates
         run: |
-          npm test
+          # Der Runner bringt in der Regel Chrome mit; fehlt er, ist das fuer den
+          # Datenjob kein Abbruchgrund (fitness.yml setzt denselben Schalter).
+          node tools/runtime.mjs test --allow-missing-browser
+          node test/corpus/run.js
           npm run check
           npm run check:fitness
 

@@ -6784,6 +6784,26 @@ describe('Sidebar-Bereinigung 2026-12-14: Brief, Einstellungen, Kopf, Popover', 
     assert(settingsSrc.includes('this.settings.pluginGeschaeftsangaben = true'), 'toggle-fuss aktiviert das Addon automatisch');
   });
 
+  it('Orts-Invarianten: toggle-fuss bleibt in Einstellungen, btn-testbrief bleibt in der Brief-Hauptansicht', async () => {
+    const html = await (await fetch('/website/index.html')).text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const brief = doc.getElementById('zone-dokument');
+    const setup = doc.getElementById('zone-setup');
+    const exportGroup = doc.querySelector('.seitenleiste-export-group');
+
+    const fuss = setup?.querySelector('#toggle-fuss');
+    assert(fuss, '#toggle-fuss bleibt in #zone-setup (Einstellungen)');
+    assert(setup?.querySelector('label[for="toggle-fuss"]'), 'toggle-fuss-Label bleibt in #zone-setup');
+    assert(!brief?.querySelector('#toggle-fuss'), '#toggle-fuss darf nie in #zone-dokument (Brief) stehen');
+    assert(!brief?.querySelector('label[for="toggle-fuss"]'), 'toggle-fuss-Label darf nie im Brief stehen');
+
+    const muster = exportGroup?.querySelector('#btn-testbrief');
+    assert(muster, '#btn-testbrief bleibt in der Brief-Hauptansicht (.seitenleiste-export-group)');
+    assertEqual(muster?.getAttribute('data-addon'), 'testbrief', 'Musterbrief behaelt seinen Addon-Vertrag');
+    assert(!setup?.querySelector('#btn-testbrief'), '#btn-testbrief darf nie in #zone-setup (Einstellungen) stehen');
+    assert(!exportGroup?.closest('#zone-setup'), 'Ausgabegruppe bleibt ausserhalb der Einstellungen');
+  });
+
   it('Popover raus aus zone-dokument, Wrapper weg, ruhiger Footer', async () => {
     const html = await (await fetch('/website/index.html')).text();
     const doc = new DOMParser().parseFromString(html, 'text/html');

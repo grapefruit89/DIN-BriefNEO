@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 507 Fälle abdecken"
+title: "Test-Dossier: was die 508 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 507 Fälle in 129 Gruppen.
+**Zahl:** 508 Fälle in 129 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -94,6 +94,7 @@ dick** ein Bereich abgedeckt ist.
 | formatIban (DIN 5008 § 11.3.1) | 3 |
 | Fristenrechner-Addon (§ 193 BGB, offline) | 3 |
 | Schalter-Semantik: eine Regel statt drei (B65) | 3 |
+| Sidebar-Bereinigung 2026-12-14: Brief, Einstellungen, Kopf, Popover | 3 |
 | Strassen-Autovervollstaendigung (Geoapify) | 3 |
 | Strukturvertrag liegt nicht in der Design-Schicht (Befund B15) | 3 |
 | Tab-Sperre (B81, 2026-12-07) | 3 |
@@ -129,7 +130,6 @@ dick** ein Bereich abgedeckt ist.
 | resetDraft — Privacy (Briefdaten vs. Präferenzen) | 2 |
 | SalutationFeature: Auto-Seed & Undo-Härtung (meta.userSet Synchronisation) | 2 |
 | Sichtbarkeit ohne JS-Spiegel (Batch 01, 2026-11-14) | 2 |
-| Sidebar-Bereinigung 2026-12-14: Brief, Einstellungen, Kopf, Popover | 2 |
 | test/fixtures/brief-42.json | 2 |
 | Testbrief: direkter Snapshot, nur die PLZ-Erkennung ist gesperrt | 2 |
 | text-fit ist verboten (P39) | 2 |

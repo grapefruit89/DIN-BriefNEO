@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 505 Fälle abdecken"
+title: "Test-Dossier: was die 507 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 505 Fälle in 129 Gruppen.
+**Zahl:** 507 Fälle in 129 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -62,6 +62,7 @@ dick** ein Bereich abgedeckt ist.
 | ortsVorschlaege: eine Wahrheit fuer Feld und Debug (2026-11-22) | 5 |
 | parseDinLetterPayload — Schema-Reihenfolge | 5 |
 | SettingsManager: Drill-Down Modus-Umschaltung (Seitenleiste) | 5 |
+| SignatureFeature: 2-Zustände Button & Handle-Bereinigung | 5 |
 | AddressDomain: Reine PLZ- und Adressauflösung (Phase 3) | 4 |
 | Amtliche Gemeinden je PLZ (OpenPLZ, 2026-12-10) | 4 |
 | Anlagen-Migration | 4 |
@@ -93,7 +94,6 @@ dick** ein Bereich abgedeckt ist.
 | formatIban (DIN 5008 § 11.3.1) | 3 |
 | Fristenrechner-Addon (§ 193 BGB, offline) | 3 |
 | Schalter-Semantik: eine Regel statt drei (B65) | 3 |
-| SignatureFeature: 2-Zustände Button & Handle-Bereinigung | 3 |
 | Strassen-Autovervollstaendigung (Geoapify) | 3 |
 | Strukturvertrag liegt nicht in der Design-Schicht (Befund B15) | 3 |
 | Tab-Sperre (B81, 2026-12-07) | 3 |

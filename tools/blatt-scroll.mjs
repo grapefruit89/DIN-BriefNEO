@@ -80,6 +80,15 @@ const MESSUNG = `(() => {
 /** @type {{ schritt: string, breite: number, links: number, scrollt: boolean, soll: boolean, ok: boolean }[]} */
 const schritte = [];
 
+const warteAufMessung = async (sollScrollen, timeout = 6000) => {
+  const frist = Date.now() + timeout;
+  while (Date.now() < frist) {
+    const m = await cdp.evaluate(MESSUNG);
+    if (m && m.breite === ERWARTETE_BREITE && m.scrollt === sollScrollen) return;
+    await sleep(100);
+  }
+};
+
 const pruefe = async (schritt, sollScrollen) => {
   const m = await cdp.evaluate(MESSUNG);
   const ok = Boolean(m) && m.breite === ERWARTETE_BREITE && m.scrollt === sollScrollen;
@@ -96,7 +105,7 @@ await cdp.evaluate(`(async () => {
   t.dispatchEvent(new Event('input', { bubbles: true }));
   return true;
 })()`);
-await sleep(1800);
+await warteAufMessung(true);
 await pruefe('drei Seiten', true);
 
 await cdp.evaluate(`(() => {
@@ -105,7 +114,7 @@ await cdp.evaluate(`(() => {
   t.dispatchEvent(new Event('input', { bubbles: true }));
   return true;
 })()`);
-await sleep(1200);
+await warteAufMessung(false, 5000);
 await pruefe('wieder eine Seite', false);
 
 /* Bewusstes Vergroessern (Debug-Regler) darf Scrollen erlauben — G7. */
@@ -114,8 +123,13 @@ await cdp.evaluate(`(async () => {
   m.wendeBlattBreite(1200);
   return true;
 })()`);
-await sleep(500);
-const gezoomt = await cdp.evaluate(MESSUNG);
+let gezoomt = null;
+const zoomFrist = Date.now() + 4000;
+while (Date.now() < zoomFrist) {
+  gezoomt = await cdp.evaluate(MESSUNG);
+  if (gezoomt && gezoomt.breite === 1200 && gezoomt.scrollt === true) break;
+  await sleep(100);
+}
 schritte.push({
   schritt: 'gezoomt (1200 px)',
   breite: gezoomt?.breite ?? 0,

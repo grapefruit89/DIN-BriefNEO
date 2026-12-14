@@ -29,7 +29,7 @@ depends_on:
 > **Aktualisieren:** `node tools/query_chrome_feature.mjs "<thema>"` (live gegen
 > chromestatus) oder `website/tools/browser-audit.html` im Browser.
 
-## 1. Was wir bereits nutzen (Baseline Chromium 150+)
+## 1. Was wir bereits nutzen (Baseline Chromium 158+)
 
 | Feature | Wo | Wofür |
 |---|---|---|

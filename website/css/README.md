@@ -2,7 +2,7 @@
 
 > **Stand:** 10. Dezember 2026  
 > **Umfang:** 4 aktive Stylesheets (`base.css`, `sidebar.css`, `sheet-common.css`, `sheet-multipage.css`)  
-> **Plattform:** Reines natives Chromium 150+ Baseline (CSS `@function`, CSS Multi-column L2, Container Queries, OKLCH, native Popovers)
+> **Plattform:** Reines natives Chromium 158+ Baseline (CSS `@function`, CSS Multi-column L2, Container Queries, OKLCH, native Popovers)
 
 ---
 

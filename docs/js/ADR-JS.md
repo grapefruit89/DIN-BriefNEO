@@ -60,7 +60,7 @@ Das Projekt verfügt über eine flache Modulstruktur unter `website/js/` (AGENTS
 * Validiert gespeicherte Custom-Fonts und registriert diese via `FontFace` API.
 
 ### 2. `webapi.d.ts` (Ambient TypeScript-Definitionen)
-* Typisierungen für moderne Browser-APIs der Chromium 150+ Baseline.
+* Typisierungen für moderne Browser-APIs der Chromium 158+ Baseline.
 * Ergänzt globale Typen für die W3C `Temporal` API (`Temporal.Now.plainDateISO()`) und Accessibility-APIs wie `ariaNotify`.
 
 ### 3. `binary-storage.js` (Asynchroner Blob-Speicher via IndexedDB)
@@ -179,7 +179,7 @@ Alle 17 Module unter `website/js/` sind strikt hierarchisch in 5 Schichten (Laye
   - `core.js`: Natives Pub/Sub-Fundament (`eventBus`, `Events`), Top-Layer-Toasts (`#hinweis-v4`), Popover-Guards.
   - `format.js`: Zustandsloses, normgerechtes Parsen und Formatieren nach DIN 5008 (100% reine Funktionen).
   - `boot.js`: Synchrones, blockierendes Head-Script für FOUC-Schutz, Pre-Paint-Theme & Sheet-Selektion.
-  - `webapi.d.ts`: Ambient-Typdefinitionen für Chromium 150+ Baseline (`Temporal`, `ariaNotify`).
+  - `webapi.d.ts`: Ambient-Typdefinitionen für Chromium 158+ Baseline (`Temporal`, `ariaNotify`).
 
 ### 3.3 Grenzen der Entkopplung
 

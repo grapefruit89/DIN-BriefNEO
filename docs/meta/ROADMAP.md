@@ -34,7 +34,7 @@ depends_on:
 ## Leitplanken
 
 Neue Vorhaben müssen mit der [[spec]], dem [[Immutable-Law-Catalog]] und der
-Chrome-150+-Baseline aus [[longevity-guidelines]] vereinbar sein. Research ist
+Chrome-158+-Baseline aus [[longevity-guidelines]] vereinbar sein. Research ist
 Begründung und Quelle, aber keine automatische Produktanforderung.
 
 ## Priorität 1 — Mehrseitige Briefe

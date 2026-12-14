@@ -16,7 +16,7 @@ depends_on:
 # DIN-Brief Neo: Zentraler Dokumentations- & Architektur-Hub
 
 > **Willkommen im Dokumentationszentrum von DIN-Brief Neo.**  
-> Autarker, serverloser DIN-5008-Briefbogen im Browser (Form A & B) — 100% offline-fähig, null Build-Tools, null externe Laufzeit-Abhängigkeiten, optimiert für Chrome 150+ (Standard-Baseline).
+> Autarker, serverloser DIN-5008-Briefbogen im Browser (Form A & B) — 100% offline-fähig, null Build-Tools, null externe Laufzeit-Abhängigkeiten, optimiert für Chrome 158+ (Standard-Baseline).
 
 Werkzeug für die Sichtprüfung: **[AI-AGENTS-CLI.md](meta/AI-AGENTS-CLI.md)** (Chrome DevTools MCP an die laufende App).
 
@@ -198,7 +198,7 @@ schlägt fehl, sobald eine Datei fehlt.
 - [[SCRATCHPAD]] — Scratchpad — 'sollten wir reinschauen', noch nicht entschieden
 - [[SEMANTIC-ANCHORS]] — SEMANTIC-ANCHORS: Projektbegriffe und ihre etablierten Namen
 - [[TEMPLATES]] — Vorlagen für Dokumente (ADR & Guide)
-- [[TEST-DOSSIER]] — Test-Dossier: was die 427 Fälle abdecken
+- [[TEST-DOSSIER]] — Test-Dossier: was die 484 Fälle abdecken
 - [[salutation-review-todo]] — To-do & Review-Auftrag: Salutation-Engine Grenzfälle (4/80 Korpus-Fälle)
 - [[tooling-overview]] — Tool-Inventur — tools/
 

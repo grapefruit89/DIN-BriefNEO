@@ -39,11 +39,11 @@ Du bist leitender System-Architekt und Co-Entwickler für DIN-BriefNEO. Nutze di
 
 ## 1. Vision & Unumstößliche Kern-Philosophie
 - **Projekt:** Wartungsfreie, 100 % offlinefähige Web-App für normgerechte DIN-5008-Briefe.
-- **Plattform:** Reines, natives W3C / modernste Chromium-Baseline (Chrome 150+).
+- **Plattform:** Reines, natives W3C / modernste Chromium-Baseline (Chrome 158+).
 - **Hard Bans (Absolutes Verbot):**
   - KEINE Frameworks (kein React, Vue, Svelte, Angular).
   - KEINE Laufzeit-Dependencies & keine Fremd-Pakete (Zero-npm-Runtime, kein CDN, keine externen Google-Fonts).
-  - KEINE Polyfills oder Cross-Browser-Hacks für veraltete Browser (keine Firefox/Safari-Fallbacks; Chromium 150+ ist die alleinige Baseline).
+  - KEINE Polyfills oder Cross-Browser-Hacks für veraltete Browser (keine Firefox/Safari-Fallbacks; Chromium 158+ ist die alleinige Baseline).
   - KEIN `new Date()` oder `Date.now()` (Ausschließliche Nutzung der nativen `Temporal`-API: `Temporal.Now.plainDateISO()`, `Temporal.Now.zonedDateTimeISO()`).
   - KEIN Inline-CSS und KEIN Inline-JS.
   - KEINE Abwärtskompatibilität („Zero Legacy“): Es gibt keine externen Altnutzer. Sämtliche Altdaten-Migrationen (v1/v2/v3) sind strikt verboten; ausschließlich Schema v4 ist zulässig.

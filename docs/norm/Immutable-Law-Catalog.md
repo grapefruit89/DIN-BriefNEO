@@ -39,7 +39,7 @@ sections:
 
 Dieses Dokument ist die autoritative Quelle für Verbote und Plattformprinzipien. Es wird **referenziert**, nicht an fünfzehn Stellen kopiert. Es enthält nicht die 45 Atomnamen und nicht die DIN-Millimeter.
 
-Die Browser-Baseline steht nur in [[longevity-guidelines]]: **Chrome 150+** (Chrome-only-Spezialisierung).
+Die Browser-Baseline steht nur in [[longevity-guidelines]]: **Chrome 158+** (Chrome-only-Spezialisierung).
 
 **Laufzeitkontext:** Die App läuft ausschliesslich über einen lokalen Webserver. `file://` ist seit
 ESM + CSP kein unterstütztes Ziel mehr und darf **nicht** als Begründung für Normen herangezogen
@@ -191,6 +191,12 @@ Soweit nicht anders markiert: HARD BAN.
 | # | Stufe | ANTIPATTERN | Ersatz | Grund |
 | :--- | :--- | :--- | :--- | :--- |
 | A69 | HARD BAN | WebMCP und jeder andere **browser-eingebaute** Agenten-Transport: `document.modelContext`, `registerTool()`, `window.dinBriefAgent`, `addons/webmcp-bridge.js` | genau **ein** Transport — der Live-Kanal (`website/js/live-bridge.js` + `tools/runtime.mjs live`) auf Basis von `website/js/werkzeuge.js` | Am 2026-12-07 ersatzlos entfernt (Nutzer: „das kann ausnahmslos weg"). Ein zweiter Weg in den Brief ist eine zweite Wahrheit, die niemand mehr pflegt. No-Fly-Liste: `tools/no-fly.mjs` (Gesetz G9). |
+
+### Plattform & Browser
+
+| # | Stufe | ANTIPATTERN | Ersatz | Grund |
+| :--- | :--- | :--- | :--- | :--- |
+| A70 | HARD BAN | Cross-Browser-Umbau und Fallbacks für andere Engines: Firefox-/Safari-Zweige, Polyfills, Vendor-Prefixe (`-webkit-`, `-moz-`), Browser-Weichen (`navigator.userAgent`), Browser-Matrix-Tooling (`browserslist`, `baseline-browser-mapping`), `@supports not` als Ersatz für fehlende Features | ausschließlich Chromium 158+; native Plattform-API ohne Abzweig. Fehlt eine API: Feature streichen, nicht nachbauen | Die genutzten CSS-Features (Anchor Positioning, `appearance: base-select`, Popover, `closedby`) sind in anderen Engines nicht verfügbar; ein Umbau würde das Produkt verwässern. Nutzerentscheidung 2026-12-14: „hier wird **nichts** umgebaut, das bleibt alles so". Mobile ist ebenfalls kein Ziel (eigene App/Plugin). |
 
 ### UI-Zustand & Semantik
 

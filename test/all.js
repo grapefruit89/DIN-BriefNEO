@@ -6712,12 +6712,9 @@ describe('Strukturvertrag liegt nicht in der Design-Schicht (Befund B15)', () =>
     assert(pos('Textformatierung') > -1 && pos('Postvermerk') > -1, 'Formatierung und Postvermerk vorhanden');
     assert(pos('Textformatierung') < pos('Postvermerk'), 'Textformatierung vor Postvermerk');
     assert(pos('Postvermerk') < pos('DIN-Layout & Marken'), 'Postvermerk vor Layout/Marken');
-    assert(pos('DIN-Layout & Marken') < pos('Geschäftszeile (Fußblock)'), 'Layout vor Fusszeile');
-    assert(pos('Geschäftszeile (Fußblock)') < pos('Unterschrift / Stempel'), 'Fusszeile vor Unterschrift');
-    const layoutGroup = zone.querySelector('fieldset');
-    assert(layoutGroup?.querySelector('#toggle-falzmarken'), 'Falzmarken bleiben in der Layout-Gruppe');
-    assert(layoutGroup?.querySelector('#toggle-fuss'), 'Fusszeile sitzt wieder in derselben Gruppe wie die Marken');
-    for (const id of ['btn-bold', 'btn-italic', 'btn-quote', 'seitenleiste-postvermerk-select', 'btn-form-a', 'btn-form-b', 'btn-rand-u-30', 'toggle-falzmarken', 'toggle-fuss', 'btn-unterschrift-aktion']) {
+    assert(pos('DIN-Layout & Marken') < pos('Unterschrift / Stempel'), 'Layout vor Unterschrift');
+    assert(!zone.querySelector('#toggle-fuss'), 'Fusszeile nicht im Brief-Tab');
+    for (const id of ['btn-bold', 'btn-italic', 'btn-quote', 'seitenleiste-postvermerk-select', 'btn-form-a', 'btn-form-b', 'btn-rand-u-30', 'toggle-falzmarken', 'btn-unterschrift-aktion']) {
       assert(zone.querySelector(`#${id}`), `${id} bleibt in zone-dokument`);
     }
     assert(!labels.includes('Anlagen-Vermerk'), 'kein Sidebar-Schalter fuer Anlagen mehr');
@@ -6779,6 +6776,7 @@ describe('Sidebar-Bereinigung 2026-12-14: Brief, Einstellungen, Kopf, Popover', 
     assert(doc.querySelector('.seitenleiste-export-group #btn-testbrief'), 'Musterbrief steht wieder oben in der Ausgabegruppe');
     assert(!demo?.querySelector('#btn-testbrief'), 'Musterbrief nicht in Test & Demo');
     assert(doc.querySelector('#zone-setup #plugin-geschaeftsangaben'), 'Plugin-Schalter in Einstellungen');
+    assert(doc.querySelector('#zone-setup #toggle-fuss'), 'Fusszeile nur in Einstellungen');
     assert(doc.querySelector('#zone-setup #btn-schrift-aktion'), 'Schriftart in Einstellungen');
     assert(doc.querySelector('#zone-setup #input-geoapify-key'), 'Geoapify-Key in Einstellungen');
 

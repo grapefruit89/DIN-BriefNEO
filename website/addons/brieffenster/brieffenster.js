@@ -19,6 +19,12 @@
 const LINK_ID = 'addon-brieffenster-css';
 const OVERLAY_ID = 'addon-brieffenster-overlay';
 
+/* Nachlauf fuer die Formwechsel-Animation. WECHSEL_MS muss zu --dur-slow in
+   website/css/base.css passen (der Wert steht dort als 280ms); der Puffer
+   deckt die Frame-Verzoegerung bis zum letzten Repaint ab. */
+const WECHSEL_MS = 280;
+const PUFFER_MS = 80;
+
 /** DIN lang (DL): 220 × 110 mm. */
 export const UMSCHLAG = Object.freeze({ widthMm: 220, heightMm: 110 });
 
@@ -205,7 +211,7 @@ export function activate(ctx = {}) {
          Falzhoehe laeuft. */
       overlay.dataset.wechsel = 'true';
       clearTimeout(wechselTimer);
-      wechselTimer = setTimeout(() => { delete overlay.dataset.wechsel; }, 360);
+      wechselTimer = setTimeout(() => { delete overlay.dataset.wechsel; }, WECHSEL_MS + PUFFER_MS);
     }
     overlay.dataset.form = form;
     overlay.style.left = `${f.umschlagLeftMm}mm`;
@@ -270,7 +276,7 @@ export function activate(ctx = {}) {
   const layoutMutation = () => {
     pruefen();
     clearTimeout(layoutTimer);
-    layoutTimer = setTimeout(pruefen, 350);
+    layoutTimer = setTimeout(pruefen, WECHSEL_MS + PUFFER_MS);
   };
   const layoutObserver = new MutationObserver(layoutMutation);
   layoutObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-layout'] });

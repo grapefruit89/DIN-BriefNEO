@@ -81,14 +81,14 @@ din-blatt {
   :root:not([data-booting="true"]) #kern,
   :root:not([data-booting="true"]) din-falzmarke-1,
   :root:not([data-booting="true"]) din-falzmarke-2 {
-    transition: top 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+    transition: top var(--dur-slow) var(--ease-smooth);
   }
 
   :root:not([data-booting="true"]) #spacer {
     transition:
-      height 0.28s cubic-bezier(0.25, 1, 0.5, 1),
-      min-height 0.28s cubic-bezier(0.25, 1, 0.5, 1),
-      max-height 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+      height var(--dur-slow) var(--ease-smooth),
+      min-height var(--dur-slow) var(--ease-smooth),
+      max-height var(--dur-slow) var(--ease-smooth);
   }
 }
 

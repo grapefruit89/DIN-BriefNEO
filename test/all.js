@@ -2025,11 +2025,11 @@ describe('Druck: A4-Seite ohne Ueberlauf (Print-CSS-Vertrag)', () => {
      * zurueckgezogen (absolute Y-Werte bleiben) und der Unterrand kommt aus
      * --rand-u statt aus geklontem Padding. */
     const src = await lade();
-    assert(/@page :first\s*\{[^}]*margin:\s*25mm 0 var\(--rand-u\) 0;/.test(src),
+    assert(/@page :first\s*\{[^}]*margin:\s*var\(--rand-o\) 0 var\(--rand-u\) 0;/.test(src),
       '@page :first hat denselben Oberrand wie die Folgeseiten');
-    assert(/@page\s*\{[^}]*margin:\s*25mm 0 var\(--rand-u\) 0;/.test(src),
+    assert(/@page\s*\{[^}]*margin:\s*var\(--rand-o\) 0 var\(--rand-u\) 0;/.test(src),
       'Folgeseiten: 25mm oben, Unterrand aus --rand-u');
-    assert(/din-blatt\s*\{[^}]*margin:\s*-25mm 0 0 0 !important/.test(src),
+    assert(/din-blatt\s*\{[^}]*margin:\s*calc\(-1 \* var\(--rand-o\)\) 0 0 0 !important/.test(src),
       'Blatt wird um den Oberrand zurueckgezogen');
   });
 
@@ -2246,14 +2246,14 @@ describe('Anschriftfeld — DIN-Zone reserviert', () => {
     assert(block.includes('padding-top') === false, 'kein padding-top (Raster auf den Feldern)');
     assert(block.includes('height: --mm-abs-y(attr(data-h'), 'Hoehe bleibt data-h (45mm)');
     const zeile = (css.match(/#rucksendeangabe,\s*#vermerke\s*\{([^}]*)\}/) || [])[1] ?? '';
-    assert(/height:\s*4\.23mm/.test(zeile), 'Zeilentakt 4,23mm (Tab. B.1 Fussnote a)');
+    assert(/height:\s*var\(--raster-zeile\)/.test(zeile), 'Zeilentakt = --raster-zeile (Tab. B.1 Fussnote a)');
     const ruck = (css.match(/#rucksendeangabe\s*\{([^}]*)\}/) || [])[1] ?? '';
-    assert(/margin-top:\s*9\.24mm/.test(ruck), 'mit Vermerk: 17,7 - 2x4,23 = 9,24mm');
+    assert(/margin-top:\s*calc\(var\(--raster-zusatz\) - 2 \* var\(--raster-zeile\)\)/.test(ruck), 'mit Vermerk: --raster-zusatz - 2 Zeilen');
     assert(
       css.includes('#anschriftfeld:not(:has(#vermerke:not(:placeholder-shown))) #rucksendeangabe'),
       'ohne Vermerk rutscht die Ruecksendezeile nach unten'
     );
-    assert(/margin-top:\s*13\.47mm/.test(css), 'ohne Vermerk: 17,7 - 4,23 = 13,47mm');
+    assert(/margin-top:\s*calc\(var\(--raster-zusatz\) - var\(--raster-zeile\)\)/.test(css), 'ohne Vermerk: --raster-zusatz - eine Zeile');
     assertEqual(17.7 + 27.3, 45, 'Summe = Feldhoehe 45mm');
   });
 
@@ -2273,7 +2273,7 @@ describe('Anschriftfeld — DIN-Zone reserviert', () => {
     const css = roh.replace(/\/\*[\s\S]*?\*\//g, '');
     const zeile = (css.match(/#rucksendeangabe,\s*#vermerke\s*\{([^}]*)\}/) || [])[1] ?? '';
     assert(zeile !== '', 'Sammelregel fuer beide Zeilen gefunden');
-    assert(/height:\s*4\.23mm/.test(zeile), 'Zeilentakt 4,23mm (Tab. B.1 Fussnote a)');
+    assert(/height:\s*var\(--raster-zeile\)/.test(zeile), 'Zeilentakt = --raster-zeile (Tab. B.1 Fussnote a)');
     assert(zeile.includes('white-space: nowrap'), 'Vermerk bleibt eine Zeile');
     assert(
       css.includes('#anschriftfeld:not(:has(#vermerke:not(:placeholder-shown))) #rucksendeangabe'),
@@ -2445,7 +2445,7 @@ describe('Betreff — Abstand zum Infoblock', () => {
     const oben = (regel.match(/margin-top:\s*([\d.]+)(?:mm)?/) || [])[1];
     assertEqual(oben, '0', 'margin-top = 0 (vorher 33.54mm als zweiter Zuschlag)');
     // Der Abstand nach dem Betreff bleibt unangetastet (zwei Leerzeilen bis zur Anrede).
-    assert(regel.includes('margin-bottom: 8.46mm'), 'margin-bottom bleibt 8.46mm');
+    assert(regel.includes('margin-bottom: calc(2 * var(--raster-zeile))'), 'margin-bottom bleibt 2 Zeilen (8,46mm)');
     // Der Betreff-Anker ist die Falzmarke, nicht die alte Briefkopf-Rechnung.
     assert(SPACER.test(css), 'Spacer leitet sich aus Falzmarke 1 + 2mm ab');
   });
@@ -2474,10 +2474,10 @@ describe('WYSIWYG — Bildschirm und Druck gleich', () => {
     const css = roh.replace(/\/\*[\s\S]*?\*\//g, '');
     const basis = (css.match(/#kern\s*\{([^}]*)\}/) || [])[1] ?? '';
     const pad = (basis.match(/padding:\s*([^;]+);/) || [])[1] ?? '';
-    assert(pad.trim().startsWith('25mm'), `Basis-Padding beginnt mit 25mm (ist "${pad.trim()}")`);
+    assert(pad.trim().startsWith('var(--rand-o)'), `Basis-Padding beginnt mit --rand-o (ist "${pad.trim()}")`);
     /* Druck: derselbe Oberrand wie der Schirm. Der Unterrand kommt aus @page
        (sonst wiederholt ihn box-decoration-break oder er fehlt ganz). */
-    assert(/padding:\s*25mm 20mm 0 25mm !important/.test(css),
+    assert(/padding:\s*var\(--rand-o\) var\(--rand-r\) 0 var\(--rand-l\) !important/.test(css),
       'Print-Override traegt denselben 25mm-Oberrand, Unterrand 0');
   });
 });
@@ -2596,9 +2596,9 @@ describe('Druck — Unterrand und Fußzeile', () => {
 
   it('1: einseitiger Fix aus 9204041 bleibt erhalten', async () => {
     const src = ohneKommentare(await lade());
-    assert(/@page :first\s*\{[^}]*margin:\s*25mm 0 var\(--rand-u\) 0;/.test(src),
+    assert(/@page :first\s*\{[^}]*margin:\s*var\(--rand-o\) 0 var\(--rand-u\) 0;/.test(src),
       '@page :first traegt denselben Oberrand wie die Folgeseiten');
-    assert(/din-blatt\s*\{[^}]*margin:\s*-25mm 0 0 0 !important/.test(src),
+    assert(/din-blatt\s*\{[^}]*margin:\s*calc\(-1 \* var\(--rand-o\)\) 0 0 0 !important/.test(src),
       'Blatt wird um den Oberrand zurueckgezogen (kein leeres Zusatzblatt)');
   });
 
@@ -2606,7 +2606,7 @@ describe('Druck — Unterrand und Fußzeile', () => {
     /* Vertragsänderung 2026-11-11: der Unterrand ist einstellbar (20/30mm).
      * Die Regel liest --rand-u, der Default bleibt DIN 5008 = 20mm. */
     const src = ohneKommentare(await lade());
-    assert(/@page\s*\{[^}]*margin:\s*25mm 0 var\(--rand-u\) 0;/.test(src),
+    assert(/@page\s*\{[^}]*margin:\s*var\(--rand-o\) 0 var\(--rand-u\) 0;/.test(src),
       'Unterrand kommt aus --rand-u (@page)');
     assert(/:root\s*\{[^}]*--rand-u:\s*20mm/.test(src), 'Default --rand-u: 20mm (DIN 5008)');
   });
@@ -7302,7 +7302,7 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
     assert(!/opacity:\s*0\.97/.test(css), 'kein 3-%-Durchscheinen der Betreffzeile');
     assert(/--bf-win-top:\s*50\.8mm/.test(css), 'Fensteroberkante = Feldoberkante (Form B)');
     assert(/--bf-win-top:\s*50\.8mm/.test(css) && /:root\[data-layout="form-a"\] #addon-brieffenster-overlay/.test(css), 'Form-A-Maske vorhanden');
-    assert(/height:\s*105mm/.test(css) && /height:\s*87mm/.test(css), 'Blatt auf Falzmarke 1 gekuerzt');
+    assert(/height:\s*var\(--falz-oben-y\)/.test(css) && !/height:\s*105mm/.test(css), 'Blatt auf Falzmarke 1 gekuerzt (Token, kein Literal)');
     assert(/overflow:\s*clip/.test(css), 'Blattinhalt auf Falz geklippt');
     assert(/overflow-clip-margin:\s*30mm/.test(css), 'Umschlag darf ueber die Falzkante ragen');
     assert(/--bf-win-radius:\s*4mm/.test(css), 'Fensterradius 4 mm');

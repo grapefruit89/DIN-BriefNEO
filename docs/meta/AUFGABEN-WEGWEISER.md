@@ -62,6 +62,7 @@ Code; dann diesen Wegweiser korrigieren.
 | Boot, FOUC, Reihenfolge | `website/js/boot.js`, `website/js/boot-state.js`, `website/js/main.js` | `--filter="Zero Scrollbars"` (lädt die App) | beide |
 | Dev-Server + Debug-Browser | `tools/dev.sh` (= `din-dev`) | `din-dev --status`, Tabs via CDP `:9222` | — |
 | Messen am Bildschirm (ohne Bild) | `tools/measure.mjs` | `node tools/measure.mjs sheet` | — |
+| Seitenleiste ohne Bild pruefen (X-Ray) | `tools/sidebar-xray.mjs`, `tools/seitenleisten-budget.mjs` | `node tools/sidebar-xray.mjs [--json]`, `node tools/seitenleisten-budget.mjs --json --alle` | X-Ray |
 | Messen im Druck (ohne PDF) | `tools/measure.mjs` | `node tools/measure.mjs print [url] [breite]` | — |
 | Antipattern-Regel, Gate | `tools/fitness.mjs`, `tools/antipatterns/project.json` | `node tools/fitness.mjs --only-rules` | beide |
 | contenteditable-Feld migrieren | `docs/js/ADR-CONTENTEDITABLE-MIGRATION.md` (13 Fallstricke), `website/js/field.js` | `--filter="Anlagen-Migration|Field"` | test-runner |

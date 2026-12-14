@@ -47,14 +47,14 @@ const getDraft = () => {
   if (!raw) return {};
   return /** @type {Record<string, string>} */ (JSON.parse(raw));
 };
-/** @param {string} brieftextHtml */
-const setDraft = (brieftextHtml) => localStorage.setItem(DRAFT_KEY, JSON.stringify({ brieftext: brieftextHtml }));
+/** @param {string} textHtml */
+const setDraft = (textHtml) => localStorage.setItem(DRAFT_KEY, JSON.stringify({ text: textHtml }));
 /** @returns {HTMLElement | null} */
-const field = () => document.getElementById('brieftext');
+const field = () => document.getElementById('text');
 /** @returns {HTMLElement} */
 const mustField = () => {
   const f = field();
-  if (!f) throw new Error('Test-Fixture fehlt: #brieftext');
+  if (!f) throw new Error('Test-Fixture fehlt: #text');
   return f;
 };
 const seed = () => mustField().replaceChildren();
@@ -163,7 +163,6 @@ describe('sanitizeRichText — Kursiv', () => {
     assert(!html.includes('<script>'), 'script-Tag wird gestrippt');
   });
 });
-
 describe('toggleInlineFormat — Bold', () => {
   /** @param {HTMLElement} el @param {number} start @param {number} ende */
   const auswahl = (el, start, ende) => {
@@ -187,14 +186,9 @@ describe('toggleInlineFormat — Bold', () => {
     sel.removeAllRanges();
     sel.addRange(range);
   };
-  const bauen = () => {
-    const el = document.createElement('div');
-    el.id = 'text';
-    el.setAttribute('contenteditable', 'true');
-    el.setAttribute('data-feldtyp', 'rich mehrzeilig');
-    document.body.append(el);
-    return el;
-  };
+  /* Das Fixture-Feld ist die App-ID (#text); eigene Divs mit derselben ID
+     waren ein Doppelgarten (Befund 2026-12-14). */
+  const bauen = () => mustField();
 
   it('wickelt die Auswahl in <b>', () => {
     const el = bauen();
@@ -204,7 +198,7 @@ describe('toggleInlineFormat — Bold', () => {
       toggleInlineFormat(el, 'b');
       assert(el.innerHTML.includes('<b>'), `b entsteht: ${el.innerHTML}`);
     } finally {
-      el.remove();
+      el.innerHTML = '';
     }
   });
 
@@ -218,7 +212,7 @@ describe('toggleInlineFormat — Bold', () => {
       assert(!el.innerHTML.includes('<b>'), `b ist entpackt: ${el.innerHTML}`);
       assert(el.textContent.includes('Hallo Welt'), 'Text bleibt erhalten');
     } finally {
-      el.remove();
+      el.innerHTML = '';
     }
   });
 
@@ -238,7 +232,7 @@ describe('toggleInlineFormat — Bold', () => {
       toggleInlineFormat(el, 'b');
       assert(!el.innerHTML.includes('<strong>'), `strong ist entpackt: ${el.innerHTML}`);
     } finally {
-      el.remove();
+      el.innerHTML = '';
     }
   });
 
@@ -251,20 +245,15 @@ describe('toggleInlineFormat — Bold', () => {
       toggleInlineFormat(el, 'b');
       assertEqual(el.innerHTML, vorher, 'kollabierter Cursor entpackt nicht');
     } finally {
-      el.remove();
+      el.innerHTML = '';
     }
   });
 });
 
 describe('toggleInlineFormat — Italic', () => {
-  const bauen = () => {
-    const el = document.createElement('div');
-    el.id = 'text';
-    el.setAttribute('contenteditable', 'true');
-    el.setAttribute('data-feldtyp', 'rich mehrzeilig');
-    document.body.append(el);
-    return el;
-  };
+  /* Das Fixture-Feld ist die App-ID (#text); eigene Divs mit derselben ID
+     waren ein Doppelgarten (Befund 2026-12-14). */
+  const bauen = () => mustField();
   /** @param {HTMLElement} el @param {number} start @param {number} ende */
   const auswahl = (el, start, ende) => {
     el.focus();
@@ -284,7 +273,7 @@ describe('toggleInlineFormat — Italic', () => {
       toggleInlineFormat(el, 'i');
       assert(el.innerHTML.includes('<i>'), `i entsteht: ${el.innerHTML}`);
     } finally {
-      el.remove();
+      el.innerHTML = '';
     }
   });
 
@@ -297,7 +286,7 @@ describe('toggleInlineFormat — Italic', () => {
       toggleInlineFormat(el, 'i');
       assert(!el.innerHTML.includes('<i>'), `i ist entpackt: ${el.innerHTML}`);
     } finally {
-      el.remove();
+      el.innerHTML = '';
     }
   });
 
@@ -317,7 +306,7 @@ describe('toggleInlineFormat — Italic', () => {
       toggleInlineFormat(el, 'i');
       assert(!el.innerHTML.includes('<em>'), `em ist entpackt: ${el.innerHTML}`);
     } finally {
-      el.remove();
+      el.innerHTML = '';
     }
   });
 
@@ -336,18 +325,14 @@ describe('toggleInlineFormat — Italic', () => {
       toggleInlineFormat(el, 'i');
       assertEqual(el.innerHTML, vorher, 'kollabierter Cursor entpackt nicht');
     } finally {
-      el.remove();
+      el.innerHTML = '';
     }
   });
 });
 
 describe('toggleInlineFormat — Edge-Cases', () => {
   it('wickelt eine Auswahl über mehrere Knoten ohne Fehler', () => {
-    const el = document.createElement('div');
-    el.id = 'text';
-    el.setAttribute('contenteditable', 'true');
-    el.setAttribute('data-feldtyp', 'rich mehrzeilig');
-    document.body.append(el);
+    const el = mustField();
     try {
       el.innerHTML = 'Hallo <b>Welt</b>';
       el.focus();
@@ -362,36 +347,29 @@ describe('toggleInlineFormat — Edge-Cases', () => {
       assert(el.innerHTML.includes('<b>'), `b bleibt/entsteht: ${el.innerHTML}`);
       assert(el.textContent.replace(/\s+/g, ' ').trim() === 'Hallo Welt', 'Text bleibt erhalten');
     } finally {
-      el.remove();
+      el.innerHTML = '';
     }
   });
 });
 
 describe('#restoreState — Kursiv', () => {
   it('stellt <i> aus dem Entwurf wieder her', () => {
-    const el = document.createElement('div');
-    el.id = 'text';
-    el.setAttribute('contenteditable', 'true');
-    el.setAttribute('data-feldtyp', 'rich mehrzeilig');
-    document.body.append(el);
-
+    const el = mustField();
+    el.innerHTML = '';
     const dm = new DraftManager(createEventBus());
     try {
       dm.restoreDraft({ text: '<i>Kursiv</i>' });
       assert(el.innerHTML.includes('<i>'), 'i überlebt den Restore');
     } finally {
       dm.destroy();
-      el.remove();
+      el.innerHTML = '';
     }
   });
 });
 
 describe('Textformatierung — Toolbar', () => {
   const bauen = () => {
-    const el = document.createElement('div');
-    el.id = 'text';
-    el.setAttribute('contenteditable', 'true');
-    el.setAttribute('data-feldtyp', 'rich mehrzeilig');
+    const el = mustField();
 
     const wrap = document.createElement('div');
     for (const [id, label] of [['btn-bold', 'B'], ['btn-italic', 'I'], ['btn-quote', '❝']]) {
@@ -402,7 +380,7 @@ describe('Textformatierung — Toolbar', () => {
       b.setAttribute('aria-pressed', 'false');
       wrap.appendChild(b);
     }
-    document.body.append(el, wrap);
+    document.body.append(wrap);
     return { el, wrap };
   };
 
@@ -419,7 +397,7 @@ describe('Textformatierung — Toolbar', () => {
 
   /** @param {{el: HTMLElement, wrap: HTMLElement}} t */
   const aufraeumen = (t) => {
-    t.el.remove();
+    t.el.innerHTML = '';
     t.wrap.remove();
     /** @type {Selection} */ (getSelection()).removeAllRanges();
   };
@@ -758,8 +736,8 @@ describe('State: reine Funktionen & Wire-Roundtrip (D1 Stufe 1)', () => {
   });
 
   it('Roundtrip hält auch Felder, die nur im Dokument existieren (DOM-Feldsatz)', () => {
-    const draft = { brieftext: '<b>x</b>', 'anlagen-angabe': 'A\nB' };
-    assertEqual(toWire(createState(draft, ['brieftext'])), draft, 'DOM-Feld überlebt den Roundtrip');
+    const draft = { text: '<b>x</b>', 'anlagen-angabe': 'A\nB' };
+    assertEqual(toWire(createState(draft, ['text'])), draft, 'DOM-Feld überlebt den Roundtrip');
   });
 
   it('setWert ist ein No-op bei gleichem Wert; "auto" markiert die Herkunft', () => {
@@ -809,20 +787,20 @@ describe('State: reine Funktionen & Wire-Roundtrip (D1 Stufe 1)', () => {
 
   it('bindIds ergänzt DOM-Felder ohne Schema-Eintrag', () => {
     const s = createState({});
-    bindIds(s, ['brieftext', 'betreff']);
-    assertEqual(s.werte.brieftext, '', 'neues Feld leer angelegt');
-    assert(s.ids.has('brieftext'), 'Feld ist gebunden');
+    bindIds(s, ['text', 'betreff']);
+    assertEqual(s.werte.text, '', 'neues Feld leer angelegt');
+    assert(s.ids.has('text'), 'Feld ist gebunden');
     assert(s.ids.has('betreff'), 'Schema-Feld bleibt gebunden, wenn es im Entwurf steht');
   });
 
   it('resetState leert Werte und Meta, behält aber die Bindung', () => {
     resetState();
-    bindIds(letterState, ['brieftext']);
-    setWert(letterState, 'brieftext', 'Inhalt');
-    setMeta(letterState, 'brieftext', { herkunft: 'manuell' });
+    bindIds(letterState, ['text']);
+    setWert(letterState, 'text', 'Inhalt');
+    setMeta(letterState, 'text', { herkunft: 'manuell' });
     resetState();
-    assertEqual(letterState.werte.brieftext, '', 'Wert zurückgesetzt');
-    assertEqual(letterState.meta.brieftext, undefined, 'Meta zurückgesetzt');
+    assertEqual(letterState.werte.text, '', 'Wert zurückgesetzt');
+    assertEqual(letterState.meta.text, undefined, 'Meta zurückgesetzt');
     assertEqual(letterState.werte.betreff, '', 'Schema-Default steht');
   });
 });
@@ -832,7 +810,7 @@ describe('DraftManager: localStorage-Roundtrip', () => {
     seed();
     setField('Rundtrip');
     new DraftManager().saveDraft();
-    assertEqual(getDraft().brieftext, 'Rundtrip', 'Draft-JSON enthält Feldinhalt');
+    assertEqual(getDraft().text, 'Rundtrip', 'Draft-JSON enthält Feldinhalt');
   });
 
   it('loadDraft stellt gespeicherten Draft wieder her', () => {
@@ -951,11 +929,11 @@ describe('D1 Stufe 3: Zustand und DOM driften nicht auseinander', () => {
     el.textContent = 'ECHO';
     el.dispatchEvent(new Event('input', { bubbles: true }));
 
-    setWert(letterState, 'brieftext', 'AUS-ZUSTAND', 'logic');
-    render(['brieftext'], 'user');
+    setWert(letterState, 'text', 'AUS-ZUSTAND', 'logic');
+    render(['text'], 'user');
     assertEqual(el.textContent, 'ECHO', 'aktives Feld bleibt beim Nutzer-Origin stehen');
 
-    render(['brieftext'], 'logic');
+    render(['text'], 'logic');
     assertEqual(el.textContent, 'AUS-ZUSTAND', 'Logik-Origin schreibt in den DOM');
   });
 
@@ -982,7 +960,7 @@ describe('D1 Stufe 4: Undo/Redo als Patch-Stack', () => {
       assertEqual(fieldText(), '', 'Reset leert den Brief');
       dm.undo();
       assertEqual(fieldText(), 'Vor dem Reset', 'Undo stellt den Stand vor dem Reset her');
-      assertEqual(getDraft().brieftext, 'Vor dem Reset', 'Undo persistiert den wiederhergestellten Stand');
+      assertEqual(getDraft().text, 'Vor dem Reset', 'Undo persistiert den wiederhergestellten Stand');
     } finally {
       dm.destroy();
     }
@@ -1078,8 +1056,8 @@ describe('DraftManager: Anlagen-Restore (M2 Datenverlust-Fix)', () => {
   });
 
   it('setupPrintProtection entfernt Fokus vor dem Druckdialog (beforeprint blur)', () => {
-    const input = document.getElementById('brieftext');
-    if (!input) throw new Error('Test-Fixture fehlt: #brieftext');
+    const input = document.getElementById('text');
+    if (!input) throw new Error('Test-Fixture fehlt: #text');
     input.focus();
     assertEqual(document.activeElement, input);
     const uip = new UIProtections();
@@ -1303,7 +1281,7 @@ describe('D1 Stufe 6: Import ohne Reload', () => {
     ok: true,
     format: DINLETTER_FORMAT,
     schema_version: 5,
-    fields: { brieftext: 'IMPORTIERT', 'empfaenger-ort': '53111 Bonn', datum: '9. November 2026' },
+    fields: { text: 'IMPORTIERT', 'empfaenger-ort': '53111 Bonn', datum: '9. November 2026' },
     layout: { form: 'form-a', marks: false },
     signature: { transform: { x: 1, y: 2, scale: 0.5, rot: 0 } }
   });
@@ -1326,7 +1304,7 @@ describe('D1 Stufe 6: Import ohne Reload', () => {
 
     assertEqual(ok, true, 'Import erfolgreich');
     assertEqual(reload, false, 'kein location.reload');
-    assertEqual(letterState.werte.brieftext, 'IMPORTIERT', 'RAM trägt den importierten Wert');
+    assertEqual(letterState.werte.text, 'IMPORTIERT', 'RAM trägt den importierten Wert');
     assertEqual(letterState.werte['empfaenger-ort'], '53111 Bonn');
     assertEqual(fieldText(), 'IMPORTIERT', 'DOM zeigt den importierten Wert');
     assertEqual(Field.getValue(document.getElementById('empfaenger-ort')), '53111 Bonn');
@@ -1334,11 +1312,11 @@ describe('D1 Stufe 6: Import ohne Reload', () => {
     assertEqual(letterDate, 1, 'Datum wird nachgezogen (kein datum__dirty im Import)');
     assertEqual(fakeSettings.settings.layout, 'form-a', 'Einstellungen in-place übernommen');
     assertEqual(fakeSettings.settings.marks, false);
-    assertEqual(getDraft().brieftext, 'IMPORTIERT', 'Speicher ist geschrieben');
+    assertEqual(getDraft().text, 'IMPORTIERT', 'Speicher ist geschrieben');
   });
 
   it('wirft apply, bleibt der alte Entwurf im Speicher (Atomarität)', () => {
-    saveJSON(STORAGE_KEYS.draft, { brieftext: 'ALT' });
+    saveJSON(STORAGE_KEYS.draft, { text: 'ALT' });
     const vorher = localStorage.getItem(STORAGE_KEYS.draft);
     const ok = applyImportedData(payload(), {
       apply: () => { throw new Error('Render kaputt'); }
@@ -2742,7 +2720,7 @@ describe('51-storage: Primitive KISS Funktionen & STORAGE_KEYS', () => {
 
   it('Export enthält kein Base64 und kein Signaturbild — nur signature.transform', () => {
     const payload = buildDinLetterPayload(
-      { brieftext: 'Testtext' },
+      { text: 'Testtext' },
       { signatureState: { x: 12, y: 95, scale: 0.6, rot: 5 } }
     );
     const serialized = JSON.stringify(payload);
@@ -4512,7 +4490,7 @@ describe('DraftManager: EventBus Save-Integration (Phase 4)', () => {
     const bus = createEventBus();
     const dm = new DraftManager(bus);
     bus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: false });
-    assertEqual(getDraft().brieftext, 'EventBus Sofort-Speichern', 'Draft sofort synchron gespeichert');
+    assertEqual(getDraft().text, 'EventBus Sofort-Speichern', 'Draft sofort synchron gespeichert');
     dm.destroy();
   });
 
@@ -4528,7 +4506,7 @@ describe('DraftManager: EventBus Save-Integration (Phase 4)', () => {
     });
     dm.saveDraft();
     assert(receivedPayload !== null, 'DOCUMENT_SAVED Event erhalten');
-    assertEqual(receivedPayload.draft.brieftext, 'Payload Test', 'Payload enthält aktuellen Text');
+    assertEqual(receivedPayload.draft.text, 'Payload Test', 'Payload enthält aktuellen Text');
     dm.destroy();
   });
 
@@ -4539,10 +4517,10 @@ describe('DraftManager: EventBus Save-Integration (Phase 4)', () => {
     const dm = new DraftManager(bus);
     localStorage.removeItem(DRAFT_KEY);
     bus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: true });
-    assertEqual(getDraft().brieftext, undefined, 'Noch nicht gespeichert während Debounce-Verzögerung');
+    assertEqual(getDraft().text, undefined, 'Noch nicht gespeichert während Debounce-Verzögerung');
     clearTimeout(dm.debounceTimer);
     dm.saveDraft();
-    assertEqual(getDraft().brieftext, 'Debounced Text', 'Nach Ausführung gespeichert');
+    assertEqual(getDraft().text, 'Debounced Text', 'Nach Ausführung gespeichert');
     dm.destroy();
   });
 
@@ -4936,9 +4914,8 @@ describe('SettingsManager: Drill-Down Modus-Umschaltung (Seitenleiste)', () => {
 
 describe('Druck: Absätze und @page-Regel', () => {
   it("setField('text', …) erzeugt <p>-Absätze statt eines Textblocks", () => {
-    const host = document.createElement('div');
-    host.id = 'text';
-    document.body.appendChild(host);
+    const host = mustField();
+    host.innerHTML = '';
     try {
       setTestbriefField('text', 'Absatz eins.\n\nAbsatz zwei.\n\n');
       const kinder = [...host.children];
@@ -4951,7 +4928,7 @@ describe('Druck: Absätze und @page-Regel', () => {
       assertEqual(host.children.length, 0, 'ohne \\n\\n entsteht kein <p>');
       assertEqual(host.textContent, 'nur ein Absatz');
     } finally {
-      host.remove();
+      host.innerHTML = '';
     }
   });
 
@@ -5186,7 +5163,6 @@ describe('SignatureFeature: 2-Zustände Button & Handle-Bereinigung', () => {
     assert(btn.textContent?.includes('laden') || false, 'Text zeigt laden nach Reset');
   });
 });
-
 describe('Testbrief: Thema, Besetzung und Szenario', () => {
   /** Figur mit allen drei Anker-Arten, damit die Prioritaet pruefbar ist. */
   const batman = {
@@ -6779,9 +6755,9 @@ describe('D2: ein Wert-Schreiber, eine Allowlist (ersetzt B69-Selektor-Ratsche)'
   });
 
   it('applyDraftValues sanitizt Rich-Text (Allowlist statt CSP-Vertrauen)', () => {
-    const text = /** @type {HTMLElement} */ (document.getElementById('brieftext'));
+    const text = /** @type {HTMLElement} */ (document.getElementById('text'));
     applyDraftValues({
-      brieftext:
+      text:
         '<img src=x onerror="alert(1)"><b>fett</b><script>alert(2)</script><i>kursiv</i><s>alt</s><blockquote>zitat</blockquote><span class="brief-kommentar">Anm.</span>',
     });
     assertEqual(text.querySelector('img'), null, 'img wird entfernt');
@@ -7656,6 +7632,41 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
       /:root:has\(#addon-brieffenster-overlay:not\(\[hidden\]\)\)\s*din-blatt\s*>\s*:not/s.test(css),
       'Blatt unter dem Umschlag unsichtbar'
     );
+  });
+});
+
+describe('G10: Nur Chromium 158+ (Nutzer-Gesetz)', () => {
+  it('Doktrin steht in AGENTS, Law-Catalog und Baseline-Guideline', async () => {
+    const [agents, katalog, guideline, paket] = await Promise.all([
+      fetch('/AGENTS.md').then((r) => r.text()),
+      fetch('/docs/norm/Immutable-Law-Catalog.md').then((r) => r.text()),
+      fetch('/docs/norm/GUIDELINES-BROWSER-UPSTREAM.md').then((r) => r.text()),
+      fetch('/package.json').then((r) => r.text()),
+    ]);
+    assert(/^\| G10 \|/m.test(agents), 'G10 steht in AGENTS.md');
+    assert(/Chromium 158\+/.test(agents), 'G10 nennt die Baseline');
+    assert(/\| A70 \|/.test(katalog), 'A70 steht im Law-Catalog');
+    assert(/ausschließlich\s+Chromium\s+158\+/i.test(guideline), 'Geltungsbereich in der Baseline-Guideline');
+    assert(!/browserslist|baseline-browser-mapping/i.test(paket), 'keine Browser-Matrix-Abhaengigkeit');
+  });
+
+  it('App-Ressourcen enthalten keine Browser-Weichen, Vendor-Prefixe oder Polyfills', async () => {
+    const html = await (await fetch('/website/index.html')).text();
+    const urls = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"?]+)/g)].map((m) => `/website/${m[1]}`);
+    assert(urls.length >= 5, `Ressourcen gefunden (${urls.length})`);
+    const muster = [
+      /navigator\.(?:userAgent|vendor|platform)/,
+      /(?<![\w])-(?:webkit|moz|ms|o)-[a-z]/,
+      /@supports\s+not\b/,
+      /[Pp]olyfill/,
+      /[Bb]rowserslist|baseline-browser-mapping/,
+    ];
+    const ohneKommentare = (/** @type {string} */ src) =>
+      src.split('\n').filter((z) => !/^\s*(?:\/\/|\*|\/\*)/.test(z)).join('\n');
+    for (const url of urls) {
+      const quelle = ohneKommentare(await (await fetch(url)).text());
+      for (const re of muster) assert(!re.test(quelle), `${url}: ${re}`);
+    }
   });
 });
 

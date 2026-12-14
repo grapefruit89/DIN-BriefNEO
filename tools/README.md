@@ -63,6 +63,10 @@ Alle Werkzeuge sind in **5 große, in sich geschlossene Deep Modules** verschmol
 * **Wegweiser-Gate:** Verifiziert `docs/meta/AUFGABEN-WEGWEISER.md` gegen alle realen Pfade (`repo-map`).
 * **Dokumentations-Index:** Generiert `docs/STRUCTURE.md` mit aktuellem Stand und Prüfsummen.
 
+### 🧪 `tools/fixture.mjs` — Test-Felder aus der App generieren
+* Kopiert die acht Unit-Test-Felder (`#text`, `#betreff`, `#anlagen-angabe`, `#empfaenger-*`, `#anrede`) aus `website/index.html` zwischen die Marker in `test/index.html`.
+* `--check` bricht mit Exit 1 ab, wenn die Fixture driftet (CI + Pre-Commit). Der Nachbau bleibt klein, aber die Feld-Attribute kommen aus der echten App.
+
 ### 📦 `tools/content.mjs` — Daten- & Inhalts-Pipelines (~27 KiB)
 * **PLZ-Pipeline:** Kompiliert Columnar-JSON nach `website/data/orte.json.gz` aus den OpenPLZ-/Wikidata-Caches (`plz`, `--fetch` erneuert sie). `--fetch` fragt Wikidata in zwei Teilabfragen ab (Labels, Koordinaten) und mergt lokal — die kombinierte Abfrage läuft in den Endpunkt-Timeout. Erzeugt zusätzlich `kreisAnker` (ein Nähe-Punkt je Kreis, Wikidata `P625`, CC0); das Protokoll muss `Kreis-Anker: 400 Koordinaten.` zeigen, siehe `docs/data/ADR-COLUMNAR-DATA.md` §5.
 * **Großkunden-Pipeline:** Kompiliert Großkundenverzeichnis nach `website/data/grosskunden.json.gz` (`grosskunden`).

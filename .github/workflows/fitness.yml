@@ -58,6 +58,9 @@ jobs:
       - name: Blatt-Gate G1/G7 (900 px, Scrollen nur mehrseitig/gezoomt)
         run: node tools/blatt-scroll.mjs
 
+      - name: Fixture-Drift (Test-Felder gegen website/index.html)
+        run: node tools/fixture.mjs --check
+
       - name: Doku-Landkarte (jede aktive Datei von docs/index.md erreichbar)
         run: node tools/docs-index.mjs --check
 

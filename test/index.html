@@ -10,9 +10,6 @@
 <body>
   <h1>DIN-BriefNEO — Unit-Tests (Zero-Dependency)</h1>
 
-  <div id="brieftext" data-feldtyp="rich mehrzeilig" contenteditable="true"></div>
-  <textarea id="anlagen-angabe" data-feldtyp="mehrzeilig">Anlage 1</textarea>
-
   <!-- Toast-Fixture fuer ToastSystem / EventBus-Tests -->
   <div id="hinweis-v4" popover="auto" class="hinweis-container type-info">
     <span id="hinweis-message"></span>
@@ -54,18 +51,22 @@
   </div>
 
   <!-- Empfänger & Autocomplete Fixture -->
-  <!-- Seit 2026-12-14 wie in der App: native <input data-atom>, keine
-       contenteditable-Divs. Die Tests laufen damit ueber den realen Pfad. -->
-  <input type="text" id="empfaenger-firma" data-atom aria-label="Firma (Test)">
-  <input type="text" id="empfaenger-strasse" data-atom aria-label="Strasse (Test)">
-  <input type="text" id="empfaenger-ort" data-atom aria-label="Ort (Test)">
-  <input type="text" id="anrede" data-atom aria-label="Anrede (Test)">
+  <!-- Feld-Markup wird aus website/index.html generiert:
+       node tools/fixture.mjs --check (CI/Pre-Commit) prueft die Drift. -->
+  <!-- fixture:felder:start -->
+<din-text id="text" data-font="10.5" data-feldtyp="rich mehrzeilig" role="textbox" aria-multiline="true" contenteditable="true" enterkeyhint="enter" spellcheck="true" autocapitalize="sentences" writingsuggestions="false" data-placeholder="Schreiben Sie hier den eigentlichen Inhalt Ihres Briefes…" aria-label="Text"></din-text>
+<textarea id="anlagen-angabe" name="anlagen-angabe" rows="2" data-feldtyp="mehrzeilig" spellcheck="false" autocapitalize="sentences" writingsuggestions="false" aria-label="Anlagen – eine pro Zeile" placeholder="eine Anlage pro Zeile">Anlage 1</textarea>
+<textarea id="betreff" rows="1" data-feldtyp="betreff" data-font="12" placeholder="Betreffzeile hier eingeben" aria-label="Betreff" autocomplete="off" spellcheck="true" autocapitalize="sentences" maxlength="140"></textarea>
+<input type="text" id="empfaenger-firma" data-atom enterkeyhint="next" placeholder="Firma / Institution (optional)" aria-label="Firma" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="50">
+<input type="text" id="empfaenger-name" data-atom enterkeyhint="next" placeholder="Empfänger Name" aria-label="Name des Empfängers" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
+<input type="text" id="empfaenger-strasse" data-atom enterkeyhint="next" placeholder="Straße &amp; Hausnummer" aria-label="Straße und Hausnummer" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
+<input type="text" id="empfaenger-ort" data-atom enterkeyhint="next" placeholder="PLZ &amp; Ort" aria-label="Postleitzahl und Ort" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
+<input type="text" id="anrede" data-atom data-font="10.5" class="single-line" placeholder="Sehr geehrte Damen und Herren," aria-label="Anrede" autocomplete="off" spellcheck="false" autocapitalize="sentences" maxlength="70">
+<!-- fixture:felder:end -->
   <ul id="plz-suggestions-popover" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
   
   <input id="input-geoapify-key" aria-label="Geoapify-Key (Test)">
   
-  <input id="betreff" data-atom aria-label="Betreff (Test)">
-  <input type="text" id="empfaenger-name" data-atom aria-label="Name (Test)">
 
   <h2>Ergebnisse</h2>
   <div id="test-report"></div>

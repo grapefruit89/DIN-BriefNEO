@@ -52,6 +52,13 @@ if ! node tools/fitness.mjs -q > "$LOG" 2>&1; then
   exit 1
 fi
 
+# Stufe 6b: Fixture-Drift (Test-Felder gegen website/index.html)
+if ! node tools/fixture.mjs --check > "$LOG" 2>&1; then
+  echo "❌ [pre-commit] Stufe 6b: Test-Fixture driftet gegen die App:" >&2
+  cat "$LOG" >&2
+  exit 1
+fi
+
 # Stufe 6: Sidebar-Budget (die Leiste scrollt nie)
 if ! node tools/seitenleisten-budget.mjs > "$LOG" 2>&1; then
   echo "❌ [pre-commit] Stufe 6: Sidebar-Budget verletzt:" >&2

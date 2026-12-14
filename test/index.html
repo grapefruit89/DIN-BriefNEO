@@ -40,7 +40,7 @@
 
   <!-- Signature-Manager Fixture -->
   <button type="button" id="btn-unterschrift-aktion" class="btn" data-state="empty">✒️ Unterschrift / Stempel laden</button>
-  <input type="file" id="unterschriftsbild-datei" accept="image/*" hidden>
+  <input type="file" id="unterschriftsbild-datei" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
   <div id="unterschriftsbild-container">
     <div id="unterschriftsbild-box" tabindex="0">
       <div class="unterschriftsbild-griff bottom-right" data-aktion="resize"></div>
@@ -54,7 +54,7 @@
        node tools/fixture.mjs --check (CI/Pre-Commit) prueft die Drift. -->
   <!-- fixture:felder:start -->
 <din-text id="text" data-font="10.5" data-feldtyp="rich mehrzeilig" contenteditable="true" enterkeyhint="enter" spellcheck="true" autocapitalize="sentences" writingsuggestions="false" data-placeholder="Schreiben Sie hier den eigentlichen Inhalt Ihres Briefes…"></din-text>
-<textarea id="anlagen-angabe" name="anlagen-angabe" rows="2" data-feldtyp="mehrzeilig" spellcheck="false" autocapitalize="sentences" writingsuggestions="false" placeholder="Anlagen">Anlage 1</textarea>
+<textarea id="anlagen-angabe" name="anlagen-angabe" rows="2" data-feldtyp="mehrzeilig" spellcheck="false" autocapitalize="sentences" writingsuggestions="false" placeholder=" ">Anlage 1</textarea>
 <textarea id="betreff" rows="1" data-feldtyp="betreff" data-font="12" placeholder="Betreffzeile hier eingeben" autocomplete="off" spellcheck="true" autocapitalize="sentences" maxlength="140"></textarea>
 <input type="text" id="empfaenger-firma" data-atom enterkeyhint="next" placeholder="Firma / Institution (optional)" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="50">
 <input type="text" id="empfaenger-name" data-atom enterkeyhint="next" placeholder="Empfänger Name" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">

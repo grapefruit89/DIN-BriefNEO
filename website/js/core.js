@@ -41,7 +41,7 @@ export const Constants = {
     },
     SIGNATURE: {
       SAVE_ERROR: '❌ Signaturbild konnte nicht dauerhaft gespeichert werden',
-      DECODE_ERROR: '❌ Bild nicht lesbar — bitte PNG, JPG oder WebP verwenden'
+      DECODE_ERROR: '❌ Bild nicht lesbar — bitte PNG, JPG, WebP oder SVG verwenden'
     },
     CLIPBOARD: {
       UNSUPPORTED: '⚠️ Zwischenablage-Zugriff wird von diesem Browser nicht unterstützt.',

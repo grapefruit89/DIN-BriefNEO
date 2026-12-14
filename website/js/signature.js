@@ -14,6 +14,103 @@ import { Constants, notify, setzeIconText } from './core.js';
 /** Typ-Referenz auf den SettingsManager (nur Typ, kein Laufzeit-Import). */
 /** @typedef {import('./settings.js').SettingsManager} SettingsManager */
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/**
+ * Erlaubte Signatur-Bildtypen. SVG wird zusätzlich über die Dateiendung
+ * akzeptiert, wenn der Browser einen leeren MIME-Type liefert (z. B. bei
+ * Dateien aus manchen Dateiauswahlen oder Betriebssystem-Quellen).
+ * @param {File} file
+ */
+export function istErlaubterSignaturtyp(file) {
+  const typ = String(file?.type || '').split(';')[0].trim().toLowerCase();
+  if (typ === 'image/png' || typ === 'image/jpeg' || typ === 'image/webp' || typ === 'image/svg+xml') {
+    return true;
+  }
+  return typ === '' && /\.svg$/i.test(String(file?.name || ''));
+}
+
+/**
+ * Prüft, ob die Datei als SVG zu behandeln ist.
+ * @param {File} file
+ */
+function istSvgDatei(file) {
+  const typ = String(file?.type || '').split(';')[0].trim().toLowerCase();
+  return typ === 'image/svg+xml' || (typ === '' && /\.svg$/i.test(String(file?.name || '')));
+}
+
+/**
+ * Bereinigt ein hochgeladenes SVG für die Ablage als Bild-Blob:
+ *  - entfernt `<script>`-Elemente, `on*`-Attribute und `javascript:`-Links,
+ *  - ergänzt fehlende bzw. unbrauchbare width/height-Angaben aus der viewBox
+ *    (bzw. Standardmaßen), damit auch reine viewBox-SVGs nicht auf 0×0
+ *    kollabieren,
+ *  - stellt den SVG-Namensraum sicher.
+ * Ungültiges XML oder ein Nicht-SVG-Wurzelelement liefert null.
+ * @param {string} quelltext
+ * @returns {string | null}
+ */
+export function bereinigeSignaturSvg(quelltext) {
+  if (typeof quelltext !== 'string' || !quelltext.trim() || typeof DOMParser === 'undefined') return null;
+  const doc = new DOMParser().parseFromString(quelltext, 'image/svg+xml');
+  const wurzel = doc.documentElement;
+  if (wurzel?.localName.toLowerCase() !== 'svg' || doc.getElementsByTagName('parsererror').length > 0) {
+    return null;
+  }
+
+  const alle = [wurzel, ...wurzel.querySelectorAll('*')];
+  for (const element of alle) {
+    if (element.localName.toLowerCase() === 'script') {
+      element.remove();
+      continue;
+    }
+    for (const attr of [...element.attributes]) {
+      const name = attr.name.toLowerCase();
+      if (name.startsWith('on')) {
+        element.removeAttribute(attr.name);
+        continue;
+      }
+      if ((name === 'href' || name === 'xlink:href') && /^\s*javascript:/i.test(attr.value)) {
+        element.removeAttribute(attr.name);
+      }
+    }
+  }
+
+  if (!wurzel.getAttribute('xmlns')) {
+    wurzel.setAttribute('xmlns', SVG_NS);
+  }
+
+  const viewBox = (wurzel.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+  const hatViewBox = viewBox.length === 4 && viewBox.every(Number.isFinite) && viewBox[2] > 0 && viewBox[3] > 0;
+  /** @param {string | null} wert */
+  const positiveLaenge = (wert) => {
+    if (typeof wert !== 'string' || wert.includes('%')) return false;
+    const zahl = Number.parseFloat(wert);
+    return Number.isFinite(zahl) && zahl > 0;
+  };
+  const hatBreite = positiveLaenge(wurzel.getAttribute('width'));
+  const hatHoehe = positiveLaenge(wurzel.getAttribute('height'));
+  if (hatViewBox) {
+    const [, , vw, vh] = viewBox;
+    if (!hatBreite && !hatHoehe) {
+      wurzel.setAttribute('width', String(vw));
+      wurzel.setAttribute('height', String(vh));
+    } else if (!hatBreite) {
+      const h = Number.parseFloat(wurzel.getAttribute('height') || '');
+      wurzel.setAttribute('width', String(Number((h * vw / vh).toFixed(4))));
+    } else if (!hatHoehe) {
+      const w = Number.parseFloat(wurzel.getAttribute('width') || '');
+      wurzel.setAttribute('height', String(Number((w * vh / vw).toFixed(4))));
+    }
+  } else {
+    if (!hatBreite) wurzel.setAttribute('width', '300');
+    if (!hatHoehe) wurzel.setAttribute('height', '150');
+  }
+
+  const serialisiert = new XMLSerializer().serializeToString(wurzel);
+  return serialisiert.includes('<svg') ? serialisiert : null;
+}
+
 export class SignatureFeature {
   /**
    * @param {SettingsManager | { settings: any, updateSettings?: () => void } | null} [settingsManager]
@@ -250,6 +347,45 @@ export class SignatureFeature {
    * @param {File} file
    */
   async processFile(file) {
+    if (!istErlaubterSignaturtyp(file)) {
+      notify(Constants.TOASTS.SIGNATURE.DECODE_ERROR, 'error');
+      return;
+    }
+
+    if (istSvgDatei(file)) {
+      let text = '';
+      try {
+        text = await file.text();
+      } catch (error) {
+        console.warn('[Signature] SVG read failed:', error);
+        notify(Constants.TOASTS.SIGNATURE.DECODE_ERROR, 'error');
+        return;
+      }
+      const svg = bereinigeSignaturSvg(text);
+      if (!svg) {
+        notify(Constants.TOASTS.SIGNATURE.DECODE_ERROR, 'error');
+        return;
+      }
+      try {
+        /* SVG bleibt Vektor (scharf in Vorschau, Reload und PDF). Gespeichert
+           wird wie bei Rasterbildern ein Blob in IndexedDB — kein Base64 im
+           localStorage/Export. */
+        const blob = new Blob([svg], { type: 'image/svg+xml' });
+        const saved = await saveBlob('signature', blob);
+        if (!saved) {
+          notify(Constants.TOASTS.SIGNATURE.SAVE_ERROR, 'error');
+          return;
+        }
+        this.#setImageFromBlob(blob);
+        this.saveState();
+        this.#updateButtonState(true);
+      } catch (error) {
+        console.warn('[Signature] SVG save failed:', error);
+        notify(Constants.TOASTS.SIGNATURE.SAVE_ERROR, 'error');
+      }
+      return;
+    }
+
     /** @type {ImageBitmap} */
     let bitmap;
     try {

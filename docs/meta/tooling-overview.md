@@ -85,7 +85,9 @@ Jedes Gate ist ein eigener Prozess mit Exit-Code. Sie laufen im pre-commit
 | **Kontrast** | `node tools/contrast.mjs` | WCAG AA in Tag- und Nachtpalette (G3). |
 | **Seitenleiste** | `node tools/seitenleisten-budget.mjs` | Die Leiste scrollt nie, ~300 px, kein Layoutsprung (G2). |
 | **Blatt** | `node tools/blatt-scroll.mjs` | 900 px fest, Scrollen nur mehrseitig oder bewusst gezoomt (G1/G7). |
-| **FOUC & Geometrie** | `npm run check:fouc` | Kaltstart-Matrix + Button-Fuzzing: Panels/Overlays erst nach CSS-Load sichtbar, keine Geometriespruenge oder Ghost-Texte. |
+| **FOUC & Geometrie** | `npm run check:fouc` (`--smoke`: `node tools/fuzz-fouc.mjs --smoke`) | Kaltstart-Matrix (128 Kaltstarts, 4 Worker) + Button-Fuzzing: Panels/Overlays erst nach CSS-Load sichtbar, keine Geometriespruenge oder Ghost-Text; `--smoke` prueft die 8 Eckfaelle in < 12 s |
+| **Gates (Entwicklung)** | `npm run check:fast` | Schnelle Pflicht-Gates inkl. FOUC-Smoke (< 20 s) fuer Entwicklung und normale Commits |
+| **Gates (Pre-Push/CI)** | `npm run check:full` | Volle Gates inkl. 128er-FOUC-Matrix; einmalig vor `git push` und in GitHub Actions. |
 | **Doku-Landkarte** | `node tools/docs-index.mjs --check` | Jede aktive Datei unter `docs/` ist von `docs/index.md` erreichbar (68/68). |
 | **No-Fly** | `node tools/no-fly.mjs` | Entfernte Pfade bleiben entfernt (G9/A69); `--list` gibt die Blacklist aus. |
 

@@ -81,7 +81,7 @@ Alle Werkzeuge sind in **5 große, in sich geschlossene Deep Modules** verschmol
 
 * **`tools/dev.sh`:** Komfortabler Starter für Dev-Server (Port 8088) und Debug-Browser (Port 9222).
 * **`tools/fonts/subset_fonts.py`:** DIN-5008-Font-Subsetting (Inter Variable Font & Schriften).
-* **`tools/fuzz-fouc.mjs`:** Zero-FOUC- & Geometrie-Fuzzer (Kaltstart-Matrix, Button-Fuzzing, CPU-Throttling, CSS-Delay); `npm run check:fouc`.
+* **`tools/fuzz-fouc.mjs`:** Zero-FOUC- & Geometrie-Fuzzer (128er-Kaltstart-Matrix auf 4 Workern, Button-Fuzzing, CPU-Throttling, 50 ms CSS-Delay); `npm run check:fouc` (voll), `node tools/fuzz-fouc.mjs --smoke` (8 Eckfälle, < 12 s). Entwicklungs-Gate: `npm run check:fast`; Pre-Push/CI: `npm run check:full`.
 * **`tools/sidebar-xray.mjs`:** Sidebar-X-Ray per CDP ueber Viewports, Modi, Themes, Speicherstatus und `:focus-visible`/`:hover`; `--json` fuer den vollstaendigen Report.
 * **`tools/seitenleisten-budget.mjs`:** G2-Gate `scrollHeight <= clientHeight` der Seitenleiste; `--json --alle` fuer Zusatz-Viewports.
 * **`tools/antipatterns/`:** Layered JSON-Regelsätze (`base.json`, `web.json`, `project.json`).

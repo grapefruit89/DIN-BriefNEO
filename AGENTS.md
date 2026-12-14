@@ -55,7 +55,7 @@ Probe in `test/all.js` ergänzen, hier eintragen.
 | Aufgabe | Kanonischer Befehl | Funktion |
 | :--- | :--- | :--- |
 | **Lokale Vorschau** | `./tools/dev.sh` (`din-dev`) | Server Port 8088 (no-cache) + Debug-Browser (CDP `:9222`); beendet alte Instanzen deterministisch |
-| **Unit- & Korpus-Tests** | `npm test` | Führt Chromium Unit-Tests & Korpus-Gate (504 Tests · Korpus 7 ok / 4 known) aus |
+| **Unit- & Korpus-Tests** | `npm test` | Führt Chromium Unit-Tests & Korpus-Gate (505 Tests · Korpus 7 ok / 4 known) aus |
 | **Fitness-Gate & SSoT** | `node tools/fitness.mjs` | Reality Reconciliation, Fitness-Score muss 100% sein |
 | **Wegweiser-Gate** | `node tools/fitness.mjs repo-map` | Prüft Pfad-Existenz und Vollständigkeit der JS-Module |
 
@@ -65,5 +65,5 @@ Probe in `test/all.js` ergänzen, hier eintragen.
 
 1. Vor der Bearbeitung: `map.md` prüfen und nur die zuständige Datei öffnen.
 2. Keine Annahmen bei Layout-Fragen: Visuelle Messungen per `node tools/measure.mjs pdf` verifizieren.
-3. Vor jedem Abschluss / Commit: Pflichtlauf von `npm test` und `node tools/fitness.mjs`.
+3. Gates: Entwicklung/normale Commits nur `npm run check:fast` (< 20 s inkl. FOUC-Smoke, 8 Eckfälle); `npm run check:full` (128er-FOUC-Matrix) nur einmalig vor `git push`, bei Boot-/CSS-Ladeketten oder in CI.
 4. Ausführliche Richtlinien, Historie und Rollen: Siehe [`docs/meta/AUFGABEN-WEGWEISER.md`](docs/meta/AUFGABEN-WEGWEISER.md) und [`docs/archive/AGENTS-LEGACY.md`](docs/archive/AGENTS-LEGACY.md).

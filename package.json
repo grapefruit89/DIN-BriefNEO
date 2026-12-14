@@ -10,6 +10,9 @@
     "check:sidebar": "node tools/seitenleisten-budget.mjs",
     "check:blatt": "node tools/blatt-scroll.mjs",
     "check:fouc": "node tools/fuzz-fouc.mjs",
+    "check:fouc:smoke": "node tools/fuzz-fouc.mjs --smoke",
+    "check:fast": "npm test & p1=$!; npm run check & p2=$!; node tools/fuzz-fouc.mjs --smoke & p3=$!; npm run check:contrast & p4=$!; npm run check:sidebar & p5=$!; npm run check:blatt & p6=$!; npm run check:fitness & p7=$!; npm run check:no-fly & p8=$!; npm run docs-index & p9=$!; npm run docs:tests & p10=$!; rc=0; wait $p1 || rc=1; wait $p2 || rc=1; wait $p3 || rc=1; wait $p4 || rc=1; wait $p5 || rc=1; wait $p6 || rc=1; wait $p7 || rc=1; wait $p8 || rc=1; wait $p9 || rc=1; wait $p10 || rc=1; exit $rc",
+    "check:full": "npm test & p1=$!; npm run check & p2=$!; npm run check:fouc & p3=$!; npm run check:contrast & p4=$!; npm run check:sidebar & p5=$!; npm run check:blatt & p6=$!; npm run check:fitness & p7=$!; npm run check:no-fly & p8=$!; npm run docs-index & p9=$!; npm run docs:tests & p10=$!; rc=0; wait $p1 || rc=1; wait $p2 || rc=1; wait $p3 || rc=1; wait $p4 || rc=1; wait $p5 || rc=1; wait $p6 || rc=1; wait $p7 || rc=1; wait $p8 || rc=1; wait $p9 || rc=1; wait $p10 || rc=1; exit $rc",
     "check:docs-map": "node tools/docs-index.mjs --check",
     "check:fixture": "node tools/fixture.mjs --check",
     "docs:map": "node tools/docs-index.mjs --write",
@@ -22,7 +25,8 @@
     "docs:backlog": "node tools/content.mjs backlog",
     "docs:tests": "node tools/content.mjs tests",
     "docs:tools": "node tools/content.mjs tools",
-    "docs:all": "npm run docs:backlog && npm run docs:tests && npm run docs:tools"
+    "docs:all": "npm run docs:backlog && npm run docs:tests && npm run docs:tools",
+    "docs-index": "node tools/docs-index.mjs --check"
   },
   "keywords": [
     "din-5008",

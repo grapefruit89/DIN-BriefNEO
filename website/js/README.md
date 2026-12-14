@@ -29,6 +29,7 @@
 | [`draft-manager.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/draft-manager.js) | Controller | Autosave-Lifecycle, Undo/Redo-Stack, Snapshot-Historie | `core`, `document`, `persistence` |
 | [`document.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/document.js) | DOM-Utils | Sanitizer, Caret-Berechnung, Tastatur-Schutz (`UIProtections`) | `format` |
 | [`persistence.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/persistence.js) | Storage-Hub | LocalStorage IO, DINLetter JSON-Payload Schema, Temporal-Datum | `core` |
+| [`address-paste.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/address-paste.js) | Domain / Pure | Adressblock aus der Zwischenablage zerlegen (mehrzeilig/Komma), PLZ-Ort-Befund | `address-data` (`normalizeText`) |
 | [`address-data.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/address-data.js) | Domain / Pure | Autarke Offline-Suche, Decompression, Columnar Binary Search, Grosskunden | *keine* (100 % DOM-frei) |
 | [`address.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/address.js) | Domain / UI | Autocomplete-Popover UI, Tastatur-Pfeilnavigation, Re-Export-Fassade | `address-data`, `core`, `document`, `persistence` |
 
@@ -141,6 +142,14 @@ Die Module folgen einem hierarchischen Schichtenmodell (von unbeeinflussten Grun
   - Lädt und dekomprimiert `orte.json.gz` und `grosskunden.json.gz` via nativer `DecompressionStream('gzip')`-API.
   - Führt Binary-Search (`lowerBound`) direkt auf columnar sortierten Arrays aus (< 5 ms Reaktionszeit).
   - Web-Worker- und Node.js-fähig ohne Mocks.
+
+#### [`address-paste.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/address-paste.js)
+* **Zweck:** Einfügen kompletter Empfängeranschriften; Anker ist die 5-stellige PLZ.
+* **Exports:** `parseAdresse()`, `istAdressEinfuegung()`, `pruefePlzOrt()`.
+* **Details:**
+  - 100 % DOM-frei: nur Strings rein, Objekt/`null` raus; in Browser und Node nutzbar.
+  - Streift Anreden (`Herr`, `Frau`, `An …`) ab und ordnet Firma/Name/Straße/PLZ+Ort zu.
+  - Unbekannte PLZ oder abweichender Ort werden nur gemeldet, nie still umgeschrieben.
 
 #### [`address.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/address.js)
 * **Zweck:** DOM-Verdrahtung, Autocomplete-Popover (`#plz-suggestions-popover`), Tastaturnavigation und Re-Export-Fassade.

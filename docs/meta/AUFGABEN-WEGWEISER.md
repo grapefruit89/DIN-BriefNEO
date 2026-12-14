@@ -42,6 +42,7 @@ Code; dann diesen Wegweiser korrigieren.
 |---|---|---|---|
 | Paste, Caret, Zeilenlimit, `contenteditable` | `website/js/document.js`, `website/css/sheet-common.css` | `--filter=DraftManager` | beide |
 | Adress-Autocomplete, PLZ, Großkunden | `website/js/address.js`, `website/js/address-data.js`, `website/js/geoapify-addon.js` | `--filter="PLZ|Address"` | beide |
+| Adressblock einfügen (Zwischenablage) | `website/js/address-paste.js`, `website/js/address.js` | `--filter=Adressblock` | test-runner |
 | Persistenz, Export/Import, Undo | `website/js/persistence.js`, `website/js/draft-manager.js`, `website/js/binary-storage.js` | `--filter="DraftManager|Import/Export|51-storage"` | beide |
 | Form A/B, Mehrseiten, Umbruch | `website/css/sheet-common.css`, `website/css/sheet-multipage.css`, `website/js/multipage-controller.js`, `website/js/settings.js` | `--filter="Layout|Scrollbars"` (nur indirekt) | beide |
 | Druck-/Layout-Bug (visuell) | `docs/css/ADR-MESS-SCHLEIFE.md`, `website/css/sheet-multipage.css`, `tools/measure.mjs` | `--filter=Druck`, `node tools/measure.mjs pdf --saetze 42` | test-runner |
@@ -124,6 +125,7 @@ website/js/draft-manager.js      Autosave, Undo/Redo, Mehr-Tab-Sync, Reset
 website/js/address.js            UI-Fassade für Adressen: Vorschlagsliste, Tastatur, Offline-Kern (kein Netz)
 website/js/geoapify-addon.js     Optionales Netz-Addon: Key, Bias, Straßen-Autocomplete (austauschbar)
 website/js/address-data.js       100 % DOM-frei: Offline-Index, Suche, Dekompression
+website/js/address-paste.js      Reiner Parser: eingefügten Adressblock in Firma/Name/Straße/PLZ+Ort zerlegen
 website/js/salutation.js         Anrede/Grußformel-Engine, Auto-Seed
 website/js/field.js             Minimale Feld-Abstraktion (isNative/getValue/setValue)
 website/js/suggestion-list.js   Gemeinsames Gerüst für Vorschlagslisten (Klick, Tasten, Blur)

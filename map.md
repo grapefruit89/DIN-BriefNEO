@@ -32,7 +32,7 @@ summary: "Kanonische LLM-Map, Verzeichnis-Inventar und Task-to-File-Matrix für 
 | :--- | :--- | :--- |
 | **Paste, Caret, Zeilenlimit, contenteditable** | `website/js/document.js`, `website/css/sheet-common.css` | `--filter=DraftManager` |
 | **Adress-Autocomplete, PLZ, Großkunden** | `website/js/address.js`, `website/js/address-data.js`, `website/js/geoapify-addon.js` | `--filter="PLZ\|Address"` |
-| **Zwischenablage-Parsing** | `website/js/clipboard-parser.js` | `--filter=Clipboard` |
+| **Zwischenablage-Parsing** | `website/js/address-paste.js`, `website/js/address.js` | `--filter=Adressblock` |
 | **Persistenz, Export/Import, Undo** | `website/js/persistence.js`, `website/js/draft-manager.js` | `--filter="DraftManager\|51-storage"` |
 | **Form A/B, Mehrseiten, Umbruch** | `website/css/sheet-multipage.css`, `website/js/multipage-controller.js` | `--filter="Layout\|Scrollbars"` |
 | **Anrede, Grußformel, Stil** | `website/js/salutation.js` | `--filter=Salutation` |

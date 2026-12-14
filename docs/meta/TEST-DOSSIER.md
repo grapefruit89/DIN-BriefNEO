@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 492 Fälle abdecken"
+title: "Test-Dossier: was die 502 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 492 Fälle in 127 Gruppen.
+**Zahl:** 502 Fälle in 128 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -38,6 +38,7 @@ dick** ein Bereich abgedeckt ist.
 | Import/Export: DIN-Brief-JSON-Payload (pure Funktionen) | 16 |
 | Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples) | 13 |
 | Sanitizer: Mutation-XSS-Muster (B108) | 11 |
+| Adressblock einfuegen: Parser und Empfaengerfelder (2026-12-14) | 10 |
 | PLZ-Vorschlaege: Ausklappen ab 8, Ortsfarben (2026-11-13) | 10 |
 | State: reine Funktionen & Wire-Roundtrip (D1 Stufe 1) | 10 |
 | 51-storage: Primitive KISS Funktionen & STORAGE_KEYS | 9 |

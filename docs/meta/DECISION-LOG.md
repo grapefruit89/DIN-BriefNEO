@@ -7542,3 +7542,27 @@ Sichtbarkeit folgt wie beim Postvermerk dem Feld selbst:
   `toggle-anlagen`.
 - Tests: 492 grün; Browser-Probe bestätigt Ghost, Fett/Umschalten, Rückkehr
   beim Leeren und Druck ein/aus.
+
+## 2026-12-14 — Adressblock einfügen in den vier Empfängerfeldern
+
+Nutzerauftrag („ja das wäre ziemlich geil“) mit vorgegebenem Ablauf: Ein
+mehrzeiliger oder `PLZ Ort` enthaltender Einfüge-Vorgang in `empfaenger-firma`,
+`-name`, `-strasse` oder `-ort` wird nicht roh eingefügt, sondern geparst.
+
+- Neues DOM-freies Modul `website/js/address-paste.js`: `parseAdresse()` streift
+  `Herr`/`Herrn`/`Frau`/`An …` ab, erkennt die letzte `^\d{5}\s+Ort`-Zeile als
+  Anker, die Straßen-/Postfach-Zeile darüber und ordnet davor Firma/Name zu;
+  einzeilige Komma-Adressen werden von rechts zerlegt. `pruefePlzOrt()` meldet
+  unbekannte PLZ („nicht im Ortsverzeichnis“) und abweichende Orte als Hinweis,
+  ohne den eingefügten Wert zu überschreiben.
+- `address.js` verdrahtet den Paste-Listener nur an den vier Empfängerfeldern,
+  schreibt über `applyValue` (Zustand + DOM) und stößt `DOCUMENT_CHANGED` sowie
+  `DOCUMENT_SAVE_REQUESTED` an. Unparsebarer mehrzeiliger Text bleibt
+  unverändert (`CLIPBOARD.NO_ADDRESS`), normale Einzeiler bleiben Browser-Paste.
+- Anker-Frage: Die 5-stellige PLZ bleibt der Primär-Anker. Alternativ stehen im
+  Bestand noch der Ortsname (`ortIndex`), Ortsteil (`ortsteilIndex`), AGS und
+  Kreis-Schlüssel zur Verfügung; sie sind aber mehrdeutig oder nicht auf der
+  Adresszeile vorhanden. Geoapify bleibt optional für Straßen/Ausland.
+- Tests: 502 grün (10 neue Fälle: Firma+Person, nur Person, Anreden, Komma,
+  Postfach, unbekannte PLZ, abweichender Ort, Müll, Zustand/Speichern, andere
+  Felder).

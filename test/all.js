@@ -4,7 +4,8 @@
 
 import { DAY, night } from '../tools/color-tokens.mjs';
 import { ALLTAGS_HOOKS, bekanntheitsScore, bezeichne, buildAnschriftLines, expandText, Figurenkatalog, FLOSKELN, floskele, franchiseKey, fuelleBrief, generateNerdText, generiereTestEmail, generiereTestTelefon, getCharHook, hatWonkaBezug, istATier, plzNeuWuerfeln, randomBetreff, resolveFahrzeug, resolvePlz, sindIdentisch, slugify, SZENARIEN, setField as setTestbriefField, toT9, waehleAnker, waehleAnredeVariante, waehleBesetzung, waehleSzenario, zufallsStrasse } from '../website/addons/testbrief/testbrief.js';
-import { AddressData, AddressIntelligence, verkuerzeName, BUNDESLAENDER, buildFirmenIndex, buildOrtIndex, farbenFuerListe, flacheVorschlaege, getDistrict, GRUPPE_AB_PLZ, initSenderSync, normalizePostcode, ORT_FARBEN, resolveCity, resolvePostcode, ortsVorschlaege, istOrt, vorschlagZusatz } from '../website/js/address.js';
+import { AddressData, AddressIntelligence, verkuerzeName, BUNDESLAENDER, buildFirmenIndex, buildOrtIndex, farbenFuerListe, flacheVorschlaege, getDistrict, GRUPPE_AB_PLZ, initOfflineAddresses, initSenderSync, normalizePostcode, ORT_FARBEN, resolveCity, resolvePostcode, ortsVorschlaege, istOrt, vorschlagZusatz } from '../website/js/address.js';
+import { istAdressEinfuegung, parseAdresse, pruefePlzOrt } from '../website/js/address-paste.js';
 import { adressRelevanz, ermittleGeoBias, GEO_BIAS_TTL_MS, strassenSuchPfad } from '../website/js/geoapify-addon.js';
 import { AddressData as AddressDataDirect, AddressIntelligence as AddressIntelligenceDirect, BUNDESLAENDER as BUNDESLAENDERDirect, buildFirmenIndex as buildFirmenIndexDirect, buildOrtIndex as buildOrtIndexDirect, getDistrict as getDistrictDirect, normalizePostcode as normalizePostcodeDirect, resolveCity as resolveCityDirect, resolvePostcode as resolvePostcodeDirect } from '../website/js/address-data.js';
 import { deleteBlob, loadBlob, saveBlob } from '../website/js/binary-storage.js';
@@ -7735,6 +7736,198 @@ describe('G11: Kein ARIA/Screenreader-Markup (Nutzer-Gesetz)', () => {
       const quelle = ohneKommentare(await (await fetch(url)).text());
       for (const re of muster) assert(!re.test(quelle), `${url}: ${re}`);
     }
+  });
+});
+
+
+describe('Adressblock einfuegen: Parser und Empfaengerfelder (2026-12-14)', () => {
+  const IDS = ['empfaenger-firma', 'empfaenger-name', 'empfaenger-strasse', 'empfaenger-ort'];
+  /** @param {string} id @returns {HTMLInputElement} */
+  const feld = (id) => {
+    const el = document.getElementById(id);
+    if (!(el instanceof HTMLInputElement)) throw new Error(`Test-Fixture fehlt: #${id}`);
+    return el;
+  };
+  /** @param {Partial<Record<string, string>>} [werte] */
+  const setze = (werte = {}) => {
+    for (const id of IDS) {
+      const el = feld(id);
+      el.value = werte[id] || '';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  };
+  /** @returns {Record<string, string>} */
+  const werte = () => Object.fromEntries(IDS.map((id) => [id, feld(id).value]));
+  /** @param {HTMLElement} el @param {string} text */
+  const einfuegen = (el, text) => {
+    const ev = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(ev, 'clipboardData', {
+      value: { getData: (/** @type {string} */ typ) => (typ === 'text/plain' ? text : '') }
+    });
+    el.dispatchEvent(ev);
+    return ev;
+  };
+  let verdrahtet = false;
+  const verdrahte = () => {
+    if (verdrahtet) return;
+    initOfflineAddresses();
+    verdrahtet = true;
+  };
+
+  it('Firma + Name + Strasse + Ort', () => {
+    const p = parseAdresse('Muster GmbH\nMax Mustermann\nMusterstraße 12\n53111 Bonn');
+    assert(p, 'Adresse erkannt');
+    if (!p) return;
+    assertEqual(p.firma, 'Muster GmbH');
+    assertEqual(p.name, 'Max Mustermann');
+    assertEqual(p.strasse, 'Musterstraße 12');
+    assertEqual(p.ort, '53111 Bonn');
+    assertEqual(p.plz, '53111');
+    assertEqual(p.ortName, 'Bonn');
+  });
+
+  it('nur Person', () => {
+    const p = parseAdresse('  Erika Musterfrau  \n Musterweg 3 \n 53111 Bonn ');
+    assert(p, 'Adresse erkannt');
+    if (!p) return;
+    assertEqual(p.firma, '', 'keine Firma erfunden');
+    assertEqual(p.name, 'Erika Musterfrau');
+    assertEqual(p.strasse, 'Musterweg 3');
+    assertEqual(p.ort, '53111 Bonn');
+  });
+
+  it('mit Herrn / An-Zeile werden Anreden abgestreift', () => {
+    const p = parseAdresse('Herrn\nMax Mustermann\nMusterstraße 1\n53111 Bonn');
+    assert(p, 'Adresse mit Herrn erkannt');
+    if (!p) return;
+    assertEqual(p.name, 'Max Mustermann');
+    assertEqual(p.firma, '');
+    const p2 = parseAdresse('An die Muster GmbH\nHerr Dr. Max Mustermann\nMusterstraße 1\n53111 Bonn');
+    assert(p2, 'Adresse mit An-Zeile erkannt');
+    if (!p2) return;
+    assertEqual(p2.firma, 'Muster GmbH');
+    assertEqual(p2.name, 'Dr. Max Mustermann');
+  });
+
+  it('Komma-Einzeiler wird von rechts zerlegt', () => {
+    const person = parseAdresse('Erika Musterfrau, Musterweg 3, 53111 Bonn');
+    assert(person, 'Person im Kommaformat erkannt');
+    if (!person) return;
+    assertEqual(person.name, 'Erika Musterfrau');
+    assertEqual(person.firma, '');
+    assertEqual(person.strasse, 'Musterweg 3');
+    assertEqual(person.ort, '53111 Bonn');
+    const firma = parseAdresse('Muster GmbH, Max Mustermann, Musterstraße 1, 53111 Bonn');
+    assert(firma, 'Firma im Kommaformat erkannt');
+    if (!firma) return;
+    assertEqual(firma.firma, 'Muster GmbH');
+    assertEqual(firma.name, 'Max Mustermann');
+    assertEqual(firma.strasse, 'Musterstraße 1');
+  });
+
+  it('Postfach steht in der Strassen-Zeile', () => {
+    const p = parseAdresse('Max Mustermann\nPostfach 1234\n53111 Bonn');
+    assert(p, 'Postfach-Adresse erkannt');
+    if (!p) return;
+    assertEqual(p.name, 'Max Mustermann');
+    assertEqual(p.strasse, 'Postfach 1234');
+    assertEqual(p.ort, '53111 Bonn');
+  });
+
+  it('unbekannte PLZ: Feld bleibt gefuellt, Hinweis nennt das Ortsverzeichnis', async () => {
+    await AddressIntelligence.init();
+    verdrahte();
+    setze();
+    /** @type {any[]} */
+    const meldungen = [];
+    const unsub = eventBus.subscribe(Events.NOTIFICATION_REQUESTED, (p) => meldungen.push(p));
+    try {
+      const ev = einfuegen(feld('empfaenger-name'), 'Max Mustermann\nMusterstraße 1\n99999 Nirgendwo');
+      assertEqual(ev.defaultPrevented, true, 'Paste wird abgefangen');
+      assertEqual(feld('empfaenger-ort').value, '99999 Nirgendwo', 'PLZ/Ort trotzdem uebernommen');
+      await new Promise((r) => setTimeout(r, 20));
+      assert(
+        meldungen.some((m) => /PLZ 99999 nicht im Ortsverzeichnis/.test(String(m.message || ''))),
+        'Hinweis auf unbekannte PLZ'
+      );
+    } finally {
+      unsub();
+    }
+  });
+
+  it('bekannte PLZ mit abweichendem Ort: Hinweis, kein stilles Ueberschreiben', async () => {
+    await AddressIntelligence.init();
+    verdrahte();
+    setze();
+    const befund = pruefePlzOrt('53111', 'Köln', ['Bonn']);
+    assertEqual(befund.status, 'abweichend');
+    assertEqual(befund.vorschlag, 'Bonn');
+    /** @type {any[]} */
+    const meldungen = [];
+    const unsub = eventBus.subscribe(Events.NOTIFICATION_REQUESTED, (p) => meldungen.push(p));
+    try {
+      einfuegen(feld('empfaenger-strasse'), 'Max Mustermann\nMusterstraße 1\n53111 Köln');
+      assertEqual(feld('empfaenger-ort').value, '53111 Köln', 'eingefuegter Ort bleibt stehen');
+      await new Promise((r) => setTimeout(r, 20));
+      assert(
+        meldungen.some((m) => /PLZ 53111 gehört zu Bonn, nicht zu „Köln“/.test(String(m.message || ''))),
+        'Hinweis nennt den richtigen Ort'
+      );
+    } finally {
+      unsub();
+    }
+  });
+
+  it('Muell bleibt unveraendert', () => {
+    assertEqual(parseAdresse('Irgendein Text\nohne Adresse'), null, 'Parser liefert null');
+    assertEqual(parseAdresse('Nur ein einzelner Satz ohne Komma'), null, 'kein Adressblock');
+    assertEqual(istAdressEinfuegung('Nur ein Name'), false, 'Einzeiler ohne PLZ ist kein Adressblock');
+    verdrahte();
+    setze({ 'empfaenger-firma': 'Alt GmbH', 'empfaenger-name': 'Alt Person', 'empfaenger-strasse': 'Altweg 1', 'empfaenger-ort': '11111 Altstadt' });
+    /** @type {any[]} */
+    const meldungen = [];
+    const unsub = eventBus.subscribe(Events.NOTIFICATION_REQUESTED, (p) => meldungen.push(p));
+    try {
+      const ev = einfuegen(feld('empfaenger-name'), 'Irgendein Text\nohne Adresse');
+      assertEqual(ev.defaultPrevented, true, 'mehrzeiliger Muell wird nicht roh eingefuegt');
+      assertEqual(werte()['empfaenger-firma'], 'Alt GmbH');
+      assertEqual(werte()['empfaenger-name'], 'Alt Person');
+      assertEqual(werte()['empfaenger-strasse'], 'Altweg 1');
+      assertEqual(werte()['empfaenger-ort'], '11111 Altstadt');
+      assert(meldungen.some((m) => String(m.message || '').includes('Keine gültige Anschrift')), 'Hinweis auf ungueltige Anschrift');
+    } finally {
+      unsub();
+    }
+  });
+
+  it('Paste in Empfaengerfeld fuellt Felder, Zustand und Speichern', () => {
+    verdrahte();
+    setze({ 'empfaenger-firma': 'Alt GmbH', 'empfaenger-name': 'Alt' });
+    /** @type {any[]} */
+    const gespeichert = [];
+    const unsub = eventBus.subscribe(Events.DOCUMENT_SAVE_REQUESTED, (p) => gespeichert.push(p));
+    try {
+      const ev = einfuegen(feld('empfaenger-name'), 'Muster GmbH\nMax Mustermann\nMusterstraße 12\n53111 Bonn');
+      assertEqual(ev.defaultPrevented, true);
+      assertEqual(feld('empfaenger-firma').value, 'Muster GmbH');
+      assertEqual(feld('empfaenger-name').value, 'Max Mustermann');
+      assertEqual(feld('empfaenger-strasse').value, 'Musterstraße 12');
+      assertEqual(feld('empfaenger-ort').value, '53111 Bonn');
+      assertEqual(letterState.werte['empfaenger-name'], 'Max Mustermann', 'Zustand nachgezogen');
+      assertEqual(letterState.werte['empfaenger-ort'], '53111 Bonn', 'Ort im Zustand');
+      assert(gespeichert.some((p) => p && p.debounce === false), 'Speichern sofort angefordert');
+    } finally {
+      unsub();
+    }
+  });
+
+  it('andere Felder und normale Einzeiler bleiben Browser-Paste', () => {
+    verdrahte();
+    const einzeiler = einfuegen(feld('empfaenger-name'), 'Nur ein Name');
+    assertEqual(einzeiler.defaultPrevented, false, 'einzeiliger Text nicht abgefangen');
+    const anrede = /** @type {HTMLInputElement} */ (document.getElementById('anrede'));
+    const adresseImAnrede = einfuegen(anrede, 'Max Mustermann\nMusterstraße 1\n53111 Bonn');
+    assertEqual(adresseImAnrede.defaultPrevented, false, 'Anrede gehoert nicht zu den vier Empfaengerfeldern');
   });
 });
 

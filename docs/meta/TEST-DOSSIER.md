@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 502 Fälle abdecken"
+title: "Test-Dossier: was die 504 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 502 Fälle in 128 Gruppen.
+**Zahl:** 504 Fälle in 129 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -128,6 +128,7 @@ dick** ein Bereich abgedeckt ist.
 | resetDraft — Privacy (Briefdaten vs. Präferenzen) | 2 |
 | SalutationFeature: Auto-Seed & Undo-Härtung (meta.userSet Synchronisation) | 2 |
 | Sichtbarkeit ohne JS-Spiegel (Batch 01, 2026-11-14) | 2 |
+| Sidebar-Bereinigung 2026-12-14: Brief, Einstellungen, Kopf, Popover | 2 |
 | SignatureFeature: 2-Zustände Button & Handle-Bereinigung | 2 |
 | test/fixtures/brief-42.json | 2 |
 | Testbrief: direkter Snapshot, nur die PLZ-Erkennung ist gesperrt | 2 |

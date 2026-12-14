@@ -12,11 +12,8 @@ seitenleiste-zeile,
 seitenleiste-gruppe,
 seitenleiste-feld,
 seitenleiste-ratsche,
-seitenleiste-inhalt,
-seitenleiste-werkbank,
 seitenleiste-agent,
-seitenleiste-fuss,
-seitenleiste-status {
+seitenleiste-fuss {
   display: block;
 }
 
@@ -129,9 +126,9 @@ aside.seitenleiste,
   gap: 2px;
 }
 
-/* Vier Latch-Zeilen im Brief-Modus (Falz, Anlagen, Unterrand, Brieffenster)
-   auf 28 px: dieselbe Hoehe wie .btn-kompakt, damit das Budget ohne
-   Scrollen haelt. Icons, Text und LED bleiben zentriert. */
+/* Latch-Zeilen im Brief-Modus (Falzmarken, Unterrand, Fusszeile) auf 28 px:
+   dieselbe Hoehe wie .btn-kompakt, damit das Budget ohne Scrollen haelt.
+   Icons, Text und LED bleiben zentriert. */
 #zone-dokument .btn-latch {
   height: 28px;
 }
@@ -256,6 +253,41 @@ fieldset.seitenleiste-field-group > legend {
   font-size: var(--text-ui-xs);
 }
 
+/* Obere Aktionen: Drucken/PDF als einziger Primary, die vier Sekundaer-
+   aktionen darunter als ruhiges, platzsparendes 2x2-Raster mit derselben
+   .btn-Optik. */
+.seitenleiste-export-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.seitenleiste-aktionen-leiste {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.seitenleiste-aktionen-leiste .btn {
+  min-height: 28px;
+  padding: 0 var(--space-sm);
+  gap: var(--space-xs);
+  font-size: var(--text-ui-xs);
+  min-width: 0;
+}
+
+/* Test & Demo: ehemalige Werkbank als ruhige Gruppe in den Einstellungen. */
+.test-demo-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.test-demo-kopf .seitenleiste-label {
+  margin-bottom: 0;
+}
+
 /* Textformatierung (Vorgabe 2026-12-14): Wort statt Icon, Kuerzel als <kbd>.
    Drei Knoepfe teilen sich eine Zeile; 28 px Hoehe wie .btn-kompakt, damit
    das Sidebar-Budget (G2) nicht kleiner wird. Die Schrift des Wortes zeigt
@@ -306,11 +338,6 @@ fieldset.seitenleiste-field-group > legend {
 }
 
 .seitenleiste-setup {
-  display: flex;
-  flex-direction: column;
-}
-
-.seitenleiste-setup-content {
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
@@ -499,7 +526,8 @@ fieldset.seitenleiste-field-group > legend {
 input[type="checkbox"]:focus-visible + .btn-latch,
 .seitenleiste-select:focus-visible,
 .icon-btn:focus-visible,
-#toggle-fokus-modus:focus-visible + .icon-btn {
+#toggle-fokus-modus:focus-visible + .icon-btn,
+#plugin-brieffenster:focus-visible + .icon-btn {
   outline: var(--focus-ring);
   /* Der Ring allein liegt nachts bei 3,15:1 gegen die Sidebar — knapp ueber
      der 3:1-Grenze. Die zusaetzliche Innenlinie in --text-primary haelt
@@ -958,7 +986,8 @@ input[type="checkbox"]:checked + .btn-latch .btn-latch-led {
 
 /* Fokus-Modus sitzt jetzt als Icon im Header: der versteckte Schalter traegt
    den Zustand, das Label ist der sichtbare Knopf. */
-#toggle-fokus-modus:checked + .icon-btn {
+#toggle-fokus-modus:checked + .icon-btn,
+#plugin-brieffenster:checked + .icon-btn {
   color: var(--accent-text);
   background: var(--segment-bg);
 }
@@ -979,18 +1008,19 @@ input[type="checkbox"]:checked + .btn-latch .btn-latch-led {
 .seitenleiste-footer {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
+  gap: var(--space-xs);
   margin-top: auto;
   /* Festes Flex-Element statt Sticky-Overlay: die Inhaltszone scrollt bei
      Platzmangel intern, der Fuss bleibt unten und ueberdeckt nichts. */
   flex-shrink: 0;
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--border-hairline);
   background: var(--bg-seitenleiste-glass);
   backdrop-filter: var(--glass-blur);
 }
 
 .btn-danger-subtle {
-  align-self: center;
-  width: auto;
+  width: 100%;
   font-size: var(--text-ui-sm);
   font-weight: 600;
   color: var(--c-danger-text);
@@ -1010,19 +1040,16 @@ input[type="checkbox"]:checked + .btn-latch .btn-latch-led {
   color: var(--c-danger-text);
 }
 
-/* Autosave-Indikator */
-.save-status-row {
-  display: flex;
-  justify-content: center;
-}
+/* Autosave-Indikator: dezente Zeile zentriert ueber dem Zuruecksetzen. */
 .save-status {
-  font-size: var(--seitenleiste-titel);
+  align-self: center;
+  font-size: var(--seitenleiste-untertitel);
   font-weight: 500;
-  padding: var(--space-2xs) var(--space-md);
+  padding: 2px var(--space-sm);
   border-radius: var(--radius-full);
   display: inline-flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
   transition: color var(--dur-base) var(--ease-standard), background-color var(--dur-base) var(--ease-standard), border-color var(--dur-base) var(--ease-standard);
 }
 .save-status::before {
@@ -1654,25 +1681,7 @@ aside select {
   border-color: var(--c-danger-border);
 }
 
-/* Workbench UI Styling (C13: aus sheet-multipage.css umgezogen) */
-.workbench-box {
-  border: 1.5px solid var(--accent-color);
-  border-radius: var(--radius-md);
-  padding: var(--space-md);
-  margin-top: var(--space-sm);
-  background: light-dark(oklch(from var(--accent-color) l c h / 5%), oklch(from var(--accent-color) l c h / 12%));
-}
-.workbench-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--space-xs);
-}
-.workbench-title {
-  font-size: var(--seitenleiste-titel);
-  font-weight: 600;
-  color: var(--accent-text);
-}
+/* Workbench-Status und -Aktionen leben jetzt in der Test-&-Demo-Gruppe. */
 .workbench-status {
   font-weight: 600;
   font-size: var(--seitenleiste-titel);
@@ -1692,8 +1701,8 @@ aside select {
    Der Fußzeilen-Schalter wird nur angeboten, wenn das Addon in den
    Einstellungen aktiv ist. Standard ist aus: die Anwendung verhaelt sich ohne
    das Addon wie vorher (kein Fussblock, keine Zusatzfelder). */
-:root:not([data-plugin-geschaeftsangaben="true"]) [data-addon="geschaeftsangaben"],
-:root[data-plugin-geschaeftsangaben="false"] [data-addon="geschaeftsangaben"] {
+:root:not([data-plugin-geschaeftsangaben="true"]) [data-addon="geschaeftsangaben"]:not(:has(#toggle-fuss)),
+:root[data-plugin-geschaeftsangaben="false"] [data-addon="geschaeftsangaben"]:not(:has(#toggle-fuss)) {
   display: none;
 }
 

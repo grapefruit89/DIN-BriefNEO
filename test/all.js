@@ -6472,10 +6472,14 @@ describe('Seitenleiste hat eine Ueberschriften-Hierarchie (Befund B14)', () => {
     assert(zonen.length >= 2, 'Zonen vorhanden (Brief, Einstellungen)');
 
     const h3 = [...aside.querySelectorAll('h3')];
-    /* Fuenf Gruppentitel: Typografie, Adressen, Erweiterungen (Plugins),
-       Agent verbinden und Textformatierung. Kein Label-Ersatz. */
-    assertEqual(h3.length, 5, 'h3 fuer die Gruppentitel, die keine Labels sind');
+    /* Vier Gruppentitel: Textformatierung, Erweiterungen (Plugins),
+       Test & Demo und Agent verbinden. Die frueheren Doppel-Ueberschriften
+       Typografie/Adressen sind entfernt; kein Label-Ersatz. */
+    assertEqual(h3.length, 4, 'h3 fuer die Gruppentitel, die keine Labels sind');
     assert(h3.every((h) => !h.hasAttribute('for')), 'h3 ist kein Label-Ersatz');
+    const titel = h3.map((h) => h.textContent.trim());
+    assert(titel.includes('Textformatierung') && titel.includes('Test & Demo'), 'Brief- und Demo-Gruppen haben h3');
+    assert(!titel.includes('Typografie') && !titel.includes('Adressen'), 'keine Doppel-Ueberschriften mehr');
   });
 });
 
@@ -6613,17 +6617,27 @@ describe('Strukturvertrag liegt nicht in der Design-Schicht (Befund B15)', () =>
     );
   });
 
-  it('Postvermerk steht vor den Zusatzbloecken (Schreibablauf)', async () => {
-    /* Bis 2026-11-22 lautete der Test "vor Brief-Stil". Das Auswahlfeld ist
-       entfallen (Tonalitaet kommt aus der Anrede-Wahl); die Absicht bleibt:
-       der Postvermerk gehoert in den Anschriftbereich, vor alles Zusaetzliche. */
+  it('Brief-Reihenfolge: Formatierung, Postvermerk, Layout, Fusszeile, Unterschrift', async () => {
+    /* Nutzerregel 2026-12-14: Pro-Brief-Einstellungen in den Brief-Tab. Die
+       Textformatierung steht jetzt vorn, danach Vermerk, Layout/Marken,
+       Fusszeile und Unterschrift; #btn-form-a/#toggle-falzmarken bleiben in
+       #zone-dokument (B15/B64-Vertrag). */
     const html = await (await fetch('/website/index.html')).text();
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    const labels = [...doc.querySelectorAll('#zone-dokument .seitenleiste-label, #zone-dokument .btn-latch-text')].map((e) => e.textContent.trim());
-    const post = labels.indexOf('Postvermerk');
-    const format = labels.indexOf('Textformatierung');
-    assert(post > -1 && format > -1, 'beide Labels vorhanden');
-    assert(post < format, 'Postvermerk vor den Zusatzbloecken');
+    const zone = doc.getElementById('zone-dokument');
+    assert(zone, 'zone-dokument vorhanden');
+    if (!zone) return;
+    const labels = [...zone.querySelectorAll('.seitenleiste-label, .btn-latch-text')].map((e) => e.textContent.trim());
+    /** @param {string} text @returns {number} */
+    const pos = (text) => labels.indexOf(text);
+    assert(pos('Textformatierung') > -1 && pos('Postvermerk') > -1, 'Formatierung und Postvermerk vorhanden');
+    assert(pos('Textformatierung') < pos('Postvermerk'), 'Textformatierung vor Postvermerk');
+    assert(pos('Postvermerk') < pos('DIN-Layout & Marken'), 'Postvermerk vor Layout/Marken');
+    assert(pos('DIN-Layout & Marken') < pos('Fußzeile anzeigen'), 'Layout vor Fusszeile');
+    assert(pos('Fußzeile anzeigen') < pos('Unterschrift / Stempel'), 'Fusszeile vor Unterschrift');
+    for (const id of ['btn-bold', 'btn-italic', 'btn-quote', 'seitenleiste-postvermerk-select', 'btn-form-a', 'btn-form-b', 'btn-rand-u-30', 'toggle-falzmarken', 'toggle-fuss', 'btn-unterschrift-aktion']) {
+      assert(zone.querySelector(`#${id}`), `${id} bleibt in zone-dokument`);
+    }
     assert(!labels.includes('Anlagen-Vermerk'), 'kein Sidebar-Schalter fuer Anlagen mehr');
   });
 
@@ -6640,6 +6654,67 @@ describe('Ausgabegruppe (B75)', () => {
     for (const id of ['btn-print', 'btn-export-dinletter', 'btn-import-dinletter', 'btn-copy-dinletter']) {
       assert(group?.querySelector(`#${id}`), `${id} liegt in der Ausgabegruppe`);
     }
+    const print = group?.querySelector('#btn-print');
+    assert(print?.classList.contains('primary'), 'Drucken/PDF ist der Primary-Button');
+    assert(!group?.querySelector('#btn-testbrief'), 'Musterbrief ist nicht mehr in der Hauptaktionsgruppe');
+    const leiste = group?.querySelector('.seitenleiste-aktionen-leiste');
+    for (const id of ['btn-export-dinletter', 'btn-import-dinletter', 'btn-copy-dinletter', 'btn-export-md']) {
+      const btn = leiste?.querySelector(`#${id}`);
+      assert(btn, `${id} in der Sekundaerleiste`);
+      assert(btn?.classList.contains('btn'), `${id} nutzt die gemeinsame .btn-Optik`);
+    }
+  });
+});
+
+describe('Sidebar-Bereinigung 2026-12-14: Brief, Einstellungen, Kopf, Popover', () => {
+  it('Brieffenster-Toggle sitzt im Kopf, Musterbrief/Test & Demo in Einstellungen', async () => {
+    const [html, css, settingsSrc] = await Promise.all([
+      (await fetch('/website/index.html')).text(),
+      (await fetch('/website/css/sidebar.css')).text(),
+      (await fetch('/website/js/settings.js')).text(),
+    ]);
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const kopf = doc.querySelector('.seitenleiste-header-actions');
+    const bf = kopf?.querySelector('#plugin-brieffenster');
+    assert(bf, 'plugin-brieffenster sitzt in der Kopfzeile');
+    assertEqual(bf?.getAttribute('data-addon-toggle'), 'brieffenster', 'Addon-Vertrag bleibt');
+    const bfLabel = kopf?.querySelector('label[for="plugin-brieffenster"]');
+    assert(bfLabel?.classList.contains('icon-btn'), 'Brieffenster ist ein Icon-Toggle');
+    assert(bfLabel?.hasAttribute('title'), 'Brieffenster hat einen title');
+    assert(css.includes('#plugin-brieffenster:checked + .icon-btn'), 'Icon-Zustand nutzt die Fokus-Toggle-Regel');
+    assert(css.includes('#plugin-brieffenster:focus-visible + .icon-btn'), 'Fokusring fuer den Icon-Toggle');
+
+    const setup = doc.getElementById('zone-setup');
+    const demo = setup?.querySelector('.test-demo');
+    assert(demo, 'Test-&-Demo-Gruppe in den Einstellungen');
+    for (const id of ['btn-testbrief', 'btn-demo-lang', 'btn-demo-kurz']) {
+      assert(demo?.querySelector(`#${id}`), `${id} liegt in Test & Demo`);
+    }
+    assert(demo?.querySelector('#seiten-status'), 'Seitenstatus bleibt erhalten');
+    assert(!doc.querySelector('.seitenleiste-export-group #btn-testbrief'), 'Musterbrief nicht mehr oben');
+    assert(doc.querySelector('#zone-setup #plugin-geschaeftsangaben'), 'Plugin-Schalter in Einstellungen');
+    assert(doc.querySelector('#zone-setup #btn-schrift-aktion'), 'Schriftart in Einstellungen');
+    assert(doc.querySelector('#zone-setup #input-geoapify-key'), 'Geoapify-Key in Einstellungen');
+
+    assert(settingsSrc.includes("document.getElementById('toggle-fuss')"), 'toggle-fuss ist verdrahtet');
+    assert(settingsSrc.includes('this.settings.pluginGeschaeftsangaben = true'), 'toggle-fuss aktiviert das Addon automatisch');
+  });
+
+  it('Popover raus aus zone-dokument, Wrapper weg, ruhiger Footer', async () => {
+    const html = await (await fetch('/website/index.html')).text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const zone = doc.getElementById('zone-dokument');
+    for (const id of ['plz-suggestions-popover', 'strasse-vorschlaege', 'anrede-vorschlaege', 'gruss-vorschlaege']) {
+      const el = doc.getElementById(id);
+      assert(el, `${id} vorhanden`);
+      assert(!zone?.contains(el), `${id} liegt ausserhalb von zone-dokument`);
+      assertEqual(el?.parentElement?.id, 'seitenleiste', `${id} haengt direkt an der Seitenleiste`);
+    }
+    assert(!html.includes('<seitenleiste-inhalt'), 'seitenleiste-inhalt entfernt');
+    assert(!html.includes('<seitenleiste-status'), 'seitenleiste-status entfernt');
+    const footer = doc.getElementById('zone-aktionen');
+    assert(footer?.querySelector(':scope > #save-status'), 'save-status direkt im Footer');
+    assert(footer?.querySelector(':scope > #btn-reset'), 'btn-reset direkt im Footer');
   });
 });
 

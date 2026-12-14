@@ -325,8 +325,8 @@ export class SettingsManager {
       });
     }
 
-    /* Der Fuss-Schalter im Brief soll das Addon automatisch mit einschalten,
-       wenn es noch aus ist (Nutzerregel 2026-12-14: Fusszeile anzeigen). */
+    /* Der Fuss-Schalter in den Einstellungen schaltet das Addon automatisch mit
+       ein, wenn es noch aus ist (Nutzerregel 2026-12-14: Fusszeile anzeigen). */
     const fussSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-fuss'));
     if (fussSwitch) {
       fussSwitch.addEventListener('change', () => {

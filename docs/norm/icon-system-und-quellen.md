@@ -49,13 +49,12 @@ Alle SVGs in `website/index.html` und Komponenten folgen diesen einheitlichen At
      stroke-linecap="round" 
      stroke-linejoin="round" 
      class="lucide lucide-<name>" 
-     aria-hidden="true">
+>
   <!-- path d="..." -->
 </svg>
 ```
 
 - `fill="none"` & `stroke="currentColor"`: Passt sich automatisch den CSS-Farbwerten und Dark-/Light-Modes an.
-- `aria-hidden="true"`: Dekorative Icons werden Screenreadern nicht störend vorgelesen (der Button trägt das `aria-label`).
 - `viewBox="0 0 24 24"`: Standard-Raster für pixelgenaue Skalierung (z. B. auf 16×16, 20×20 oder 24×24 Pixel).
 
 ---

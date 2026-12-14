@@ -455,29 +455,6 @@ export class DraftManager {
     const labels = { saved: 'Gespeichert', dirty: 'Speichern…', error: 'Fehler beim Speichern!' };
     Field.setValue(el, labels[state]);
     el.title = labels[state];
-
-    // Fallback auf ARIA-Live-Regionen (B54: Screenreader auch ohne ariaNotify informieren)
-    if (state === 'error') {
-      el.setAttribute('role', 'alert');
-      el.setAttribute('aria-live', 'assertive');
-    } else {
-      /* Im Regelbetrieb keine Live-Region: sonst kuendigt jeder Autosave
-       * (~500 ms) "Speichern…" und "Gespeichert" an. Nur Fehler werden
-       * angekuendigt — der Status bleibt visuell unveraendert. */
-      el.removeAttribute('role');
-      el.removeAttribute('aria-live');
-    }
-
-    if (state === 'error') {
-      try {
-        if (typeof document.ariaNotify === 'function') {
-          // Standard-konforme Priorität 'high' oder 'normal' (Chrome 156+, B54)
-          document.ariaNotify('Fehler beim Speichern', { priority: 'high' });
-        }
-      } catch {
-        /* Experimentelle API darf den Fehlerpfad niemals blockieren (B54) */
-      }
-    }
   }
 
   #updateDocumentTitle() {

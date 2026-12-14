@@ -169,7 +169,7 @@ export function initAddonDispatcher(root = document) {
   // 1. Klick-Delegation für Aktions-Buttons
   root.addEventListener('click', (e) => {
     const target = /** @type {HTMLElement | null} */ (e.target);
-    const btn = target?.closest?.('button[data-addon], [role="button"][data-addon], [data-addon][data-addon-action]');
+    const btn = target?.closest?.('button[data-addon], [data-addon][data-addon-action]');
     if (!btn || !(btn instanceof HTMLElement)) return;
 
     const addonId = btn.dataset.addon;
@@ -178,7 +178,6 @@ export function initAddonDispatcher(root = document) {
     const action = btn.dataset.addonAction || 'start';
     const arg = btn.dataset.addonArg || null;
 
-    btn.setAttribute('aria-busy', 'true');
     invokeAddon(addonId, action, arg, { event: e })
       .catch((err) => {
         /* invokeAddon loggt bereits; der Nutzer braucht eine sichtbare Meldung,
@@ -187,7 +186,6 @@ export function initAddonDispatcher(root = document) {
         notify(Constants.TOASTS.SYSTEM.ADDON_ERROR, 'error');
       })
       .finally(() => {
-        btn.removeAttribute('aria-busy');
       });
   });
 

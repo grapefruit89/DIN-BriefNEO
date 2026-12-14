@@ -150,7 +150,7 @@ Eine zentrale architektonische Erkenntnis aus Phase 5 betrifft die Modellierung 
 
 - **Zweck:** Signalisiert einen Speicherfehler (z. B. Storage-Quota überschritten).
 - **Publisher:** `document.js` (`DraftManager.saveDraft`).
-- **Subscriber:** UI-Statusindikator (`#save-status`), Screenreader via `ariaNotify`.
+- **Subscriber:** UI-Statusindikator (`#save-status`).
 - **Payload-Vertrag:**
   ```javascript
   {

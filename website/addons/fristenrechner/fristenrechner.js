@@ -260,17 +260,13 @@ export function activate(ctx = {}) {
   panel.hidden = true;
   zeigeWennGestylt(panel, stil);
   panel.className = 'fristenrechner-panel nicht-drucken';
-  panel.setAttribute('role', 'region');
-  panel.setAttribute('aria-label', 'Fristenrechner');
 
   const titel = document.createElement('h3');
   titel.textContent = 'Fristenrechner';
   const start = document.createElement('input');
   start.type = 'date';
   start.value = Temporal.Now.zonedDateTimeISO('Europe/Berlin').toPlainDate().toString();
-  start.setAttribute('aria-label', 'Startdatum');
   const preset = document.createElement('select');
-  preset.setAttribute('aria-label', 'Frist-Preset');
   for (const p of ['+7 Tage', '+14 Tage', '+30 Tage', '+4 Wochen', 'Monatsende', 'Nächster Werktag']) {
     const option = document.createElement('option');
     option.value = p;
@@ -279,9 +275,7 @@ export function activate(ctx = {}) {
   }
   preset.value = '+14 Tage';
   const ausgabe = document.createElement('output');
-  ausgabe.setAttribute('aria-live', 'polite');
   const auswahl = document.createElement('select');
-  auswahl.setAttribute('aria-label', 'Satzbaustein');
   for (const [wert, label] of [
     ['zahlungsziel', 'Zahlungsziel'],
     ['antwortfrist', 'Antwortfrist'],

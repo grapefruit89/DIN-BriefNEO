@@ -57,7 +57,7 @@ Fett = Verbot hatte vorher **keine** Catalog-ID und existierte nur hier.
 
 Zusätzlich aus [[GEMINI]] und [[CLAUDE]] in den Catalog überführt: **A59** (Papier ist
 theme-unabhängig), **A60** (kein JS-Klassen-Toggle für UI-Zustand), **A61** (schreibendes
-`innerHTML`), **A62** (`aria-pressed` statt `.active`) sowie die Druck-Gegenpflicht in A46.
+`innerHTML`), **A62** (`data-pressed` statt `.active`) sowie die Druck-Gegenpflicht in A46.
 
 ## Abgelehnte Roadmap-Konzepte (Dokumentation nach Konsolidierung 2026-10-17)
 

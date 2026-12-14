@@ -680,7 +680,7 @@
       "severity": "critical",
       "check": "regex",
       "category": "javascript",
-      "description": "Aktive Zustaende von Bedienelementen ueber classList.add('active') statt aria-pressed (A62). Eine Quelle fuer Semantik und Styling; Screenreader bekommen den Zustand geschenkt.",
+      "description": "Aktive Zustaende von Bedienelementen ueber classList.add('active') statt data-pressed (A62). Eine Quelle fuer Styling und Zustand; kein zweiter Klassenzustand.",
       "pattern": "classList\\.(?:add|toggle)\\(\\s*['\"]active['\"]",
       "file_patterns": [
         "*.js"
@@ -827,6 +827,26 @@
         "*.html"
       ],
       "replacement": "Native Chromium-158+-API ohne Abzweig nutzen; Feature streichen statt Cross-Browser-Fallback bauen.",
+      "exemptions": []
+    },
+    {
+      "id": "P49",
+      "catalog_ref": [
+        "A71"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "ARIA-/Screenreader-Markup ist am 2026-12-14 komplett entfernt (Catalog HARD BAN A71): kein aria-*, kein role=, kein ariaNotify. Zustand lebt in data-Attributen.",
+      "pattern": "\\baria-[a-z-]+|\\baria[A-Z]\\w*|\\brole\\s*=\\s*[\"']",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*)",
+      "file_patterns": [
+        "*.js",
+        "*.css",
+        "*.html"
+      ],
+      "replacement": "Zustand als data-* (data-pressed, data-selected, data-expanded); sichtbare Elemente und Titel statt ARIA.",
       "exemptions": []
     }
   ]

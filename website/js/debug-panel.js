@@ -445,8 +445,8 @@ function initAnsichtRegler() {
       einheit === 'px'
         ? `${px} px`
         : `${Math.round((px / BREITE_ORIGINAL) * 100)} %`;
-    if (knopfPx) knopfPx.setAttribute('aria-pressed', String(einheit === 'px'));
-    if (knopfProzent) knopfProzent.setAttribute('aria-pressed', String(einheit === 'prozent'));
+    if (knopfPx) knopfPx.setAttribute('data-pressed', String(einheit === 'px'));
+    if (knopfProzent) knopfProzent.setAttribute('data-pressed', String(einheit === 'prozent'));
   };
 
   /* Schritt: in px genau 1 px, in Prozent 1 % von 793,7 = 7,937 px. */

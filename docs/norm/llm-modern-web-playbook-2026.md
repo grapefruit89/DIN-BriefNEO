@@ -214,7 +214,7 @@ sections:
 - ✅ **PFLICHT-IMPLEMENTIERUNG (Natives HTML):**
   Das HTML-Attribut `contenteditable="plaintext-only"` nutzen:
   ```html
-  <input type="text" id="betreff" data-atom maxlength="140" placeholder="Betreffzeile hier eingeben" aria-label="Betreff">
+  <input type="text" id="betreff" data-atom maxlength="140" placeholder="Betreffzeile hier eingeben">
   ```
 - **Wo in DIN-BriefNEO:** In allen 16 einzeiligen Feldern in `website/index.html`.
 

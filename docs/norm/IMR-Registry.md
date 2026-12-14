@@ -270,7 +270,6 @@ Fachliche Bezüge: DIN 5008 Absenderangaben. Keine CSS-Custom-Property ist Teil 
 ## 2. Zone Anschriftfeld
 
 **Zone:** `<din-anschriftfeld>`  
-**ARIA:** `group`  
 **Zonen-Geometrie:** X 25 mm, Breite 85 mm (Feld), Textlauf 25–105 mm = 80 mm (Tab. A.1). Blockoberkante Form A 28,9 mm, Form B 45,8 mm (Feldkante; DIN 33,9/50,8 sind die ersten Schreibzeilen); darunter die Anschriftzone mit Y Form A 46,7 mm, Form B 63,7 mm (DIN 46,6/63,5). Höhe 45 mm (fix) für beide Zonen zusammen.
 
 **Zusatz-/Vermerkzone.** 17,7 × 85 mm, davon 5,0 mm Rand über der ersten Schreibzeile; Schreibraster 3 Zeilen à 4,23 mm (Tab. B.1: 50,8 / 59,2 / 63,5 mm, Zeilen 13–15). Der Block beschriftet sich von unten nach oben (DIN 20.7.1): Rücksendeangabe ist die oberste *belegte* Zeile, Vermerke stehen darunter, der Block schiebt sich zeilenweise nach oben. Belegt werden 1–2 Zeilen (binär: ohne/mit Postvermerk).
@@ -329,7 +328,6 @@ belegten Zeile (59,2/42,3 mm, DIN 20.7.1).
 ## 3. Zone Infoblock (Metadaten)
 
 **Zone:** `<din-infoblock>`  
-**ARIA:** `group`  
 **Zonen-Geometrie:** X 125 mm. Y Form A 34 mm, Form B 51 mm. Breite und Höhe der Zone: `absolute geometry: not independently specified`.
 
 Kontakt-Atome der Absendergruppe MAY hier instantiiert werden (siehe Platzierung).
@@ -378,7 +376,6 @@ Blocksatz und Silbentrennung sind Rendering.
 ## 5. Zone Fuß
 
 **Zone:** `<din-geschaeftsangaben>`  
-**ARIA:** `contentinfo`  
 **Zonen-Geometrie:** X 25 mm. Y 241 mm. Breite 165 mm. Höhe der Zone: `absolute geometry: not independently specified`.
 
 Layout in vier Spalten ist Rendering. Normativ belegt sind die Y-Reihen und der Spaltenindex, nicht die Millimeter-X/W der einzelnen Atome. Die konkrete Zuordnung Atom → Spalte steht als `grid-area` in `website/css/sheet-common.css:87–109` — sie ist Rendering und deshalb bewusst kein Inventarfeld. `website/css/sheet.css` wird von `website/index.html:31–34` nicht geladen; seine Regeln sind stillgelegt.

@@ -142,7 +142,7 @@ entfernt worden, weil sie die Hauptursache der Drift waren.
 
 ### 3.2 App-Shell & Seitenleiste (`<aside id="seitenleiste">`)
 
-Ein `<aside>` mit `aria-label="Seitenleiste Werkzeuge"`, gegliedert in
+Ein `<aside id="seitenleiste">`, gegliedert in
 `<seitenleiste-*>`-Kompositionshaken (bewusst kein `din-`-Präfix, siehe
 [[IMR-Registry]] „Namespace"):
 
@@ -171,7 +171,7 @@ Ein `<aside>` mit `aria-label="Seitenleiste Werkzeuge"`, gegliedert in
 
 ### 3.3 Der DIN-A4-Bogen (`<din-blatt>`)
 
-`<din-blatt class="blatt-theme seite-1" role="article" aria-label="DIN 5008 Brief">`
+`<din-blatt class="blatt-theme seite-1">`
 enthält:
 
 | Element | Aufgabe |
@@ -220,17 +220,16 @@ zuletzt `done`, Datum `done`).
 | `#import-dialog` | `<dialog>` | Import-Rückfrage |
 | `#tab-sperre` | `<dialog>` | Zweiter Tab (Web Locks), `showModal()` |
 | `#din-info-dialog` | `<dialog>` | DIN-5008-Leitfaden, `closedby="any"` |
-| `#plz-suggestions-popover` | `<ul popover="auto" role="listbox">` | Orts-/PLZ-Vorschläge für drei Felder |
-| `#strasse-vorschlaege`, `#anrede-vorschlaege`, `#gruss-vorschlaege` | `<ul popover="auto" role="listbox">` | gemeinsame Listen aus `suggestion-list.js` |
-| `#agenten-info` | `popover` + `role="dialog"` | Agenten-Hinweis |
-| `#hinweis-v4` | `popover="auto"` + `role="status"` | Toast/Status, `aria-live="polite"` |
+| `#plz-suggestions-popover` | `<ul popover="auto">` | Orts-/PLZ-Vorschläge für drei Felder |
+| `#strasse-vorschlaege`, `#anrede-vorschlaege`, `#gruss-vorschlaege` | `<ul popover="auto">` | gemeinsame Listen aus `suggestion-list.js` |
+| `#agenten-info` | `popover="auto"` | Agenten-Hinweis |
+| `#hinweis-v4` | `popover="auto"` | Toast/Status |
 
-Die vier Vorschlagslisten sind nach dem WAI-ARIA-Combobox-Muster verdrahtet:
-`role="combobox"`, `aria-autocomplete="list"`, `aria-controls` am Feld,
-`aria-expanded` folgt dem `toggle`-Ereignis des Popovers und
-`aria-activedescendant` zeigt auf die markierte Zeile. Die Angaben setzen
-`verbindeCombobox()` und `markiereAktiv()` in `website/js/suggestion-list.js`;
-alle vier Listen nutzen dieselben Helfer.
+Die vier Vorschlagslisten tragen ihren Zustand in `data-*`-Attributen:
+`data-expanded` am Feld zeigt offen/geschlossen, `data-selected` an der Zeile
+markiert die Auswahl. Bedienung, Tastatur und Zeichnen setzen `verbindeListe()`
+und `verbindeFeld()` in `website/js/suggestion-list.js`; alle vier Listen nutzen
+dieselben Helfer. Kein ARIA.
 
 ### 3.5 Boot & Rehydration
 

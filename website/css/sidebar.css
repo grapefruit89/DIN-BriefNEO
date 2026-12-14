@@ -272,7 +272,7 @@ fieldset.seitenleiste-field-group > legend {
   justify-content: center;
 }
 
-.btn.btn-format[aria-pressed="true"] {
+.btn.btn-format[data-pressed="true"] {
   background: var(--segment-bg);
   border-color: var(--accent-color);
 }
@@ -454,7 +454,7 @@ fieldset.seitenleiste-field-group > legend {
 }
 
 /* Hide pill if nothing is selected (during hydration) */
-.segmented-control:not(:has(:checked)):not(:has([aria-pressed="true"]))::before {
+.segmented-control:not(:has(:checked)):not(:has([data-pressed="true"]))::before {
   opacity: 0;
 }
 
@@ -484,7 +484,7 @@ fieldset.seitenleiste-field-group > legend {
    die einzige Spur; `:checked`-Variante bewusst ausgenommen (B63). */
 :root[data-layout="form-a"] .segmented-control-layout label[for="btn-form-a"],
 :root[data-layout="form-b"] .segmented-control-layout label[for="btn-form-b"],
-.segmented-control button[aria-pressed="true"],
+.segmented-control button[data-pressed="true"],
 .segmented-control:not(.segmented-control-layout) input[type="radio"]:checked + label {
   color: var(--farbe-schwarz);
   font-weight: 700;
@@ -949,7 +949,7 @@ input[type="checkbox"]:checked + .btn-latch .btn-latch-led {
   color: var(--text-primary);
 }
 
-.icon-btn[aria-pressed="true"] {
+.icon-btn[data-pressed="true"] {
   background: var(--segment-bg);
   color: var(--text-primary);
 }
@@ -1586,7 +1586,7 @@ aside select {
   color: var(--farbe-text-tief);
 }
 
-#plz-suggestions-popover li[aria-selected="true"] {
+#plz-suggestions-popover li[data-selected="true"] {
   background: color-mix(in oklch, var(--accent-color) 18%, transparent);
   outline: 2px solid color-mix(in oklch, var(--accent-color) 65%, transparent);
   outline-offset: -2px;
@@ -1788,7 +1788,7 @@ aside select {
   padding: 2px 0;
 }
 
-.debug-zoom-zeile .btn[aria-pressed="true"] {
+.debug-zoom-zeile .btn[data-pressed="true"] {
   background: var(--accent-color);
   color: var(--bg-seitenleiste);
 }

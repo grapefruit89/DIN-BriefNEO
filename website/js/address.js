@@ -396,7 +396,7 @@ AddressIntelligence.wireDOM = function wireDOM() {
     });
   }
 
-  /* Ein Popover, drei Felder — Bedienung, ARIA und Tastatur kommen aus dem
+  /* Ein Popover, drei Felder — Bedienung, Zustand und Tastatur kommen aus dem
      gemeinsamen Geruest (B104). Die Fachlogik steckt in zeichneUniversal und
      waehleUniversal. */
   plzListe = verbindeListe({
@@ -632,8 +632,7 @@ function zeichneUniversal(eintraege, popoverEl, meta) {
   eintraege.forEach((item, index) => {
     const li = document.createElement('li');
     li.className = 'suggestion-item';
-    li.setAttribute('role', 'option');
-    li.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
+    li.setAttribute('data-selected', index === 0 ? 'true' : 'false');
 
     if ((item.typ || 'Stadt') === 'Stadt') li.dataset.ortFarbe = farben[index];
 
@@ -667,12 +666,6 @@ function zeichneUniversal(eintraege, popoverEl, meta) {
     const typWort = item.typ && item.typ !== 'Stadt' ? String(item.typ) : '';
     const titelZusatz = typWort || zusatz;
     if (titelZusatz) li.title = `${item.name || item.city || ''} — ${titelZusatz}`;
-    if (typWort) {
-      const nurVorlesen = document.createElement('span');
-      nurVorlesen.className = 'sr-only';
-      nurVorlesen.textContent = ` — ${typWort}`;
-      li.appendChild(nurVorlesen);
-    }
     if (extraText) {
       li.appendChild(document.createTextNode(' '));
       li.appendChild(span('district-val', extraText));
@@ -685,9 +678,6 @@ function zeichneUniversal(eintraege, popoverEl, meta) {
   if (!meta.isPlzList && meta.gesamt > maxSuggestions()) {
     const hintLi = document.createElement('li');
     hintLi.className = 'suggestion-hint';
-    hintLi.setAttribute('role', 'option');
-    hintLi.setAttribute('aria-disabled', 'true');
-    hintLi.setAttribute('aria-selected', 'false');
     Field.setValue(hintLi, `${formatZahl(meta.gesamt)} Treffer – tippe weiter`);
     popoverEl.appendChild(hintLi);
   }

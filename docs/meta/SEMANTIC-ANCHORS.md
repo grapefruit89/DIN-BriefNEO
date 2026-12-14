@@ -60,7 +60,7 @@ depends_on:
 | `boot.js`: blockierendes Script, `data-booting`, 1800-ms-Netz | *Critical Rendering Path Inlining* + *Watchdog* | Zustand steht vor dem ersten Paint; das Netz gibt die Seite notfalls frei |
 | `multipage-controller.js`: Höhe messen → Seitenzahl rechnen | *Measure-and-Reflow Pagination* (Ansatz von Paged.js) | Kein Browser paginiert zuverlässig, also messen und nachrechnen |
 | `geo-cache.js`: `n`-Zähler, Verdrängung `n` ↑ dann Alter | *LFU mit LRU-Tie-Break* + *Admission-Policy* + *Negative Cache* | siehe KONZEPT-Block im Modul |
-| `suggestion-list.js`: `role=option`, `aria-selected`, Blur schließt | *WAI-ARIA Combobox/Listbox* + *Light Dismiss* | Standard-Bedienmuster, keine Eigenentwicklung |
+| `suggestion-list.js`: `data-selected` an der Zeile, `data-expanded` am Feld, Blur schließt | *Zustand als data-Attribut* + *Light Dismiss* |
 | `flacheVorschlaege`: Sammelzeile erst auf Klick ausklappen | *Progressive Disclosure* | Grobes zuerst, Details auf Nachfrage |
 | 5-stufiger `pre-commit` (Lint → Tests → Korpus → Antipatterns → Fitness) | *Shift-Left*-Prüfkette (Stufe 5 = **Fitness Gate**) | Prüfungen laufen vor dem Commit, nicht erst in der CI |
 | `.trash/`-Schutz in `githooks/pre-commit` | *Soft Delete* | Löschen wird zu Verschieben; das Verzeichnis selbst ist unantastbar |

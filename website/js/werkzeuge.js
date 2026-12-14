@@ -287,7 +287,7 @@ function feldKatalog(ids) {
     /** @type {Record<string, unknown>} */
     const eintrag = {
       id,
-      zweck: FELD_ZWECK[id] ?? el?.getAttribute('aria-label') ?? '',
+      zweck: FELD_ZWECK[id] ?? '',
       pflicht: FELD_PFLICHT[id] ?? 'nein',
       beispiel: FELD_BEISPIEL[id] ?? ''
     };

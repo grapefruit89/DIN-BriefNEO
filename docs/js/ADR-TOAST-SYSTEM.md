@@ -47,7 +47,7 @@ depends_on:
 
 3. **Deduplizierungs-Queue (Spam-Schutz):** Gleichartige Nachrichten werden nicht gestapelt, sondern verlängern den aktiven Timer ohne unruhigen Neuaufbau.
 
-4. **W3C Accessibility (ARIA):** Toast-Container ist strikt mit `role="alert"`, `aria-live="assertive"` und `aria-atomic="true"` markiert — Screen Reader kündigen Benachrichtigungen sofort an.
+4. **Kein ARIA:** Der Toast-Container trägt keine `aria-*`-Attribute und keine `role`-Rollen. Anzeige und Lebenszyklus sind rein visuell; Zustand steht in `data-*`-Attributen.
 
 5. **Native Schließmechanismen (Catalog A56):** Manuelle Pointer-Drag-Schleifen für Swipe-to-Dismiss sind durch Law Catalog A56 verboten. Das Schließen erfolgt rein deklarativ über den Close-Button und den nativen W3C `CloseWatcher` (Esc-Taste & Android-Back-Geste) sowie automatische Timer.
 
@@ -55,7 +55,7 @@ depends_on:
 
 Das Toast-System konsumiert `dinbrief:notification.requested`. Publisher übergeben die Meldung als Event-Payload mit dem vereinbarten Nachrichtentext und Meldungslevel (`type`: `'info' | 'warning' | 'error'`).
 
-Der EventBus ist für den Transport zuständig. Das Toast-System bleibt für Validierung, Deduplizierung, Lebenszyklus, Anzeige und Barrierefreiheit verantwortlich.
+Der EventBus ist für den Transport zuständig. Das Toast-System bleibt für Validierung, Deduplizierung, Lebenszyklus und Anzeige verantwortlich.
 
 Die Toast-Implementierung kennt die aufrufenden Fachmodule nicht. Änderungen am Toast-Layout dürfen deshalb keinen Umbau der Publisher erfordern, solange der Eventvertrag unverändert bleibt.
 

@@ -25,7 +25,7 @@ import {
   resolveCity,
   resolvePostcode
 } from './address-data.js';
-import { Events, eventBus, hidePopoverSafe } from './core.js';
+import { Constants, Events, eventBus, hidePopoverSafe, notify } from './core.js';
 import { setCaretToEnd } from './document.js';
 import { Field } from './field.js';
 import { formatZahl } from './format.js';
@@ -1019,7 +1019,16 @@ const ADRESS_FELDER = [
  */
 export function initOfflineAddresses() {
   AddressIntelligence.wireDOM();
-  const beiFokus = () => void AddressIntelligence.init();
+  /* B107: schlaegt der Offline-Kern fehl (fehlendes/kaputtes Asset), blieb
+     bisher nur die Konsole. Einmal melden, nicht bei jedem Feld erneut. */
+  let hinweisGezeigt = false;
+  const beiFokus = () =>
+    void AddressIntelligence.init().then((ok) => {
+      if (!ok && !hinweisGezeigt) {
+        hinweisGezeigt = true;
+        notify(Constants.TOASTS.SYSTEM.ORTE_ERROR, 'warning');
+      }
+    });
   for (const id of ADRESS_FELDER) {
     document.getElementById(id)?.addEventListener('focus', beiFokus, { once: true, passive: true });
   }

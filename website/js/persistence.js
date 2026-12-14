@@ -814,7 +814,9 @@ export function initImportExport({ collectDraft, applyImport = null } = {}) {
   if (mdBtn) {
     mdBtn.addEventListener('click', () => {
       const draft = registeredDraftCollector ? registeredDraftCollector() : {};
-      exportiereMarkdown(draft);
+      /* B107: der Export meldet mit `false`, wenn er scheitert. Vorher wurde
+         der Rueckgabewert verworfen - der Klick tat dann sichtbar nichts. */
+      if (!exportiereMarkdown(draft)) notify(Constants.TOASTS.DRAFT.EXPORT_ERROR, 'error');
     });
   }
 

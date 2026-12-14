@@ -5269,6 +5269,53 @@ describe('SignatureFeature: 2-Zustände Button & Handle-Bereinigung', () => {
     assert(btn.textContent?.includes('laden') || false, 'Text zeigt laden nach Reset');
   });
 });
+
+describe('B107: stille Fehlerpfade melden', () => {
+  it('Signatur: fehlgeschlagene Kompression meldet SAVE_ERROR', async () => {
+    const globalAny = /** @type {any} */ (globalThis);
+    const echtesBitmap = globalAny.createImageBitmap;
+    const echtesCanvas = globalAny.OffscreenCanvas;
+    /** @type {any[]} */
+    const gesehen = [];
+    const abmelden = eventBus.subscribe(Events.NOTIFICATION_REQUESTED, (p) => gesehen.push(p));
+    globalAny.createImageBitmap = async () => ({ width: 20, height: 20, close() {} });
+    globalAny.OffscreenCanvas = class {
+      getContext() {
+        return { drawImage() {} };
+      }
+      convertToBlob() {
+        return Promise.reject(new Error('Kompression kaputt (Test)'));
+      }
+    };
+    try {
+      const sig = new SignatureFeature();
+      await sig.processFile(new File([new Uint8Array([1, 2, 3])], 'probe.png', { type: 'image/png' }));
+      const treffer = gesehen.filter((g) => String(g?.message).includes('Signaturbild'));
+      assertEqual(treffer.length, 1, 'genau eine sichtbare Signatur-Meldung');
+      assertEqual(treffer[0]?.type, 'error', 'als Fehler gemeldet');
+    } finally {
+      abmelden();
+      globalAny.createImageBitmap = echtesBitmap;
+      globalAny.OffscreenCanvas = echtesCanvas;
+    }
+  });
+
+  it('Addon: unbekanntes Addon meldet ADDON_ERROR', async () => {
+    const { toggleAddon } = await import('../website/js/addons.js');
+    /** @type {any[]} */
+    const gesehen = [];
+    const abmelden = eventBus.subscribe(Events.NOTIFICATION_REQUESTED, (p) => gesehen.push(p));
+    try {
+      await toggleAddon('gibt-es-nicht', true);
+      const treffer = gesehen.filter((g) => String(g?.message).includes('Zusatzwerkzeug'));
+      assertEqual(treffer.length, 1, 'genau eine sichtbare Addon-Meldung');
+      assertEqual(treffer[0]?.type, 'error', 'als Fehler gemeldet');
+    } finally {
+      abmelden();
+    }
+  });
+});
+
 describe('Testbrief: Thema, Besetzung und Szenario', () => {
   /** Figur mit allen drei Anker-Arten, damit die Prioritaet pruefbar ist. */
   const batman = {

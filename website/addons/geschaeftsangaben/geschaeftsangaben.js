@@ -98,14 +98,21 @@ export function pruefeBic(bic) {
  * Die Pflichtangaben nach § 35a GmbHG auf Geschäftsbriefen.
  * Quelle ist der Gesetzestext, nicht die Erinnerung — die Liste ist bewusst
  * als benannte Konstante geführt, damit Abweichungen auffallen.
+ *
+ * Die Vertretungsberechtigten stehen NICHT hier: § 35a GmbHG verlangt die
+ * Geschäftsführer, § 80 AktG den Vorstand. Das Formular führt beide Felder
+ * (#fuss-gf und #fuss-vorstand); Pflicht ist genau eines von beiden, nicht
+ * das Vorstandsfeld allein. Deshalb prüft `fehlendeAngaben` das separat.
  */
 export const PFLICHTANGABEN = /** @type {const} */ ([
   { key: 'fuss-firma', label: 'Firma (Rechtsform)' },
   { key: 'fuss-sitz', label: 'Sitz der Gesellschaft' },
   { key: 'fuss-gericht', label: 'Registergericht' },
   { key: 'fuss-hrb', label: 'Registernummer' },
-  { key: 'fuss-vorstand', label: 'Vertretungsberechtigte' },
 ]);
+
+/** Felder, von denen mindestens eines gefüllt sein muss (§ 35a GmbHG / § 80 AktG). */
+export const ORGAN_FELDER = /** @type {const} */ (['fuss-gf', 'fuss-vorstand']);
 
 /**
  * Nennt die fehlenden Pflichtangaben.
@@ -113,7 +120,16 @@ export const PFLICHTANGABEN = /** @type {const} */ ([
  * @returns {{ vollstaendig: boolean, fehlend: { key: string, label: string }[] }}
  */
 export function fehlendeAngaben(werte) {
-  const fehlend = PFLICHTANGABEN.filter((a) => String(werte?.[a.key] ?? '').trim() === '');
+  /** @type {{ key: string, label: string }[]} */
+  const fehlend = PFLICHTANGABEN.filter((a) => String(werte?.[a.key] ?? '').trim() === '')
+    .map((a) => ({ key: a.key, label: a.label }));
+  const organ = ORGAN_FELDER.some((key) => String(werte?.[key] ?? '').trim() !== '');
+  if (!organ) {
+    fehlend.push({
+      key: 'fuss-gf',
+      label: 'Vertretungsberechtigte (Geschäftsführung oder Vorstand)',
+    });
+  }
   return { vollstaendig: fehlend.length === 0, fehlend: [...fehlend] };
 }
 
@@ -131,7 +147,9 @@ export function aktiviere() {
     iban: iban.trim() === '' ? null : pruefeIban(iban),
     bic: bic.trim() === '' ? null : pruefeBic(bic),
     angaben: fehlendeAngaben(
-      Object.fromEntries(PFLICHTANGABEN.map((a) => [a.key, String(feldWert(a.key) ?? '')]))
+      Object.fromEntries(
+        [...PFLICHTANGABEN.map((a) => a.key), ...ORGAN_FELDER].map((key) => [key, String(feldWert(key) ?? '')])
+      )
     ),
   };
   /* Kein stiller Fehlschlag: das Ergebnis steht im Konsolen-Log, sichtbar für

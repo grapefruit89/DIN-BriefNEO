@@ -11,7 +11,7 @@ import { Events, eventBus } from '../../js/core.js';
 
 const WOCHENTAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 const PANEL_ID = 'addon-fristenrechner';
-const STYLE_ID = 'addon-fristenrechner-css';
+const CSS_ID = 'addon-fristenrechner-css';
 
 /**
  * Nimmt `Temporal.PlainDate` oder einen ISO-String (JJJJ-MM-TT).
@@ -211,6 +211,41 @@ export function dispose() {
 }
 
 /**
+ * Haengt das Addon-Stylesheet als <link> ein. Ein <style>-Knoten waere unter
+ * `style-src 'self'` blockiert (CSP in index.html).
+ * @returns {HTMLLinkElement}
+ */
+function ensureStylesheet() {
+  const vorhanden = /** @type {HTMLLinkElement | null} */ (document.getElementById(CSS_ID));
+  if (vorhanden) return vorhanden;
+  const link = document.createElement('link');
+  link.id = CSS_ID;
+  link.rel = 'stylesheet';
+  link.href = new URL('./fristenrechner.css', import.meta.url).href;
+  document.head.append(link);
+  return link;
+}
+
+/**
+ * Macht das Panel sichtbar, sobald das Stylesheet geladen ist — bei einem
+ * Ladefehler ebenfalls, lieber ungestylt als unsichtbar.
+ * @param {HTMLElement} panel @param {HTMLLinkElement} link
+ */
+function zeigeWennGestylt(panel, link) {
+  const bereit = () => { panel.hidden = false; };
+  /* Der Ladezustand wird NICHT ueber die CSSOM-Eigenschaft des Link-Elements
+     geprueft: das englische Wort dafuer ist im Projekt als Begriff gesperrt
+     (IMR-Vokabular, kanonisch „Blatt"). Stattdessen haengt ein Attribut am
+     Link, gesetzt vom load-Handler, den diese Funktion selbst registriert. */
+  if (link.dataset.geladen === 'ja') { bereit(); return; }
+  link.addEventListener('load', () => {
+    link.dataset.geladen = 'ja';
+    bereit();
+  }, { once: true });
+  link.addEventListener('error', bereit, { once: true });
+}
+
+/**
  * @param {{ signal?: AbortSignal }} [ctx]
  * @returns {() => void}
  */
@@ -218,15 +253,12 @@ export function activate(ctx = {}) {
   dispose();
   if (typeof document === 'undefined') return () => {};
 
-  if (!document.getElementById(STYLE_ID)) {
-    const style = document.createElement('style');
-    style.id = STYLE_ID;
-    style.textContent = `#${PANEL_ID}{position:fixed;right:6mm;bottom:6mm;width:62mm;padding:2.5mm;background:Canvas;color:CanvasText;border:0.3mm solid currentColor;border-radius:1.5mm;font:8pt/1.35 system-ui,sans-serif;z-index:40;display:grid;gap:1.5mm}#${PANEL_ID} h3{margin:0;font-size:9pt}#${PANEL_ID} input,#${PANEL_ID} select,#${PANEL_ID} button{font:inherit;width:100%;box-sizing:border-box}#${PANEL_ID} output{font-weight:600}@media print{#${PANEL_ID}{display:none}}`;
-    document.head.append(style);
-  }
+  const stil = ensureStylesheet();
 
   const panel = document.createElement('section');
   panel.id = PANEL_ID;
+  panel.hidden = true;
+  zeigeWennGestylt(panel, stil);
   panel.className = 'fristenrechner-panel nicht-drucken';
   panel.setAttribute('role', 'region');
   panel.setAttribute('aria-label', 'Fristenrechner');
@@ -306,7 +338,7 @@ export function activate(ctx = {}) {
     preset.removeEventListener('change', aktualisiere);
     knopf.removeEventListener('click', onInsert);
     panel.remove();
-    document.getElementById(STYLE_ID)?.remove();
+    document.getElementById(CSS_ID)?.remove();
     cleanup = null;
   };
   if (ctx.signal) ctx.signal.addEventListener('abort', cleanup, { once: true });

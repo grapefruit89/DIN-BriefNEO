@@ -31,7 +31,7 @@ import { Field } from './field.js';
 import { formatZahl } from './format.js';
 import { letterState, setMeta } from './state.js';
 import { applyValue, commitElement } from './state-binding.js';
-import { klemmeAnSatzspiegel } from './suggestion-list.js';
+import { klemmeAnSatzspiegel, markiereAktiv, verbindeCombobox } from './suggestion-list.js';
 
 export {
   AddressData,
@@ -471,14 +471,19 @@ AddressIntelligence.wireDOM = function wireDOM() {
     const items = Array.from(suggestionsPopover.querySelectorAll('li:not([aria-disabled="true"])'));
     if (items.length === 0) return;
 
+    const feldEl = e.currentTarget instanceof HTMLElement ? e.currentTarget : null;
     const currentIndex = items.findIndex(item => item.getAttribute('aria-selected') === 'true');
 
-    if (e.key === 'ArrowDown') {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      navigiereListe(/** @type {HTMLElement[]} */ (items), currentIndex, 1);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      navigiereListe(/** @type {HTMLElement[]} */ (items), currentIndex, -1);
+      const neu = navigiereListe(
+        /** @type {HTMLElement[]} */ (items),
+        currentIndex,
+        e.key === 'ArrowDown' ? 1 : -1
+      );
+      /* Die Auswahl bleibt im Feld; der Screenreader erfaehrt die markierte
+         Zeile ueber aria-activedescendant (WAI-ARIA-Combobox). */
+      if (feldEl) markiereAktiv(feldEl, /** @type {HTMLElement} */ (items[neu]));
     } else if (e.key === 'Enter') {
       if (items.length > 0) {
         e.preventDefault();
@@ -488,6 +493,7 @@ AddressIntelligence.wireDOM = function wireDOM() {
     } else if (e.key === 'Escape') {
       e.preventDefault();
       hidePopoverSafe(suggestionsPopover);
+      if (feldEl) feldEl.removeAttribute('aria-activedescendant');
     }
   };
 
@@ -495,11 +501,26 @@ AddressIntelligence.wireDOM = function wireDOM() {
      (Hover ist kein Zustand, gemeldet 2026-11-22), keydown navigiert sie.
      Ohne den keydown hier reagierte die Absender-Liste nicht auf Pfeile/Enter
      (gemessen 2026-11-22). */
-  for (const el of [empfOrtEl, empfFirmaEl, absOrtEl]) {
-    if (!el) continue;
-    el.addEventListener('blur', () => hidePopoverSafe(suggestionsPopover));
+  const comboboxFelder = /** @type {HTMLElement[]} */ (
+    [empfOrtEl, empfFirmaEl, absOrtEl].filter((el) => el instanceof HTMLElement)
+  );
+  for (const el of comboboxFelder) {
+    verbindeCombobox(el, suggestionsPopover);
+    el.addEventListener('blur', () => {
+      hidePopoverSafe(suggestionsPopover);
+      el.removeAttribute('aria-activedescendant');
+    });
     el.addEventListener('keydown', handleKeyNav);
   }
+  /* Ein Popover, drei Comboboxen: `aria-expanded` folgt dem nativen
+     `toggle`-Ereignis, damit es keinen zweiten Zustandspfad gibt. */
+  suggestionsPopover.addEventListener('toggle', (e) => {
+    const offen = /** @type {ToggleEvent} */ (e).newState === 'open';
+    for (const el of comboboxFelder) {
+      el.setAttribute('aria-expanded', String(offen));
+      if (!offen) el.removeAttribute('aria-activedescendant');
+    }
+  });
 };
 
 /**
@@ -793,6 +814,9 @@ function renderUniversalSuggestions(matches, totalCount, ortEl, firmaEl, strasse
     eintraege.forEach((item, index) => {
       const li = document.createElement('li');
       li.className = 'suggestion-item';
+      /* Stabile ID fuer aria-activedescendant am Feld (WAI-ARIA-Combobox).
+         Die Liste wird bei jedem Tastendruck neu gebaut; der Index ist stabil. */
+      if (popoverEl.id) li.id = `${popoverEl.id}-opt-${index}`;
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
       /* Ortsfarbe: verschiedene Orte = verschiedene Toene, gleiche Stadt

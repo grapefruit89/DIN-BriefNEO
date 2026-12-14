@@ -254,6 +254,55 @@ fieldset.seitenleiste-field-group > legend {
   font-size: var(--text-ui-xs);
 }
 
+/* Textformatierung (Vorgabe 2026-12-14): Wort statt Icon, Kuerzel als <kbd>.
+   Drei Knoepfe teilen sich eine Zeile; 28 px Hoehe wie .btn-kompakt, damit
+   das Sidebar-Budget (G2) nicht kleiner wird. Die Schrift des Wortes zeigt
+   die Wirkung: „Fett" fett, „Kursiv" kursiv. */
+.seitenleiste-btn-row.format-reihe {
+  gap: var(--space-xs);
+}
+
+.btn.btn-format {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 28px;
+  padding: 0 3px;
+  gap: 3px;
+  font-size: var(--text-ui-xs);
+  justify-content: center;
+}
+
+.btn.btn-format[aria-pressed="true"] {
+  background: var(--segment-bg);
+  border-color: var(--accent-color);
+}
+
+.format-label {
+  white-space: nowrap;
+}
+
+#btn-bold .format-label {
+  font-weight: 700;
+}
+
+#btn-italic .format-label {
+  font-style: italic;
+}
+
+/* Kbd-Optik: kein UA-Monospace, sondern UI-Schrift in Kleinstdruck.
+   9 px mit 4,5:1 (--text-muted auf --bg-card: 7,42 hell / 6,28 dunkel). */
+.format-taste {
+  font: inherit;
+  font-size: 9px;
+  line-height: 1.4;
+  padding: 0 3px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 3px;
+  color: var(--text-muted);
+  background: transparent;
+  white-space: nowrap;
+}
+
 .seitenleiste-setup {
   display: flex;
   flex-direction: column;

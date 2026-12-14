@@ -1,0 +1,41 @@
+/* website/addons/girocode/girocode.css
+ * Externes Stylesheet statt <style>-Injektion: die CSP setzt
+ * `style-src 'self'`, damit blockiert Chromium jeden per JS erzeugten
+ * <style>-Knoten. Ein <link rel="stylesheet"> ist davon nicht betroffen.
+ * Werte 1:1 aus der früheren Inline-Fassung übernommen.
+ */
+
+#addon-girocode {
+  position: absolute;
+  right: 20mm;
+  bottom: 52mm;
+  width: 46mm;
+  padding: 2mm;
+  background: oklch(1 0 0);
+  color: oklch(0 0 0);
+  border: 0.3mm solid oklch(0 0 0);
+  font: 7pt/1.25 system-ui, sans-serif;
+  z-index: 5;
+}
+
+#addon-girocode input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  margin: 0 0 1mm;
+}
+
+#addon-girocode .gc-code {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 1mm;
+}
+
+@media print {
+  #addon-girocode {
+    position: absolute;
+    right: 20mm;
+    bottom: 52mm;
+  }
+}

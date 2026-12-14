@@ -38,9 +38,7 @@ const TOOLS_END = '<!-- WERKZEUGE:END -->';
 
 const DATA_DIR = path.join(REPO_ROOT, 'website/data');
 const ORTE_PATH = path.join(DATA_DIR, 'orte.json.gz');
-const DISTRICTS_PATH = path.join(DATA_DIR, 'de_districts.json.gz');
 const STATES_PATH = path.join(REPO_ROOT, 'tools/data/plz_states.json');
-const GEONAMES_URL = 'https://download.geonames.org/export/zip/DE.zip';
 
 // Bekannte Ausnahmen & Korrekturen (12 fehlende PLZs aus Amtsgraph / 6 Firmensitz-Fehlkodierungen)
 const STATE_OVERRIDES = {
@@ -63,44 +61,6 @@ const STATE_OVERRIDES = {
   '42895': 'NW',
   '47789': 'NW',
 };
-
-function extractFileFromZipBuffer(zipBuf, targetName) {
-  let eocd = -1;
-  const untergrenze = Math.max(0, zipBuf.length - 66_000);
-  for (let i = zipBuf.length - 22; i >= untergrenze; i--) {
-    if (zipBuf.readUInt32LE(i) === 0x06054b50) {
-      eocd = i;
-      break;
-    }
-  }
-  if (eocd < 0) return null;
-
-  const entryCount = zipBuf.readUInt16LE(eocd + 10);
-  let p = zipBuf.readUInt32LE(eocd + 16);
-
-  for (let n = 0; n < entryCount; n++) {
-    if (zipBuf.readUInt32LE(p) !== 0x02014b50) return null;
-    const method = zipBuf.readUInt16LE(p + 10);
-    const compSize = zipBuf.readUInt32LE(p + 20);
-    const nameLen = zipBuf.readUInt16LE(p + 28);
-    const extraLen = zipBuf.readUInt16LE(p + 30);
-    const commentLen = zipBuf.readUInt16LE(p + 32);
-    const localOffset = zipBuf.readUInt32LE(p + 42);
-    const name = zipBuf.toString('utf-8', p + 46, p + 46 + nameLen);
-
-    if (name === targetName) {
-      const lNameLen = zipBuf.readUInt16LE(localOffset + 26);
-      const lExtraLen = zipBuf.readUInt16LE(localOffset + 28);
-      const dataOffset = localOffset + 30 + lNameLen + lExtraLen;
-      const compData = zipBuf.subarray(dataOffset, dataOffset + compSize);
-      if (method === 0) return compData.toString('utf-8');
-      if (method === 8) return zlib.inflateRawSync(compData).toString('utf-8');
-      throw new Error(`Nicht unterstützte Zip-Kompression: ${method}`);
-    }
-    p += 46 + nameLen + extraLen + commentLen;
-  }
-  return null;
-}
 
 /* ------------------------------------------------------------------ Caches *
  * Der Build laeuft offline aus zwei committeten Rohdaten-Caches:
@@ -211,32 +171,76 @@ async function holeOpenPlz() {
   return eintraege;
 }
 
-/** Laedt Kreis -> Verwaltungssitz (P440 -> P36) fuer alle deutschen Kreise. */
+/**
+ * Liest einen geo:wktLiteral ("Point(lon lat)") zu [lat, lon] auf drei
+ * Nachkommastellen. Drei Stellen sind ~100 m — genug fuer einen Naehe-Anker
+ * und grob genug, dass daraus kein Wohnort wird.
+ * @param {unknown} wkt
+ * @returns {number[] | null}
+ */
+function parseWkt(wkt) {
+  const m = /^Point\(\s*(-?[\d.]+)\s+(-?[\d.]+)\s*\)$/.exec(String(wkt ?? '').trim());
+  if (!m) return null;
+  const lon = Number(m[1]);
+  const lat = Number(m[2]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  return [Math.round(lat * 1000) / 1000, Math.round(lon * 1000) / 1000];
+}
+
+/**
+ * Laedt Kreis -> Verwaltungssitz (P440 -> P36) und die zugehoerige Koordinate.
+ * P625 am Sitz ist die Kreisstadt; fehlt sie, gilt der Kreis-Punkt. Beides
+ * CC0, kein zweiter Anbieter.
+ */
 async function holeWikidata() {
-  const query = `SELECT ?key ?item ?itemLabel ?sitzLabel WHERE {
+  /* Zwei Abfragen statt einer (gemessen 2026-12-14): der Label-Service
+     zusammen mit den beiden Koordinaten-OPTIONALs laeuft in den 60-s-Timeout
+     des Endpunkts (HTTP 500, TimeoutException). Getrennt sind beide klein
+     (~300 KB) und schnell. Der Merge passiert hier, nicht im Endpunkt. */
+  const labelQuery = `SELECT ?key ?item ?itemLabel ?sitzLabel WHERE {
   ?item wdt:P440 ?key . OPTIONAL { ?item wdt:P36 ?sitz }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "de,en". } }`;
-  const r = await fetch(`${WIKIDATA_URL}?format=json&query=${encodeURIComponent(query)}`, {
-    headers: { Accept: 'application/sparql-results+json', 'User-Agent': 'DIN-BriefNEO/4.2 (Datenbuild)' },
-  });
-  if (!r.ok) throw new Error(`Wikidata HTTP ${r.status}`);
-  const bindings = (await r.json()).results.bindings;
-  /** @type {Record<string, { sitz: string[], kreis: string }>} */
+  const coordQuery = `SELECT ?key ?coord ?sitzCoord WHERE {
+  ?item wdt:P440 ?key .
+  OPTIONAL { ?item wdt:P625 ?coord }
+  OPTIONAL { ?item wdt:P36 ?sitz . OPTIONAL { ?sitz wdt:P625 ?sitzCoord } } }`;
+
+  /** @param {string} query @returns {Promise<any[]>} */
+  const hole = async (query) => {
+    const r = await fetch(`${WIKIDATA_URL}?format=json&query=${encodeURIComponent(query)}`, {
+      headers: { Accept: 'application/sparql-results+json', 'User-Agent': 'DIN-BriefNEO/4.2 (Datenbuild)' },
+    });
+    if (!r.ok) throw new Error(`Wikidata HTTP ${r.status}`);
+    return (await r.json()).results.bindings;
+  };
+
+  const labels = await hole(labelQuery);
+  const coords = await hole(coordQuery);
+
+  /** @type {Record<string, { sitz: string[], kreis: string, coord: number[] | null }>} */
   const roh = {};
-  for (const b of bindings) {
+  for (const b of labels) {
     const key = b.key.value;
-    if (!roh[key]) roh[key] = { sitz: [], kreis: b.itemLabel?.value || '' };
+    if (!roh[key]) roh[key] = { sitz: [], kreis: b.itemLabel?.value || '', coord: null };
     const sitz = b.sitzLabel?.value || '';
     if (sitz && !roh[key].sitz.includes(sitz)) roh[key].sitz.push(sitz);
   }
+  for (const b of coords) {
+    const key = b.key.value;
+    if (!roh[key]) continue;
+    /* Sitz-Koordinate gewinnt gegen den Kreis-Punkt: sie ist die Kreisstadt. */
+    if (!roh[key].coord) roh[key].coord = parseWkt(b.sitzCoord?.value) || parseWkt(b.coord?.value);
+  }
+
   /* Deterministisch: Schluessel und Sitzlisten sortiert, damit ein erneuter
      Abruf mit anderer Zeilenreihenfolge keine Scheinaenderung erzeugt. */
-  /** @type {Record<string, { sitz: string[], kreis: string }>} */
+  /** @type {Record<string, { sitz: string[], kreis: string, coord: number[] | null }>} */
   const kreise = {};
   for (const key of Object.keys(roh).sort()) {
-    kreise[key] = { sitz: roh[key].sitz.toSorted(), kreis: roh[key].kreis };
+    kreise[key] = { sitz: roh[key].sitz.toSorted(), kreis: roh[key].kreis, coord: roh[key].coord };
   }
-  console.log(`      Wikidata: ${bindings.length} Zeilen, ${Object.keys(kreise).length} Kreisschluessel.`);
+  const mitCoord = Object.values(kreise).filter((k) => k.coord).length;
+  console.log(`      Wikidata: ${labels.length}+${coords.length} Zeilen, ${Object.keys(kreise).length} Kreisschluessel, ${mitCoord} mit Koordinate.`);
   return kreise;
 }
 
@@ -276,7 +280,7 @@ function schreibeCaches(openplz, wikidata) {
   }
   if (!wikiGleich) {
     fs.writeFileSync(WIKIDATA_CACHE, JSON.stringify({
-      quelle: 'https://query.wikidata.org/sparql (P440 = Kreisschluessel, P36 = Verwaltungssitz)',
+      quelle: 'https://query.wikidata.org/sparql (P440 = Kreisschluessel, P36 = Verwaltungssitz, P625 = Koordinate)',
       lizenz: 'CC0',
       erzeugt: new Date().toISOString(),
       kreise: wikidata,
@@ -560,11 +564,12 @@ export async function buildPlzData(argv = process.argv.slice(2)) {
     quelle: {
       ort: 'OpenPLZ API (Destatis GV100 + OSM, ODbL)',
       ortsteil: 'Altbestand (OSM, legacy)',
-      sitz: 'Wikidata P440/P36 (CC0), 2 dokumentierte Overrides',
+      sitz: 'Wikidata P440/P36/P625 (CC0), 2 dokumentierte Overrides',
       stand: new Date().toISOString().slice(0, 10),
     },
   };
   const statesExport = {};
+
 
   for (const plz of sortiert) {
     const z = zeilen.get(plz);
@@ -608,6 +613,18 @@ export async function buildPlzData(argv = process.argv.slice(2)) {
   const e19 = columnar.plzGemeinden[columnar.plz.indexOf('01945')] || [];
   if (e19.length < 5) throw new Error(`Normverletzung: 01945 hat nur ${e19.length} Gemeinden (erwartet > 5)`);
   console.log(`      ✓ 01945: ${e19.length} Gemeinden · 56581: ${(columnar.plzGemeinden[columnar.plz.indexOf('56581')] || []).length}`);
+
+  /* Kreis-Anker fuer bias=proximity: eine Koordinate je Kreis, aus dem
+     Wikidata-Cache (Sitz-P625, sonst Kreis-P625). Die PLZ-Zeilen selbst
+     tragen keine Koordinaten — OpenPLZ liefert keine. Additiv, damit alle
+     bestehenden Aufrufer unveraendert bleiben. */
+  const kreisAnker = {};
+  for (const key of new Set(columnar.kreisKey)) {
+    const coord = wikidata?.[key]?.coord;
+    if (Array.isArray(coord) && coord.length === 2) kreisAnker[key] = coord;
+  }
+  columnar.kreisAnker = kreisAnker;
+  console.log(`      Kreis-Anker: ${Object.keys(kreisAnker).length} Koordinaten.`);
 
   console.log('[6/6] Komprimiere und speichere Ziel-Assets...');
   const gzBuf = zlib.gzipSync(JSON.stringify(columnar), { level: 9 });

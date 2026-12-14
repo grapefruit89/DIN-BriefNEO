@@ -861,7 +861,7 @@ export function initImportExport({ collectDraft, applyImport = null } = {}) {
   if (importBtn && importInput && importDialog) {
     importBtn.addEventListener('click', () => {
       importInput.value = '';
-      importInput.click();
+      importInput.showPicker();
     });
 
     /** @type {DinLetterParseResult | null} */

@@ -1,0 +1,45 @@
+/* website/addons/fristenrechner/fristenrechner.css
+ * Externes Stylesheet statt <style>-Injektion: die CSP setzt
+ * `style-src 'self'`, damit blockiert Chromium jeden per JS erzeugten
+ * <style>-Knoten. Ein <link rel="stylesheet"> ist davon nicht betroffen.
+ * Werte 1:1 aus der früheren Inline-Fassung übernommen.
+ */
+
+#addon-fristenrechner {
+  position: fixed;
+  right: 6mm;
+  bottom: 6mm;
+  width: 62mm;
+  padding: 2.5mm;
+  background: Canvas;
+  color: CanvasText;
+  border: 0.3mm solid currentColor;
+  border-radius: 1.5mm;
+  font: 8pt/1.35 system-ui, sans-serif;
+  z-index: 40;
+  display: grid;
+  gap: 1.5mm;
+}
+
+#addon-fristenrechner h3 {
+  margin: 0;
+  font-size: 9pt;
+}
+
+#addon-fristenrechner input,
+#addon-fristenrechner select,
+#addon-fristenrechner button {
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#addon-fristenrechner output {
+  font-weight: 600;
+}
+
+@media print {
+  #addon-fristenrechner {
+    display: none;
+  }
+}

@@ -4,7 +4,7 @@ title: "Chronologisches Entscheidungs-Log: DECISION-LOG.md"
 type: log
 status: active
 created: '2026-06-26'
-updated: '2026-12-03'
+updated: '2026-12-14'
 tags:
   - obsidian
   - core
@@ -31,6 +31,9 @@ sections:
   - 2026-09-10-sanitizing-konsolidierung-eine-sicherheitsgrenze-fuer-rich-text
   - 2026-09-10-tools-entschlackung-archive-obsidian-tools-geloescht
   - 2026-09-10-praesentations-strings-von-js-in-css-verschoben-economy-layer
+  - 2026-12-14-kreis-anker-aus-wikidata-statt-geonames-datenluecken
+  - 2026-12-14-vorschlagslisten-als-wai-aria-combobox-doku-drift-entfernt
+  - 2026-12-14-attribut-durchgang-enterkeyhint-translate-showpicker-autofill
 ---
 # Chronologisches Entscheidungs-Log: DECISION-LOG.md
 
@@ -7129,3 +7132,130 @@ Produktions-Domain stören sich nicht.
 Der IMR-Wächter hat dabei zwei Namen beanstandet (`din-briefneo-draft`,
 `din-briefneo-tabs`): `din-` ist im Projekt für registrierte Atome reserviert.
 Sperre und Kanal heißen jetzt `briefneo-tab-lock` und `briefneo-tabs`.
+
+## 2026-12-14 — Kreis-Anker aus Wikidata statt GeoNames (Datenlücken)
+
+Entscheidung: Nähe-Koordinaten für `bias=proximity` kommen aus **Wikidata**
+(`P36` → `P625`, ersatzweise `P625` des Kreises) und stehen als
+`kreisAnker: { kreisKey: [lat, lon] }` in `website/data/orte.json.gz`.
+**Ein** Punkt je Kreis, 400 von 400, drei Nachkommastellen (~100 m).
+
+### Warum nicht GeoNames
+
+GeoNames (`DE.zip`, CC BY 4.0) liefert PLZ-genaue Koordinaten, wurde aber
+verworfen: der Bestand ist für diesen Datensatz zu lückenhaft, es wäre eine
+dritte Lizenz im Datenstapel, ein weiteres Cache-Artefakt und ein ZIP-Parser
+im Build. Die Kreis-Ebene genügt für den Zweck („mün" → München vor Münster)
+und ist datenschutzfreundlich grob — 80/20, keine künstliche Genauigkeit.
+
+`tools/fitness.mjs` trägt seit demselben Tag eine **Ratsche**: Download-URL,
+Archivname oder Cache-Name der alten Anbindung führen zu einem Critical-Fehler
+(Exit 1). Ausgenommen sind nur die Sperrliste selbst und datierte Einträge
+dieses Logs; das blosse Wort „GeoNames" bleibt als Provenienz erlaubt.
+Mutationsprobe: Archivname in `tools/README.md` → `🔴 CRITICAL`, Exit 1.
+
+### Zwei Stolpersteine, die die Umsetzung bestimmt haben
+
+**1. Kombinierte SPARQL-Abfrage läuft in den Timeout.** Label-Service **und**
+beide Koordinaten-`OPTIONAL`s in einer Anfrage → HTTP 502/500 nach dem
+60-Sekunden-Limit (`java.util.concurrent.TimeoutException`), reproduzierbar.
+Getrennt gehen beide: Labels 310.310 B (HTTP 200), Koordinaten 303.177 B (HTTP 200).
+`holeWikidata()` stellt deshalb zwei Anfragen und mergt lokal. Der Grund steht
+als Kommentar an der Funktion und in [[ADR-COLUMNAR-DATA]] §5.
+
+**2. Reihenfolge im Build entscheidet über 400 oder 0 Anker.** Der Anker-Block
+liest `columnar.kreisKey`; stand er vor der Zeilenschleife, meldete der Build
+`Kreis-Anker: 0 Koordinaten.` und endete trotzdem mit „ERFOLGREICH“ — nur ohne
+Anker. Jetzt steht er hinter der Schleife. Prüfbefehl (Parser, nicht Sicht):
+
+```bash
+node -e "const z=require('zlib'),f=require('fs');
+console.log(Object.keys(JSON.parse(z.gunzipSync(f.readFileSync('website/data/orte.json.gz'))).kreisAnker).length)"
+# → 400
+```
+
+### Nachweise
+
+Additiv gegen den Commit-Stand geprüft: `plz`, `ort`, `district`, `state`,
+`kreis`, `kreisKey`, `gemeinden`, `plzGemeinden` byte-identisch; nur
+`kreisAnker` und der `quelle`-Text kamen hinzu. Datei 199,6 → 203,0 KB gzip
+(+3,4 KB). Client: `ermittleGeoBias` prüft `senderCoords` → Kreis-Anker → IP;
+der Anker löst `#absender-ort` über PLZ oder kanonischen Ortsnamen auf und kostet
+**0 Netzanfragen** (Test: PLZ und blosser Stadtname, jeweils ohne `fetch`).
+Grenze: ein unfertiges „mün" im Feld greift nicht — die Tippliste schreibt
+kanonische Namen.
+
+## 2026-12-14 — Vorschlagslisten als WAI-ARIA-Combobox; Doku-Drift entfernt
+
+**Befund:** Die vier Vorschlagslisten (PLZ/Ort, Straße, Anrede, Gruß) setzten
+`aria-expanded` am Feld, aber nicht `role="combobox"`. Die Browser-Engine blendet
+`aria-expanded` an einem Textfeld ohne Combobox-Rolle aus; die per Pfeiltaste
+markierte Zeile war nur farblich sichtbar. `website/js/README.md` behauptete
+zugleich, `address.js` verwalte `aria-activedescendant` — es gab null Treffer.
+
+**Entscheidung:** Ein gemeinsamer Helfer in `website/js/suggestion-list.js`
+(`verbindeCombobox()`, `markiereAktiv()`) setzt `role="combobox"`,
+`aria-autocomplete="list"`, `aria-controls` und `aria-activedescendant`;
+`address.js` und die drei übrigen Listen nutzen ihn. `aria-expanded` folgt in
+`address.js` dem nativen `toggle`-Ereignis des Popovers statt einem zweiten
+Zustandspfad. Die Zeilen tragen stabile IDs (`<popover-id>-opt-<index>`), weil
+die Liste bei jedem Tastendruck neu gebaut wird.
+
+**Warum jetzt:** `docs/norm/ACCESSIBILITY.md` erklärt WCAG 2.2 AA zum Ziel;
+eine dokumentierte, aber nicht umgesetzte Bedien-Semantik ist ein Fehler, kein
+Nice-to-have. Test `Test 30c` prüft alle vier Angaben an der echten Route
+(`wireDOM` → Eingabe → Pfeiltaste → Escape).
+
+**Doku-Drift, im selben Zug entfernt:**
+
+- `website/js/README.md`: falsche `aria-activedescendant`-Behauptung korrigiert;
+  alle Zeilenzahlen aus Tabelle und Detailkapiteln entfernt (15 von 15 waren
+  falsch) und der Geltungsbereich der Detailanalyse benannt.
+- `docs/norm/ADR-HTML.md`: §2 und §3 beschrieben einen Stand von vor Paket A
+  (24 `<din-*>`-Atome mit `plaintext-only`, `switch`-Checkbox,
+  `popover="hint|manual"`, `reset.css/variables.css/layout.css/floating.css`,
+  Format-Toolbar mit Anchor Positioning, `#btn-ai-rewrite`). Ersetzt durch die
+  gemessene Struktur: 12 `<din-*>`-Elemente, 27 native `data-atom`-Felder,
+  vier Stylesheets, sechs Popover, vier Dialoge. Line-Number-Verweise sind
+  entfallen — sie waren die Hauptursache.
+- `docs/norm/IMR-Registry.md`: Der Satz „instantiiertes Atom wird als
+  `<din-…>` repräsentiert" widersprach der eigenen `data-atom`-Regel und IMR-8;
+  jetzt nennt er beide zulässigen Träger.
+- Zusatz: Die drei Debug-`<output>` tragen jetzt `for="…"` und sind damit an
+  ihre Regler gebunden (fehlende Zuordnung, kein Drift).
+
+**Test-Fixture nachgezogen (2026-12-14, gleicher Tag):** `test/index.html`
+bildet die Adressfelder jetzt wie die App als `<input data-atom>` ab
+(`empfaenger-firma`, `empfaenger-strasse`, `empfaenger-ort`, `anrede`,
+`empfaenger-name`). `test/all.js` schreibt und liest sie über
+`Field.setValue()`/`Field.getValue()` statt über `textContent`; die ad hoc
+erzeugten Sender- und Grußformel-Felder sind ebenfalls native Inputs. Damit
+laufen die Adress-, Import-, Fingerprint- und Undo-Tests über den realen
+Eingabepfad. 475 Tests grün, `aria-activedescendant` weiterhin geprüft.
+
+## 2026-12-14 — Attribut-Durchgang: enterkeyhint, translate, showPicker, Autofill
+
+Vier kleine Lücken aus dem Attribut-Audit, alle ohne neue JavaScript-Abhängigkeit:
+
+1. **`enterkeyhint` auf den sechs Empfängerfeldern** (`rucksendeangabe`,
+   `vermerke`, `empfaenger-firma/-name/-strasse/-ort`). Die Senderfelder hatten
+   es bereits; jetzt ist die Tastatur-Hinweiskette im ganzen Anschriftfeld
+   einheitlich (`next`, im Infoblock zuletzt `done`). Test prüft die sechs IDs
+   gegen die echte `website/index.html`.
+2. **`translate="no"`** an `<title>` und an den Markenbegriffen im `<h1>`
+   („DIN-BriefNEO", „DIN 5008"). Übersetzer zerlegen den Namen sonst.
+3. **`showPicker()` statt `.click()`** bei den drei Datei-Uploads
+   (`font-feature.js`, `signature.js`, `persistence.js`). Vorher gemessen:
+   `showPicker()` öffnet auch bei `display: none`, wenn der Aufruf aus einer
+   Nutzergeste kommt (drei Inputs, je eigene Geste, 2026-12-14). Baseline:
+   Chrome 99, Firefox 101, Safari 16 (BCD, auch `file_input`). Kein Polyfill,
+   kein Fallback — der Aufruf ersetzt nur den bisherigen `click()`-Umweg.
+4. **`autocomplete="off"` dokumentiert** (ADR-HTML §3.3): native Adress-Autofill
+   ist bewusst aus (Adressen bleiben im Entwurf, nicht im Browser-Adressbuch).
+   Wer Autofill will, ersetzt die Werte durch die Adress-Tokens.
+
+Nicht umgesetzt, weil ohne Nutzen oder ohne Beleg: `autofocus` in Dialogen
+(`showModal()` setzt den Fokus), `required`/`pattern` (Fachlogik, kein Submit),
+`inert` (Dialog macht den Rest bereits inert), `hidden="until-found"`
+(braucht `beforematch`-Logik). Die Empfängerfelder in `test/index.html` sind
+seit demselben Tag native Inputs; die Tests laufen damit über den realen Pfad.

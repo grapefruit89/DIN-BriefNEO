@@ -135,6 +135,10 @@ function applyState({ reset = false } = {}) {
  * @returns {Promise<() => void>}
  */
 export async function activate(ctx = {}) {
+  /* Idempotent: ein zweiter activate()-Aufruf (z. B. nach dem Race in
+     addons.js oder nach einem Re-Mount) darf die window/document-Listener
+     nicht doppelt registrieren. dispose() raeumt die alte Runde ab. */
+  dispose();
   ensureStylesheet();
   applyState();
 
@@ -168,7 +172,10 @@ export async function activate(ctx = {}) {
   document.addEventListener('selectionchange', onSelectionChange, { passive: true });
   document.addEventListener('click', onSelectionChange, { passive: true });
 
-  const dispose = () => {
+  /* Heisst bewusst nicht `dispose`: der Modul-Export gleichen Namens wird am
+     Anfang von activate() aufgerufen, und ein lokales `const dispose` wuerde
+     diesen Aufruf in die Temporal Dead Zone ziehen. */
+  const aufraeumen = () => {
     window.removeEventListener('keydown', onUserTyping);
     window.removeEventListener('input', onUserTyping);
     seitenleiste?.removeEventListener('pointerenter', onPointerEnter);
@@ -180,11 +187,11 @@ export async function activate(ctx = {}) {
   };
 
   if (ctx?.signal) {
-    ctx.signal.addEventListener('abort', dispose, { once: true });
+    ctx.signal.addEventListener('abort', aufraeumen, { once: true });
   }
 
-  cleanupFn = dispose;
-  return dispose;
+  cleanupFn = aufraeumen;
+  return aufraeumen;
 }
 
 /**
@@ -227,4 +234,7 @@ export async function run(action, arg, _ctx = {}) {
 
 export function dispose() {
   if (cleanupFn) cleanupFn();
+  /* Die Referenz muss weg: sonst zeigt sie nach dem Abraeumen auf einen
+     disposed Zustand, und ein zweiter Aufruf liefe erneut durch. */
+  cleanupFn = null;
 }

@@ -63,8 +63,8 @@ Ein starres Einbetten von Daten im Quellcode ist ein Anti-Pattern. Die Lösung b
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                      1. Build- & Update-Pipeline                        │
-│ tools/build_plz_data.mjs (Holt Open-Data + DPAG Mitteilungsblatt)       │
-│ ➔ Generiert orte.json.gz (68 KB) + grosskunden.json.gz (52 KB)          │
+│ tools/content.mjs plz (OpenPLZ- + Wikidata-Cache, offline)              │
+│ ➔ Generiert orte.json.gz (203 KB gz) + grosskunden.json.gz (51 KB)      │
 └────────────────────────────────────┬────────────────────────────────────┘
                                      │ Generiert
                                      ▼
@@ -101,6 +101,14 @@ Ein starres Einbetten von Daten im Quellcode ist ein Anti-Pattern. Die Lösung b
 > `tools/data/wikidata_kreissitze.json`). `plz --fetch` erneuert sie; ohne
 > `--fetch` läuft der Build offline und idempotent. Schema, Quellen und Lizenz
 > stehen in `website/data/README.md`.
+
+> **Stand 2026-12-14 (Kreis-Anker):** `plz --fetch` holt Wikidata jetzt in
+> **zwei** Abfragen — Label-Service und Koordinaten getrennt, lokal über den
+> Kreis-Schlüssel gemergt. Die kombinierte Abfrage läuft reproduzierbar in den
+> 60-s-Timeout des Endpunkts (HTTP 500, `TimeoutException`). Nach jedem Rebuild
+> muss das Protokoll `Kreis-Anker: 400 Koordinaten.` zeigen; `0` bedeutet, dass
+> der Anker-Block vor der Zeilenschleife steht. Beides samt Prüfbefehl
+> dokumentiert in [[ADR-COLUMNAR-DATA]] §5 „Zwei gemessene Fallstricke".
 
 Statt jemals eine JSON-Datei von Hand zu editieren, gehört in das Projekt ein automatisches Wartungsskript:
 1. Das Skript lädt den aktuellen Basis-Datensatz aus der Open-Source-Quelle.

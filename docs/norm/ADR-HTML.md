@@ -4,7 +4,7 @@ title: "ADR-HTML: HTML Architecture, Constraints & Single Source of Truth (SSOT)
 type: adr
 status: active
 created: '2026-06-26'
-updated: '2026-11-06'
+updated: '2026-12-14'
 tags:
   - din-briefneo
   - norm
@@ -41,11 +41,15 @@ In DIN-Brief Neo ist die HTML-Architektur als **minimalistischer, semantischer D
 
 ## 2. Grundlegende Architektur-Entscheidungen
 
-1. **Semantische Element-Haken als erstklassige DOM-Bürger:**
-   Statt nichtssagender `<div>`-Container nutzt das Briefblatt 37 Elemente mit
-   eigenem Namen (`<din-blatt>`, `<din-anschriftfeld>`, `<din-betreff>`,
-   `<din-text>`, etc.). Dies sorgt für kristallklare DOM-Lesbarkeit und
-   ermöglicht im CSS präzises Scoping via `@scope (din-blatt)`.
+1. **Semantische Element-Haken als erstklassige DOM-Bürger.**
+   Das Briefblatt nutzt **zwölf** registrierte `<din-*>`-Elemente
+   (`<din-blatt>`, `<din-briefkopf>`, `<din-anschriftfeld>`, `<din-infoblock>`,
+   `<din-kern>`, `<din-text>`, `<din-anlagenvermerk>`, `<din-geschaeftsangaben>`,
+   `<din-seitennummerierung>`, `<din-falzmarke-1>`, `<din-falzmarke-2>`,
+   `<din-lochmarke>`) und daneben **native Eingaben mit `data-atom`** für die
+   einzelnen Felder. Maßgeblich ist [[IMR-Registry]]: Ist die Eingabe eines
+   Atoms nativ, trägt das Feld die Atom-ID und `data-atom`; nur nicht-native
+   Atome bleiben `<din-*>`-Elemente.
 
    **Präzisierung (2026-11-13):** Das sind **keine** registrierten Custom
    Elements. `customElements.define` wird im ganzen Projekt nicht aufgerufen;
@@ -53,161 +57,189 @@ In DIN-Brief Neo ist die HTML-Architektur als **minimalistischer, semantischer D
    Name mit Bindestrich ist ein *potenzielles* Custom Element und als solches
    gültiges HTML — unregistriert bleibt das Element ohne Lifecycle, ohne
    Shadow DOM und ohne `:defined`. Das ist Absicht: die Namen sind semantische
-   Haken für DOM-Lesbarkeit und `@scope`, keine Komponenten. Eine
-   Registrierung wäre schädlich, weil der Upgrade asynchron läuft und mit dem
-   Vor-Paint-Seeding (`data-seeded`) kollidiert. Rollen sind explizit gesetzt
-   (`role="textbox"`, `role="article"`), der Accessibility-Tree ist also
-   unabhängig von einer Definition.
-2. **Strict WYSIWYG & In-Place Editing:**
-   Eingaben finden *ausschließlich* direkt auf dem virtuellen Papierbogen statt. Formularfelder werden nicht redundant in einer Seitenleiste gespiegelt. Die Sidebar dient ausschließlich globalen Konfigurationen (Theming, DIN-Layout-Form, Schriftart, API-Schlüssel, Schalter).
-3. **Hardwarebeschleunigter Eingabeschutz (`plaintext-only` & `enterkeyhint`):**
-   Alle 16 einzeiligen Metadaten- und Anschriftfelder sind mit `contenteditable="plaintext-only"` und `enterkeyhint="done"` geschützt. Unerwünschte Formatierungen (Fett, Kursiv, HTML-Tags) und mehrzeilige Zeilenumbrüche werden direkt von der Browser-Engine in C++ geblockt. JS-Keydown- und BeforeInput-Interzeptoren sind vollständig eliminiert (Catalog A55).
-4. **Strikt reglementierte Rich-Text-Zonen:**
-   Ausschließlich der Brieftext (`<din-text id="text">`) und die Anlagenliste (`<ul id="anlagen-angabe">`) sind mit `contenteditable="true"` deklariert.
-5. **Contenteditable Integrity Isolation (Catalog A47):**
-   Interaktive oder strukturelle Elemente (wie z. B. `<div id="unterschriftsbild-container">` mit `<img id="unterschriftsbild-vorschau">`) dürfen niemals innerhalb von `contenteditable`-Elementen verschachtelt werden. Sie werden als Geschwister-Elemente in einem isolierten Container platziert, um eine Zerstörung des inneren DOM-Baums bei Texteingaben physisch auszuschließen.
-6. **Top-Layer-Mandat für Overlays (Popover API & `<dialog>`):**
-   Sämtliche schwebenden Elemente (Format-Toolbar, Adressvorschläge, Clipboard-Kandidaten, Toasts) nutzen die native HTML Popover API (`popover="manual"`, `popover="auto"`, `popover="hint"`). Modale Dialoge nutzen das standardkonforme `<dialog>`-Element mit `<form method="dialog">`.
-7. **Deklarative Invoker / Command API:**
-   Aktionen zum Öffnen des Zurücksetzen-Dialogs und Formatier-Befehle nutzen native HTML Command Invokers (`commandfor="reset-dialog" command="show-modal"`).
-8. **Semantische Schalter (`<input type="checkbox" switch>`):**
-   Der Hilfslinien-Schalter nutzt das native HTML-Attribut `switch` für ein barrierefreies, betriebssystemnahes Toggle-Bedienelement ohne redundante Radio-Container.
-9. **CSS Custom Properties als Single Source of Truth für DIN-Geometrie:**
-   Die millimetergenauen Normkoordinaten für Form A und Form B stehen als dimensionslose Tokens in `website/css/base.css` (Abschnitt „2a. DIN-5008-GEOMETRIE"). Das `<din-blatt>` trägt keine Geometrie-Attribute mehr; `sheet-common.css` formt die Tokens per `--mm-y(var(--…))`.
+   Haken für DOM-Lesbarkeit und `@scope`, keine Komponenten.
+2. **Strict WYSIWYG & In-Place Editing.**
+   Eingaben finden *ausschließlich* direkt auf dem virtuellen Papierbogen statt.
+   Eine Ausnahme ist der Postvermerk: `#seitenleiste-postvermerk-select` ist der
+   **einzige Schreiber** des Feldes `#vermerke` (siehe §3.2). Alles andere wird
+   nicht in der Seitenleiste gespiegelt; die Sidebar trägt globale
+   Konfigurationen (Theming, DIN-Layout-Form, Schriftart, Addons, Schalter).
+3. **Eingabeschutz über native Feldtypen.**
+   Alle einzeiligen Metadaten- und Anschriftfelder sind echte `<input>`-Elemente
+   (`type="text"`, `tel`, `email`) mit `data-atom`. `contenteditable="true"` auf
+   Einzeilern bleibt verboten (Catalog A55); ein `<input>` braucht diesen Schutz
+   nicht, weil die Browser-Engine Formatierung und Zeilenumbrüche gar nicht erst
+   zulässt. `enterkeyhint`, `maxlength`, `autocapitalize` und `spellcheck` sind
+   je Feld gesetzt. JS-Keydown- und BeforeInput-Interzeptoren entfallen.
+4. **Strikt reglementierte Rich-Text-Zone.**
+   Genau **ein** Element ist `contenteditable="true"`: der Brieftext
+   (`<din-text id="text">`). Betreff und Anlagen sind `<textarea>`-Elemente
+   (`#betreff`, `#anlagen-angabe`), also native Mehrzeiler ohne Rich-Text.
+5. **Contenteditable Integrity Isolation (Catalog A47).**
+   Interaktive oder strukturelle Elemente (z. B. `#unterschriftsbild-container`
+   mit `<img id="unterschriftsbild-vorschau">`) stehen als Geschwister
+   außerhalb von `contenteditable`, damit Texteingabe den inneren DOM-Baum
+   nicht zerstören kann.
+6. **Top-Layer-Mandat für Overlays (Popover API & `<dialog>`).**
+   Schwebende Elemente nutzen `popover="auto"` — Vorschlagslisten,
+   `#agenten-info` und der Hinweis `#hinweis-v4`. Modale Dialoge nutzen
+   `<dialog>` (`#reset-dialog`, `#import-dialog`, `#tab-sperre`,
+   `#din-info-dialog`), wo sinnvoll mit `<form method="dialog">` und
+   `closedby="any"`.
+7. **Deklarative Invoker / Command API.**
+   `#btn-din-info` und `#btn-reset` öffnen ihre Dialoge ohne JavaScript:
+   `commandfor="din-info-dialog|reset-dialog" command="show-modal"`.
+8. **Semantische Schalter als native Checkboxen.**
+   Die Schalter sind `<input type="checkbox" class="sr-only">` plus
+   `<label for="…">` mit Latch-Optik. Kein `switch`-Attribut, keine
+   Radio-Container, keine nachgebaute Toggle-Logik: der Zustand liegt im
+   Formular-Element, die Darstellung im CSS (`:checked + label`).
+9. **CSS Custom Properties als Single Source of Truth für DIN-Geometrie.**
+   Die millimetergenauen Normkoordinaten für Form A und Form B stehen als
+   dimensionslose Tokens in `website/css/base.css` (`--geometrie-*`). Das
+   `<din-blatt>` trägt keine Geometrie-Attribute; `sheet-common.css` und
+   `sheet-multipage.css` formen die Tokens per `--mm-y(var(--…))` innerhalb
+   von `@scope (din-blatt)`.
 
 ---
 
 ## 3. Single Source of Truth: HTML-Komponenten- & DOM-Registry
 
-Die gesamte Benutzeroberfläche von DIN-Brief Neo ist in einer einzigen schlanken, semantischen HTML-Datei gebündelt:
+Die gesamte Benutzeroberfläche liegt in **einer** HTML-Datei:
+`website/index.html`. Kennzahlen werden gemessen, nicht gepflegt:
 
+```bash
+wc -l website/index.html                    # Zeilen
+grep -o '<din-[a-z0-9-]*' website/index.html | sort -u   # registrierte Elemente
+grep -c 'data-atom' website/index.html      # native Atom-Träger
 ```
-website/index.html (331 Zeilen | 160 Tags | 67 IDs | 50 Klassen)
-```
 
----
+Stand 2026-12-14: **622 Zeilen**, **12** `<din-*>`-Elemente, **27** native
+Atom-Träger, **1** `contenteditable`, **4** Dialoge, **6** Popover. Die Zahlen
+stehen hier nur als datierter Messwert — Line-Number-Verweise sind 2026-12-14
+entfernt worden, weil sie die Hauptursache der Drift waren.
 
-### 1. Document Head & Pre-Hydration Bootstrapper (Zeilen 1–40)
+### 3.1 Dokumentkopf
 
-* **Metadaten & Viewport:** Standard-Deklaration `UTF-8`, `viewport: width=device-width, initial-scale=1.0`.
-* **Inlined SVG Favicon:** Scharfes, datensparsames Vektor-Brief-Icon ohne externe HTTP-Anfragen.
-* **Cascade Layer Vorab-Deklaration:** `<style> @layer reset, tokens, layout, floating; </style>` im `<head>` garantiert die strikte Kaskaden-Hierarchie vor dem Nachladen der Stylesheets.
-* **Modulare Stylesheet-Links:**
-  * `<link rel="stylesheet" href="css/reset.css" layer="reset">`
-  * `<link rel="stylesheet" href="css/variables.css" layer="tokens">`
-  * `<link rel="stylesheet" href="css/layout.css" layer="layout">`
-  * `<link rel="stylesheet" href="css/floating.css" layer="floating">`
-  * Druckregeln liegen seit 2026-11-08 als `@media print`-Block am Ende von `css/sheet.css`
-* **Zero-FOUC Inline-Bootstrapper:**
-  * Liest `din_settings` synchron aus dem `localStorage` und setzt `colorScheme` (`light` / `dark`) auf `documentElement` noch vor dem ersten Rendern (verhindert FOUC-Blitzen).
-  * Injiziert benutzerdefinierte WOFF2-Schriften (`AptosCustom`) als `@font-face` synchron in `document.head`.
-* **Modulares JavaScript-Entrypoint:** `<script type="module" src="js/main.js"></script>`.
+* **Sicherheit:** `Content-Security-Policy` als Meta (u. a. `default-src 'self'`,
+  `script-src 'self'`, `style-src 'self'`, `connect-src` nur Geoapify und
+  `127.0.0.1:*`, `object-src 'none'`), `referrer` auf
+  `strict-origin-when-cross-origin`.
+* **Metadaten:** `theme-color` für hell und dunkel, `description`, `canonical`,
+  Open-Graph- und Twitter-Karten, `llms.txt` als `alternate`. Titel und
+  Markenbegriffe im `<h1>` tragen `translate="no"`, damit Übersetzer
+  „DIN-BriefNEO" und „DIN 5008" nicht zerlegen.
+* **Favicon:** als `data:`-URI eingebettetes SVG — keine zusätzliche Anfrage.
+* **Schriften:** `rel="preload"` für `fonts/inter-variable.woff2`.
+* **Stylesheets (Reihenfolge = Kaskade):** `base.css`, `sidebar.css`,
+  `sheet-common.css`, `sheet-multipage.css`, jeweils mit `?v=…`-Cache-Buster.
+  Es gibt **keinen** `@layer`-Vorabblock; geschichtet wird über die
+  Ladereihenfolge, `sheet-multipage.css` nutzt zusätzlich `@layer screen`.
+  Druckregeln liegen in den `sheet-*.css` (`@media print`), nicht in einer
+  eigenen `print.css`.
+* **Skripte:** `boot.js` klassisch im `<head>` (setzt Theme/Layout/Marken vor
+  dem ersten Frame), danach `boot-state.js` und `main.js` als ES-Module.
 
----
+### 3.2 App-Shell & Seitenleiste (`<aside id="seitenleiste">`)
 
-### 2. App-Shell & Sidebar (`<aside class="no-print">`, Zeilen 42–156)
+Ein `<aside>` mit `aria-label="Seitenleiste Werkzeuge"`, gegliedert in
+`<seitenleiste-*>`-Kompositionshaken (bewusst kein `din-`-Präfix, siehe
+[[IMR-Registry]] „Namespace"):
 
-Die Sidebar beherbergt ausschließlich globale Einstellungen und Werkzeuge:
+* **`<seitenleiste-kopf>`:** GitHub-Link, Fokus-Modus
+  (`#toggle-fokus-modus` + Label), Theme-Umschalter `#btn-theme-toggle`
+  (Auto → Hell → Dunkel), Info-Dialog `#btn-din-info` per Invoker Command.
+* **`<fieldset class="seitenleiste-modus">`:** Radiogruppe
+  `name="ansicht-modus"` (`#modus-brief`, `#modus-einstellungen`) als
+  Segmented Control.
+* **`<seitenleiste-schnellstart>`:** `#btn-testbrief`, `#btn-print`,
+  `#btn-export-dinletter`, `#btn-import-dinletter` (mit verstecktem
+  `#dinletter-uploader`), `#btn-copy-dinletter`, `#btn-export-md`.
+* **`<section id="zone-dokument">`:** Postvermerk
+  (`#seitenleiste-postvermerk-select`, nativer `<select>` mit
+  `appearance: base-select`), Textformatierung (`#btn-bold`, `#btn-italic`,
+  `#btn-quote`), Brief-Optionen (`#toggle-falzmarken`, `#toggle-anlagen`,
+  `#toggle-fuss`, Addon-Schalter), DIN-Layout als Radiogruppe
+  `name="layout-form"` (`#btn-form-a`, `#btn-form-b`, `#btn-rand-u-30`),
+  Unterschrift (`#btn-unterschrift-aktion`, `#unterschriftsbild-datei`).
+* **`<section id="zone-setup">`:** Typografie (`#select-schriftart`,
+  `#btn-schrift-aktion`, `#font-uploader`), Adressen
+  (`#input-geoapify-key`), Addons (`#plugin-*`, `#toggle-debug`),
+  Agent-Kanal (`#toggle-agent-kanal`).
+* **`<seitenleiste-fuss id="zone-aktionen">`:** `#btn-reset` mit
+  `commandfor="reset-dialog"`.
 
-* **Header & Build-Info (3-Elemente-Zeile):**
-  * GitHub-Link (`.sidebar-github-link`) mit integriertem SVG.
-  * `#btn-theme-toggle`: Kompakter 3-Wege Theme-Umschalter (`Auto` -> `Hell` -> `Dunkel` -> `Auto`), zentriert in der Header-Zeile (`data-appearance="auto|light|dark"`, `data-ui="🌓 Auto"`).
-  * `#btn-dev-mode`: Git-Datum-Anzeige (letzter Commit, DD.MM.YYYY) und Umschalter für Entwickler-Features.
-* **DIN-5008 Layout-Wahl (Form A / Form B):**
-  * `#btn-form-a`: Hoher Briefkopf (Faltmarke 1 bei 87 mm, Anschriftfeld bei 32 mm).
-  * `#btn-form-b`: Tiefer Briefkopf (Default, Faltmarke 1 bei 105 mm, Anschriftfeld bei 50 mm).
-* **Brief-Stil & Tonalität:**
-  * `#btn-style-formal` (Förmlich: "Sehr geehrte(r)... / Mit freundlichen Grüßen").
-  * `#btn-style-polite` (Höflich: "Guten Tag... / Freundliche Grüße").
-  * `#btn-style-casual` (Locker: "Hallo... / Beste Grüße").
-* **Postvermerk & Zusatzfunktionen (`.sidebar-zusatz-row`):**
-  * `#sidebar-postvermerk-select`: Vollwertiges Dropdown mit `appearance: base-select` und normgerechten Postvermerken (Einschreiben, Persönlich/Vertraulich, Warensendung, etc.). **Einziger Schreiber** — das Papierfeld `#vermerke` (`<input id="vermerke">`) ist reine Anzeige (kein `contenteditable`, kein Hidden-Checkbox-Zwitter); Sichtbarkeit per `:root:has(#sidebar-postvermerk-select option:checked:not([value=""]))`.
-  * `#toggle-anlagen`: Natives `switch`-Checkbox (`sidebar-switch-row`), Sichtbarkeit per `:root:has(#toggle-anlagen:checked)`.
-* **Schriftarten-Manager:**
-  * `#btn-font-action`: Upload- und Reset-Button für benutzerdefinierte Schriften.
-  * `#font-uploader`: Verstecktes Datei-Upload-Element (`accept=".woff2"`).
-  * `#font-status-label`: Dynamische Anzeige der aktiven Schriftfamilie.
-* **Signatur-Manager:**
-  * `#btn-unterschrift-aktion`: 2-State-Button für Laden und Entfernen der Signatur (`data-state="empty|loaded"`).
-  * `#unterschriftsbild-datei`: Datei-Upload für Unterschriften-Bilder (PNG, JPEG, WebP).
-* **Adressdienste & Intelligenter Zwischenablagen-Parser:**
-  * `#input-geoapify-key`: Passwort-Feld für den Geoapify-API-Key.
-  * `#input-anschrift-suche`: Autocomplete-Suchfeld für Remote-Adresssuche.
-  * `#anschrift-vorschlaege`: Native Popover-Vorschlagsliste (`popover="auto"`).
-  * `#btn-zwischenablage-anschrift`: Ein-Klick-Button `📋 Zwischenablage lesen` für Impressumsdaten.
-  * `#clipboard-candidates-popover`: Top-Layer Auswahlliste (`popover="auto"`) bei mehreren Standorten.
-* **Footer-Aktionen:**
-  * `#btn-print`: Primärer Druck-Button für nativen PDF-Export (`window.print()`).
-  * `#btn-reset`: Gefahren-Button mit declarativem Invoker: `commandfor="reset-dialog" command="show-modal"`.
+### 3.3 Der DIN-A4-Bogen (`<din-blatt>`)
 
----
+`<din-blatt class="blatt-theme seite-1" role="article" aria-label="DIN 5008 Brief">`
+enthält:
 
-### 3. Der DIN-A4-Bogen (`<din-blatt>`, Zeilen 157–233)
+| Element | Aufgabe |
+|---|---|
+| `din-falzmarke-1/2`, `din-lochmarke` | System-Atome mit `data-w` (Randbreite) |
+| `din-briefkopf` (hidden) | Briefkopf-Zone; Sichtbarkeit steuert das Layout |
+| `din-anschriftfeld#anschriftfeld` | Rücksendezeile, Postvermerk, Empfänger (native Inputs) |
+| `din-infoblock#infoblock` | Absenderzeilen, Telefon, E-Mail, Datum (native Inputs); `#datum-nativ` ist der unsichtbare `type="date"`-Picker |
+| `din-kern#kern` | `#betreff` (textarea), `#anrede`, `din-text#text`, `#grussformel`, `#unterschrift`, Anlagen |
+| `din-anlagenvermerk` | Label + `#anlagen-angabe` (textarea) |
+| `din-geschaeftsangaben` | zwölf Fußzeilen-Inputs (Firma, Sitz, Gericht, HRB, Organe, Steuer, Bank) und `din-seitennummerierung` |
+| `#unterschriftsbild-container` | Bild-Signatur außerhalb von `contenteditable` |
 
-Der virtuelle Papierbogen ist als semantischer Artikel deklariert: `<din-blatt class="blatt-theme seite-1" role="article" aria-label="DIN 5008 Brief">`.
+**Atom-Träger:** Atome mit nativem Eingabefeld (27 Stück) sitzen auf
+`<input>`/`<textarea>` mit `id` und `data-atom`; nur nicht-native Atome bleiben
+`<din-*>`-Elemente. `data-feldtyp` markiert abweichendes Verhalten
+(`betreff`, `mehrzeilig`, `rich mehrzeilig`, `systemwert`).
 
-#### DIN-Geometrie-Tokens (SSOT in `website/css/base.css`)
-Das Element selbst ist attributfrei; die Werte kommen aus CSS Custom Properties.
-* `--blatt-breite: 210` & `--blatt-hoehe: 297`: DIN A4 Blattgröße (dimensionslos).
-* `--geometrie-lochmarke-y-mm: 148.5`: Lochmarke zentriert auf Blatthälfte.
-* **Form B (Default):** `--geometrie-briefkopf-y-b-mm: 45`, `--geometrie-anschriftfeld-y-b-mm: 45.8`, `--geometrie-infoblock-y-b-mm: 51`, `--geometrie-kern-y-b-mm: 109`, `--geometrie-falzmarke-1-y-b-mm: 105`, `--geometrie-falzmarke-2-y-b-mm: 210`.
-* **Form A:** `--geometrie-briefkopf-y-a-mm: 27`, `--geometrie-anschriftfeld-y-a-mm: 28.9`, `--geometrie-infoblock-y-a-mm: 34`, `--geometrie-kern-y-a-mm: 91`, `--geometrie-falzmarke-1-y-a-mm: 87`, `--geometrie-falzmarke-2-y-a-mm: 192`.
+**Feld-Attribute:** Alle Eingaben tragen `autocomplete="off"`. Native
+Adress-Autofill ist damit aus — bewusste Datenschutz-Voreinstellung: Adressen
+bleiben im Entwurf, nicht im Browser-Adressbuch. Wer Autofill will, ersetzt die
+Werte durch die Tokens (`name`, `street-address`, `postal-code`,
+`address-level2`, `tel`, `email`); dann füllt der Browser den Absenderblock.
+`enterkeyhint` ist auf allen einzeiligen Feldern gesetzt (`next`, im Infoblock
+zuletzt `done`, Datum `done`).
 
-#### Die 24 Custom Elements & 18 ContentEditable-Felder
-1. `<din-falzmarke-1>`: Obere Faltmarke (auf 8 mm Randbreite begrenzt).
-2. `<din-falzmarke-2>`: Untere Faltmarke (auf 8 mm Randbreite begrenzt).
-3. `<din-lochmarke>`: Genormte Lochmarke (auf 8 mm Randbreite begrenzt).
-4. `<din-rucksendeangabe id="rucksendeangabe">`: Einzeilige Absenderzeile über dem Fenster (`plaintext-only`, `enterkeyhint="done"`).
-5. `<din-anschriftfeld id="empfaenger">` (`role="group"`):
-   * `<din-vermerke id="vermerke">`: Zusatz- und Vermerke (`plaintext-only`).
-   * `<din-empfaenger-firma id="empfaenger-firma">`: Firma (`plaintext-only`, `enterkeyhint="done"`).
-   * `<din-empfaenger-name id="empfaenger-name">`: Ansprechpartner (`plaintext-only`, `enterkeyhint="done"`).
-   * `<din-empfaenger-strasse id="empfaenger-strasse">`: Straße & Hausnummer (`plaintext-only`, `enterkeyhint="done"`).
-   * `<din-empfaenger-ort id="empfaenger-ort">`: PLZ & Ort (`plaintext-only`, `enterkeyhint="done"`).
-6. `<din-infoblock id="infoblock">` (`role="group"`):
-   * `<din-absender-name id="absender-name">`: Absender-Name (`plaintext-only`, `enterkeyhint="done"`).
-   * `<din-absender-strasse id="absender-strasse">`: Absender-Straße (`plaintext-only`, `enterkeyhint="done"`).
-   * `<din-absender-ort id="absender-ort">`: Absender-Ort (`plaintext-only`, `enterkeyhint="done"`).
-   * `<din-absender-tel id="absender-tel">`: Absender-Telefon (`plaintext-only`, `enterkeyhint="done"`).
-   * `<din-absender-mail id="absender-mail">`: Absender-E-Mail (`plaintext-only`, `enterkeyhint="done"`).
-7. `<din-datum id="datum">`: Tagesdatum (`plaintext-only`, `enterkeyhint="done"`).
-8. `<din-kern id="kern">`:
-   * `<din-betreff id="betreff">`: Betreffzeile (`plaintext-only`, max. 2 Zeilen via UI-Protection).
-   * `<din-anrede id="anrede">`: Briefanrede (`plaintext-only`, `enterkeyhint="done"`).
-   * `<din-text id="text">`: **Rich-Text Fließtext** (`contenteditable="true"`).
-   * `<din-grussformel id="grussformel">`: Grußformel (`plaintext-only`, `enterkeyhint="done"`).
-   * `<div class="unterschrift-zeile">` mit `<din-unterschrift id="unterschrift">`: Getippter Name (`plaintext-only`, `enterkeyhint="done"`).
-   * `<din-anlagenvermerk id="anlagenvermerk">`: Anlagenvermerk mit `<din-anlagen-angabe id="anlagen-angabe" contenteditable="true">`.
-9. `<din-fuss id="fuss">`: Fußzeilenbereich (`role="contentinfo"`).
-10. `#unterschriftsbild-container` (Isoliert außerhalb von ContentEditable):
-    * `.unterschriftsbild-rahmen` mit Transformations-Handles (`.top-left`, `.top-right`, `.bottom-left`, `.bottom-right`, `.unterschriftsbild-drehgriff`).
-    * `<img id="unterschriftsbild-vorschau" alt="Unterschrift" draggable="false">`: Bild-Signatur ohne Textfluss-Interferenz.
+#### DIN-Geometrie-Tokens (`website/css/base.css`)
 
----
+* `--blatt-breite: 210`, `--blatt-hoehe: 297` (dimensionslos, Umrechnung über `--mm`),
+  `--blatt-breite-px: 900` (G1).
+* `--geometrie-lochmarke-y-mm: 148.5`.
+* **Form B (Default):** `--geometrie-briefkopf-y-b-mm: 45`,
+  `--geometrie-anschriftfeld-y-b-mm: 45.8`, `--geometrie-infoblock-y-b-mm: 51`,
+  `--geometrie-kern-y-b-mm: 109`, `--geometrie-falzmarke-1-y-b-mm: 105`,
+  `--geometrie-falzmarke-2-y-b-mm: 210`.
+* **Form A:** `--geometrie-briefkopf-y-a-mm: 27`,
+  `--geometrie-anschriftfeld-y-a-mm: 28.9`, `--geometrie-infoblock-y-a-mm: 34`,
+  `--geometrie-kern-y-a-mm: 91`, `--geometrie-falzmarke-1-y-a-mm: 87`,
+  `--geometrie-falzmarke-2-y-a-mm: 192`.
 
-### 4. Schwebende Top-Layer Overlays & Dialoge (Zeilen 235–265)
+### 3.4 Top-Layer: Dialoge, Popover, Vorschlagslisten
 
-* **Format-Toolbar (`#format-toolbar`):**
-  * `popover="hint"`: Schließt automatisch bei Klick außerhalb oder Selektionsverlust.
-  * Verankert per CSS Anchor Positioning an `#selection-anchor`.
-  * Command Invoker Buttons für Fett (`--bold`), Unterstrichen (`--underline`), Zitat (`--quote`) und Kommentar (`--comment`).
-  * `#btn-ai-rewrite`: On-Device KI-Aktionsbutton (`✨ Formal`) zur kontextuellen Umformulierung markierter Textpassagen via Gemini Nano (Chrome Built-in AI).
-* **Toast-Benachrichtigungssystem (`#hinweis-v4`):**
-  * `popover="manual"`: Rendert direkt im Top-Layer über allen Dialogen ohne `z-index`.
-  * `#hinweis-message`: Textkörper für Statusinformationen.
-  * `#hinweis-close`: Schließen-Button (`×`).
-* **Zurücksetzen-Modal (`<dialog id="reset-dialog">`):**
-  * Nativer HTML5 `<dialog>` mit Glassmorphism-Backdrop.
-  * `<form method="dialog">`: Schließt den Dialog nativ ohne JavaScript bei Klick auf "Abbrechen" (`value="cancel"`).
-  * `#btn-confirm-reset`: Bestätigungs-Button (`value="confirm"`).
+| Element | Typ | Aufgabe |
+|---|---|---|
+| `#reset-dialog` | `<dialog>` | Zurücksetzen, `commandfor` vom Fuß-Button |
+| `#import-dialog` | `<dialog>` | Import-Rückfrage |
+| `#tab-sperre` | `<dialog>` | Zweiter Tab (Web Locks), `showModal()` |
+| `#din-info-dialog` | `<dialog>` | DIN-5008-Leitfaden, `closedby="any"` |
+| `#plz-suggestions-popover` | `<ul popover="auto" role="listbox">` | Orts-/PLZ-Vorschläge für drei Felder |
+| `#strasse-vorschlaege`, `#anrede-vorschlaege`, `#gruss-vorschlaege` | `<ul popover="auto" role="listbox">` | gemeinsame Listen aus `suggestion-list.js` |
+| `#agenten-info` | `popover` + `role="dialog"` | Agenten-Hinweis |
+| `#hinweis-v4` | `popover="auto"` + `role="status"` | Toast/Status, `aria-live="polite"` |
 
----
+Die vier Vorschlagslisten sind nach dem WAI-ARIA-Combobox-Muster verdrahtet:
+`role="combobox"`, `aria-autocomplete="list"`, `aria-controls` am Feld,
+`aria-expanded` folgt dem `toggle`-Ereignis des Popovers und
+`aria-activedescendant` zeigt auf die markierte Zeile. Die Angaben setzen
+`verbindeCombobox()` und `markiereAktiv()` in `website/js/suggestion-list.js`;
+alle vier Listen nutzen dieselben Helfer.
 
-### 5. Post-DOM Inline Rehydration (Zeilen 266–328)
+### 3.5 Boot & Rehydration
 
-* Synchronisiert Radio-Buttons und Checkboxen sofort nach DOM-Erstellung mit gespeicherten Einstellungen.
-* Füllt ContentEditable-Felder aus `localStorage` (`din_draft_current`) noch vor dem Start externer Module.
-* Synchronisiert Postvermerke sofort reaktiv mit `#sidebar-postvermerk-select`.
+* `boot.js` (head, klassisch) setzt `data-theme`, Layoutform und Marken auf
+  `<html>`, bevor der erste Frame gezeichnet wird.
+* `boot-state.js` (Modul, nach dem Body) seedet die gespeicherten
+  Bedienzustände (Form, Postvermerk, Schalter) über denselben Schreibpfad wie
+  der Restore.
+* `main.js` verdrahtet Manager, Listener und Addons.
 
 ---
 
@@ -217,42 +249,50 @@ Folgende HTML-Strukturen und Alt-Muster sind im gesamten Repository **strikt ver
 
 | HTML-Konstrukt / Antipattern | Frühere Verwendung | Status | Verboten durch | Moderner Ersatz (Web Platform 2026) |
 | :--- | :--- | :---: | :--- | :--- |
-| **Generische Div-Suppe** | Reine `<div>`-Verschachtelungen für Briefelemente | 🚫 **HARD BAN** | Longevity Guidelines, ADR-HTML | Semantische HTML5 Custom Elements (`<din-blatt>`, `<din-betreff>`, etc.). |
+| **Generische Div-Suppe** | Reine `<div>`-Verschachtelungen für Briefelemente | 🚫 **HARD BAN** | Longevity Guidelines, ADR-HTML | Registrierte `<din-*>`-Zonen und -System-Atome; Eingabe-Atome als natives `<input>`/`<textarea>` mit `data-atom`. |
 | **Mirror-Editing in Sidebar** | Doppelte Textfelder in Sidebar und Blatt | 🚫 **HARD BAN** | ADR-HTML Abs. 2, WYSIWYG | Reines In-Place WYSIWYG Editing direkt auf dem `<din-blatt>`-Blatt. |
-| **`contenteditable="true"` auf Einzeilern** | Standard-Editable für Anschrift, Betreff, Datum | 🚫 **HARD BAN** | Catalog A55, Probe P4 | `contenteditable="plaintext-only"` mit `enterkeyhint="done"`. C++ blockiert Formatierung nativ. |
+| **`contenteditable="true"` auf Einzeilern** | Standard-Editable für Anschrift, Betreff, Datum | 🚫 **HARD BAN** | Catalog A55, Probe P4 | Natives `<input>`/`<textarea>` mit `data-atom` (Browser blockt Formatierung und Umbrüche strukturell). `contenteditable="plaintext-only"` nur für nicht-native Ausgabe-Atome. |
 | **`<img>` innerhalb von `contenteditable`** | Unterschriften-Grafik im Fließtext | 🚫 **HARD BAN** | Immutable Law Catalog A47 | Kapselung in separatem `#unterschriftsbild-container` als Geschwister-Element außerhalb von ContentEditable. |
 | **Eigene `<div>`-Modals mit `z-index`** | Manuell geschichtete Overlays und Dialoge | 🚫 **HARD BAN** | Catalog A56, Probe P5 | Native HTML Popover API (`popover`) und `<dialog>` im Browser-Top-Layer. |
 | **JS-Event-Listener für Dialog-Öffnung** | `btn.addEventListener('click', () => dialog.showModal())` | 🚫 **HARD BAN** | Modern DOM Standards 2026 | Deklarative HTML Command Invokers (`commandfor="reset-dialog" command="show-modal"`). |
-| **Radio-Controls für Binärschalter** | Segmented Control ("An" / "Aus") für Schalter in der Seitenleiste | ⚠️ **DEPRECATED** | Catalog A57, Prio 5 | Semantisches `<input type="checkbox" switch id="toggle-falzmarken">`. |
+| **Radio-Controls für Binärschalter** | Segmented Control ("An" / "Aus") für Schalter in der Seitenleiste | ⚠️ **DEPRECATED** | Catalog A57, Prio 5 | `<input type="checkbox" class="sr-only">` + `<label for="…">` mit `:checked`-Darstellung (z. B. `#toggle-falzmarken`). |
 | **`scroll`-relevante Attribute / Tags** | Scroll-Container, `overflow-scroll`-Klassen | 🚫 **HARD BAN** | Zero-Scroll-Mandat, CI-Gate | Physisches A4-Papier scrollt niemals. Der Begriff `scroll` ist in `website/*.html` komplett verboten. |
 
 ---
 
 ## 4.1 Komponenten-Regel: Brief-Feld vs. UI
 
-Ein Element auf dem DIN-A4-Blatt, das ein DIN-5008-Feld instanziiert, ist ein
-`<din-*>`-Custom-Element mit ableitbarer ID (`id === tag.replace('din-', '')`). Das gilt
-für Atome, Zonen und den Dokumentrahmen gleichermaßen.
+Ein Element auf dem DIN-A4-Blatt, das ein DIN-5008-Feld instanziiert, trägt die
+Atom-ID aus dem Inventar. Zwei Träger sind zulässig ([[IMR-Registry]], IMR-8):
 
-UI-Elemente (Seitenleiste, Buttons, Dialoge, Wrapper) sind `<div>`, `<button>`, `<aside>`,
-`<dialog>` mit semantischen Klassen und tragen keinen `din-`-Präfix.
+1. **Natives Feld** — wenn das Inventar `"eingabe": "input"` oder `"textarea"`
+   führt, sitzt die Atom-ID auf genau diesem Element und es trägt `data-atom`.
+   Das ist heute der Regelfall (27 Felder).
+2. **`<din-*>`-Element** — für Atome ohne native Eingabe, für Zonen
+   (`<din-anschriftfeld>`, `<din-infoblock>`, `<din-kern>`) und System-Atome
+   (`<din-falzmarke-1>`, `<din-lochmarke>`).
+
+UI-Elemente (Seitenleiste, Buttons, Dialoge, Wrapper) sind `<div>`, `<button>`,
+`<aside>`, `<dialog>` mit semantischen Klassen und tragen keinen `din-`-Präfix.
 
 | Fall | Beispiel | Zulässig |
 | :--- | :--- | :---: |
-| Brief-Feld (Atom) | `<din-fuss-iban id="fuss-iban">…</din-fuss-iban>` | ✅ |
+| Brief-Feld (Atom, nativ) | `<input id="empfaenger-name" data-atom>` | ✅ |
+| Brief-Feld (Atom, nicht nativ) | `<din-text id="text">` | ✅ |
 | Container auf dem Blatt (Zone) | `<din-anschriftfeld id="anschriftfeld">…</din-anschriftfeld>` | ✅ |
 | UI-Steuerung | `<button id="btn-print" class="btn primary">Drucken</button>` | ✅ |
 | Wrapper ohne DIN-Bezug | `<div class="unterschrift-zeile">…</div>` | ✅ |
-| DIN-Feld als div | `<div id="fuss-spalte-1" class="fuss-spalte">` | 🚫 |
+| DIN-Feld als fremdes Element | `<div id="fuss-spalte-1" class="fuss-spalte">` | 🚫 |
 
-Der letzte Fall ist der Grund für diese Regel: Die Fußzone trug bis 2026-11-06 drei freie
-`<div contenteditable>` statt der zwölf Atome aus [[IMR-Registry]] — der Inhalt war damit
-nicht an die Norm gebunden und die Spaltenzuordnung stand nirgends.
+Der letzte Fall ist der Grund für diese Regel: Die Fußzone trug bis 2026-11-06
+drei freie `<div contenteditable>` statt der Atome aus [[IMR-Registry]] — der
+Inhalt war damit nicht an die Norm gebunden und die Spaltenzuordnung stand
+nirgends.
 
-**Durchsetzung (maschinell):** `tools/imr.js` prüft, dass jedes Inventar-Atom mit ID ein
-Element dieses Namens in beiden HTML-Dateien hat (IMR-3) und dass Export-Atome
-`contenteditable` tragen (IMR-4). Seit 2026-11-06 zusätzlich **IMR-8**: Träger einer
-Atom-ID muss ein `<din-*>`-Element sein — ein `<div id="…">` mit Atom-ID bricht das Gate.
+**Durchsetzung (maschinell):** `tools/laws.mjs` prüft, dass jedes Inventar-Atom
+mit ID ein Element dieses Namens in beiden HTML-Dateien hat (IMR-3), dass
+Export-Atome ein Eingabeelement tragen (IMR-4) und dass die ID auf dem
+Atom-Tag **oder** dem im Inventar genannten nativen Feld sitzt (IMR-8).
 
 ---
 
@@ -260,7 +300,7 @@ Atom-ID muss ein `<din-*>`-Element sein — ein `<div id="…">` mit Atom-ID bri
 
 1. **Zero Div Soup:** Neue Komponenten müssen semantisch benannt und als eigenständige HTML-Tags realisiert werden.
 2. **Top-Layer First:** Jedes Menü, Dropdown und jeder Dialog muss native Popovers oder das `<dialog>`-Element nutzen.
-3. **Plaintext-Schutz:** Jedes neu hinzukommende Datenfeld auf dem Briefbogen muss zwingend mit `contenteditable="plaintext-only"` und `enterkeyhint="done"` versehen werden.
+3. **Eingabeschutz:** Jedes neue Datenfeld auf dem Briefbogen ist zuerst ein natives `<input>`/`<textarea>` mit `data-atom` (Einzeiler ohne Rich-Text). `contenteditable="plaintext-only"` ist der Rückfall für Atome, die kein natives Feld tragen können.
 4. **Single Source of Truth:** Jedes neue Attribut, Custom Element oder Steuerelement in `website/index.html` muss zwingend in diesem Dokument (`ADR-HTML.md`) nachgeführt werden.
 
 ---
@@ -281,7 +321,7 @@ Atom-ID muss ein `<din-*>`-Element sein — ein `<div id="…">` mit Atom-ID bri
 f("HTML Popover API", typeof HTMLElement !== "undefined" && "popover" in HTMLElement.prototype, "Chrome 114", "Produktiv"),
 f("HTML Dialog Element", typeof HTMLDialogElement !== "undefined", "Chrome 37", "Produktiv"),
 f("HTML contenteditable plaintext-only", typeof document !== "undefined" && "plaintextOnly" in document.createElement("div"), "Chrome 131", "Produktiv"),
-f("HTML Checkbox Switch", typeof document !== "undefined" && "switch" in document.createElement("input"), "Chrome 135", "Produktiv"),
+f("HTML Checkbox Switch", typeof document !== "undefined" && "switch" in document.createElement("input"), "Chrome 135", "Verfuegbar (nicht eingesetzt)"),
 f("HTML Command Invoker API", typeof HTMLButtonElement !== "undefined" && "commandForElement" in HTMLButtonElement.prototype, "Chrome 135", "Produktiv"),
 f("HTML enterkeyhint Attribut", typeof document !== "undefined" && "enterKeyHint" in document.createElement("input"), "Chrome 77", "Produktiv")
 ```

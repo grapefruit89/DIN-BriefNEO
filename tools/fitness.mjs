@@ -557,6 +557,67 @@ function scanCodeFiles(dir) {
   return results;
 }
 
+/* ------------------------------------------------------------- Quellen-Ratsche *
+ * GeoNames/DE.zip sind am 2026-12-14 aus dem Build entfernt worden: die
+ * Pipeline holt ihre Rohdaten aus OpenPLZ (Destatis GV100 + OSM) und Wikidata
+ * (P440/P36) — siehe tools/content.mjs. DE.zip deckte den Bestand nicht
+ * ausreichend ab und haette eine dritte Lizenz in den Datenstapel gebracht.
+ *
+ * Diese Sperre verhindert die stille Rueckkehr. Sie prueft die konkreten
+ * Einstiegspunkte (URL, Archivname, Cache-Name), nicht das blosse Wort
+ * "GeoNames": die Herkunft des Altbestands ist echte Geschichte und steht
+ * weiterhin in website/data/README.md.
+ *
+ * Historische Eintraege im Entscheidungslog bleiben erlaubt — sie datieren
+ * einen Stand, statt eine Quelle zu empfehlen.
+ * ----------------------------------------------------------------------------- */
+const VERBOTENE_QUELLEN = [
+  { token: 'download.geonames.org', grund: 'GeoNames als Datenquelle' },
+  { token: 'DE.zip', grund: 'GeoNames-Archiv' },
+  { token: 'geonames_de', grund: 'GeoNames-Cache' },
+];
+/* Diese Datei nennt die gesperrten Namen selbst — sie darf sich nicht
+   selbst anschlagen. DECISION-LOG-Eintraege sind datierte Geschichte. */
+const QUELLEN_AUSNAHME = ['docs/meta/DECISION-LOG.md', 'tools/fitness.mjs'];
+const QUELLEN_WURZELN = ['tools', 'docs', 'website'];
+const QUELLEN_ENDUNGEN = ['.mjs', '.js', '.md', '.json', '.css', '.html'];
+
+/** @param {string} dir @returns {string[]} */
+function scanQuellenDateien(dir) {
+  /** @type {string[]} */
+  let results = [];
+  if (!fs.existsSync(dir)) return results;
+  for (const name of fs.readdirSync(dir)) {
+    if (name === 'node_modules' || name === '.trash' || name === '.git') continue;
+    const voll = path.join(dir, name);
+    if (fs.statSync(voll).isDirectory()) {
+      results = results.concat(scanQuellenDateien(voll));
+    } else if (QUELLEN_ENDUNGEN.includes(path.extname(name))) {
+      results.push(voll);
+    }
+  }
+  return results;
+}
+
+/** @returns {{ rel: string, token: string, grund: string, zeile: number }[]} */
+function findeVerboteneQuellen() {
+  const treffer = [];
+  for (const wurzel of QUELLEN_WURZELN) {
+    for (const datei of scanQuellenDateien(path.join(targetDir, wurzel))) {
+      const rel = path.relative(targetDir, datei).replace(/\\/g, '/');
+      if (QUELLEN_AUSNAHME.includes(rel)) continue;
+      const content = fs.readFileSync(datei, 'utf-8');
+      for (const { token, grund } of VERBOTENE_QUELLEN) {
+        const i = content.indexOf(token);
+        if (i < 0) continue;
+        const zeile = content.slice(0, i).split(/\r?\n/).length;
+        treffer.push({ rel, token, grund, zeile });
+      }
+    }
+  }
+  return treffer;
+}
+
 function runReconciliation() {
   const logs = [];
   const relations = [];
@@ -1098,6 +1159,16 @@ function runReconciliation() {
   conformanceChecked += antipatterns.checked - antipatterns.neutral;
   conformancePassed += antipatterns.passed;
   logs.push(...antipatterns.logs);
+
+  /* Ratsche gegen die Rueckkehr von GeoNames/DE.zip (siehe oben). */
+  for (const t of findeVerboteneQuellen()) {
+    logs.push({
+      file_path: t.rel,
+      check_type: 'source',
+      severity: 'critical',
+      message: `Verbotene Datenquelle "${t.token}" (${t.grund}) in Zeile ${t.zeile}. Die PLZ-Pipeline liest ausschliesslich tools/data/openplz_localities.json.gz und tools/data/wikidata_kreissitze.json.`
+    });
+  }
 
   const conformanceScore = conformanceChecked > 0 ? (conformancePassed / conformanceChecked) * 100 : 100;
 

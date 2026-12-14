@@ -62,7 +62,7 @@ export class SignatureFeature {
         if (this.btnAktion?.dataset.state === 'loaded') {
           this.resetImage();
         } else {
-          this.uploader?.click();
+          this.uploader?.showPicker();
         }
       });
     }

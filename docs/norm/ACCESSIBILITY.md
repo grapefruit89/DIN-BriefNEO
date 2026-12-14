@@ -61,6 +61,15 @@ DIN-BriefNEO nutzt eine strikte Trennung von visueller DIN-Geometrie und semanti
   Modale Fenster (`<dialog>`) und Ausklappmenüs (`popover="auto"`) nutzen die nativen Browser-APIs. Tastaturfokus-Trapping, Light-Dismiss (Schließen bei Klick außerhalb) und die Taste `Escape` werden vom Browser ohne fehleranfälliges JavaScript gesteuert.
 - **Barrierefreie Beschriftungen:**
   Icon-Buttons tragen verbindliche, für Screenreader zugängliche `aria-label`-Attribute. Rein dekorative Grafiken und SVGs sind per `aria-hidden="true"` für assistierende Technologien ausgeblendet.
+- **Autocomplete als Combobox (WAI-ARIA):**
+  Die vier Vorschlagslisten (PLZ/Ort, Straße, Anrede, Gruß) sind nach dem
+  Combobox-Muster verdrahtet: `role="combobox"` und `aria-controls` am Feld,
+  `aria-expanded` folgt dem `toggle`-Ereignis des Popovers,
+  `aria-activedescendant` zeigt auf die markierte Zeile. Der Fokus bleibt im
+  Feld; ein Screenreader liest die Auswahl trotzdem vor. Ohne
+  `role="combobox"` blendet die Browser-Engine `aria-expanded` am Textfeld aus —
+  die Liste war dann nur farblich sichtbar (Befund und Fix 2026-12-14;
+  `verbindeCombobox()`/`markiereAktiv()` in `website/js/suggestion-list.js`).
 
 ---
 

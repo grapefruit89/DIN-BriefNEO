@@ -267,6 +267,11 @@ fieldset.seitenleiste-field-group > legend {
 
 .seitenleiste-label {
   font-size: var(--seitenleiste-titel);
+  /* Feste Zeilenhoehe statt `normal`: Inter hat eine hoehere Standard-Line-Box
+     (15 px statt 14 px bei 12 px Schrift), und davon liegen fuenf Labels im
+     Fluss — das kostete 5 px und damit das G2-Budget bei 1024x700. 14 px ist
+     der gemessene Wert der Arial-Metrik, den die Leiste vorher hatte. */
+  line-height: 14px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -285,7 +290,8 @@ fieldset.seitenleiste-field-group > legend {
   line-height: 1.2;
   padding: var(--space-sm) var(--space-xl);
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 6%);
   background: var(--bg-card);
   color: var(--farbe-text-anthrazit); /* WCAG 2.1 AA: Mindestens 4.5:1 Kontrast auf hellen Button-Hintergruenden */
   cursor: pointer;
@@ -444,7 +450,11 @@ input[type="checkbox"]:focus-visible + .btn-latch,
 .icon-btn:focus-visible,
 #toggle-fokus-modus:focus-visible + .icon-btn {
   outline: var(--focus-ring);
-  outline-offset: 2px;
+  /* Der Ring allein liegt nachts bei 3,15:1 gegen die Sidebar — knapp ueber
+     der 3:1-Grenze. Die zusaetzliche Innenlinie in --text-primary haelt
+     4,85:1 und macht den Fokus unabhaengig von der Akzentfarbe sichtbar. */
+  outline-offset: 1px;
+  box-shadow: inset 0 0 0 1px var(--text-primary);
 }
 
 /* Motion-Präferenz: Animationen bei reduzierter Bewegung deaktivieren */
@@ -476,7 +486,7 @@ input[type="checkbox"]:focus-visible + .btn-latch,
   font-size: var(--text-ui-sm);
   padding: var(--space-lg) var(--space-xl);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-control);
   background: var(--bg-card);
   color: var(--farbe-text-anthrazit); /* WCAG 2.1 AA: Sattes Anthrazit fuer hohen Kontrast */
   transition: border-color var(--dur-base) var(--ease-out),
@@ -495,7 +505,9 @@ input[type="checkbox"]:focus-visible + .btn-latch,
 
 .input-field:focus {
   border-color: var(--accent-color);
-  box-shadow: 0 0 0 3px var(--accent-glow);
+  /* Glow plus Innenlinie: der Glow allein ist eine Flaeche, keine Kante; die
+     1-px-Linie in --text-primary traegt den Kontrast (4,85:1). */
+  box-shadow: 0 0 0 3px var(--accent-glow), inset 0 0 0 1px var(--text-primary);
 }
 
 .input-field:disabled {
@@ -685,7 +697,8 @@ input[type="checkbox"][switch] {
   height: var(--ctl-h);
   padding-inline: var(--space-md);
   background: var(--bg-card);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 6%);
   border-radius: var(--radius-md);
   font-size: var(--seitenleiste-titel);
   color: var(--text-primary);
@@ -796,7 +809,7 @@ input[type="checkbox"]:checked + .btn-latch .btn-latch-led {
   padding: var(--space-md) var(--space-lg);
   background: var(--segment-bg);
   color: var(--text-primary);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-md);
   font-family: inherit;
   font-size: var(--text-ui-sm);
@@ -1006,6 +1019,11 @@ input[type="checkbox"]:checked + .btn-latch .btn-latch-led {
    fängt Klicks auf dem Brief ab (gemessen 2026-11-10). */
 #hinweis-v4 {
   position: fixed;
+  /* Emoji in Meldungen (⚠️ ❌ ℹ️ ⏳) kann Inter nicht zeichnen; sie kommen aus
+     der System-Emoji-Schrift. Die Familien stehen hier explizit vor `sans-serif`,
+     damit die Wahl nicht vom Plattform-Default abhaengt (2026-12-14). */
+  font-family: "Test-Inter", system-ui, -apple-system,
+    "Noto Color Emoji", "Segoe UI Emoji", "Apple Color Emoji", sans-serif;
   top: calc(12 * var(--grid-unit));
   right: calc(12 * var(--grid-unit));
   padding: var(--space-xl) var(--space-2xl);

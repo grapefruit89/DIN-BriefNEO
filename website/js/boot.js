@@ -101,9 +101,6 @@ try {
     draft['toggle-fuss'] === true || draft['toggle-fuss'] === 'true'
     || Boolean(draft['fuss-firma'] || draft['fuss-sitz'] || draft['fuss-gericht'] || draft['fuss-hrb'])
   );
-  const hatAnlagen = draft['toggle-anlagen'] === true || draft['toggle-anlagen'] === 'true';
-
-  root.setAttribute('data-anlagen', hatAnlagen ? 'true' : 'false');
   root.setAttribute('data-fuss', hatFuss ? 'true' : 'false');
 
   /* Unterrand 20/30mm vor dem ersten Paint setzen (FOUC-Schutz): die

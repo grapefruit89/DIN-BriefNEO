@@ -1903,15 +1903,12 @@ aside select {
 
 body:has(:is(din-falzmarke-1, din-falzmarke-2, din-lochmarke):hover)
   .latch-item:has(#toggle-falzmarken) .btn-latch,
-body:has(din-anlagenvermerk:hover) .latch-item:has(#toggle-anlagen) .btn-latch,
 body:has(din-geschaeftsangaben:hover) .latch-item:has(#toggle-fuss) .btn-latch {
   border-color: var(--accent-color);
 }
 
 body:has(#toggle-falzmarken:is(:hover, :focus-visible), label[for="toggle-falzmarken"]:hover)
   :is(din-falzmarke-1, din-falzmarke-2, din-lochmarke),
-body:has(#toggle-anlagen:is(:hover, :focus-visible), label[for="toggle-anlagen"]:hover)
-  din-anlagenvermerk,
 body:has(#toggle-fuss:is(:hover, :focus-visible), label[for="toggle-fuss"]:hover)
   din-geschaeftsangaben {
   /* 1 px statt 2 px gestrichelt: die Marken sind selbst nur 1 px hoch, ein

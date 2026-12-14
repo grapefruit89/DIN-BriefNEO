@@ -158,7 +158,7 @@ Ein `<aside id="seitenleiste">`, gegliedert in
 * **`<section id="zone-dokument">`:** Postvermerk
   (`#seitenleiste-postvermerk-select`, nativer `<select>` mit
   `appearance: base-select`), Textformatierung (`#btn-bold`, `#btn-italic`,
-  `#btn-quote`), Brief-Optionen (`#toggle-falzmarken`, `#toggle-anlagen`,
+  `#btn-quote`), Brief-Optionen (`#toggle-falzmarken`,
   `#toggle-fuss`, Addon-Schalter), DIN-Layout als Radiogruppe
   `name="layout-form"` (`#btn-form-a`, `#btn-form-b`, `#btn-rand-u-30`),
   Unterschrift (`#btn-unterschrift-aktion`, `#unterschriftsbild-datei`).

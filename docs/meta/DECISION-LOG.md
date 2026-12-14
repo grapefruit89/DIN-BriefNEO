@@ -7643,7 +7643,7 @@ und System wandern nach `Einstellungen`; bestehende Vertraege (`#btn-form-a`,
 
 ## 2026-12-14 — Orts-Invarianten unverrückbar festgeschrieben
 
-Nutzerauftrag: `#toggle-fuss` („Geschäftszeile (Fußblock)“) bleibt ausschließlich in den Einstellungen (`#zone-setup`), `#btn-testbrief` („Musterbrief laden“) bleibt ausschließlich in der Brief-Hauptansicht (`.seitenleiste-export-group`). Beide dürfen nie wieder die Plätze tauschen. Verankert in `AGENTS.md` (Orts-Invarianten) und maschinell geprüft in `test/all.js` („Orts-Invarianten …“); Testzahl 508.
+Nutzerauftrag: `#toggle-fuss` („Geschäftszeile (Fußblock)“) bleibt ausschließlich in den Einstellungen (`#zone-setup`), `#btn-testbrief` („Musterbrief laden“) bleibt ausschließlich in der Brief-Hauptansicht (`.seitenleiste-export-group`). Beide dürfen nie wieder die Plätze tauschen. Verankert in `AGENTS.md` (Orts-Invarianten), maschinell geprüft in `test/all.js` („Orts-Invarianten …“) und als Orts-Ratsche in `tools/laws.mjs` (Struktur-Gate, läuft in Fitness/pre-commit/CI und `check:fast`); Testzahl 508.
 
 ## 2026-12-14 — Gate-Split + paralleler FOUC-Fuzzer (`56b36a2`)
 

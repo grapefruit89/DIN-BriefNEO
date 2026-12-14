@@ -596,6 +596,47 @@ function checkStructuralLaws(repoRoot) {
     });
   }
 
+  // --- Orts-Ratschen (Nutzerauftrag 2026-12-14): die beiden Platze sind unverrueckbar ---
+  /** @param {string} id */
+  const elementById = (id) => {
+    const open = new RegExp(`<([a-z][\\w-]*)\\b[^>]*\\bid=["']${id}["'][^>]*>`, 'i').exec(htmlText);
+    if (!open) return null;
+    const tag = open[1];
+    const start = open.index + open[0].length;
+    const re = new RegExp(`<\\/?${tag}\\b[^>]*>`, 'gi');
+    re.lastIndex = start;
+    let depth = 1;
+    let m;
+    while ((m = re.exec(htmlText))) {
+      if (m[0].startsWith('</')) depth--;
+      else if (!m[0].endsWith('/>')) depth++;
+      if (depth === 0) return htmlText.slice(start, m.index);
+    }
+    return null;
+  };
+  const zoneDokument = elementById('zone-dokument');
+  const zoneSetup = elementById('zone-setup');
+  const exportGroup = /<seitenleiste-schnellstart\b[^>]*class=["'][^"']*\bseitenleiste-export-group\b[^"']*["'][^>]*>[\s\S]*?<\/seitenleiste-schnellstart>/i.exec(htmlText)?.[0] || '';
+  const fussInputInSetup = Boolean(zoneSetup && /\bid\s*=\s*["']toggle-fuss["']/i.test(zoneSetup));
+  const fussLabelInSetup = Boolean(zoneSetup && /<label\b[^>]*\bfor\s*=\s*["']toggle-fuss["']/i.test(zoneSetup));
+  const fussInBrief = Boolean(zoneDokument && (/\bid\s*=\s*["']toggle-fuss["']/i.test(zoneDokument) || /<label\b[^>]*\bfor\s*=\s*["']toggle-fuss["']/i.test(zoneDokument)));
+  if (!fussInputInSetup || !fussLabelInSetup || fussInBrief) {
+    violations.push({
+      file: 'website/index.html',
+      line: Number(ids.get('toggle-fuss')) || 1,
+      message: 'Orts-Ratsche verletzt: #toggle-fuss (Geschäftszeile (Fußblock)) muss ausschließlich in #zone-setup (Einstellungen) stehen und darf nie in #zone-dokument (Brief) wandern.'
+    });
+  }
+  const musterInBrief = Boolean(exportGroup && /\bid\s*=\s*["']btn-testbrief["']/i.test(exportGroup));
+  const musterInSetup = Boolean(zoneSetup && /\bid\s*=\s*["']btn-testbrief["']/i.test(zoneSetup));
+  if (!musterInBrief || musterInSetup) {
+    violations.push({
+      file: 'website/index.html',
+      line: Number(ids.get('btn-testbrief')) || 1,
+      message: 'Orts-Ratsche verletzt: #btn-testbrief (Musterbrief laden) muss ausschließlich in .seitenleiste-export-group (Brief-Hauptansicht) stehen und darf nie in #zone-setup (Einstellungen) wandern.'
+    });
+  }
+
   const blattMatch = htmlText.match(/<din-blatt[\s\S]*?<\/din-blatt>/i);
   if (blattMatch) {
     const blattDivs = blattMatch[0].match(/<div\b/gi) || [];

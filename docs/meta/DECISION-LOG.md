@@ -7566,3 +7566,20 @@ mehrzeiliger oder `PLZ Ort` enthaltender Einfüge-Vorgang in `empfaenger-firma`,
 - Tests: 502 grün (10 neue Fälle: Firma+Person, nur Person, Anreden, Komma,
   Postfach, unbekannte PLZ, abweichender Ort, Müll, Zustand/Speichern, andere
   Felder).
+
+## 2026-12-14 — Anlagen-Ghost als fette Ueberschrift an derselben Stelle
+
+Nutzer: „den ghost text anlagen könnte man auch schon fett machen, so das der
+von ghost text farbe auf schwarz wechselt an exakt der gleichen stelle“ —
+Bullets bewusst weggelassen, Einträge bleiben klare Zeilen „Anlage 1: …“.
+
+- `.anlagen-heading` ist immer sichtbar und fett: leer `var(--blatt-schwach)`
+  (Ghost-Farbe), mit Inhalt `color: inherit` (Schriftfarbe). Kein Sprung mehr
+  durch einblendende Überschrift.
+- `#anlagen-angabe::placeholder` ist transparent (bleibt nur als
+  `:placeholder-shown`-Anker); das leere, nicht fokussierte Textfeld kollabiert
+  auf Höhe 0, per Label-Klick oder Fokus erscheint die Eingabezeile.
+- Druck: leerer Block weiterhin `display: none`, gefüllt Überschrift + Zeilen.
+- Testbrief-Modus versteckt den Ghost der Überschrift wie alle anderen
+  optionalen Platzhalter.
+- Testfall auf die neue Überschrift-Wahrheit umgestellt; 502 Tests grün.

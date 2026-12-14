@@ -6493,18 +6493,23 @@ describe('Ein/Aus-Schalter bleiben Haken, keine gestreckte Pille (2026-11-13)', 
 });
 
 describe('Anlagen aus Inhalt, Fusszeile als Root-Attribut (ADR-KISS-MINIMAL-JS)', () => {
-  it('Anlagen: Ghost im Feld, Ueberschrift nur mit Inhalt, leer nicht drucken', async () => {
-    const [common, multi, html] = await Promise.all([
+  it('Anlagen: fette Ueberschrift wechselt an Ort und Stelle von Ghost zu Schwarz', async () => {
+    const [common, multi, html, testbriefCss] = await Promise.all([
       (await fetch('/website/css/sheet-common.css')).text(),
       (await fetch('/website/css/sheet-multipage.css')).text(),
       (await fetch('/website/index.html')).text(),
+      (await fetch('/website/addons/testbrief/testbrief.css')).text(),
     ]);
-    assert(common.includes('#anlagen-angabe:not(:placeholder-shown)'), 'Ueberschrift haengt am Inhalt');
-    assert(common.includes('.anlagen-heading {\n  display: none;'), 'Ueberschrift startet versteckt');
+    assert(common.includes('din-anlagenvermerk:has(#anlagen-angabe:not(:placeholder-shown)) .anlagen-heading'), 'Ueberschrift haengt am Inhalt');
+    assert(common.includes('.anlagen-heading {\n  display: block;\n  font-weight: 700;'), 'Ueberschrift immer sichtbar und fett');
+    assert(common.includes('color: var(--blatt-schwach);'), 'Ghost-Farbe fuer leere Anlagen');
+    assert(common.includes('#anlagen-angabe::placeholder {\n  color: transparent;'), 'Textarea-Platzhalter nicht doppelt');
+    assert(common.includes('din-anlagenvermerk:has(#anlagen-angabe:placeholder-shown):not(:focus-within) #anlagen-angabe'), 'leeres Feld kollabiert ohne Fokus');
     assert(multi.includes('din-anlagenvermerk:has(#anlagen-angabe:placeholder-shown)'), 'leerer Block wird nicht gedruckt');
+    assert(testbriefCss.includes('din-anlagenvermerk:has(#anlagen-angabe:placeholder-shown) .anlagen-heading'), 'Testbrief versteckt den Anlagen-Ghost');
     assert(!multi.includes('data-anlagen'), 'kein data-anlagen-Schalter mehr');
     assert(!html.includes('toggle-anlagen'), 'kein Sidebar-Schalter mehr');
-    assert(/id="anlagen-angabe"[^>]*placeholder="Anlagen"/.test(html), 'Ghost-Text ist Anlagen');
+    assert(/id="anlagen-angabe"[^>]*placeholder="Anlagen"/.test(html), 'Platzhalter bleibt als :placeholder-shown-Anker');
   });
 
   it('Fusszeile: data-fuss in JS gesetzt, CSS liest :root[data-fuss]', async () => {

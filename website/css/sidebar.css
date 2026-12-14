@@ -931,13 +931,21 @@ input[type="checkbox"]:checked + .btn-latch .btn-latch-led {
   width: auto;
   font-size: var(--text-ui-sm);
   font-weight: 600;
-  color: var(--farbe-gefahr-text);
+  color: var(--c-danger-text);
   padding: var(--space-sm) var(--space-xl);
 }
 
+/* Der Hover darf die Flaeche nachts nicht abdunkeln: bei 12 % Toenung kaeme
+   selbst schwarzer Text nur auf 4,28:1. Tag: 10 % Ton als Alpha-Overlay,
+   damit der Farbton bei H 25 bleibt (Mischen gegen das Neutralgrau dreht ihn
+   auf H 270, gemessen 2026-12-14). Nacht: Flaeche angehoben (Karte ueber
+   Sidebar) — No-Flip bleibt, Kontrast steigt auf 5,71:1. */
 .btn-danger-subtle:hover {
-  background: color-mix(in oklch, var(--farbe-gefahr-ton) 12%, transparent);
-  color: var(--farbe-gefahr-text-hover);
+  background: light-dark(
+    color-mix(in oklch, var(--c-danger) 10%, transparent),
+    color-mix(in oklch, var(--bg-card) 80%, var(--bg-seitenleiste))
+  );
+  color: var(--c-danger-text);
 }
 
 /* Autosave-Indikator */
@@ -988,7 +996,7 @@ input[type="checkbox"]:checked + .btn-latch .btn-latch-led {
 }
 .import-file-name {
   font-size: 0.85em;
-  color: var(--farbe-text-neutral);
+  color: var(--text-muted);
   word-break: break-all;
 }
 
@@ -1079,7 +1087,7 @@ input[type="checkbox"]:checked + .btn-latch .btn-latch-led {
 
 #hinweis-close:hover {
   color: var(--c-danger);
-  background: var(--farbe-gefahr-hover-bg);
+  background: color-mix(in oklch, var(--c-danger) 10%, transparent);
 }
 
 /* Lebensdauer je Typ — die einzige Stelle, an der ein Hinweis Zeit bekommt.
@@ -1566,14 +1574,17 @@ aside select {
 #din-info-dialog .din-info-content strong { color: var(--text-primary); }
 #din-info-dialog .dialog-actions { margin-top: var(--space-2xl); }
 .btn.danger {
-  border-color: var(--farbe-dialog-gefahr-rand);
-  color: var(--farbe-dialog-gefahr-text); /* WCAG 2.1 AA: Dunkles Karminrot fuer > 5.5:1 Kontrast auf hellem Hintergrund */
+  border-color: var(--c-danger-border);
+  color: var(--c-danger-text);
   font-weight: 600;
 }
 .btn.danger:hover {
-  background: color-mix(in oklch, var(--farbe-dialog-gefahr-ton) 15%, var(--bg-card));
-  color: var(--farbe-dialog-gefahr-stark);
-  border-color: var(--farbe-dialog-gefahr-text);
+  /* Alpha-Overlay statt color-mix gegen den Grund: Rot (H 25) und Neutralgrau
+     (H 250) interpolieren in OKLCH ueber den kurzen Bogen, die Flaeche wuerde
+     blau (H 270). Mit transparent bleibt der Ton erhalten. */
+  background: color-mix(in oklch, var(--c-danger) 15%, transparent);
+  color: var(--c-danger-text);
+  border-color: var(--c-danger-border);
 }
 
 /* Workbench UI Styling (C13: aus sheet-multipage.css umgezogen) */

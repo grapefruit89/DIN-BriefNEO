@@ -70,6 +70,8 @@ const DAY = {
   statusOffenBg: [0.95, 0.05, 65],
   statusFehlerText: [0.4, 0.18, 25],
   statusFehlerBg: [0.95, 0.05, 25],
+  tone: [0.55, 0.22, 25],
+  dangerText: [0.34, 0.22, 25],
 };
 
 function night(basis) {
@@ -91,8 +93,20 @@ function night(basis) {
     statusOffenBg: [0.26, 0.06, 65],
     statusFehlerText: [0.9, 0.15, 25],
     statusFehlerBg: [0.26, 0.08, 25],
+    tone: [0.33, 0.18, 25],
+    dangerText: [0.1, 0.099, 25],
   };
 }
+
+/* color-mix(in oklch, ton p%, flaeche): OKLCH interpoliert L und C linear.
+   Fuer die Toenungen gilt das Alpha-Overlay ueber der jeweiligen Flaeche —
+   effektiv dieselbe Rechnung. Der Nacht-Hover der Sidebar-Schaltflaeche ist
+   dagegen KEIN Overlay, sondern angehobene Flaeche (Karte ueber Sidebar). */
+const mix = (ton, p, flaeche) => [
+  ton[0] * p + flaeche[0] * (1 - p),
+  ton[1] * p + flaeche[1] * (1 - p),
+  ton[2],
+];
 
 /** @param {Record<string, number[]>} t @param {boolean} isNight */
 function pairs(t, isNight) {
@@ -109,13 +123,23 @@ function pairs(t, isNight) {
     ['Blatt-Text / Blatt', t.tinte, t.sheet],
     ['Blatt-schwach / Blatt', t.schwach, t.sheet],
     /* Status-Pillen: Text und Flaeche sind ein Paar und gehoeren zusammen
-       geprueft. Die Gefahr-Paare (`.btn.danger`, `.btn-danger-subtle`) fehlen
-       hier bewusst: sie liegen im Nachtmodus heute bei 2,58–3,78:1 und kommen
-       erst mit der Zusammenfuehrung auf `--c-danger` (ADR-COLOR-ROLES, 2c) ins
-       Gate — sonst waere der Lauf rot, bevor die Werte entschieden sind. */
+       geprueft. */
     ['Status Erfolg (Pille)', t.statusErfolgText, t.statusErfolgBg],
     ['Status Offen (Pille)', t.statusOffenText, t.statusOffenBg],
     ['Status Fehler (Pille)', t.statusFehlerText, t.statusFehlerBg],
+    /* Gefahr: Text auf Karte, auf Sidebar und auf beiden Hover-Flaechen.
+       Nachts ist der Text mit 0.10 fast schwarz — auf den hellen
+       No-Flip-Flaechen ist ein gesaettigtes Rot nicht AA-faehig. Die
+       Hover-Flaeche der Sidebar-Schaltflaeche wird nachts ANGEHOBEN
+       (Karte ueber Sidebar) statt getoent, sonst waere 4,5 unerreichbar. */
+    ['.btn.danger (Text/Karte)', t.dangerText, t.card],
+    ['.btn.danger:hover (Text/15 % Ton)', t.dangerText, mix(t.tone, 0.15, t.card)],
+    ['.btn-danger-subtle (Text/Sidebar)', t.dangerText, t.sidebar],
+    [
+      '.btn-danger-subtle:hover (Text/Hoverflaeche)',
+      t.dangerText,
+      isNight ? mix(t.card, 0.8, t.sidebar) : mix(t.tone, 0.1, t.sidebar),
+    ],
   ];
 }
 

@@ -348,17 +348,21 @@ body {
   --farbe-text-leise:         oklch(0.42 0.03 var(--palette-neutral-h));
   --farbe-text-tief:          oklch(15% 0 0);
   --farbe-text-dunkel:        oklch(25% 0 0);
-  --farbe-text-neutral:       light-dark(oklch(0.45 0.02 var(--palette-neutral-h)), oklch(0.7 0.02 var(--palette-neutral-h)));
   --farbe-linie-anthrazit:    oklch(0.35 0 0);
   --farbe-markierung-fehler:  oklch(0.55 0.22 25);
-  --farbe-gefahr-text:        light-dark(oklch(0.28 0.20 28), oklch(0.25 0.22 28));
-  --farbe-gefahr-text-hover:  light-dark(oklch(0.28 0.24 28), oklch(0.25 0.26 28));
-  --farbe-gefahr-ton:         oklch(0.40 0.20 28);
-  --farbe-gefahr-hover-bg:    oklch(50% 0.2 20 / 10%);
-  --farbe-dialog-gefahr-ton:  oklch(45% 0.22 25);
-  --farbe-dialog-gefahr-rand: oklch(0.45 0.18 28);
-  --farbe-dialog-gefahr-text: oklch(0.38 0.16 28);
-  --farbe-dialog-gefahr-stark: oklch(0.28 0.14 28);
+  /* Gefahr: eine Quelle (--c-danger), zwei abgeleitete Rollen. Die Helligkeit
+     ist gesetzt, nicht abgeleitet — Kontrast ist eine absolute Groesse. Nachts
+     steht der Text bei 0.10, weil die No-Flip-Flaechen hell sind: ein
+     gesaettigtes Rot kaeme dort nur auf 3,10:1 (gemessen). Die Farbe tragen
+     deshalb Rand und getoente Flaeche, nicht der Text. */
+  --c-danger-text: light-dark(
+    oklch(from var(--c-danger-day) 0.34 c h),
+    oklch(from var(--c-danger-night) 0.10 calc(c * 0.55) h)
+  );
+  --c-danger-border: light-dark(
+    oklch(from var(--c-danger-day) 0.45 c h),
+    oklch(from var(--c-danger-night) 0.22 c h)
+  );
   --status-erfolg-text:       light-dark(oklch(0.38 0.12 145), oklch(0.85 0.14 145));
   --status-erfolg-bg:         light-dark(oklch(0.94 0.04 145), oklch(0.24 0.05 145));
   --status-erfolg-rand:       light-dark(oklch(0.85 0.06 145), oklch(0.35 0.08 145));

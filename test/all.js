@@ -6795,7 +6795,14 @@ describe('Sidebar-Bereinigung 2026-12-14: Brief, Einstellungen, Kopf, Popover', 
     assert(!html.includes('<seitenleiste-ratsche'), 'seitenleiste-ratsche entfernt');
     const footer = doc.getElementById('zone-aktionen');
     assert(footer?.querySelector(':scope > #save-status'), 'save-status direkt im Footer');
-    assert(footer?.querySelector(':scope > #btn-reset'), 'btn-reset direkt im Footer');
+    const reset = /** @type {HTMLButtonElement | null} */ (footer?.querySelector(':scope > #btn-reset'));
+    assert(reset, 'btn-reset direkt im Footer');
+    assert(!reset?.classList.contains('btn-ghost'), 'btn-reset ist kein Ghost-Text');
+    assert(reset?.classList.contains('btn-danger-subtle'), 'btn-reset traegt den Gefahr-Button-Stil');
+    const sidebarCss = await (await fetch('/website/css/sidebar.css')).text();
+    const dangerBlock = sidebarCss.slice(sidebarCss.indexOf('.btn-danger-subtle {'));
+    const dangerRule = dangerBlock.slice(0, dangerBlock.indexOf('}'));
+    assert(dangerRule.includes('background: var(--bg-card)') && dangerRule.includes('border: 1px solid var(--c-danger-border)'), 'Reset-Button hat sichtbare Flaeche und Rahmen');
   });
 });
 

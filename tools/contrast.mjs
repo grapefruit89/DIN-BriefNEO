@@ -90,11 +90,11 @@ function pairs(t, isNight) {
        (Karte ueber Sidebar) statt getoent, sonst waere 4,5 unerreichbar. */
     ['.btn.danger (Text/Karte)', t.dangerText, t.card],
     ['.btn.danger:hover (Text/15 % Ton)', t.dangerText, mix(t.tone, 0.15, t.card)],
-    ['.btn-danger-subtle (Text/Sidebar)', t.dangerText, t.sidebar],
+    ['.btn-danger-subtle (Text/Karte)', t.dangerText, t.card],
     [
       '.btn-danger-subtle:hover (Text/Hoverflaeche)',
       t.dangerText,
-      isNight ? mix(t.card, 0.8, t.sidebar) : mix(t.tone, 0.1, t.sidebar),
+      isNight ? mix(t.card, 0.8, t.sidebar) : mix(t.tone, 0.1, t.card),
     ],
   ];
 }

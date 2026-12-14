@@ -102,6 +102,10 @@
         </fieldset>
 
         <seitenleiste-schnellstart class="seitenleiste-export-group">
+          <button type="button" id="btn-testbrief" class="btn btn-accent w-full" data-addon="testbrief" data-addon-action="start" title="Zufälligen DIN-5008-Musterbrief generieren">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            <span>Musterbrief laden</span>
+          </button>
           <button type="button" id="btn-print" class="btn primary w-full" title="Drucken oder als PDF speichern"><svg class="icon"><use href="#i-print"></use></svg> Drucken / PDF</button>
           <seitenleiste-zeile class="seitenleiste-aktionen-leiste">
             <button type="button" id="btn-export-dinletter" class="btn btn-kompakt w-full" title="Exportiert den Brief als .json-Datei"><svg class="icon"><use href="#i-download"></use></svg> Exportieren</button>
@@ -285,9 +289,6 @@
               <h3 class="seitenleiste-label">Test &amp; Demo</h3>
               <span id="seiten-status" class="workbench-status">Seite …</span>
             </div>
-            <button type="button" id="btn-testbrief" class="btn w-full" data-addon="testbrief" data-addon-action="start" title="Zufälligen DIN-5008-Musterbrief generieren">
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg> Musterbrief laden
-            </button>
             <seitenleiste-zeile class="workbench-actions">
               <button type="button" id="btn-demo-lang" class="btn" data-addon="testbrief" data-addon-action="demo" data-addon-arg="lang" title="Fügt langen 2-3 Seiten Fließtext ein"><svg class="icon"><use href="#i-file-text"></use></svg> Langer Text</button>
               <button type="button" id="btn-demo-kurz" class="btn" data-addon="testbrief" data-addon-action="start" title="Zufälligen DIN-5008-Musterbrief generieren"><svg class="icon"><use href="#i-undo"></use></svg> 1 Seite</button>

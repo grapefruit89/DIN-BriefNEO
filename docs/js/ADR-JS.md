@@ -135,6 +135,11 @@ Das Projekt verfügt über eine flache Modulstruktur unter `website/js/` (AGENTS
 * Nativer `DecompressionStream('gzip')` für `orte.json.gz` (Columnar Binary Search) und `grosskunden.json.gz`.
 * Zustandsloser PLZ-Lookup inkl. Großempfänger-Erkennung (OLG Frankfurt Az. 6 U 170/13) und Präfixsuche.
 
+### 16a. `address-paste.js` (Reiner Adressblock-Parser)
+* 100 % DOM-frei: `parseAdresse()`, `istAdressEinfuegung()`, `pruefePlzOrt()`.
+* Zerlegt mehrzeilige oder kommagetrennte Anschriften für die vier Empfängerfelder; PLZ bleibt der Anker.
+* Prüft PLZ/Ort gegen das lokale Verzeichnis, ohne eingefügte Werte still zu überschreiben.
+
 ### 17. `address.js` (Adress-Fassade & Offline-Kern)
 * Bündelt Autocomplete-Popovers (`#plz-suggestions-popover`) und Tastatur-Pfeilnavigation; Zustand über `data-expanded`/`data-selected`.
 * Synchronisiert Absender-Formularfelder reaktiv mit der DIN-Rücksendezeile (inkl. Namenskürzel) und Maschinenschrift.

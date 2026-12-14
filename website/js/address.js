@@ -25,6 +25,7 @@ import {
   resolveCity,
   resolvePostcode
 } from './address-data.js';
+import { istAdressEinfuegung, parseAdresse, pruefePlzOrt } from './address-paste.js';
 import { Constants, Events, eventBus, hidePopoverSafe, notify } from './core.js';
 import { setCaretToEnd } from './document.js';
 import { Field } from './field.js';
@@ -1002,6 +1003,102 @@ const ADRESS_FELDER = [
   'empfaenger-firma'
 ];
 
+/** Empfaengerfelder, in denen ein eingefuegter Adressblock erkannt wird. */
+const PASTE_FELDER = ['empfaenger-firma', 'empfaenger-name', 'empfaenger-strasse', 'empfaenger-ort'];
+const PASTE_FELD_IDS = /** @type {const} */ ({
+  firma: 'empfaenger-firma',
+  name: 'empfaenger-name',
+  strasse: 'empfaenger-strasse',
+  ort: 'empfaenger-ort'
+});
+let adresspasteVerdrahtet = false;
+
+/**
+ * Schreibt die geparsten Werte ueber den gemeinsamen Zustands-Schreibpfad.
+ * Ein vollstaendiger Block (mit Person/Firma) ueberschreibt alle vier Felder;
+ * ein Teilblock (nur Strasse/Ort oder nur PLZ/Ort) laesst die uebrigen stehen.
+ * @param {import('./address-paste.js').GeparsteAdresse} adresse
+ */
+function schreibeGeparsteAdresse(adresse) {
+  const hatPerson = Boolean(adresse.name || adresse.firma);
+  const ids = hatPerson
+    ? [PASTE_FELD_IDS.firma, PASTE_FELD_IDS.name, PASTE_FELD_IDS.strasse, PASTE_FELD_IDS.ort]
+    : [PASTE_FELD_IDS.strasse, PASTE_FELD_IDS.ort];
+  const werte = /** @type {Record<string, string>} */ ({
+    [PASTE_FELD_IDS.firma]: adresse.firma,
+    [PASTE_FELD_IDS.name]: adresse.name,
+    [PASTE_FELD_IDS.strasse]: adresse.strasse,
+    [PASTE_FELD_IDS.ort]: adresse.ort
+  });
+  let geaendert = false;
+  for (const id of ids) {
+    if (!hatPerson && !werte[id]) continue;
+    const el = document.getElementById(id);
+    if (!(el instanceof HTMLInputElement)) continue;
+    let wert = werte[id];
+    if (el.maxLength > 0) wert = wert.slice(0, el.maxLength);
+    if (applyValue(id, wert, 'logic')) {
+      geaendert = true;
+      eventBus.publish(Events.DOCUMENT_CHANGED, { origin: 'logic', feld: id });
+    }
+  }
+  if (geaendert) eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: false });
+}
+
+/**
+ * Prueft PLZ/Ort gegen das lokale Verzeichnis, sobald es geladen ist. Hinweis
+ * statt stillem Ueberschreiben: das Feld behaelt immer den eingefuegten Wert.
+ * @param {import('./address-paste.js').GeparsteAdresse} adresse
+ */
+function pruefeGeparsteAdresse(adresse) {
+  if (!adresse.plz) return;
+  void AddressIntelligence.init().then((ok) => {
+    if (!ok) return;
+    /* `zeilenFuerPlz` hat einen Fallback auf den uebergebenen Primaernamen:
+       fuer eine unbekannte PLZ wuerde er den eingefuegten Ort als bekannt
+       zurueckgeben. Deshalb entscheidet zuerst der PLZ-Lookup. */
+    const bekannt = Boolean(AddressIntelligence.lookupPlz(adresse.plz));
+    const namen = bekannt
+      ? [
+          ...new Set(
+            AddressIntelligence.zeilenFuerPlz(adresse.plz, adresse.ortName)
+              .map((z) => z.city)
+              .filter(Boolean)
+          )
+        ]
+      : [];
+    const befund = pruefePlzOrt(adresse.plz, adresse.ortName, namen);
+    if (befund.hinweis) notify(befund.hinweis, 'warning');
+  });
+}
+
+/**
+ * Verdrahtet das Einfuegen kompletter Anschriften in die vier Empfaengerfelder.
+ * Mehrzeilige oder PLZ-Ort-Eingaben werden geparst statt roh eingefuegt;
+ * alles andere bleibt normales Browser-Paste.
+ */
+function wireAdressPaste() {
+  if (adresspasteVerdrahtet) return;
+  adresspasteVerdrahtet = true;
+  for (const id of PASTE_FELDER) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    el.addEventListener('paste', (/** @type {Event} */ event) => {
+      const clipboard = /** @type {ClipboardEvent} */ (event).clipboardData;
+      const text = clipboard ? clipboard.getData('text/plain') : '';
+      if (!istAdressEinfuegung(text)) return;
+      event.preventDefault();
+      const adresse = parseAdresse(text);
+      if (!adresse) {
+        notify(Constants.TOASTS.CLIPBOARD.NO_ADDRESS, 'warning');
+        return;
+      }
+      schreibeGeparsteAdresse(adresse);
+      pruefeGeparsteAdresse(adresse);
+    });
+  }
+}
+
 /**
  * Startet den Offline-Kern: Listener sofort, Daten erst beim ersten Fokus
  * (spart 131 KiB beim Default-Start). Kein Netz — Geoapify lebt getrennt in
@@ -1009,6 +1106,7 @@ const ADRESS_FELDER = [
  */
 export function initOfflineAddresses() {
   AddressIntelligence.wireDOM();
+  wireAdressPaste();
   /* B107: schlaegt der Offline-Kern fehl (fehlendes/kaputtes Asset), blieb
      bisher nur die Konsole. Einmal melden, nicht bei jedem Feld erneut. */
   let hinweisGezeigt = false;

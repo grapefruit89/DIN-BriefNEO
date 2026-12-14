@@ -59,11 +59,17 @@ const DAY = {
   text: [0.15, 0.02, 250],
   muted: [0.45, 0.02, 250],
   accent: [0.4, 0.14, 260],
-  anthracite: [0.2, 0.02, 260],
+  anthracite: [0.2, 0.02, 250],
   white: [1, 0, 0],
   sheet: [1, 0, 0],
   tinte: [0, 0, 0],
   schwach: [0.5, 0, 0],
+  statusErfolgText: [0.38, 0.12, 145],
+  statusErfolgBg: [0.94, 0.04, 145],
+  statusOffenText: [0.42, 0.14, 65],
+  statusOffenBg: [0.95, 0.05, 65],
+  statusFehlerText: [0.4, 0.18, 25],
+  statusFehlerBg: [0.95, 0.05, 25],
 };
 
 function night(basis) {
@@ -74,11 +80,17 @@ function night(basis) {
     muted: [0.155, 0.02, 250],
     accentText: [0.15, 0.1, 260],
     accent: [0.33, 0.12, 260],
-    anthracite: [0.2, 0.02, 260],
+    anthracite: [0.2, 0.02, 250],
     white: [1, 0, 0],
     sheet: [basis + 0.26, 0.004, 250],
     tinte: [0.09, 0.004, 250],
     schwach: [0.36, 0.004, 250],
+    statusErfolgText: [0.85, 0.14, 145],
+    statusErfolgBg: [0.24, 0.05, 145],
+    statusOffenText: [0.88, 0.14, 65],
+    statusOffenBg: [0.26, 0.06, 65],
+    statusFehlerText: [0.9, 0.15, 25],
+    statusFehlerBg: [0.26, 0.08, 25],
   };
 }
 
@@ -96,6 +108,14 @@ function pairs(t, isNight) {
     ['Primaer (Weiss / Akzent)', t.white, t.accent],
     ['Blatt-Text / Blatt', t.tinte, t.sheet],
     ['Blatt-schwach / Blatt', t.schwach, t.sheet],
+    /* Status-Pillen: Text und Flaeche sind ein Paar und gehoeren zusammen
+       geprueft. Die Gefahr-Paare (`.btn.danger`, `.btn-danger-subtle`) fehlen
+       hier bewusst: sie liegen im Nachtmodus heute bei 2,58–3,78:1 und kommen
+       erst mit der Zusammenfuehrung auf `--c-danger` (ADR-COLOR-ROLES, 2c) ins
+       Gate — sonst waere der Lauf rot, bevor die Werte entschieden sind. */
+    ['Status Erfolg (Pille)', t.statusErfolgText, t.statusErfolgBg],
+    ['Status Offen (Pille)', t.statusOffenText, t.statusOffenBg],
+    ['Status Fehler (Pille)', t.statusFehlerText, t.statusFehlerBg],
   ];
 }
 

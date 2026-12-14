@@ -6868,6 +6868,30 @@ describe('Nachtpalette: Text fix, Flaechen abgeleitet (kein Invertieren)', () =>
   });
 });
 
+/* Der Kontrast-Spiegel in tools/contrast.mjs haelt aufgeloeste Zahlen, keine
+   Tokens. Der Anthrazit-Hue stand dort als Literal 260 und ueberlebte so die
+   Umstellung des Tokens auf --palette-neutral-h (2026-12-14). Dieser Test haelt
+   beide Seiten zusammen, statt einen dritten Wert zu pflegen. */
+describe('Kontrast-Spiegel folgt der Palette (keine zweite Wahrheit)', () => {
+  it('Anthrazit-Hue in contrast.mjs == --palette-neutral-h', async () => {
+    const css = await (await fetch('/website/css/base.css')).text();
+    const tool = await (await fetch('/tools/contrast.mjs')).text();
+
+    const palette = Number((css.match(/--palette-neutral-h:\s*([\d.]+)/) || [])[1]);
+    assert(Number.isFinite(palette), '--palette-neutral-h ist lesbar');
+
+    const tokenWert = (css.match(/--farbe-text-anthrazit:\s*([^;]+);/) || [])[1] || '';
+    assert(/var\(--palette-neutral-h\)/.test(tokenWert), 'Anthrazit erbt den Hue aus der Palette');
+
+    const spiegel = [...tool.matchAll(/anthracite:\s*\[([^\]]+)\]/g)]
+      .map((m) => /** @type {string} */ (m[1]).split(',').map(Number));
+    assertEqual(spiegel.length, 2, 'Spiegel hat einen Tag- und einen Nacht-Eintrag');
+    for (const [, , hue] of spiegel) {
+      assertEqual(hue, palette, 'Spiegel-Hue == Palette-Hue');
+    }
+  });
+});
+
 describe('Ein Blatt ist ganz sichtbar, ab zwei Blaettern darf gescrollt werden (2026-12-03)', () => {
   /* Vorgabe: „Ich hasse scrollen." Bei genau einer Seite muss das Blatt
      vollstaendig und mittig im Arbeitsbereich liegen; erst wenn der Brief

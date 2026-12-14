@@ -19,4 +19,10 @@
     color: transparent !important;
     opacity: 0 !important;
   }
+
+  /* Der Anlagen-Ghost ist jetzt die Ueberschrift selbst; im Testbrief-Modus
+     gilt fuer leere optionale Felder wie ueberall: kein Ghost-Text. */
+  :root[data-testbrief="true"] din-blatt din-anlagenvermerk:has(#anlagen-angabe:placeholder-shown) .anlagen-heading {
+    color: transparent;
+  }
 }

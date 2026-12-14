@@ -282,16 +282,31 @@ din-anlagenvermerk {
   break-inside: avoid;
 }
 
-/* „Anlagen" ist nur dann Ueberschrift, wenn Text im Feld steht; leer zeigt
-   das Textfeld selbst den Ghost-Text (placeholder). */
+/* „Anlagen" steht immer an derselben Stelle: leer als fetter Ghost-Text in
+   der Platzhalterfarbe, mit Inhalt fett in Schriftfarbe. Das Textfeld traegt
+   den eigenen Platzhalter nur noch als :placeholder-shown-Anker (transparent),
+   damit der Text nicht doppelt erscheint. */
 .anlagen-heading {
-  display: none;
+  display: block;
   font-weight: 700;
   margin-bottom: 0;
+  color: var(--blatt-schwach);
 }
 
 din-anlagenvermerk:has(#anlagen-angabe:not(:placeholder-shown)) .anlagen-heading {
-  display: block;
+  color: inherit;
+}
+
+#anlagen-angabe::placeholder {
+  color: transparent;
+  opacity: 0;
+}
+
+/* Leer und nicht fokussiert nimmt das Feld keinen Platz ein: der leere Block
+   zeigt nur die Ueberschrift. Beim Fokus erscheint die Eingabezeile. */
+din-anlagenvermerk:has(#anlagen-angabe:placeholder-shown):not(:focus-within) #anlagen-angabe {
+  min-height: 0;
+  height: 0;
 }
 
 #anlagen-angabe {

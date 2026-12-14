@@ -38,7 +38,7 @@
   </head>
   <body>
     
-    <svg class="icon-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <svg class="icon-sprite" width="0" height="0" focusable="false">
       <defs>
         <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
         <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
@@ -63,33 +63,32 @@
     </svg>
     <a href="#viewport" class="skip-link">Zum Briefkern springen</a>
     <div id="app-shell">
-      <div id="probe" aria-hidden="true"></div>
-      <aside id="seitenleiste" class="seitenleiste nicht-drucken" aria-label="Seitenleiste Werkzeuge">
+      <div id="probe"></div>
+      <aside id="seitenleiste" class="seitenleiste nicht-drucken">
         <!-- Normaler Modus Header -->
-        <seitenleiste-kopf class="seitenleiste-header-row" role="group" aria-label="Allgemein">
-          <a href="https://github.com/grapefruit89/DIN-BriefNEO" target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="GitHub Repository">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-github" aria-hidden="true">
+        <seitenleiste-kopf class="seitenleiste-header-row">
+          <a href="https://github.com/grapefruit89/DIN-BriefNEO" target="_blank" rel="noopener noreferrer" class="icon-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-github">
               <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path>
             </svg>
           </a>
           <seitenleiste-aktionen class="seitenleiste-header-actions">
-            <input type="checkbox" id="toggle-fokus-modus" class="sr-only" data-addon="fokusmodus" aria-label="Fokus-Modus">
+            <input type="checkbox" id="toggle-fokus-modus" class="sr-only" data-addon="fokusmodus">
             <label for="toggle-fokus-modus" class="icon-btn" title="Fokus-Modus">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-focus" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-focus"><circle cx="12" cy="12" r="3"></circle><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path></svg>
             </label>
-            <button type="button" id="btn-theme-toggle" class="icon-btn theme-toggle-btn" aria-label="Darstellung: Automatisch (System)">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon theme-icon-auto lucide lucide-sun-moon" aria-hidden="true"><path d="M12 2v2"></path><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"></path><path d="M16 12a4 4 0 0 0-4-4"></path><path d="m19 5-1.256 1.256"></path><path d="M20 12h2"></path></svg>
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon theme-icon-light lucide lucide-sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon theme-icon-dark lucide lucide-moon-star" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"></path><path d="M20 3v4"></path><path d="M22 5h-4"></path></svg>
+            <button type="button" id="btn-theme-toggle" class="icon-btn theme-toggle-btn">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon theme-icon-auto lucide lucide-sun-moon"><path d="M12 2v2"></path><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"></path><path d="M16 12a4 4 0 0 0-4-4"></path><path d="m19 5-1.256 1.256"></path><path d="M20 12h2"></path></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon theme-icon-light lucide lucide-sun"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon theme-icon-dark lucide lucide-moon-star"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"></path><path d="M20 3v4"></path><path d="M22 5h-4"></path></svg>
             </button>
-            <button type="button" id="btn-din-info" class="icon-btn" commandfor="din-info-dialog" command="show-modal" title="DIN 5008 Leitfaden" aria-label="DIN 5008 Leitfaden">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-info" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+            <button type="button" id="btn-din-info" class="icon-btn" commandfor="din-info-dialog" command="show-modal" title="DIN 5008 Leitfaden">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-info"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
             </button>
           </seitenleiste-aktionen>
         </seitenleiste-kopf>
 
         <fieldset class="seitenleiste-modus">
-          <legend class="sr-only">Ansicht</legend>
           <seitenleiste-segmente class="segmented-control">
             <input type="radio" name="ansicht-modus" id="modus-brief" value="brief" class="sr-only" checked>
             <label for="modus-brief">Brief</label>
@@ -98,34 +97,33 @@
           </seitenleiste-segmente>
         </fieldset>
 
-        <seitenleiste-schnellstart class="seitenleiste-export-group" role="group" aria-label="Schnellstart und Ausgabe">
+        <seitenleiste-schnellstart class="seitenleiste-export-group">
           <button type="button" id="btn-testbrief" class="btn btn-accent w-full" data-addon="testbrief" data-addon-action="start" title="Zufälligen DIN-5008-Musterbrief generieren">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
             <span>Musterbrief laden</span>
           </button>
           <seitenleiste-zeile class="seitenleiste-btn-row">
-            <button type="button" id="btn-print" class="btn primary w-full" title="Drucken oder als PDF speichern"><svg class="icon" aria-hidden="true"><use href="#i-print"></use></svg> Drucken</button>
-            <button type="button" id="btn-export-dinletter" class="btn w-full" title="Exportiert den Brief als .json-Datei"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg> Exportieren</button>
+            <button type="button" id="btn-print" class="btn primary w-full" title="Drucken oder als PDF speichern"><svg class="icon"><use href="#i-print"></use></svg> Drucken</button>
+            <button type="button" id="btn-export-dinletter" class="btn w-full" title="Exportiert den Brief als .json-Datei"><svg class="icon"><use href="#i-download"></use></svg> Exportieren</button>
           </seitenleiste-zeile>
           <seitenleiste-zeile class="seitenleiste-btn-row">
-            <button type="button" id="btn-import-dinletter" class="btn w-full" title="Importiert eine .json-Datei und ersetzt den aktuellen Brief"><svg class="icon" aria-hidden="true"><use href="#i-folder"></use></svg> Öffnen</button>
-            <input type="file" id="dinletter-uploader" accept=".json,application/json" hidden tabindex="-1" aria-label="DIN-Brief JSON-Datei auswählen">
-            <button type="button" id="btn-copy-dinletter" class="btn w-full" title="Kopiert das vollständige Brief-JSON direkt in die Zwischenablage"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg> Kopieren</button>
+            <button type="button" id="btn-import-dinletter" class="btn w-full" title="Importiert eine .json-Datei und ersetzt den aktuellen Brief"><svg class="icon"><use href="#i-folder"></use></svg> Öffnen</button>
+            <input type="file" id="dinletter-uploader" accept=".json,application/json" hidden tabindex="-1">
+            <button type="button" id="btn-copy-dinletter" class="btn w-full" title="Kopiert das vollständige Brief-JSON direkt in die Zwischenablage"><svg class="icon"><use href="#i-copy"></use></svg> Kopieren</button>
           </seitenleiste-zeile>
           <seitenleiste-zeile class="seitenleiste-btn-row">
-            <button type="button" id="btn-export-md" class="btn btn-kompakt w-full" title="Lädt den Brief als Markdown-Datei (.md) herunter"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg> Markdown</button>
+            <button type="button" id="btn-export-md" class="btn btn-kompakt w-full" title="Lädt den Brief als Markdown-Datei (.md) herunter"><svg class="icon"><use href="#i-download"></use></svg> Markdown</button>
           </seitenleiste-zeile>
         </seitenleiste-schnellstart>
 
-        <section id="zone-dokument" class="seitenleiste-zone" aria-labelledby="zone-dokument-titel">
-          <h2 id="zone-dokument-titel" class="sr-only">Brief</h2>
+        <section id="zone-dokument" class="seitenleiste-zone">
 
           <!-- Adressen zuerst: der Brief beginnt mit dem Empfaenger. -->
           
-          <ul id="plz-suggestions-popover" popover="auto" class="vorschlag-liste nicht-drucken" role="listbox" aria-label="PLZ-Vorschläge"></ul>
-          <ul id="strasse-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken" role="listbox" aria-label="Straßen-Vorschläge"></ul>
-          <ul id="anrede-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken" role="listbox" aria-label="Anrede-Varianten"></ul>
-          <ul id="gruss-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken" role="listbox" aria-label="Grußformeln"></ul>
+          <ul id="plz-suggestions-popover" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
+          <ul id="strasse-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
+          <ul id="anrede-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
+          <ul id="gruss-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
 
           <!-- 2. Briefelemente -->
           <seitenleiste-gruppe class="seitenleiste-subgroup">
@@ -158,18 +156,18 @@
             <seitenleiste-feld class="seitenleiste-field-group">
               <h3 class="seitenleiste-label" id="titel-textformatierung">Textformatierung</h3>
               
-              <seitenleiste-zeile class="seitenleiste-btn-row format-reihe" role="group" aria-labelledby="titel-textformatierung">
-                <button type="button" id="btn-bold" class="btn btn-format" aria-pressed="false" aria-keyshortcuts="Control+B Meta+B">
+              <seitenleiste-zeile class="seitenleiste-btn-row format-reihe">
+                <button type="button" id="btn-bold" class="btn btn-format" data-pressed="false">
                   <span class="format-label">Fett</span>
-                  <kbd class="format-taste" aria-hidden="true">Strg+B</kbd>
+                  <kbd class="format-taste">Strg+B</kbd>
                 </button>
-                <button type="button" id="btn-italic" class="btn btn-format" aria-pressed="false" aria-keyshortcuts="Control+I Meta+I">
+                <button type="button" id="btn-italic" class="btn btn-format" data-pressed="false">
                   <span class="format-label">Kursiv</span>
-                  <kbd class="format-taste" aria-hidden="true">Strg+I</kbd>
+                  <kbd class="format-taste">Strg+I</kbd>
                 </button>
-                <button type="button" id="btn-quote" class="btn btn-format" aria-pressed="false" aria-keyshortcuts="Control+Q Meta+Q">
+                <button type="button" id="btn-quote" class="btn btn-format" data-pressed="false">
                   <span class="format-label">Zitat</span>
-                  <kbd class="format-taste" aria-hidden="true">Strg+Q</kbd>
+                  <kbd class="format-taste">Strg+Q</kbd>
                 </button>
               </seitenleiste-zeile>
             </seitenleiste-feld>
@@ -181,30 +179,30 @@
               <input type="checkbox" id="toggle-falzmarken" class="sr-only" checked>
               <label for="toggle-falzmarken" class="btn-latch">
                 <span class="btn-latch-left">
-                  <span class="btn-latch-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-scissors"></use></svg></span>
+                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-scissors"></use></svg></span>
                   <span class="btn-latch-text">Falz- &amp; Lochmarken</span>
                 </span>
-                <span class="btn-latch-led" aria-hidden="true"></span>
+                <span class="btn-latch-led"></span>
               </label>
             </seitenleiste-ratsche>
             <seitenleiste-ratsche class="latch-item">
               <input type="checkbox" id="toggle-anlagen" class="sr-only">
               <label for="toggle-anlagen" class="btn-latch">
                 <span class="btn-latch-left">
-                  <span class="btn-latch-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-paperclip"></use></svg></span>
+                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-paperclip"></use></svg></span>
                   <span class="btn-latch-text">Anlagen-Vermerk</span>
                 </span>
-                <span class="btn-latch-led" aria-hidden="true"></span>
+                <span class="btn-latch-led"></span>
               </label>
             </seitenleiste-ratsche>
             <seitenleiste-ratsche class="latch-item" data-addon="geschaeftsangaben">
               <input type="checkbox" id="toggle-fuss" class="sr-only">
               <label for="toggle-fuss" class="btn-latch">
                 <span class="btn-latch-left">
-                  <span class="btn-latch-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg></span>
+                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-building"></use></svg></span>
                   <span class="btn-latch-text">Geschäftszeile (Fußblock)</span>
                 </span>
-                <span class="btn-latch-led" aria-hidden="true"></span>
+                <span class="btn-latch-led"></span>
               </label>
             </seitenleiste-ratsche>
           </fieldset>
@@ -220,26 +218,25 @@
               <label for="btn-form-b" title="Form B: Tiefer Briefkopf (45mm)">Form B</label>
             </seitenleiste-segmente>
             <seitenleiste-ratsche class="latch-item">
-              <input type="checkbox" id="btn-rand-u-30" class="sr-only" aria-describedby="unterrand-hinweis">
+              <input type="checkbox" id="btn-rand-u-30" class="sr-only">
               <label for="btn-rand-u-30" class="btn-latch" title="Aus = 20 mm (DIN-5008-Standard). An = 30 mm: mehr Abstand zum Fußblock, nicht normgerecht, aber zulässig.">
                 <span class="btn-latch-left">
-                  <span class="btn-latch-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-ruler"></use></svg></span>
+                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-ruler"></use></svg></span>
                   <span class="btn-latch-text">Unterrand 30 mm</span>
                 </span>
-                <span class="btn-latch-led" aria-hidden="true"></span>
+                <span class="btn-latch-led"></span>
               </label>
             </seitenleiste-ratsche>
             
-            <p class="sr-only" id="unterrand-hinweis">Aus = 20 mm (DIN-5008-Standard). An = 30 mm: mehr Abstand zum Fußblock, nicht normgerecht, aber zulässig.</p>
 
             <seitenleiste-ratsche class="latch-item">
               <input type="checkbox" id="plugin-brieffenster" class="sr-only" data-addon-toggle="brieffenster">
               <label for="plugin-brieffenster" class="btn-latch">
                 <span class="btn-latch-left">
-                  <span class="btn-latch-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-ruler"></use></svg></span>
+                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-ruler"></use></svg></span>
                   <span class="btn-latch-text">Brieffenster (DIN)</span>
                 </span>
-                <span class="btn-latch-led" aria-hidden="true"></span>
+                <span class="btn-latch-led"></span>
               </label>
             </seitenleiste-ratsche>
           </fieldset>
@@ -247,7 +244,7 @@
           <seitenleiste-feld class="seitenleiste-field-group">
             <span class="seitenleiste-label">Unterschrift / Stempel</span>
             <button type="button" id="btn-unterschrift-aktion" class="btn w-full" data-state="empty">
-              <svg class="icon" aria-hidden="true"><use href="#i-pen"></use></svg> Unterschrift / Stempel laden
+              <svg class="icon"><use href="#i-pen"></use></svg> Unterschrift / Stempel laden
             </button>
             <input type="file" id="unterschriftsbild-datei" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden">
           </seitenleiste-feld>
@@ -256,7 +253,7 @@
 
         <!-- Zone 3: Grundeinstellungen & Setup -->
         
-        <section id="zone-setup" class="seitenleiste-zone seitenleiste-setup" aria-label="Einstellungen">
+        <section id="zone-setup" class="seitenleiste-zone seitenleiste-setup">
           <seitenleiste-inhalt class="seitenleiste-setup-content">
             <h3 class="seitenleiste-label">Typografie</h3>
             <seitenleiste-feld class="seitenleiste-field-group">
@@ -267,9 +264,9 @@
                 </optgroup>
               </select>
               <button type="button" id="btn-schrift-aktion" class="btn w-full" data-font-state="empty">
-                <svg class="icon" aria-hidden="true"><use href="#i-font"></use></svg> Eigene Schriftart laden
+                <svg class="icon"><use href="#i-font"></use></svg> Eigene Schriftart laden
               </button>
-              <input type="file" id="font-uploader" accept=".woff2,.ttf,.otf" class="hidden" aria-label="Schriftart-Datei auswählen">
+              <input type="file" id="font-uploader" accept=".woff2,.ttf,.otf" class="hidden">
             </seitenleiste-feld>
 
             <h3 class="seitenleiste-label">Adressen</h3>
@@ -281,16 +278,16 @@
                   href="https://myprojects.geoapify.com/projects"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Geoapify API-Key hier erstellen (neuer Tab)">hier erstellen</a>
+                 >hier erstellen</a>
               </p>
               <input
                 type="password"
-                id="input-geoapify-key" aria-describedby="geoapify-status"
+                id="input-geoapify-key"
                 class="input-field"
                 autocomplete="off"
                 spellcheck="false"
                 placeholder="Key einfügen (optional für Adress-Vorschläge)…">
-              <small id="geoapify-status" class="input-status-hint" role="status"></small>
+              <small id="geoapify-status" class="input-status-hint"></small>
             </seitenleiste-feld>
 
             <seitenleiste-gruppe class="seitenleiste-subgroup">
@@ -299,51 +296,51 @@
                 <input type="checkbox" id="plugin-geschaeftsangaben" class="sr-only" data-addon-toggle="geschaeftsangaben">
                 <label for="plugin-geschaeftsangaben" class="btn-latch">
                   <span class="btn-latch-left">
-                    <span class="btn-latch-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg></span>
+                    <span class="btn-latch-icon"><svg class="icon"><use href="#i-building"></use></svg></span>
                     <span class="btn-latch-text">Geschäftsangaben (§ 35a)</span>
                   </span>
-                  <span class="btn-latch-led" aria-hidden="true"></span>
+                  <span class="btn-latch-led"></span>
                 </label>
               </seitenleiste-ratsche>
               <seitenleiste-ratsche class="latch-item">
                 <input type="checkbox" id="plugin-girocode" class="sr-only" data-addon-toggle="girocode">
                 <label for="plugin-girocode" class="btn-latch">
                   <span class="btn-latch-left">
-                    <span class="btn-latch-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg></span>
+                    <span class="btn-latch-icon"><svg class="icon"><use href="#i-link"></use></svg></span>
                     <span class="btn-latch-text">GiroCode (EPC-QR)</span>
                   </span>
-                  <span class="btn-latch-led" aria-hidden="true"></span>
+                  <span class="btn-latch-led"></span>
                 </label>
               </seitenleiste-ratsche>
               <seitenleiste-ratsche class="latch-item">
                 <input type="checkbox" id="plugin-fristenrechner" class="sr-only" data-addon-toggle="fristenrechner">
                 <label for="plugin-fristenrechner" class="btn-latch">
                   <span class="btn-latch-left">
-                    <span class="btn-latch-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-file-text"></use></svg></span>
+                    <span class="btn-latch-icon"><svg class="icon"><use href="#i-file-text"></use></svg></span>
                     <span class="btn-latch-text">Fristenrechner</span>
                   </span>
-                  <span class="btn-latch-led" aria-hidden="true"></span>
+                  <span class="btn-latch-led"></span>
                 </label>
               </seitenleiste-ratsche>
               <seitenleiste-ratsche class="latch-item">
                 <input type="checkbox" id="toggle-debug" class="sr-only">
                 <label for="toggle-debug" class="btn-latch">
                   <span class="btn-latch-left">
-                    <span class="btn-latch-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-bug"></use></svg></span>
+                    <span class="btn-latch-icon"><svg class="icon"><use href="#i-bug"></use></svg></span>
                     <span class="btn-latch-text">Debug-Panel</span>
                   </span>
-                  <span class="btn-latch-led" aria-hidden="true"></span>
+                  <span class="btn-latch-led"></span>
                 </label>
               </seitenleiste-ratsche>
 
               <seitenleiste-werkbank class="seitenleiste-subgroup workbench-box">
                 <header class="workbench-header">
-                  <strong class="workbench-title"><svg class="icon" aria-hidden="true"><use href="#i-file-text"></use></svg> Mehrseiten-Workbench</strong>
+                  <strong class="workbench-title"><svg class="icon"><use href="#i-file-text"></use></svg> Mehrseiten-Workbench</strong>
                   <span id="seiten-status" class="workbench-status">Seite …</span>
                 </header>
                 <seitenleiste-zeile class="workbench-actions">
-                  <button type="button" id="btn-demo-lang" class="btn" data-addon="testbrief" data-addon-action="demo" data-addon-arg="lang" title="Fügt langen 2-3 Seiten Fließtext ein"><svg class="icon" aria-hidden="true"><use href="#i-file-text"></use></svg> Langer Text</button>
-                  <button type="button" id="btn-demo-kurz" class="btn" data-addon="testbrief" data-addon-action="start" title="Zufälligen DIN-5008-Musterbrief generieren"><svg class="icon" aria-hidden="true"><use href="#i-undo"></use></svg> 1 Seite</button>
+                  <button type="button" id="btn-demo-lang" class="btn" data-addon="testbrief" data-addon-action="demo" data-addon-arg="lang" title="Fügt langen 2-3 Seiten Fließtext ein"><svg class="icon"><use href="#i-file-text"></use></svg> Langer Text</button>
+                  <button type="button" id="btn-demo-kurz" class="btn" data-addon="testbrief" data-addon-action="start" title="Zufälligen DIN-5008-Musterbrief generieren"><svg class="icon"><use href="#i-undo"></use></svg> 1 Seite</button>
                 </seitenleiste-zeile>
               </seitenleiste-werkbank>
             </seitenleiste-gruppe>
@@ -352,26 +349,26 @@
               <header class="agenten-kopf">
                 <h3 class="seitenleiste-label" id="agenten-titel">Agent verbinden</h3>
                 <button type="button" class="agenten-info" popovertarget="agenten-info"
-                        aria-label="Wie ein Agent den Brief schreiben kann?">info</button>
+                       >info</button>
               </header>
               <seitenleiste-ratsche class="latch-item">
                 <input type="checkbox" id="toggle-agent-kanal" class="sr-only">
                 <label for="toggle-agent-kanal" class="btn-latch">
                   <span class="btn-latch-left">
-                    <span class="btn-latch-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-bot"></use></svg></span>
+                    <span class="btn-latch-icon"><svg class="icon"><use href="#i-bot"></use></svg></span>
                     <span class="btn-latch-text">Zugriff erlauben</span>
                   </span>
-                  <span class="btn-latch-led" aria-hidden="true"></span>
+                  <span class="btn-latch-led"></span>
                 </label>
               </seitenleiste-ratsche>
               <small id="agenten-kanal-status" class="agenten-kanal-status">aus</small>
               <p id="agenten-netz-hinweis" class="agenten-netz-hinweis" hidden></p>
               <button type="button" id="btn-agent-konfig" class="btn w-full agenten-kopieren"
-                      title="Verbindungsanleitung für einen Agenten kopieren"><svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg> Verbindung kopieren</button>
+                      title="Verbindungsanleitung für einen Agenten kopieren"><svg class="icon"><use href="#i-link"></use></svg> Verbindung kopieren</button>
             </seitenleiste-agent>
 
             <!-- Overlay: natives Popover (Top-Layer, Escape/Klick daneben schliesst) -->
-            <div id="agenten-info" popover class="agenten-popover" role="dialog" aria-labelledby="agenten-info-titel">
+            <div id="agenten-info" popover class="agenten-popover">
               <h4 id="agenten-info-titel">Agent verbinden</h4>
               <p>Die Seite beschreibt ihre Fähigkeiten als <strong>15 Werkzeuge</strong> —
                  Brief lesen und schreiben, Anrede, Datum, Fuß, Prüfung, Seiten, Export.</p>
@@ -391,71 +388,69 @@
         </section>
 
         <!-- Zone 4: Fester Fußbereich -->
-        <seitenleiste-fuss role="group" id="zone-aktionen" class="seitenleiste-footer" aria-labelledby="zone-aktionen-titel">
+        <seitenleiste-fuss id="zone-aktionen" class="seitenleiste-footer">
           
-          <h2 id="zone-aktionen-titel" class="sr-only">Status &amp; Zurücksetzen</h2>
           <seitenleiste-status class="save-status-row">
             <span id="save-status" class="save-status saved" title="Alle Änderungen gespeichert">Gespeichert</span>
           </seitenleiste-status>
-          <button type="button" id="btn-reset" class="btn btn-ghost btn-danger-subtle w-full" commandfor="reset-dialog" command="show-modal"><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg> Brief zurücksetzen</button>
+          <button type="button" id="btn-reset" class="btn btn-ghost btn-danger-subtle w-full" commandfor="reset-dialog" command="show-modal"><svg class="icon"><use href="#i-trash"></use></svg> Brief zurücksetzen</button>
         </seitenleiste-fuss>
       </aside>
       <main id="viewport">
-        <h1 class="sr-only"><span translate="no">DIN-BriefNEO</span> – Brief-Editor nach <span translate="no">DIN 5008</span></h1>
         <!-- Container bleibt: Zentrierung und Druck-Umbau hängen daran. -->
         <div id="brief-ansicht">
           <din-blatt class="blatt-theme seite-1"
-            role="article"
+           
             writingsuggestions="false"
-            aria-label="DIN 5008 Brief">
+           >
             <din-falzmarke-1 data-w="8"></din-falzmarke-1>
             <din-falzmarke-2 data-w="8"></din-falzmarke-2>
             <din-lochmarke data-w="12"></din-lochmarke>
             <din-briefkopf hidden></din-briefkopf>
-            <din-anschriftfeld id="anschriftfeld" role="group" aria-label="Anschriftfeld"
+            <din-anschriftfeld id="anschriftfeld"
               data-x="25" data-w="85" data-h="45" data-font="10">
-              <input type="text" id="rucksendeangabe" data-font="7" data-atom enterkeyhint="next" placeholder="Ihr Name, Ihre Straße 1, 12345 Musterstadt" aria-label="Absender (Rücksendezeile)" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="120">
-              <input type="text" id="vermerke" data-atom data-font="8" enterkeyhint="next" placeholder="Postvermerk" aria-label="Postvermerk" autocomplete="off" spellcheck="false" autocapitalize="words" maxlength="80">
-              <input type="text" id="empfaenger-firma" data-atom enterkeyhint="next" placeholder="Firma / Institution (optional)" aria-label="Firma" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="50">
-              <input type="text" id="empfaenger-name" data-atom enterkeyhint="next" placeholder="Empfänger Name" aria-label="Name des Empfängers" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
-              <input type="text" id="empfaenger-strasse" data-atom enterkeyhint="next" placeholder="Straße &amp; Hausnummer" aria-label="Straße und Hausnummer" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
-              <input type="text" id="empfaenger-ort" data-atom enterkeyhint="next" placeholder="PLZ &amp; Ort" aria-label="Postleitzahl und Ort" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
+              <input type="text" id="rucksendeangabe" data-font="7" data-atom enterkeyhint="next" placeholder="Ihr Name, Ihre Straße 1, 12345 Musterstadt" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="120">
+              <input type="text" id="vermerke" data-atom data-font="8" enterkeyhint="next" placeholder="Postvermerk" autocomplete="off" spellcheck="false" autocapitalize="words" maxlength="80">
+              <input type="text" id="empfaenger-firma" data-atom enterkeyhint="next" placeholder="Firma / Institution (optional)" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="50">
+              <input type="text" id="empfaenger-name" data-atom enterkeyhint="next" placeholder="Empfänger Name" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
+              <input type="text" id="empfaenger-strasse" data-atom enterkeyhint="next" placeholder="Straße &amp; Hausnummer" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
+              <input type="text" id="empfaenger-ort" data-atom enterkeyhint="next" placeholder="PLZ &amp; Ort" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
             </din-anschriftfeld>
-            <din-infoblock id="infoblock" data-x="125" data-w="65" data-font="8.5" role="group" aria-label="Infoblock">
-              <input type="text" id="absender-name" data-atom class="single-line" placeholder="Vor- und Nachname" aria-label="Name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" maxlength="50">
-              <input type="text" id="absender-strasse" data-atom class="single-line" placeholder="Straße und Hausnummer" aria-label="Straße und Hausnummer" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" maxlength="50">
-              <input type="text" id="absender-ort" data-atom class="single-line" placeholder="PLZ und Ort" aria-label="Postleitzahl und Ort" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" maxlength="50">
-              <input type="tel" id="absender-tel" data-atom class="single-line" placeholder="Telefon (optional)" aria-label="Telefonnummer" autocomplete="off" inputmode="tel" spellcheck="false" enterkeyhint="next" maxlength="50">
-              <input type="email" id="absender-mail" data-atom class="single-line" placeholder="E-Mail (optional)" aria-label="E-Mail-Adresse" autocomplete="off" inputmode="email" autocapitalize="none" spellcheck="false" enterkeyhint="done" maxlength="50">
-              <input type="text" id="datum" data-atom data-font="10" class="single-line" data-feldtyp="systemwert" placeholder="2. September 2026" aria-label="Datum" autocomplete="off" spellcheck="false" enterkeyhint="done" maxlength="30">
-              <input type="date" id="datum-nativ" class="datum-nativ nicht-drucken" tabindex="-1" aria-hidden="true" autocomplete="off">
+            <din-infoblock id="infoblock" data-x="125" data-w="65" data-font="8.5">
+              <input type="text" id="absender-name" data-atom class="single-line" placeholder="Vor- und Nachname" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" maxlength="50">
+              <input type="text" id="absender-strasse" data-atom class="single-line" placeholder="Straße und Hausnummer" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" maxlength="50">
+              <input type="text" id="absender-ort" data-atom class="single-line" placeholder="PLZ und Ort" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" maxlength="50">
+              <input type="tel" id="absender-tel" data-atom class="single-line" placeholder="Telefon (optional)" autocomplete="off" inputmode="tel" spellcheck="false" enterkeyhint="next" maxlength="50">
+              <input type="email" id="absender-mail" data-atom class="single-line" placeholder="E-Mail (optional)" autocomplete="off" inputmode="email" autocapitalize="none" spellcheck="false" enterkeyhint="done" maxlength="50">
+              <input type="text" id="datum" data-atom data-font="10" class="single-line" data-feldtyp="systemwert" placeholder="2. September 2026" autocomplete="off" spellcheck="false" enterkeyhint="done" maxlength="30">
+              <input type="date" id="datum-nativ" class="datum-nativ nicht-drucken" tabindex="-1" autocomplete="off">
             </din-infoblock>
-            <din-kern id="kern" role="region" aria-label="Briefkern">
-              <div id="spacer" aria-hidden="true"></div>
-              <textarea id="betreff" rows="1" data-feldtyp="betreff" data-font="12" placeholder="Betreffzeile hier eingeben" aria-label="Betreff" autocomplete="off" spellcheck="true" autocapitalize="sentences" maxlength="140"></textarea>
-              <input type="text" id="anrede" data-atom data-font="10.5" class="single-line" placeholder="Sehr geehrte Damen und Herren," aria-label="Anrede" autocomplete="off" spellcheck="false" autocapitalize="sentences" maxlength="70">
-              <din-text id="text" data-font="10.5" data-feldtyp="rich mehrzeilig" role="textbox" aria-multiline="true" contenteditable="true" enterkeyhint="enter" spellcheck="true" autocapitalize="sentences" writingsuggestions="false" data-placeholder="Schreiben Sie hier den eigentlichen Inhalt Ihres Briefes…" aria-label="Text"></din-text>
-              <input type="text" id="grussformel" data-atom data-font="10.5" class="single-line" placeholder="Mit freundlichen Grüßen" aria-label="Grußformel" autocomplete="off" spellcheck="false" autocapitalize="sentences" maxlength="45">
-              <input type="text" id="unterschrift" data-atom data-font="10.5" class="single-line" enterkeyhint="done" placeholder="Ihr getippter Name" aria-label="Getippter Name unter der Unterschrift" autocomplete="off" spellcheck="false" autocapitalize="words" maxlength="45">
+            <din-kern id="kern">
+              <div id="spacer"></div>
+              <textarea id="betreff" rows="1" data-feldtyp="betreff" data-font="12" placeholder="Betreffzeile hier eingeben" autocomplete="off" spellcheck="true" autocapitalize="sentences" maxlength="140"></textarea>
+              <input type="text" id="anrede" data-atom data-font="10.5" class="single-line" placeholder="Sehr geehrte Damen und Herren," autocomplete="off" spellcheck="false" autocapitalize="sentences" maxlength="70">
+              <din-text id="text" data-font="10.5" data-feldtyp="rich mehrzeilig" contenteditable="true" enterkeyhint="enter" spellcheck="true" autocapitalize="sentences" writingsuggestions="false" data-placeholder="Schreiben Sie hier den eigentlichen Inhalt Ihres Briefes…"></din-text>
+              <input type="text" id="grussformel" data-atom data-font="10.5" class="single-line" placeholder="Mit freundlichen Grüßen" autocomplete="off" spellcheck="false" autocapitalize="sentences" maxlength="45">
+              <input type="text" id="unterschrift" data-atom data-font="10.5" class="single-line" enterkeyhint="done" placeholder="Ihr getippter Name" autocomplete="off" spellcheck="false" autocapitalize="words" maxlength="45">
               <din-anlagenvermerk id="anlagenvermerk" data-margin-top="12.69">
                 <label for="anlagen-angabe" class="anlagen-heading">Anlagen</label>
-                <textarea id="anlagen-angabe" name="anlagen-angabe" rows="2" data-feldtyp="mehrzeilig" spellcheck="false" autocapitalize="sentences" writingsuggestions="false" aria-label="Anlagen – eine pro Zeile" placeholder="eine Anlage pro Zeile"></textarea>
+                <textarea id="anlagen-angabe" name="anlagen-angabe" rows="2" data-feldtyp="mehrzeilig" spellcheck="false" autocapitalize="sentences" writingsuggestions="false" placeholder="eine Anlage pro Zeile"></textarea>
               </din-anlagenvermerk>
             </din-kern>
-            <div id="folgekoepfe" aria-hidden="true"></div>
-            <din-geschaeftsangaben id="geschaeftsangaben" data-font="7.5" role="region" aria-label="Geschäftsangaben Fußzeile">
-              <input type="text" id="fuss-firma" data-atom class="single-line" placeholder="Muster GmbH" aria-label="Firmenname" autocomplete="off" spellcheck="false" maxlength="60">
-              <input type="text" id="fuss-sitz" data-atom class="single-line" placeholder="Musterstadt" aria-label="Sitz der Gesellschaft" autocomplete="off" spellcheck="false" maxlength="40">
-              <input type="text" id="fuss-gericht" data-atom class="single-line" placeholder="Amtsgericht Musterstadt" aria-label="Registergericht" autocomplete="off" spellcheck="false" maxlength="60">
-              <input type="text" id="fuss-hrb" data-atom class="single-line" placeholder="HRB 12345" aria-label="Handelsregisternummer" autocomplete="off" spellcheck="false" maxlength="30">
-              <input type="text" id="fuss-vorstand" data-atom class="single-line" placeholder="Vorsitzender: Erika Mustermann" aria-label="Vorstand" autocomplete="off" spellcheck="false" maxlength="60">
-              <input type="text" id="fuss-gf" data-atom class="single-line" placeholder="Geschäftsführer: Max Mustermann" aria-label="Geschäftsführung" autocomplete="off" spellcheck="false" maxlength="60">
-              <input type="text" id="fuss-stnr" data-atom class="single-line" placeholder="12/345/67890" aria-label="Steuernummer" autocomplete="off" spellcheck="false" maxlength="30">
-              <input type="text" id="fuss-ustid" data-atom class="single-line" placeholder="DE123456789" aria-label="USt-IdNr." autocomplete="off" spellcheck="false" maxlength="20">
-              <input type="text" id="fuss-bank" data-atom class="single-line" placeholder="Musterbank" aria-label="Bankverbindung" autocomplete="off" spellcheck="false" maxlength="40">
-              <input type="text" id="fuss-iban" data-atom class="single-line" placeholder="DE00 0000 0000 0000 0000 00" aria-label="IBAN" autocomplete="off" spellcheck="false" maxlength="34">
-              <input type="text" id="fuss-bic" data-atom class="single-line" placeholder="ABCDDEFFXXX" aria-label="BIC" autocomplete="off" spellcheck="false" maxlength="11">
-              <input type="text" id="fuss-anschrift" data-atom class="single-line" placeholder="Musterstraße 1, 12345 Musterstadt" aria-label="Geschäftsräume" autocomplete="off" spellcheck="false" maxlength="60">
+            <div id="folgekoepfe"></div>
+            <din-geschaeftsangaben id="geschaeftsangaben" data-font="7.5">
+              <input type="text" id="fuss-firma" data-atom class="single-line" placeholder="Muster GmbH" autocomplete="off" spellcheck="false" maxlength="60">
+              <input type="text" id="fuss-sitz" data-atom class="single-line" placeholder="Musterstadt" autocomplete="off" spellcheck="false" maxlength="40">
+              <input type="text" id="fuss-gericht" data-atom class="single-line" placeholder="Amtsgericht Musterstadt" autocomplete="off" spellcheck="false" maxlength="60">
+              <input type="text" id="fuss-hrb" data-atom class="single-line" placeholder="HRB 12345" autocomplete="off" spellcheck="false" maxlength="30">
+              <input type="text" id="fuss-vorstand" data-atom class="single-line" placeholder="Vorsitzender: Erika Mustermann" autocomplete="off" spellcheck="false" maxlength="60">
+              <input type="text" id="fuss-gf" data-atom class="single-line" placeholder="Geschäftsführer: Max Mustermann" autocomplete="off" spellcheck="false" maxlength="60">
+              <input type="text" id="fuss-stnr" data-atom class="single-line" placeholder="12/345/67890" autocomplete="off" spellcheck="false" maxlength="30">
+              <input type="text" id="fuss-ustid" data-atom class="single-line" placeholder="DE123456789" autocomplete="off" spellcheck="false" maxlength="20">
+              <input type="text" id="fuss-bank" data-atom class="single-line" placeholder="Musterbank" autocomplete="off" spellcheck="false" maxlength="40">
+              <input type="text" id="fuss-iban" data-atom class="single-line" placeholder="DE00 0000 0000 0000 0000 00" autocomplete="off" spellcheck="false" maxlength="34">
+              <input type="text" id="fuss-bic" data-atom class="single-line" placeholder="ABCDDEFFXXX" autocomplete="off" spellcheck="false" maxlength="11">
+              <input type="text" id="fuss-anschrift" data-atom class="single-line" placeholder="Musterstraße 1, 12345 Musterstadt" autocomplete="off" spellcheck="false" maxlength="60">
               <din-seitennummerierung id="seitennummerierung" hidden></din-seitennummerierung>
             </din-geschaeftsangaben>
             <div id="unterschriftsbild-container">
@@ -470,11 +465,11 @@
       </main>
     </div>
 
-    <div id="hinweis-v4" popover="auto" class="hinweis-container type-info nicht-drucken" role="status" aria-live="polite" aria-atomic="true">
+    <div id="hinweis-v4" popover="auto" class="hinweis-container type-info nicht-drucken">
       <span id="hinweis-message"></span>
-      <button type="button" id="hinweis-close" aria-label="Schließen" popovertarget="hinweis-v4" popovertargetaction="hide">×</button>
+      <button type="button" id="hinweis-close" popovertarget="hinweis-v4" popovertargetaction="hide">×</button>
     </div>
-    <dialog id="reset-dialog" class="glass-dialog nicht-drucken" closedby="any" aria-labelledby="reset-dialog-text">
+    <dialog id="reset-dialog" class="glass-dialog nicht-drucken" closedby="any">
       <form method="dialog">
         <p id="reset-dialog-text">Möchtest du alle Texte wirklich zurücksetzen?</p>
         <div class="dialog-actions">
@@ -483,7 +478,7 @@
         </div>
       </form>
     </dialog>
-    <dialog id="import-dialog" class="glass-dialog nicht-drucken" closedby="any" aria-labelledby="import-dialog-text">
+    <dialog id="import-dialog" class="glass-dialog nicht-drucken" closedby="any">
       <form method="dialog">
         <p id="import-dialog-text">Diesen Brief importieren und den aktuellen Inhalt ersetzen?</p>
         <p class="import-file-name" id="import-file-name"></p>
@@ -494,7 +489,7 @@
       </form>
     </dialog>
     
-    <dialog id="tab-sperre" class="glass-dialog nicht-drucken" aria-labelledby="tab-sperre-titel">
+    <dialog id="tab-sperre" class="glass-dialog nicht-drucken">
       <h2 id="tab-sperre-titel" class="din-info-title">Der Brief ist schon offen</h2>
       <div class="din-info-content">
         <p>Dieser Brief läuft bereits in einem anderen Tab. Zwei Tabs würden sich
@@ -507,7 +502,7 @@
       </div>
     </dialog>
 
-    <dialog id="din-info-dialog" class="glass-dialog nicht-drucken" closedby="any" aria-labelledby="din-info-title">
+    <dialog id="din-info-dialog" class="glass-dialog nicht-drucken" closedby="any">
       <h2 id="din-info-title" class="din-info-title">DIN 5008 Standard-Leitfaden</h2>
       <div class="din-info-content">
         <p><strong>Form A vs. Form B:</strong> Form A hat einen 27-mm-Briefkopf (mehr Platz für Text). Form B nutzt 45 mm (Standard für Privatbriefe mit Absenderblock oder Logo).</p>
@@ -519,7 +514,7 @@
       </div>
     </dialog>
 
-    <aside id="debug-panel" class="debug-panel nicht-drucken" role="complementary" aria-label="Entwickler-Informationen">
+    <aside id="debug-panel" class="debug-panel nicht-drucken">
       <section class="debug-spalte">
         <header class="debug-kopf">
           <strong>Debug · DIN-BriefNEO</strong>
@@ -531,15 +526,15 @@
             <output id="dbg-nacht-wert" for="dbg-nacht">0,50</output>
           </header>
           <input type="range" id="dbg-nacht" min="38" max="68" step="1" value="50"
-                 aria-label="Grundhelligkeit der Nachtpalette">
-          <output id="dbg-kontrast" class="debug-kontrast" for="dbg-nacht dbg-palette" aria-live="polite"></output>
+                >
+          <output id="dbg-kontrast" class="debug-kontrast" for="dbg-nacht dbg-palette"></output>
           <small id="dbg-nacht-status">Regler bewegen — Wert wird dauerhaft gespeichert.</small>
         </section>
         <section class="debug-block debug-palette">
           <header class="debug-block-kopf">
             <strong>Palette (Vorschau)</strong>
           </header>
-          <select id="dbg-palette" class="seitenleiste-select" aria-label="Palette">
+          <select id="dbg-palette" class="seitenleiste-select">
             <option value="">Standard (Slate / Blau)</option>
             <option value="slate-indigo">Slate / Indigo</option>
             <option value="slate-teal">Slate / Teal</option>
@@ -558,16 +553,16 @@
             <strong>Blattgröße</strong>
           </header>
           <menu class="debug-zoom-zeile">
-            <li><button type="button" id="dbg-breite-minus" class="btn" aria-label="Blatt kleiner">−</button></li>
-            <li><button type="button" id="dbg-einheit-px" class="btn" aria-pressed="true">px</button></li>
-            <li><button type="button" id="dbg-einheit-prozent" class="btn" aria-pressed="false">%</button></li>
-            <li><button type="button" id="dbg-breite-plus" class="btn" aria-label="Blatt größer">+</button></li>
+            <li><button type="button" id="dbg-breite-minus" class="btn">−</button></li>
+            <li><button type="button" id="dbg-einheit-px" class="btn" data-pressed="true">px</button></li>
+            <li><button type="button" id="dbg-einheit-prozent" class="btn" data-pressed="false">%</button></li>
+            <li><button type="button" id="dbg-breite-plus" class="btn">+</button></li>
           </menu>
           <output id="dbg-breite-wert" for="dbg-breite-minus dbg-breite-plus">900 px</output>
           <menu class="debug-zoom-zeile">
             <li><button type="button" id="dbg-breite-einpassen" class="btn">Einpassen</button></li>
             <li><button type="button" id="dbg-breite-original" class="btn" hidden
-                    title="Auf Standardgröße zurücksetzen" aria-label="Auf Standardgröße zurücksetzen"><svg class="icon" aria-hidden="true"><use href="#i-rotate-ccw"></use></svg></button></li>
+                    title="Auf Standardgröße zurücksetzen"><svg class="icon"><use href="#i-rotate-ccw"></use></svg></button></li>
           </menu>
           <small>−/+ gedrückt halten läuft weiter. Der Zurücksetzen-Knopf erscheint, sobald der Standard (900 px) verstellt ist.</small>
         </section>
@@ -591,8 +586,8 @@
           </header>
         </section>
         <menu class="debug-knoepfe">
-          <li><button type="button" class="btn" id="dbg-copy-json" title="Debug-Werte, Brief-JSON und Fehler als JSON in die Zwischenablage"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg> Zustand (.json)</button></li>
-          <li><button type="button" class="btn" id="dbg-copy-log" title="Nur die Fehler und Warnungen in die Zwischenablage"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg> Fehler (.txt)</button></li>
+          <li><button type="button" class="btn" id="dbg-copy-json" title="Debug-Werte, Brief-JSON und Fehler als JSON in die Zwischenablage"><svg class="icon"><use href="#i-copy"></use></svg> Zustand (.json)</button></li>
+          <li><button type="button" class="btn" id="dbg-copy-log" title="Nur die Fehler und Warnungen in die Zwischenablage"><svg class="icon"><use href="#i-copy"></use></svg> Fehler (.txt)</button></li>
         </menu>
       </section>
 

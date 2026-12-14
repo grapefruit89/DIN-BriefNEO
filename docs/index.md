@@ -198,13 +198,12 @@ schlägt fehl, sobald eine Datei fehlt.
 - [[SCRATCHPAD]] — Scratchpad — 'sollten wir reinschauen', noch nicht entschieden
 - [[SEMANTIC-ANCHORS]] — SEMANTIC-ANCHORS: Projektbegriffe und ihre etablierten Namen
 - [[TEMPLATES]] — Vorlagen für Dokumente (ADR & Guide)
-- [[TEST-DOSSIER]] — Test-Dossier: was die 484 Fälle abdecken
+- [[TEST-DOSSIER]] — Test-Dossier: was die 491 Fälle abdecken
 - [[salutation-review-todo]] — To-do & Review-Auftrag: Salutation-Engine Grenzfälle (4/80 Korpus-Fälle)
 - [[tooling-overview]] — Tool-Inventur — tools/
 
 ### `docs/norm/`
 
-- [[ACCESSIBILITY]] — Barrierefreiheits-Erklärung (Accessibility Statement)
 - [[ADR-ANTIPATTERN]] — ADR-ANTIPATTERN: aufgelöst in den Immutable Law Catalog
 - [[ADR-EINSEITEN-STILLGELEGT]] — ADR-EINSEITEN-STILLGELEGT: Einzelseiten-Modus abgeschaltet
 - [[ADR-HTML]] — ADR-HTML: HTML Architecture, Constraints & Single Source of Truth (SSOT)

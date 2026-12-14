@@ -135,7 +135,7 @@ export function stempelSvg() {
   /** @param {number} y @returns {string} */
   const welle = (y) =>
     `M1 ${y}c2-2.6 5-2.6 7 0s5 2.6 7 0s5-2.6 7 0s5 2.6 7 0s5-2.6 7 0s5 2.6 7 0s5-2.6 7 0s5 2.6 7 0s5-2.6 7 0`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="brieffenster-stempel" viewBox="0 0 64 28" aria-hidden="true">
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="brieffenster-stempel" viewBox="0 0 64 28">
     <g fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round">
       <path d="${welle(4)}"/>
       <path d="${welle(9)}"/>
@@ -171,7 +171,6 @@ export function activate(ctx = {}) {
      Regel `[hidden] { display: none }` steht zusätzlich in brieffenster.css;
      das HTML-Attribut wirkt aber schon vor dem CSS-Load. */
   overlay.hidden = true;
-  overlay.setAttribute('aria-hidden', 'true');
   overlay.style.width = `${UMSCHLAG.widthMm}mm`;
   overlay.style.height = `${UMSCHLAG.heightMm}mm`;
 

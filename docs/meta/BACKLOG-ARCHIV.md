@@ -133,4 +133,4 @@ Lebende Liste: [[BACKLOG]]. Nummern und Vergaberegeln: [[ID-REGISTER]].
 | B107 | Fehlerpfade inventarisieren, nutzerrelevante sichtbar machen | erledigt | 2026-12-14 | DECISION-LOG |
 | B108 | Sanitizer-Tests um Mutation-XSS erweitern | erledigt | 2026-12-14 | DECISION-LOG |
 | B109 | Quartals-Datenjob härten | erledigt | 2026-12-14 | DECISION-LOG |
-| B111 | Screenreader-Stichprobe für Combobox und Dialoge | abgelehnt | 2026-12-14 | Feature-Creep (G6) ohne Auftrag; ersatzlos entfernt, nicht wieder einbauen. Siehe DECISION-LOG |
+| B111 | Screenreader-Stichprobe für Combobox und Dialoge | abgelehnt | 2026-12-14 | Feature-Creep (G6) ohne Auftrag; ARIA am selben Tag komplett entfernt (A71/P49/G11). Siehe DECISION-LOG |

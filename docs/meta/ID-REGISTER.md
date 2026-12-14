@@ -60,12 +60,12 @@ Format: Präfix in Großbuchstaben, Zahl ohne Trennzeichen, im Fließtext in Bac
 
 | Präfix | Bedeutung | Quelle der Wahrheit | Bereich | Maschinell geprüft |
 |---|---|---|---|---|
-| `A` | Immutable Law (Norm oder Verbot) | `docs/norm/Immutable-Law-Catalog.md` | A1–A70 | `tools/laws.mjs` |
+| `A` | Immutable Law (Norm oder Verbot) | `docs/norm/Immutable-Law-Catalog.md` | A1–A71 | `tools/laws.mjs` |
 | `H` | HARD BAN / PREFERRED innerhalb des Law Catalog | `docs/norm/Immutable-Law-Catalog.md` | H1–H11 | Teil von `tools/laws.mjs` |
 | `C` | Farb-Fallback-Kette (Stufenfolge) | `docs/norm/Immutable-Law-Catalog.md` (A16–A20) | C1 | `tools/laws.mjs` |
-| `P` | Projekt-Antipattern-Regel mit `max_violations`-Ratsche | `tools/antipatterns/project.json` | P1–P48 | `tools/fitness.mjs` |
+| `P` | Projekt-Antipattern-Regel mit `max_violations`-Ratsche | `tools/antipatterns/project.json` | P1–P49 | `tools/fitness.mjs` |
 | `W` | Web-Antipattern-Regel (Browser-/Plattformmuster, nicht projektspezifisch) | `tools/antipatterns/web.json` | W2–W11 | `tools/fitness.mjs` |
-| `B` | Backlog-Punkt: offen oder abgeschlossen | `docs/meta/BACKLOG.md` (offen), `docs/meta/BACKLOG-ARCHIV.md` (erledigt) | B6–B110 | `tools/content.mjs backlog` (Tabelle), `tools/laws.mjs ids` (Auflösbarkeit) |
+| `B` | Backlog-Punkt: offen oder abgeschlossen | `docs/meta/BACKLOG.md` (offen), `docs/meta/BACKLOG-ARCHIV.md` (erledigt) | B6–B111 | `tools/content.mjs backlog` (Tabelle), `tools/laws.mjs ids` (Auflösbarkeit) |
 
 **`W4` ist eine Regel, kein Gesetz.** Die ID existiert (`tools/antipatterns/web.json`:
 Zero-HEX-Farbsystem), aber drei Stellen nennen sie „Law W4" — ein Law mit dieser Nummer

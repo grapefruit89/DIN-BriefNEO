@@ -27,7 +27,7 @@ import { applyState, applyValue, commitElement, hydrateStateFromDom, initStateBi
 import { deriveSalutation, SALUTATION_TONES, salutationVarianten, tageszeitGruss, SalutationEngine, SalutationFeature } from '../website/js/salutation.js';
 import { netzHinweisText, SettingsManager } from '../website/js/settings.js';
 import { SignatureFeature } from '../website/js/signature.js';
-import { BLATTRAND_PX, markiereAktiv, satzspiegelHoehe, verbindeCombobox, verbindeListe } from '../website/js/suggestion-list.js';
+import { BLATTRAND_PX, satzspiegelHoehe, verbindeFeld, verbindeListe } from '../website/js/suggestion-list.js';
 import { geoCacheGroesse, geoCacheHash, geoCacheHole, geoCacheLeeren, geoCacheNutzung, geoCacheSetze, geoCacheZaehle, RING_MAX_BYTES } from '../website/js/geo-cache.js';
 import { blockText } from '../website/js/debug-panel.js';
 import { assert, assertEqual, describe, it, run } from './runner.js';
@@ -419,7 +419,7 @@ describe('Textformatierung — Toolbar', () => {
       b.id = id;
       b.type = 'button';
       b.textContent = label;
-      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('data-pressed', 'false');
       wrap.appendChild(b);
     }
     document.body.append(wrap);
@@ -468,7 +468,7 @@ describe('Textformatierung — Toolbar', () => {
     }
   });
 
-  it('syncFormatState setzt aria-pressed am Fett-Button', () => {
+  it('syncFormatState setzt data-pressed am Fett-Button', () => {
     const t = bauen();
     try {
       t.el.innerHTML = 'Hallo <b>Welt</b>';
@@ -483,7 +483,7 @@ describe('Textformatierung — Toolbar', () => {
 
       syncFormatState();
       const btn = /** @type {HTMLElement} */ (document.getElementById('btn-bold'));
-      assertEqual(btn.getAttribute('aria-pressed'), 'true', 'Fett-Button ist gedrückt');
+      assertEqual(btn.getAttribute('data-pressed'), 'true', 'Fett-Button ist gedrückt');
     } finally {
       aufraeumen(t);
     }
@@ -1160,13 +1160,11 @@ describe('DraftManager: Speicherzustand (B53)', () => {
 });
 
 describe('DraftManager: Stabilitäts-Audit & Quota-Fehlerbehandlung (B54)', () => {
-  it('fängt QuotaExceededError und ariaNotify-Fehler sauber ab, setzt error-Status und publiziert DOCUMENT_SAVE_FAILED', () => {
+  it('fängt QuotaExceededError sauber ab, setzt error-Status und publiziert DOCUMENT_SAVE_FAILED', () => {
     seed();
     setField('Quota Test');
 
     const origSetItem = localStorage.setItem;
-    // @ts-ignore
-    const origAriaNotify = document.ariaNotify;
 
     let failedEventReceived = false;
     const bus = createEventBus();
@@ -1183,49 +1181,19 @@ describe('DraftManager: Stabilitäts-Audit & Quota-Fehlerbehandlung (B54)', () =
     document.body.append(statusEl);
 
     try {
-      // 1. Simuliere QuotaExceededError
       localStorage.setItem = () => {
         throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
-      };
-
-      // 2. Simuliere werfendes ariaNotify (z. B. ungültige Parameter)
-      // @ts-ignore
-      document.ariaNotify = () => {
-        throw new TypeError("Failed to execute 'ariaNotify' on 'Document': Invalid priority 'important'");
       };
 
       const saveResult = dm.saveDraft();
       assertEqual(saveResult, false, 'saveDraft liefert false bei QuotaExceededError');
       assertEqual(dm.saveState, 'error', 'saveState wechselt deterministisch auf error');
       assert(failedEventReceived, 'DOCUMENT_SAVE_FAILED Event wurde über den EventBus publiziert');
-
       assertEqual(statusEl.dataset.state, 'error', 'save-status Element hat data-state="error"');
-      assertEqual(statusEl.getAttribute('role'), 'alert', 'Fallback role="alert" gesetzt');
-      assertEqual(statusEl.getAttribute('aria-live'), 'assertive', 'aria-live="assertive" gesetzt');
     } finally {
       localStorage.setItem = origSetItem;
-      // @ts-ignore
-      document.ariaNotify = origAriaNotify;
       dm.destroy();
       statusEl.remove();
-    }
-  });
-
-  it('setzt im Regelbetrieb keine Live-Region (kein Screenreader-Spam bei jedem Autosave)', () => {
-    const el = document.createElement('span');
-    el.id = 'save-status';
-    document.body.append(el);
-    const dm = new DraftManager(createEventBus());
-    try {
-      seed();
-      setField('Spam-Test');
-      dm.saveDraft();
-      assertEqual(el.dataset.state, 'saved', 'Status steht auf saved');
-      assertEqual(el.getAttribute('role'), null, 'kein role im Regelbetrieb');
-      assertEqual(el.getAttribute('aria-live'), null, 'kein aria-live im Regelbetrieb');
-    } finally {
-      dm.destroy();
-      el.remove();
     }
   });
 });
@@ -3445,7 +3413,6 @@ describe('Tab-Sperre (B81, 2026-12-07)', () => {
     const html = await (await fetch('/website/index.html')).text();
     assert(html.includes('id="tab-sperre"'), 'Dialog #tab-sperre vorhanden');
     assert(html.includes('id="tab-uebernehmen"'), 'Knopf #tab-uebernehmen vorhanden');
-    assert(html.includes('aria-labelledby="tab-sperre-titel"'), 'Dialog ist benannt');
   });
 
   it('nutzt Web Locks statt Polling und BroadcastChannel fuer die Uebergabe', async () => {
@@ -4278,27 +4245,14 @@ describe('PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill)', () =>
     assertEqual(popover.querySelectorAll('li').length, 0);
   });
 
-  it('Test 30c: Vorschlagsliste traegt die WAI-ARIA-Combobox-Angaben', async () => {
-    /* Befund 2026-12-14: `aria-expanded` stand am Feld, aber ohne
-       `role="combobox"` ignorierte ein Screenreader es; die markierte Zeile
-       war nur farblich sichtbar. Der Test prueft die vier Angaben an der
-       echten Route (wireDOM -> Eingabe -> Pfeiltaste). */
+  it('Test 30c: Vorschlagsliste fuehrt ihren Zustand in data-Attributen (B104)', async () => {
     const feld = document.createElement('input');
     const liste = document.createElement('ul');
-    liste.id = 'test-combobox-liste';
+    liste.id = 'test-liste';
     document.body.append(feld, liste);
     try {
-      verbindeCombobox(feld, liste);
-      assertEqual(feld.getAttribute('role'), 'combobox', 'role=combobox am Feld');
-      assertEqual(feld.getAttribute('aria-autocomplete'), 'list');
-      assertEqual(feld.getAttribute('aria-controls'), 'test-combobox-liste');
-      assertEqual(feld.getAttribute('aria-expanded'), 'false');
-      const zeile = document.createElement('li');
-      zeile.id = 'test-combobox-liste-opt-0';
-      markiereAktiv(feld, zeile);
-      assertEqual(feld.getAttribute('aria-activedescendant'), 'test-combobox-liste-opt-0');
-      markiereAktiv(feld, null);
-      assertEqual(feld.hasAttribute('aria-activedescendant'), false, 'ohne Zeile entfernt');
+      verbindeFeld(feld, liste);
+      assertEqual(feld.getAttribute('data-expanded'), 'false', 'Startzustand zu');
     } finally {
       feld.remove();
       liste.remove();
@@ -4308,46 +4262,39 @@ describe('PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill)', () =>
     const ortEl = /** @type {HTMLElement} */ (document.getElementById('empfaenger-ort'));
     const popover = /** @type {HTMLElement} */ (document.getElementById('plz-suggestions-popover'));
 
-    assertEqual(ortEl.getAttribute('role'), 'combobox', 'Ort-Feld ist die Combobox');
-    assertEqual(ortEl.getAttribute('aria-controls'), 'plz-suggestions-popover');
-
     /* Fokus ist Teil des Vertrags: nur das fokussierte Feld ist „expanded". */
     ortEl.focus();
     Field.setValue(ortEl, 'bonn');
     ortEl.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
     await new Promise(r => setTimeout(r, 250));
-    assertEqual(ortEl.getAttribute('aria-expanded'), 'true', 'geoeffnete Liste meldet expanded');
+    assertEqual(ortEl.getAttribute('data-expanded'), 'true', 'geoeffnete Liste meldet expanded');
     const firmaFeld = document.getElementById('empfaenger-firma');
-    assertEqual(firmaFeld?.getAttribute('aria-expanded'), 'false', 'die anderen Comboboxen bleiben zu');
+    assertEqual(firmaFeld?.getAttribute('data-expanded'), 'false', 'die anderen Felder bleiben zu');
 
     const items = [...popover.querySelectorAll('li.suggestion-item')];
-    const ersteId = items[0]?.id || '';
-    assert(ersteId.startsWith('plz-suggestions-popover-opt-'), `Zeilen haben stabile IDs (${ersteId})`);
+    assertEqual(items[0]?.getAttribute('data-selected'), 'true', 'erste Zeile ist vorausgewaehlt');
 
     ortEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-    const aktiv = ortEl.getAttribute('aria-activedescendant') || '';
-    assert(aktiv.length > 0, 'Pfeiltaste setzt aria-activedescendant');
-    const aktivEl = document.getElementById(aktiv);
-    assert(aktivEl instanceof HTMLElement, `aria-activedescendant zeigt auf ein Element (${aktiv})`);
-    assertEqual(aktivEl?.getAttribute('role'), 'option', 'Ziel ist eine Option');
+    const markiert = [...popover.querySelectorAll('li.suggestion-item[data-selected="true"]')];
+    assertEqual(markiert.length, 1, 'genau eine Zeile ist markiert');
+    assertEqual(markiert[0]?.getAttribute('data-index'), '1', 'Pfeil abwaerts rueckt die Markierung weiter');
 
-    /* Neuaufbau beim Weitertippen: die alte Markierung ist dann ungueltig. */
+    /* Neuaufbau beim Weitertippen: die Markierung beginnt wieder bei der ersten Zeile. */
     Field.setValue(ortEl, 'bonn');
     ortEl.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
     await new Promise(r => setTimeout(r, 250));
-    assertEqual(ortEl.hasAttribute('aria-activedescendant'), false, 'Neuaufbau raeumt die alte Zeile');
+    const nachher = [...popover.querySelectorAll('li.suggestion-item[data-selected="true"]')];
+    assertEqual(nachher.length, 1, 'Neuaufbau hinterlaesst genau eine markierte Zeile');
+    assertEqual(nachher[0]?.getAttribute('data-index'), '0', 'Markierung beginnt wieder bei der ersten Zeile');
 
     ortEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await new Promise(r => setTimeout(r, 50));
-    assertEqual(ortEl.getAttribute('aria-expanded'), 'false', 'Escape schliesst die Liste');
-    assertEqual(ortEl.hasAttribute('aria-activedescendant'), false, 'aktive Zeile wird geraeumt');
+    assertEqual(ortEl.getAttribute('data-expanded'), 'false', 'Escape schliesst die Liste');
   });
 
   it('Test 30d: Ein Geruest bedient mehrere Felder auf einem Popover (B104)', async () => {
     const a = document.createElement('input');
     const b = document.createElement('input');
-    a.setAttribute('aria-label', 'Feld A (Test)');
-    b.setAttribute('aria-label', 'Feld B (Test)');
     const pop = document.createElement('ul');
     pop.id = 'probe-multi-popover';
     pop.setAttribute('popover', 'manual');
@@ -4363,8 +4310,7 @@ describe('PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill)', () =>
         eintraege.forEach((v, i) => {
           const li = document.createElement('li');
           li.dataset.index = String(i);
-          li.setAttribute('role', 'option');
-          li.setAttribute('aria-selected', 'false');
+          li.setAttribute('data-selected', 'false');
           li.textContent = String(v);
           el.appendChild(li);
         });
@@ -4378,12 +4324,11 @@ describe('PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill)', () =>
     try {
       b.focus();
       liste.rendere(['Troisdorf', 'Bonn'], {});
-      assertEqual(b.getAttribute('aria-expanded'), 'true', 'Feld B meldet expanded');
-      assertEqual(a.getAttribute('aria-expanded'), 'false', 'Feld A bleibt zu');
+      assertEqual(b.getAttribute('data-expanded'), 'true', 'Feld B meldet expanded');
+      assertEqual(a.getAttribute('data-expanded'), 'false', 'Feld A bleibt zu');
 
       b.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-      assertEqual(b.getAttribute('aria-activedescendant'), 'probe-multi-popover-opt-0', 'Markierung haengt am fokussierten Feld');
-      assertEqual(a.hasAttribute('aria-activedescendant'), false, 'das andere Feld traegt keine Markierung');
+      assertEqual(pop.querySelector('li[data-selected="true"]')?.getAttribute('data-index'), '0', 'Pfeiltaste markiert die erste Zeile');
 
       b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       assertEqual(gewaehlt[0], 'Troisdorf', 'Enter waehlt die markierte Zeile');
@@ -4398,7 +4343,7 @@ describe('PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill)', () =>
 
       b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       assertEqual(pop.matches(':popover-open'), false, 'Escape schliesst');
-      assertEqual(a.getAttribute('aria-expanded'), 'false', 'alle Felder melden zu');
+      assertEqual(a.getAttribute('data-expanded'), 'false', 'alle Felder melden zu');
     } finally {
       liste.zerstoeren();
       a.remove();
@@ -6496,28 +6441,13 @@ describe('Einstellungs-Modus ist strukturell geschlossen (Befund B14)', () => {
     assert(src.includes("modusBrief?.focus()"), 'Fokus landet im Brief-Radio');
   });
 
-  it('Textformatierung wird einmal benannt, die Ansicht ist eine Radiogruppe', async () => {
+  it('die Ansicht ist eine Radiogruppe', async () => {
     const html = await (await fetch('/website/index.html')).text();
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    /* Seit B75 gibt es mehrere benannte Gruppen (.seitenleiste-btn-row traegt
-       z. B. auch die Ausgabe). Deshalb gezielt die Formatierungsgruppe ueber
-       ihren Titel greifen, nicht ueber die Reihenfolge im Markup. */
-    const gruppe = doc.querySelector('.seitenleiste-btn-row[aria-labelledby="titel-textformatierung"]');
-    assert(gruppe, 'Formatierungsgruppe vorhanden');
-    if (gruppe) {
-      assert(gruppe.getAttribute('aria-labelledby') === 'titel-textformatierung', 'aria-labelledby statt aria-label');
-    }
-    assert(doc.getElementById('titel-textformatierung'), 'Titel-Element existiert');
-
-    /* Ansicht: eine Gruppe, zwei Radios, ein Name. Der Wert steckt im Namen,
-       darum braucht es kein aria-labelledby mehr (WCAG 2.5.3). */
     const radios = [...doc.querySelectorAll('input[name="ansicht-modus"]')];
     assertEqual(radios.length, 2, 'zwei Ansicht-Radios');
     assert(radios.every((r) => r.getAttribute('type') === 'radio'), 'alle sind Radios');
     assertEqual(radios.filter((r) => r.hasAttribute('checked')).length, 1, 'genau eine Ansicht ist gewaehlt');
-    const legend = doc.querySelector('fieldset.seitenleiste-modus > legend');
-    assert(legend, 'Gruppe hat eine legend');
-    assertEqual(legend?.textContent?.trim(), 'Ansicht', 'Gruppenname ist "Ansicht"');
     assert(!doc.getElementById('toggle-modus'), 'Checkbox ist weg');
     assert(!doc.getElementById('btn-einstellungen'), 'Zahnrad-Label ist weg');
     assert(!doc.getElementById('btn-zurueck'), 'Zurueck-Label ist weg');
@@ -6528,10 +6458,7 @@ describe('Seitenleiste hat eine Ueberschriften-Hierarchie (Befund B14)', () => {
   /* Vorher: 0 Ueberschriften in der Leiste. Jetzt h1 (Seite) -> h2 (Zone)
      -> h3 (Gruppentitel). Regler-Labels bleiben <label>, sonst verliert das
      Control seine Beschriftung. */
-  it('jede Zone ist benannt (h2 oder aria-label), keine Gruppen ohne Titel', async () => {
-    /* Der sichtbare Zonentitel von "Brief" ist am 2026-11-22 entfallen; die
-       Zone nennt sich jetzt per aria-label. Der Test prueft deshalb die
-       ABSICHT (jede Zone hat einen Namen), nicht die Zahl der h2. */
+  it('Gruppentitel sind h3, kein Label-Ersatz', async () => {
     const html = await (await fetch('/website/index.html')).text();
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const aside = doc.querySelector('aside');
@@ -6542,30 +6469,12 @@ describe('Seitenleiste hat eine Ueberschriften-Hierarchie (Befund B14)', () => {
     /* Zwei Zonen seit 2026-12-03: die frueher eigene Zone „Dateien" ist in
        die Ausgabegruppe (seitenleiste-fuss) aufgegangen. */
     assert(zonen.length >= 2, 'Zonen vorhanden (Brief, Einstellungen)');
-    for (const zone of zonen) {
-      const name =
-        (zone.getAttribute('aria-label') || '').trim() ||
-        (zone.querySelector('h2')?.textContent || '').trim();
-      assert(name.length > 0, `Zone benannt: ${zone.id || '(ohne id)'}`);
-    }
-
-    assertEqual(
-      doc.getElementById('zone-setup')?.getAttribute('aria-label'),
-      'Einstellungen',
-      'Zone behaelt ihren Namen als aria-label'
-    );
-    assertEqual(
-      doc.getElementById('zone-dokument')?.getAttribute('aria-labelledby'),
-      'zone-dokument-titel',
-      'Brief-Zone wird von ihrer sr-only-Ueberschrift benannt'
-    );
 
     const h3 = [...aside.querySelectorAll('h3')];
     /* Fuenf Gruppentitel: Typografie, Adressen, Erweiterungen (Plugins),
        Agent verbinden und Textformatierung. Kein Label-Ersatz. */
     assertEqual(h3.length, 5, 'h3 fuer die Gruppentitel, die keine Labels sind');
     assert(h3.every((h) => !h.hasAttribute('for')), 'h3 ist kein Label-Ersatz');
-    assertEqual([...aside.querySelectorAll('h2, h3')][0]?.tagName, 'H2', 'beginnt mit h2');
   });
 });
 
@@ -6706,35 +6615,10 @@ describe('Strukturvertrag liegt nicht in der Design-Schicht (Befund B15)', () =>
     assert(post < anlagen, 'Postvermerk vor den Zusatzbloecken');
   });
 
-  it('Hinweise sind verbunden, der Key-Status ist eine Live-Region', async () => {
-    const html = await (await fetch('/website/index.html')).text();
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    assert(doc.getElementById('btn-rand-u-30')?.getAttribute('aria-describedby') === 'unterrand-hinweis', 'Unterrand verweist auf Hinweis');
-    assert(doc.getElementById('unterrand-hinweis'), 'Hinweis-Element existiert');
-    assert(doc.getElementById('geoapify-status')?.getAttribute('role') === 'status', 'Status ist role=status');
-    assert(doc.getElementById('input-geoapify-key')?.getAttribute('aria-describedby') === 'geoapify-status', 'Key-Feld verweist auf Status');
-  });
 
-  it('die Status-Zone nennt beide Inhalte', async () => {
-    const html = await (await fetch('/website/index.html')).text();
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    const h2 = doc.querySelector('#zone-aktionen h2');
-    assert(h2, 'Zonen-Ueberschrift vorhanden');
-    assertEqual(h2?.textContent?.trim(), 'Status & Zurücksetzen', 'Name nennt Status und Zuruecksetzen');
-  });
 });
 
-describe('Jedes Fokusziel hat eine benannte Gruppe (B75)', () => {
-  it('Kopfzeile und Ausgabe sind benannt', async () => {
-    const html = await (await fetch('/website/index.html')).text();
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    assertEqual(doc.querySelector('.seitenleiste-header-row')?.getAttribute('aria-label'), 'Allgemein', 'Kopfzeile');
-    assertEqual(doc.querySelector('.seitenleiste-export-group')?.getAttribute('aria-label'), 'Schnellstart und Ausgabe', 'Drucken/Speichern');
-    const fuss = doc.querySelector('#zone-aktionen');
-    assertEqual(fuss?.getAttribute('aria-labelledby'), 'zone-aktionen-titel', 'Fusszeile via Ueberschrift benannt');
-    assert(!fuss?.hasAttribute('aria-label'), 'kein zweiter Name per aria-label');
-  });
-
+describe('Ausgabegruppe (B75)', () => {
   it('die Ausgabe ist eine Gruppe, keine separate Dateien-Zone', async () => {
     const html = await (await fetch('/website/index.html')).text();
     const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -6749,8 +6633,7 @@ describe('Jedes Fokusziel hat eine benannte Gruppe (B75)', () => {
 
 describe('Ansicht ist eine Radiogruppe, kein Checkbox-Trick (Befund B14)', () => {
   /* Vorher: sr-only-Checkbox mit zwei sichtbaren Labels (Zahnrad + "Zurueck zum
-     Brief"), Name "Einstellungen" und dann per aria-labelledby aus beiden Labels
-     zusammengesetzt. Jetzt: eine Radiogruppe, ein Tab-Stopp, Pfeiltasten nativ. */
+     Brief"). Jetzt: eine Radiogruppe, ein Tab-Stopp, Pfeiltasten nativ. */
   it('die Labels sind keine eigenen Stopps, die Radios sind der Schalter', async () => {
     const html = await (await fetch('/website/index.html')).text();
     const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -6758,14 +6641,9 @@ describe('Ansicht ist eine Radiogruppe, kein Checkbox-Trick (Befund B14)', () =>
     assertEqual(labels.length, 2, 'zwei sichtbare Labels');
     for (const el of labels) {
       assert(!el.hasAttribute('tabindex'), 'Label ist kein Tab-Stopp');
-      assert(!el.hasAttribute('role'), 'Label traegt keine Button-Rolle');
     }
     const radios = [...doc.querySelectorAll('fieldset.seitenleiste-modus input')];
     assertEqual(radios.length, 2, 'zwei Radios');
-    assert(
-      radios.every((r) => !r.hasAttribute('aria-labelledby') && !r.hasAttribute('aria-label')),
-      'kein ARIA-Ersatzname noetig'
-    );
   });
 
   it('die Modus-CSS haengt an #modus-einstellungen:checked, nicht an der Checkbox', async () => {
@@ -7814,6 +7692,37 @@ describe('G10: Nur Chromium 158+ (Nutzer-Gesetz)', () => {
       /[Pp]olyfill/,
       /[Bb]rowserslist|baseline-browser-mapping/,
     ];
+    const ohneKommentare = (/** @type {string} */ src) =>
+      src.split('\n').filter((z) => !/^\s*(?:\/\/|\*|\/\*)/.test(z)).join('\n');
+    for (const url of urls) {
+      const quelle = ohneKommentare(await (await fetch(url)).text());
+      for (const re of muster) assert(!re.test(quelle), `${url}: ${re}`);
+    }
+  });
+});
+
+describe('G11: Kein ARIA/Screenreader-Markup (Nutzer-Gesetz)', () => {
+  it('Doktrin steht in AGENTS, Law-Catalog und Antipattern-Katalog', async () => {
+    const [agents, katalog, project] = await Promise.all([
+      fetch('/AGENTS.md').then((r) => r.text()),
+      fetch('/docs/norm/Immutable-Law-Catalog.md').then((r) => r.text()),
+      fetch('/tools/antipatterns/project.json').then((r) => r.text()),
+    ]);
+    assert(/^\| G11 \|/m.test(agents), 'G11 steht in AGENTS.md');
+    assert(/\| A71 \|/.test(katalog), 'A71 steht im Law-Catalog');
+    /** @type {{ rules: Array<{ id: string, catalog_ref: string[] }> }} */
+    const paket = JSON.parse(project);
+    const regel = paket.rules.find((r) => r.id === 'P49');
+    assert(regel, 'P49 existiert');
+    assert(Boolean(regel && regel.catalog_ref.includes('A71')), 'P49 verweist auf A71');
+  });
+
+  it('App-Ressourcen enthalten weder aria-* noch role= noch ariaNotify', async () => {
+    const html = await (await fetch('/website/index.html')).text();
+    const urls = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"?]+)/g)].map((m) => `/website/${m[1]}`);
+    assert(urls.length >= 5, `Ressourcen gefunden (${urls.length})`);
+    const muster = [/\baria-[a-z-]+/, /\baria[A-Z]\w*/, /\brole\s*=/];
+    for (const re of muster) assert(!re.test(html), `website/index.html: ${re}`);
     const ohneKommentare = (/** @type {string} */ src) =>
       src.split('\n').filter((z) => !/^\s*(?:\/\/|\*|\/\*)/.test(z)).join('\n');
     for (const url of urls) {

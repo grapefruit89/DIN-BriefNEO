@@ -32,6 +32,7 @@ zurückbauen, nicht verteidigen.
 | G8 | Der kopierte Verbindungstext muss für einen Agenten **ohne** Inspector, CDP und MCP direkt ausführbar sein (curl-Zeilen, zwei Schritte). | manuell geprüft (Messung am laufenden Kanal 8765) |
 | G9 | **No-Fly: WebMCP.** `document.modelContext`, `window.dinBriefAgent` und jeder browser-eingebaute Agenten-Transport sind verboten — es gibt genau **einen** Weg in den Brief, den Live-Kanal. Nicht vorschlagen, nicht einbauen, nicht erwähnen. | `tools/no-fly.mjs` (CI + pre-commit) + `tools/antipatterns/project.json` → P47 (Katalog A69) |
 | G10 | **Nur Chromium 158+.** Keine Firefox-/Safari-Fallbacks, keine Polyfills, keine Browser-Weichen, kein Umbau für andere Engines — auch nicht „nur mal testen". Die App bleibt 1:1 Monitor; mobil nur als eigene App/Plugin. Nicht vorschlagen, nicht einbauen. | `tools/antipatterns/project.json` → P48 (Katalog A70) + Test „G10" in `test/all.js` (CI + pre-commit) |
+| G11 | **Kein ARIA/Screenreader-Markup.** Keine `aria-*`, kein `role=`, keine Screenreader-Texte; Zustand über `data-*`. Nicht wieder einbauen. | `tools/antipatterns/project.json` → P49 (Katalog A71) + Test „P49" in `test/all.js` |
 G1 vs. G7: ein 900-px-Blatt ist 1273 px hoch und scrollt auf einem 1080er-Monitor zwangsläufig — Physik, kein Grund, das Blatt zu verkleinern (G1 gilt).
 
 Neue Gesetze kommen nur durch den Nutzer dazu: Satz zitieren, ID vergeben,
@@ -51,11 +52,10 @@ Probe in `test/all.js` ergänzen, hier eintragen.
 ---
 
 ## 2. Kanonische CLI-Werkzeuge & Workflows
-
 | Aufgabe | Kanonischer Befehl | Funktion |
 | :--- | :--- | :--- |
 | **Lokale Vorschau** | `./tools/dev.sh` (`din-dev`) | Server Port 8088 (no-cache) + Debug-Browser (CDP `:9222`); beendet alte Instanzen deterministisch |
-| **Unit- & Korpus-Tests** | `npm test` | Führt Chromium Unit-Tests & Korpus-Gate (493 Tests · Korpus 7 ok / 4 known) aus |
+| **Unit- & Korpus-Tests** | `npm test` | Führt Chromium Unit-Tests & Korpus-Gate (491 Tests · Korpus 7 ok / 4 known) aus |
 | **Fitness-Gate & SSoT** | `node tools/fitness.mjs` | Reality Reconciliation, Fitness-Score muss 100% sein |
 | **Wegweiser-Gate** | `node tools/fitness.mjs repo-map` | Prüft Pfad-Existenz und Vollständigkeit der JS-Module |
 

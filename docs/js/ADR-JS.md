@@ -136,7 +136,7 @@ Das Projekt verfügt über eine flache Modulstruktur unter `website/js/` (AGENTS
 * Zustandsloser PLZ-Lookup inkl. Großempfänger-Erkennung (OLG Frankfurt Az. 6 U 170/13) und Präfixsuche.
 
 ### 17. `address.js` (Adress-Fassade & Offline-Kern)
-* Bündelt Autocomplete-Popovers (`#plz-suggestions-popover`), Tastatur-Pfeilnavigation und Barrierefreiheit (`aria-activedescendant`).
+* Bündelt Autocomplete-Popovers (`#plz-suggestions-popover`) und Tastatur-Pfeilnavigation; Zustand über `data-expanded`/`data-selected`.
 * Synchronisiert Absender-Formularfelder reaktiv mit der DIN-Rücksendezeile (inkl. Namenskürzel) und Maschinenschrift.
 * Enthält **keine** Netzlogik: Offline-Index, PLZ-/Ortssuche, Gruppierung und Rendering.
 

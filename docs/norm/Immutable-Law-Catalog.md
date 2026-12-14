@@ -76,7 +76,7 @@ Plattform-APIs in den MUST-USE-Tabellen sind PREFERRED native Lösungen. Eine ne
 | H7 | HARD BAN Gegenteil | `<script type="module">` | kein Bundler |
 | H8 | HARD BAN Gegenteil | Kein Inline-JS außer anti-FOUC / Hydration | Trennung der Schichten |
 | H9 | HARD BAN Gegenteil | Eindeutige `id`-Attribute | definiertes Targeting |
-| H10 | PREFERRED | ARIA nur wo native Semantik nicht reicht | Zugänglichkeit |
+| H10 | PREFERRED | Native HTML-Elemente (`<button>`, `<dialog>`, `<label>`) statt ARIA-Rollen und -Attribute | eine Semantik, keine zweite Ebene |
 | H11 | PREFERRED | `setHTML()` oder `textContent` als Default; `setHTMLUnsafe()` nur, wo ungefiltertes HTML die bewusste Anforderung ist | Ungefiltertes HTML ist der XSS-Pfad; die native Sanitizer API ist auf der Baseline da |
 
 Es gibt keine Pflicht, ein `<meta name="chrome-minimum-version">` als Gesetz zu führen. Die Baseline steht in den Longevity-Guidelines.
@@ -197,6 +197,7 @@ Soweit nicht anders markiert: HARD BAN.
 | # | Stufe | ANTIPATTERN | Ersatz | Grund |
 | :--- | :--- | :--- | :--- | :--- |
 | A70 | HARD BAN | Cross-Browser-Umbau und Fallbacks für andere Engines: Firefox-/Safari-Zweige, Polyfills, Vendor-Prefixe (`-webkit-`, `-moz-`), Browser-Weichen (`navigator.userAgent`), Browser-Matrix-Tooling (`browserslist`, `baseline-browser-mapping`), `@supports not` als Ersatz für fehlende Features | ausschließlich Chromium 158+; native Plattform-API ohne Abzweig. Fehlt eine API: Feature streichen, nicht nachbauen | Die genutzten CSS-Features (Anchor Positioning, `appearance: base-select`, Popover, `closedby`) sind in anderen Engines nicht verfügbar; ein Umbau würde das Produkt verwässern. Nutzerentscheidung 2026-12-14: „hier wird **nichts** umgebaut, das bleibt alles so". Mobile ist ebenfalls kein Ziel (eigene App/Plugin). |
+| A71 | HARD BAN | ARIA-/Screenreader-Markup: `aria-*`-Attribute, `role=`-Rollen, visuell verborgene Screenreader-Texte jenseits der Eingabefeld-Verstecktechnik | native HTML-Struktur; Zustand in `data-*` (`data-pressed`, `data-selected`, `data-expanded`); `.sr-only` nur zum Verstecken nativer Eingabefelder | Nutzerentscheidung 2026-12-14: „habe ich nicht brauche ich nicht möchte ich nicht". ARIA hatte keinen Nutzen für den Nutzer und war als zweiter Zustandsträger doppelt zu pflegen. |
 
 ### UI-Zustand & Semantik
 
@@ -205,7 +206,7 @@ Soweit nicht anders markiert: HARD BAN.
 | A57 | HARD BAN für neue Schalter | **binäre** Ein/Aus-Schalter als doppelte `<input type="radio" class="sr-only">` + zwei `<label>` + JS-Zustandssync | `<input type="checkbox" switch>`, Zustand per `:has(#schalter:checked)` (Attribut ist in keinem ausgelieferten Browser implementiert — bis dahin rendert der Browser eine native Checkbox; Größe nicht strecken, sonst wird der Haken zum dunklen Quadrat) | Halber DOM, kein JS. **Abgrenzung zu A60:** mehrwertige Schalter (3+ Zustände, z. B. Form A/B/C) bleiben Radio-Gruppen mit `:has()` — verboten ist nur der Radio-Nachbau eines Booleans. Bestand (`#btn-form-a`) ist bestandsgeschützt. **Abgrenzung Ansicht (2026-11-13):** ein Ansichtswechsel ist keine Einstellung, sondern die Wahl *welcher Inhalt* sichtbar ist (Brief | Einstellungen). Dafür ist eine Radiogruppe im Segment-Design richtig: der Zustand steckt im Namen (WCAG 2.5.3), die Gruppe ist ein Tab-Stopp mit Pfeiltasten, und CSS-only bleibt es ohnehin (`:has(#modus-einstellungen:checked)`). Verboten bleibt der Radio-Nachbau eines *Schalters*, also einer Einstellung mit An/Aus-Wirkung. |
 | A58 | HARD BAN | Theme-Wahl als Radio-Segmented-Control mit je einem Button pro Modus | ein zyklischer Toggle (`Auto → Hell → Dunkel`) auf `:root[data-theme]`, dazu `light-dark()` und `color-scheme: light dark` | Zwei Radios können „Auto (System)" baulich nicht ausdrücken und verbrauchen zwei Klickziele. |
 | A60 | HARD BAN | globalen UI-Zustand per JS-Klassen schalten (`classList.add('active')` auf Wrapper, um Sektionen ein-/auszublenden) | versteckter nativer Schalter + `:has()` im CSS; JS **nur** für Anti-FOUC-Restore beim Boot und zum Persistieren im `change`-Handler | Der Zustand lebt im DOM statt in einer JS-Variable, ist tastaturbedienbar und überlebt ohne Sync-Code. |
-| A62 | HARD BAN | aktive Zustände von Bedienelementen über `classList.add('active')` ausdrücken | `aria-pressed="true\|false"`, Styling per `button[aria-pressed="true"]` | Eine Quelle für Semantik **und** Styling; Screenreader bekommen den Zustand geschenkt. |
+| A62 | HARD BAN | aktive Zustände von Bedienelementen über `classList.add('active')` ausdrücken | `data-pressed="true\|false"`, Styling per `button[data-pressed="true"]` | Eine Quelle für Styling und Zustand, kein zweiter Klassenzustand. |
 
 ### Theming & Papier
 

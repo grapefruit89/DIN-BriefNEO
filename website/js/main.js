@@ -61,7 +61,6 @@ if (document.readyState === 'loading') {
  */
 function zeigeBootFehler(schritt, fehler) {
   const box = document.createElement('div');
-  box.setAttribute('role', 'alert');
   box.style.cssText =
     'position:fixed;inset:auto 0 0 0;z-index:9999;padding:12px 16px;background:#7f1d1d;color:#fff;' +
     'font:14px/1.4 system-ui,sans-serif;white-space:pre-wrap';

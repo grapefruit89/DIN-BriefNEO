@@ -14,8 +14,8 @@
  * Städten, Firmen-Badges) — die hat echte Fachlogik, kein Gerüst.
  *
  * BEDIENMUSTER (woran sich das Geraet orientiert):
- *  - **WAI-ARIA Combobox/Listbox**: `role=option`, `aria-selected`,
- *    `aria-expanded`; Auswahl NUR durch explizite Aktion (Klick/Enter).
+ *  - **Zustand als data-Attribut**: `data-selected` an der Zeile,
+ *    `data-expanded` am Feld; Auswahl NUR durch explizite Aktion (Klick/Enter).
  *  - **Light Dismiss** der Popover-API: Klick ausserhalb und Esc schliessen von
  *    selbst; `blur` behandeln wir zusaetzlich, weil ein Auto-Popover beim
  *    Wegtabben offen bliebe.
@@ -81,34 +81,14 @@ export function klemmeAnSatzspiegel(popover, feldEl) {
 }
 
 /**
- * Verbindet ein Feld mit seiner Vorschlagsliste nach dem WAI-ARIA-Combobox-
- * Muster (APG „Combobox with Listbox Popup"). Vier Angaben gehoeren dazu:
- * `role="combobox"` am Feld, `aria-controls` auf die Liste, `aria-expanded`
- * fuer offen/geschlossen und `aria-activedescendant` fuer die markierte Zeile.
- *
- * Ohne `role="combobox"` ignoriert ein Screenreader `aria-expanded` am
- * Textfeld und liest die Liste nie vor — die Pfeiltasten bewegen dann eine
- * Auswahl, die nur farblich sichtbar ist (Befund 2026-12-14).
+ * Verbindet ein Feld mit seiner Vorschlagsliste: setzt den Startzustand
+ * `data-expanded="false"` am Feld. Mehr Zustand traegt das Feld nicht.
  * @param {HTMLElement} feld
  * @param {HTMLElement} popover
  */
-export function verbindeCombobox(feld, popover) {
+export function verbindeFeld(feld, popover) {
   if (!popover.id) return;
-  feld.setAttribute('role', 'combobox');
-  feld.setAttribute('aria-autocomplete', 'list');
-  feld.setAttribute('aria-controls', popover.id);
-  if (!feld.hasAttribute('aria-expanded')) feld.setAttribute('aria-expanded', 'false');
-}
-
-/**
- * Meldet die markierte Zeile, OHNE den Fokus aus dem Feld zu nehmen — genau
- * dafuer ist `aria-activedescendant` da. Ohne ID wird die Angabe entfernt.
- * @param {HTMLElement} feld
- * @param {HTMLElement | null | undefined} li
- */
-export function markiereAktiv(feld, li) {
-  if (li?.id) feld.setAttribute('aria-activedescendant', li.id);
-  else feld.removeAttribute('aria-activedescendant');
+  if (!feld.hasAttribute('data-expanded')) feld.setAttribute('data-expanded', 'false');
 }
 
 /**
@@ -141,8 +121,7 @@ function standardZeichne(liste, popover, optionen) {
     li.className = 'suggestion-item';
     li.dataset.typ = v.gruppe ? 'stadt' : 'adresse';
     if (v.gruppe) li.dataset.gruppe = v.gruppe;
-    li.setAttribute('role', 'option');
-    li.setAttribute('aria-selected', v.text === aktuell ? 'true' : 'false');
+    li.setAttribute('data-selected', v.text === aktuell ? 'true' : 'false');
     li.dataset.index = String(index);
 
     const main = document.createElement('span');
@@ -163,7 +142,7 @@ function standardZeichne(liste, popover, optionen) {
 }
 
 /**
- * EIN Bedien-Geruest fuer alle Vorschlagslisten: ARIA, Pfeile/Enter/Escape/Tab,
+ * EIN Bedien-Geruest fuer alle Vorschlagslisten: Zustand, Pfeile/Enter/Escape/Tab,
  * Blur, Klick-Delegation, Oeffnen/Schliessen. Das Zeichnen der Zeilen kommt aus
  * `cfg.zeichne`; die Fachlogik (was passiert bei Auswahl) aus `cfg.beiWahl`.
  *
@@ -197,7 +176,7 @@ export function verbindeListe(cfg) {
   if (!felder.length || !(popover instanceof HTMLElement)) {
     return { rendere: () => {}, schliessen: () => {}, leeren: () => {}, zerstoeren: () => {} };
   }
-  for (const f of felder) verbindeCombobox(f, popover);
+  for (const f of felder) verbindeFeld(f, popover);
 
   /** @type {any[]} */
   let eintraege = [];
@@ -216,21 +195,16 @@ export function verbindeListe(cfg) {
   /**
    * @param {HTMLElement[]} items
    * @param {number} index
-   * @param {HTMLElement} [traeger]
    */
-  const markiere = (items, index, traeger) => {
+  const markiere = (items, index) => {
     items.forEach((li, i) => {
-      li.setAttribute('aria-selected', String(i === index));
+      li.setAttribute('data-selected', String(i === index));
     });
-    markiereAktiv(traeger || feldAktiv(), items[index]);
   };
 
   const schliessen = () => {
     hidePopoverSafe(popover);
-    for (const f of felder) {
-      f.setAttribute('aria-expanded', 'false');
-      f.removeAttribute('aria-activedescendant');
-    }
+    for (const f of felder) f.setAttribute('data-expanded', 'false');
   };
 
   /** @param {any} v @param {HTMLElement} [traeger] */
@@ -250,18 +224,14 @@ export function verbindeListe(cfg) {
     eintraege = Array.isArray(liste) ? liste : [];
     meta = optionen;
     popover.replaceChildren();
-    for (const f of felder) f.removeAttribute('aria-activedescendant');
     const zeichne = cfg.zeichne || standardZeichne;
     zeichne(eintraege, popover, optionen);
     const rows = waehlbar();
     rows.forEach((li, i) => {
       if (popover.id) li.id = `${popover.id}-opt-${i}`;
     });
-    /* Kein automatisches aria-activedescendant beim Neuaufbau: die alte Zeile
-       ist ungueltig, und ein Screenreader wuerde sonst eine Zeile vorlesen,
-       die der Nutzer nie erreicht hat. Erst die Pfeiltaste markiert aktiv. */
     if (typeof optionen.vorauswahl === 'number' && rows[optionen.vorauswahl]) {
-      markiere(rows, optionen.vorauswahl, feldAktiv());
+      markiere(rows, optionen.vorauswahl);
     }
     klemmeAnSatzspiegel(popover, feldAktiv());
     cfg.groesse?.(popover, feldAktiv());
@@ -270,7 +240,7 @@ export function verbindeListe(cfg) {
     else hidePopoverSafe(popover);
     const aktiv = feldAktiv();
     for (const f of felder) {
-      f.setAttribute('aria-expanded', String(f === aktiv && hatInhalt));
+      f.setAttribute('data-expanded', String(f === aktiv && hatInhalt));
     }
   };
 
@@ -286,7 +256,7 @@ export function verbindeListe(cfg) {
     if (!items.length) return;
     const traeger = ev.currentTarget instanceof HTMLElement ? ev.currentTarget : feldAktiv();
     letzterTraeger = traeger;
-    const idx = items.findIndex((li) => li.getAttribute('aria-selected') === 'true');
+    const idx = items.findIndex((li) => li.getAttribute('data-selected') === 'true');
     if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
       ev.preventDefault();
       const richtung = ev.key === 'ArrowDown' ? 1 : -1;
@@ -298,7 +268,7 @@ export function verbindeListe(cfg) {
       } else {
         neu = Math.max(0, Math.min(items.length - 1, idx + richtung));
       }
-      markiere(items, neu, traeger);
+      markiere(items, neu);
     } else if (ev.key === 'Enter') {
       const v = eintraege[Number(items[Math.max(idx, 0)]?.dataset.index ?? 0)];
       if (v) {
@@ -355,7 +325,6 @@ export function verbindeListe(cfg) {
       for (const f of felder) {
         f.removeEventListener('keydown', beiTaste);
         f.removeEventListener('blur', beiBlur);
-        f.removeAttribute('aria-activedescendant');
       }
       popover.removeEventListener('mousedown', beiMaus);
       popover.removeEventListener('click', beiKlick);
@@ -365,7 +334,7 @@ export function verbindeListe(cfg) {
 
 /**
  * Fertige Vorschlagsliste mit Datenbezug: Tippen -> `cfg.hole` -> `rendere`.
- * Bedienung, ARIA und Zeichnen kommen aus `verbindeListe`.
+ * Bedienung, Zustand und Zeichnen kommen aus `verbindeListe`.
  *
  * @param {object} cfg
  * @param {string | HTMLElement} cfg.feld

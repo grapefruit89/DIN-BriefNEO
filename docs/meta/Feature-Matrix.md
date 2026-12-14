@@ -75,7 +75,7 @@ sections: [statusvokabular, 1-brief-und-din-grundfunktionen, 2-eingabe-anrede-un
 | Lokales Adressbuch | **eingefroren** | Datenschicht liegt in `parked/addon-verlauf/` (Absender/Empfänger), bewusst außerhalb von `website/`; UI und Speicherzeitpunkt offen — siehe B32 |
 | Optionale Straßen-/Hausnummernsuche | **aktiv · optional** | Geoapify nur mit Nutzer-Key und Netzverbindung; lokale Funktionen bleiben unabhängig |
 | API-Timeouts und Request-Abbruch | **aktiv** | `AbortSignal.timeout()` in `website/js/geoapify-addon.js` |
-| Tastaturbedienung der Vorschläge | **aktiv** | Pfeiltasten, Enter, Escape und ARIA-Listbox-Semantik |
+| Tastaturbedienung der Vorschläge | **aktiv** | Pfeiltasten, Enter, Escape; Zustand über `data-selected`/`data-expanded` |
 | Zero-Click-Autofill bei genau 1 Treffer | **verworfen** | Bewusst entfernt: Wer einen Treffer löscht, bekam ihn sofort wieder eingesetzt. Automatisch gefüllt wird nur PLZ → Ort; siehe DECISION-LOG 2026-11-23 |
 | Eingrenzungshinweis bei mehr als 5 Treffern | **offen** | Die ROADMAP behauptete die 3-Zonen-Logik als erledigt; im Code ist kein Hinweis-Modus nachgewiesen — siehe [#29](https://github.com/grapefruit89/DIN-BriefNEO/issues/29) |
 | Bidirektionales Formular-Orchestrieren | **verworfen** | Als separates Konzept verworfen; 1.500 Zeilen Adresslogik bleiben ohne zusätzlichen State-Sync-Overhead schlank (KISS) |

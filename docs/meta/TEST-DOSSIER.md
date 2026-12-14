@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 493 Fälle abdecken"
+title: "Test-Dossier: was die 491 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 493 Fälle in 126 Gruppen.
+**Zahl:** 491 Fälle in 127 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -61,7 +61,6 @@ dick** ein Bereich abgedeckt ist.
 | ortsVorschlaege: eine Wahrheit fuer Feld und Debug (2026-11-22) | 5 |
 | parseDinLetterPayload — Schema-Reihenfolge | 5 |
 | SettingsManager: Drill-Down Modus-Umschaltung (Seitenleiste) | 5 |
-| Strukturvertrag liegt nicht in der Design-Schicht (Befund B15) | 5 |
 | AddressDomain: Reine PLZ- und Adressauflösung (Phase 3) | 4 |
 | Amtliche Gemeinden je PLZ (OpenPLZ, 2026-12-10) | 4 |
 | Anlagen-Migration | 4 |
@@ -94,6 +93,7 @@ dick** ein Bereich abgedeckt ist.
 | Fristenrechner-Addon (§ 193 BGB, offline) | 3 |
 | Schalter-Semantik: eine Regel statt drei (B65) | 3 |
 | Strassen-Autovervollstaendigung (Geoapify) | 3 |
+| Strukturvertrag liegt nicht in der Design-Schicht (Befund B15) | 3 |
 | Tab-Sperre (B81, 2026-12-07) | 3 |
 | Textfelder sind native Felder (Migration 2026-11-12) | 3 |
 | Tote Zustaende bleiben weg (Issue #17, 2026-11-14) | 3 |
@@ -111,12 +111,11 @@ dick** ein Bereich abgedeckt ist.
 | Debug-Copy: PLZ-Rohdatensatz (2026-12-10) | 2 |
 | Debug-Panel: kein FOUC beim Reload (2026-12-10) | 2 |
 | DraftManager: localStorage-Roundtrip | 2 |
-| DraftManager: Stabilitäts-Audit & Quota-Fehlerbehandlung (B54) | 2 |
 | Druck: Absätze und @page-Regel | 2 |
 | Eingabe-Sperre bei voller Feldbreite (A49-Ausnahme) | 2 |
 | G10: Nur Chromium 158+ (Nutzer-Gesetz) | 2 |
+| G11: Kein ARIA/Screenreader-Markup (Nutzer-Gesetz) | 2 |
 | Init degradiert statt abzubrechen (Invariante 2026-11-22) | 2 |
-| Jedes Fokusziel hat eine benannte Gruppe (B75) | 2 |
 | Layout Stability / Zero CLS | 2 |
 | Local-Network-Hinweis im Agenten-Block (2026-12-07) | 2 |
 | Nachtpalette: Text fix, Flaechen abgeleitet (kein Invertieren) | 2 |
@@ -139,6 +138,7 @@ dick** ein Bereich abgedeckt ist.
 | #kern — kein toter data-bottom | 1 |
 | #restoreState — Kursiv | 1 |
 | Anlagen und Fusszeile als Root-Attribute (ADR-KISS-MINIMAL-JS, Weg 2) | 1 |
+| Ausgabegruppe (B75) | 1 |
 | B3-Fixes: Ziel-Sperre und veraltete Suchantworten | 1 |
 | B4: Undo-Historie nach fremdem Entwurf | 1 |
 | Betreff — Abstand zum Infoblock | 1 |
@@ -146,6 +146,7 @@ dick** ein Bereich abgedeckt ist.
 | Debug-Panel ist standardmaessig aus (2026-11-22) | 1 |
 | din-geschaeftsangaben — kein toter data-bottom | 1 |
 | DraftManager: Speicherzustand (B53) | 1 |
+| DraftManager: Stabilitäts-Audit & Quota-Fehlerbehandlung (B54) | 1 |
 | DraftManager: Undo/Redo | 1 |
 | E1: Herkunft der Rücksendezeile gehört in den Entwurf | 1 |
 | Ein/Aus-Schalter bleiben Haken, keine gestreckte Pille (2026-11-13) | 1 |

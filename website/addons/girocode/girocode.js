@@ -86,8 +86,7 @@ export function renderQrSvg(matrix, optionen = {}) {
       if (matrix[r][c]) pfad += `M${c + margin} ${r + margin}h1v1h-1z`;
     }
   }
-  const label = String(optionen.label ?? 'GiroCode').replace(/[<>&"]/g, '');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${pixel}" height="${pixel}" viewBox="0 0 ${gesamt} ${gesamt}" shape-rendering="crispEdges" role="img" aria-label="${label}"><rect width="100%" height="100%" fill="#fff"/><path d="${pfad}" fill="#000"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${pixel}" height="${pixel}" viewBox="0 0 ${gesamt} ${gesamt}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${pfad}" fill="#000"/></svg>`;
 }
 
 /* -------------------------------------------------------------------------
@@ -152,7 +151,6 @@ export function activate(ctx = {}) {
 
   const panel = document.createElement('section');
   panel.id = PANEL_ID;
-  panel.setAttribute('aria-label', 'GiroCode');
   panel.hidden = true;
   zeigeWennGestylt(panel, stil);
   const titel = document.createElement('strong');
@@ -160,13 +158,10 @@ export function activate(ctx = {}) {
   const betrag = document.createElement('input');
   betrag.type = 'text';
   betrag.placeholder = 'Betrag (z. B. 12,34)';
-  betrag.setAttribute('aria-label', 'Betrag');
   const zweck = document.createElement('input');
   zweck.type = 'text';
   zweck.placeholder = 'Verwendungszweck';
-  zweck.setAttribute('aria-label', 'Verwendungszweck');
   const status = document.createElement('output');
-  status.setAttribute('aria-live', 'polite');
   const code = document.createElement('div');
   code.className = 'gc-code';
   panel.append(titel, betrag, zweck, status, code);

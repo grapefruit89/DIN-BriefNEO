@@ -473,9 +473,9 @@ export function syncFormatState() {
 
   /* Keine Zustandsabfrage (A52): der Zustand wird am DOM abgelesen. */
   const el = inText && anchorNode ? (anchorNode instanceof Element ? anchorNode : anchorNode.parentElement) : null;
-  bold.setAttribute('aria-pressed', String(Boolean(el?.closest('b, strong'))));
-  italic.setAttribute('aria-pressed', String(Boolean(el?.closest('i, em'))));
-  quote.setAttribute('aria-pressed', String(Boolean(el?.closest('blockquote'))));
+  bold.setAttribute('data-pressed', String(Boolean(el?.closest('b, strong'))));
+  italic.setAttribute('data-pressed', String(Boolean(el?.closest('i, em'))));
+  quote.setAttribute('data-pressed', String(Boolean(el?.closest('blockquote'))));
 }
 
 /** Verdrahtet Fokus-, Blur- und Selection-Sync. Aufruf aus main.js. */
@@ -489,9 +489,6 @@ export function initFormatSync() {
 }
 
 export class UIProtections {
-  /** Drossel fuer die Screenreader-Ansage (einmal pro 1,5 s reicht). */
-  #letzteVollMeldung = 0;
-
   constructor() {
     /** @type {HTMLElement | null} */
     this.text = document.getElementById('text');
@@ -809,9 +806,9 @@ export class UIProtections {
   }
 
   /**
-   * „Feld voll": kurzer optischer Stopp und eine Ansage fuer Screenreader.
-   * Bewusst kein Toast (Nutzerwunsch 2026-11-12) — das Feld selbst zeigt den
-   * Stopp: roter Rahmen plus 180-ms-Ruckeln, danach wieder normal.
+   * „Feld voll": kurzer optischer Stopp. Bewusst kein Toast
+   * (Nutzerwunsch 2026-11-12) — das Feld selbst zeigt den Stopp: roter Rahmen
+   * plus 180-ms-Ruckeln, danach wieder normal.
    * @param {HTMLElement} feld
    */
   #meldeVoll(feld) {
@@ -821,17 +818,6 @@ export class UIProtections {
        prefers-reduced-motion (keine Animation) den Rahmen wieder abraeumt. */
     window.setTimeout(() => feld.removeAttribute('data-voll'), 450);
 
-    /* performance.now(): die Legacy-Datums-API ist per A48/TM1 verboten. */
-    const jetzt = performance.now();
-    if (jetzt - this.#letzteVollMeldung < 1500) return;
-    this.#letzteVollMeldung = jetzt;
-    try {
-      if (typeof document.ariaNotify === 'function') {
-        document.ariaNotify('Feld voll, kein Platz mehr', { priority: 'normal' });
-      }
-    } catch {
-      /* Experimentelle API darf den Eingabepfad nie blockieren. */
-    }
   }
 
   /**

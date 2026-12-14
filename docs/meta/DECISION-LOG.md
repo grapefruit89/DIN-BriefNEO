@@ -7482,3 +7482,42 @@ unbekannte Elemente werden ausgepackt. Die Tests sind damit ein Gitter gegen
 spätere „Optimierungen", keine belegte Lücke. Nebenbefund: der Quelltext
 entschärfter Skripte bleibt als sichtbarer Text stehen (z. B. „alert(1)") —
 harmlos, nicht Teil der Zusicherung.
+
+## 2026-12-14 — ARIA und Barrierefreiheits-Zusage entfernt (A71, P49, G11)
+
+Nutzer, wörtlich: „habe ich nicht brauche ich nicht möchte ich nicht!" und
+„exakt das ist das was ich will". ARIA hat für den Nutzer keine Funktion; es
+füllte nur den Accessibility-Baum und diente im Code zusätzlich als zweiter
+Zustandsträger.
+
+**Entfernt:**
+
+- **Zustand migriert, nicht gelöscht:** `aria-pressed` → `data-pressed`,
+  `aria-selected` → `data-selected`, `aria-expanded` → `data-expanded`.
+  Betroffen: 6 CSS-Selektoren in `sidebar.css`, `syncFormatState` in
+  `document.js`, Debug-Zoom in `debug-panel.js`, das Listen-Gerüst in
+  `suggestion-list.js` und `address.js`. `markiereAktiv` ist entfallen;
+  `verbindeCombobox` heißt jetzt `verbindeFeld` und setzt nur noch
+  `data-expanded="false"`.
+- **196 `aria-*`-Vorkommen und 21 `role=`-Angaben** aus `website/` entfernt
+  (davon 140 Attribute in `index.html`), dazu `ariaNotify`-Aufrufe
+  (`draft-manager.js`, `document.js`), `aria-live`/`role="alert"` in Addons und
+  Statusmeldungen, `aria-busy` im Addon-Dispatcher.
+- **Screenreader-Texte:** `legend`, `h1`/`h2` und der Unterrand-Hinweis mit
+  `class="sr-only"` sind entfallen; der `sr-only`-Span in der PLZ-Zeile ebenso.
+  Die CSS-Klasse `.sr-only` **bleibt** — sie versteckt die nativen Checkboxen
+  und Radios der Latch-Buttons; ohne sie erscheinen sichtbare Standard-Felder.
+- **`docs/norm/ACCESSIBILITY.md` gelöscht** (101 Zeilen, behauptete WCAG 2.2 AA,
+  BITV 2.0 und das WAI-ARIA-Combobox-Muster) und aus `docs/index.md` entfernt.
+  Kontrast-, Fokus- und Druckregeln bleiben unverändert gültig; sie hingen nie
+  an ARIA.
+- **Tests:** a11y-Zusicherungen entfernt oder auf `data-*` umgestellt
+  (Combobox-Tests 30c/30d, `aria-live`/`role`-Fälle, Zonen-/Gruppen-Benennung).
+  489 Fälle nach dem Umbau, 491 mit den zwei neuen Ratsche-Proben.
+
+**Ratsche:** `G11` in `AGENTS.md`, `A71` im Law-Catalog,
+`P49` in `tools/antipatterns/project.json` (Pattern
+`aria-*`/`role=`/`ariaNotify`, `*.js|*.css|*.html`), Probe in `test/all.js`
+scannt `website/index.html` und alle geladenen JS/CSS-Ressourcen. Ein
+Wiedereinbau bricht Fitness, CI und Pre-Commit. H10 und A62 sind auf die neue
+Doktrin gezogen (`data-pressed` statt `aria-pressed`).

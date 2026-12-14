@@ -23,7 +23,6 @@
 
   <!-- Fixture: Ansicht-Radiogruppe (statt Checkbox, Befund B14) -->
   <fieldset class="seitenleiste-modus">
-    <legend class="sr-only">Ansicht</legend>
     <div class="segmented-control">
       <input type="radio" name="ansicht-modus" id="modus-brief" value="brief" class="sr-only" checked>
       <label for="modus-brief">Brief</label>
@@ -54,18 +53,18 @@
   <!-- Feld-Markup wird aus website/index.html generiert:
        node tools/fixture.mjs --check (CI/Pre-Commit) prueft die Drift. -->
   <!-- fixture:felder:start -->
-<din-text id="text" data-font="10.5" data-feldtyp="rich mehrzeilig" role="textbox" aria-multiline="true" contenteditable="true" enterkeyhint="enter" spellcheck="true" autocapitalize="sentences" writingsuggestions="false" data-placeholder="Schreiben Sie hier den eigentlichen Inhalt Ihres Briefes…" aria-label="Text"></din-text>
-<textarea id="anlagen-angabe" name="anlagen-angabe" rows="2" data-feldtyp="mehrzeilig" spellcheck="false" autocapitalize="sentences" writingsuggestions="false" aria-label="Anlagen – eine pro Zeile" placeholder="eine Anlage pro Zeile">Anlage 1</textarea>
-<textarea id="betreff" rows="1" data-feldtyp="betreff" data-font="12" placeholder="Betreffzeile hier eingeben" aria-label="Betreff" autocomplete="off" spellcheck="true" autocapitalize="sentences" maxlength="140"></textarea>
-<input type="text" id="empfaenger-firma" data-atom enterkeyhint="next" placeholder="Firma / Institution (optional)" aria-label="Firma" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="50">
-<input type="text" id="empfaenger-name" data-atom enterkeyhint="next" placeholder="Empfänger Name" aria-label="Name des Empfängers" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
-<input type="text" id="empfaenger-strasse" data-atom enterkeyhint="next" placeholder="Straße &amp; Hausnummer" aria-label="Straße und Hausnummer" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
-<input type="text" id="empfaenger-ort" data-atom enterkeyhint="next" placeholder="PLZ &amp; Ort" aria-label="Postleitzahl und Ort" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
-<input type="text" id="anrede" data-atom data-font="10.5" class="single-line" placeholder="Sehr geehrte Damen und Herren," aria-label="Anrede" autocomplete="off" spellcheck="false" autocapitalize="sentences" maxlength="70">
+<din-text id="text" data-font="10.5" data-feldtyp="rich mehrzeilig" contenteditable="true" enterkeyhint="enter" spellcheck="true" autocapitalize="sentences" writingsuggestions="false" data-placeholder="Schreiben Sie hier den eigentlichen Inhalt Ihres Briefes…"></din-text>
+<textarea id="anlagen-angabe" name="anlagen-angabe" rows="2" data-feldtyp="mehrzeilig" spellcheck="false" autocapitalize="sentences" writingsuggestions="false" placeholder="eine Anlage pro Zeile">Anlage 1</textarea>
+<textarea id="betreff" rows="1" data-feldtyp="betreff" data-font="12" placeholder="Betreffzeile hier eingeben" autocomplete="off" spellcheck="true" autocapitalize="sentences" maxlength="140"></textarea>
+<input type="text" id="empfaenger-firma" data-atom enterkeyhint="next" placeholder="Firma / Institution (optional)" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="50">
+<input type="text" id="empfaenger-name" data-atom enterkeyhint="next" placeholder="Empfänger Name" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
+<input type="text" id="empfaenger-strasse" data-atom enterkeyhint="next" placeholder="Straße &amp; Hausnummer" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
+<input type="text" id="empfaenger-ort" data-atom enterkeyhint="next" placeholder="PLZ &amp; Ort" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="45">
+<input type="text" id="anrede" data-atom data-font="10.5" class="single-line" placeholder="Sehr geehrte Damen und Herren," autocomplete="off" spellcheck="false" autocapitalize="sentences" maxlength="70">
 <!-- fixture:felder:end -->
   <ul id="plz-suggestions-popover" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
   
-  <input id="input-geoapify-key" aria-label="Geoapify-Key (Test)">
+
   
 
   <h2>Ergebnisse</h2>

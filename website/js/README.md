@@ -148,7 +148,7 @@ Die Module folgen einem hierarchischen Schichtenmodell (von unbeeinflussten Grun
 * **Details:**
   - Schützt State-Leaks durch gezielten `targetLock`-Reset.
   - Zeichnet die reiche PLZ-/Firmenzeile (`zeichneUniversal`) und entscheidet
-    die Auswahl (`waehleUniversal`). Bedienung, Tastatur und ARIA liegen im
+    die Auswahl (`waehleUniversal`). Bedienung, Tastatur und Zustand liegen im
     gemeinsamen Gerüst
     [`suggestion-list.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/suggestion-list.js)
     (`verbindeListe()` mit `cfg.felder`, `cfg.zeichne`, `cfg.beiWahl`) — dasselbe
@@ -179,7 +179,6 @@ Die Module folgen einem hierarchischen Schichtenmodell (von unbeeinflussten Grun
 * **Details:**
   - Hält Snapshot-Stack im Speicher; vermeidet redundante `JSON.stringify`-Aufrufe.
   - Debounced Auto-Save auf Inaktivität (500 ms) via EventBus.
-  - Informiert Screenreader per nativer `Document.ariaNotify`-API.
 
 #### [`settings.js`](file:///home/moritz/repos/DIN-BriefNEO/website/js/settings.js)
 * **Zweck:** Steuerung der Seitenleiste und Benutzerkonfiguration (Layout, Theme, Hilfslinien, Plugins).

@@ -289,7 +289,10 @@ export class SignatureFeature {
       this.saveState();
       this.#updateButtonState(true);
     } catch (error) {
+      /* B107: auch dieser Pfad war still. Schlaegt die WebP-Kompression fehl,
+         passierte nach dem Klick auf "laden" sichtbar nichts. */
       console.warn('[Signature] convertToBlob / save failed:', error);
+      notify(Constants.TOASTS.SIGNATURE.SAVE_ERROR, 'error');
     }
   }
 

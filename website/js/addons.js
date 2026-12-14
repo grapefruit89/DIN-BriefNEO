@@ -1,4 +1,5 @@
 // @ts-check
+import { Constants, notify } from './core.js';
 // @adr [[ADR-KISS-MINIMAL-JS]] {AddonManager}
 
 /**
@@ -151,6 +152,9 @@ export async function toggleAddon(id, enabled, ctx = {}) {
   } catch (err) {
     activePlugins.delete(id);
     console.error(`[AddonManager] Fehler beim Aktivieren von Plugin "${id}":`, err);
+    /* B107: ein Klick auf den Schalter, der nichts tut, ist ein Fehlerfall —
+       vorher blieb nur eine Konsolenzeile. */
+    notify(Constants.TOASTS.SYSTEM.ADDON_ERROR, 'error');
   }
 }
 
@@ -176,6 +180,12 @@ export function initAddonDispatcher(root = document) {
 
     btn.setAttribute('aria-busy', 'true');
     invokeAddon(addonId, action, arg, { event: e })
+      .catch((err) => {
+        /* invokeAddon loggt bereits; der Nutzer braucht eine sichtbare Meldung,
+           sonst endet der Klick nach dem Spinner ohne Wirkung (B107). */
+        console.error(`[AddonManager] Aktion "${action}" von "${addonId}" fehlgeschlagen:`, err);
+        notify(Constants.TOASTS.SYSTEM.ADDON_ERROR, 'error');
+      })
       .finally(() => {
         btn.removeAttribute('aria-busy');
       });
@@ -187,6 +197,9 @@ export function initAddonDispatcher(root = document) {
     if (!target || !(target instanceof HTMLInputElement) || !target.dataset.addonToggle) return;
 
     const addonId = target.dataset.addonToggle;
-    toggleAddon(addonId, target.checked, { event: e });
+    toggleAddon(addonId, target.checked, { event: e }).catch(() => {
+      /* toggleAddon meldet den Fehler selbst; dieser Fang haelt die Konsole
+         frei von unbehandelten Ablehnungen. */
+    });
   });
 }

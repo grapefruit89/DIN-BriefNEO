@@ -56,7 +56,9 @@ export const Constants = {
       NETWORK_ERROR: '⚠️ Geoapify-Suche fehlgeschlagen (Netzwerk?). Der Key bleibt erhalten.'
     },
     SYSTEM: {
-      SAVE_ERROR: '❌ Fehler beim Speichern!'
+      SAVE_ERROR: '❌ Fehler beim Speichern!',
+      ADDON_ERROR: '❌ Das Zusatzwerkzeug konnte nicht geladen werden.',
+      ORTE_ERROR: '⚠️ Ortsverzeichnis nicht verfügbar — PLZ-Vorschläge bleiben aus.'
     }
   }
 };

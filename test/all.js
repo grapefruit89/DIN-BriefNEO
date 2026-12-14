@@ -4291,10 +4291,14 @@ describe('PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill)', () =>
     assertEqual(ortEl.getAttribute('role'), 'combobox', 'Ort-Feld ist die Combobox');
     assertEqual(ortEl.getAttribute('aria-controls'), 'plz-suggestions-popover');
 
+    /* Fokus ist Teil des Vertrags: nur das fokussierte Feld ist „expanded". */
+    ortEl.focus();
     Field.setValue(ortEl, 'bonn');
     ortEl.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
     await new Promise(r => setTimeout(r, 250));
     assertEqual(ortEl.getAttribute('aria-expanded'), 'true', 'geoeffnete Liste meldet expanded');
+    const firmaFeld = document.getElementById('empfaenger-firma');
+    assertEqual(firmaFeld?.getAttribute('aria-expanded'), 'false', 'die anderen Comboboxen bleiben zu');
 
     const items = [...popover.querySelectorAll('li.suggestion-item')];
     const ersteId = items[0]?.id || '';
@@ -4306,6 +4310,12 @@ describe('PLZ-Autocomplete UI-Cases (Teil 6: Case A, B, C & Doppel-Fill)', () =>
     const aktivEl = document.getElementById(aktiv);
     assert(aktivEl instanceof HTMLElement, `aria-activedescendant zeigt auf ein Element (${aktiv})`);
     assertEqual(aktivEl?.getAttribute('role'), 'option', 'Ziel ist eine Option');
+
+    /* Neuaufbau beim Weitertippen: die alte Markierung ist dann ungueltig. */
+    Field.setValue(ortEl, 'bonn');
+    ortEl.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
+    await new Promise(r => setTimeout(r, 250));
+    assertEqual(ortEl.hasAttribute('aria-activedescendant'), false, 'Neuaufbau raeumt die alte Zeile');
 
     ortEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await new Promise(r => setTimeout(r, 50));

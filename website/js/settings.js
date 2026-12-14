@@ -325,6 +325,19 @@ export class SettingsManager {
       });
     }
 
+    /* Der Fuss-Schalter im Brief soll das Addon automatisch mit einschalten,
+       wenn es noch aus ist (Nutzerregel 2026-12-14: Fusszeile anzeigen). */
+    const fussSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-fuss'));
+    if (fussSwitch) {
+      fussSwitch.addEventListener('change', () => {
+        if (!this.isReady) return;
+        if (!fussSwitch.checked || this.settings.pluginGeschaeftsangaben === true) return;
+        this.settings.pluginGeschaeftsangaben = true;
+        this.updateSettings();
+        void toggleAddon('geschaeftsangaben', true);
+      });
+    }
+
     const pluginGeschaeft = this.pluginGeschaeftSwitch;
     if (pluginGeschaeft) {
       pluginGeschaeft.addEventListener('change', () => {

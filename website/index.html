@@ -77,6 +77,10 @@
             <label for="toggle-fokus-modus" class="icon-btn" title="Fokus-Modus">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-focus"><circle cx="12" cy="12" r="3"></circle><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path></svg>
             </label>
+            <input type="checkbox" id="plugin-brieffenster" class="sr-only" data-addon-toggle="brieffenster">
+            <label for="plugin-brieffenster" class="icon-btn" title="Brieffenster (DIN)">
+              <svg class="icon"><use href="#i-ruler"></use></svg>
+            </label>
             <button type="button" id="btn-theme-toggle" class="icon-btn theme-toggle-btn">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon theme-icon-auto lucide lucide-sun-moon"><path d="M12 2v2"></path><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"></path><path d="M16 12a4 4 0 0 0-4-4"></path><path d="m19 5-1.256 1.256"></path><path d="M20 12h2"></path></svg>
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon theme-icon-light lucide lucide-sun"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
@@ -98,34 +102,40 @@
         </fieldset>
 
         <seitenleiste-schnellstart class="seitenleiste-export-group">
-          <button type="button" id="btn-testbrief" class="btn btn-accent w-full" data-addon="testbrief" data-addon-action="start" title="Zufälligen DIN-5008-Musterbrief generieren">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-            <span>Musterbrief laden</span>
-          </button>
-          <seitenleiste-zeile class="seitenleiste-btn-row">
-            <button type="button" id="btn-print" class="btn primary w-full" title="Drucken oder als PDF speichern"><svg class="icon"><use href="#i-print"></use></svg> Drucken</button>
-            <button type="button" id="btn-export-dinletter" class="btn w-full" title="Exportiert den Brief als .json-Datei"><svg class="icon"><use href="#i-download"></use></svg> Exportieren</button>
-          </seitenleiste-zeile>
-          <seitenleiste-zeile class="seitenleiste-btn-row">
-            <button type="button" id="btn-import-dinletter" class="btn w-full" title="Importiert eine .json-Datei und ersetzt den aktuellen Brief"><svg class="icon"><use href="#i-folder"></use></svg> Öffnen</button>
+          <button type="button" id="btn-print" class="btn primary w-full" title="Drucken oder als PDF speichern"><svg class="icon"><use href="#i-print"></use></svg> Drucken / PDF</button>
+          <seitenleiste-zeile class="seitenleiste-aktionen-leiste">
+            <button type="button" id="btn-export-dinletter" class="btn btn-kompakt w-full" title="Exportiert den Brief als .json-Datei"><svg class="icon"><use href="#i-download"></use></svg> Exportieren</button>
+            <button type="button" id="btn-import-dinletter" class="btn btn-kompakt w-full" title="Importiert eine .json-Datei und ersetzt den aktuellen Brief"><svg class="icon"><use href="#i-folder"></use></svg> Öffnen</button>
             <input type="file" id="dinletter-uploader" accept=".json,application/json" hidden tabindex="-1">
-            <button type="button" id="btn-copy-dinletter" class="btn w-full" title="Kopiert das vollständige Brief-JSON direkt in die Zwischenablage"><svg class="icon"><use href="#i-copy"></use></svg> Kopieren</button>
-          </seitenleiste-zeile>
-          <seitenleiste-zeile class="seitenleiste-btn-row">
+            <button type="button" id="btn-copy-dinletter" class="btn btn-kompakt w-full" title="Kopiert das vollständige Brief-JSON direkt in die Zwischenablage"><svg class="icon"><use href="#i-copy"></use></svg> Kopieren</button>
             <button type="button" id="btn-export-md" class="btn btn-kompakt w-full" title="Lädt den Brief als Markdown-Datei (.md) herunter"><svg class="icon"><use href="#i-download"></use></svg> Markdown</button>
           </seitenleiste-zeile>
         </seitenleiste-schnellstart>
 
         <section id="zone-dokument" class="seitenleiste-zone">
 
-          <!-- Adressen zuerst: der Brief beginnt mit dem Empfaenger. -->
-          
-          <ul id="plz-suggestions-popover" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
-          <ul id="strasse-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
-          <ul id="anrede-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
-          <ul id="gruss-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
+          <!-- 1. Textformatierung -->
+          <seitenleiste-gruppe class="seitenleiste-subgroup">
+            <seitenleiste-feld class="seitenleiste-field-group">
+              <h3 class="seitenleiste-label" id="titel-textformatierung">Textformatierung</h3>
+              <seitenleiste-zeile class="seitenleiste-btn-row format-reihe">
+                <button type="button" id="btn-bold" class="btn btn-format" data-pressed="false">
+                  <span class="format-label">Fett</span>
+                  <kbd class="format-taste">Strg+B</kbd>
+                </button>
+                <button type="button" id="btn-italic" class="btn btn-format" data-pressed="false">
+                  <span class="format-label">Kursiv</span>
+                  <kbd class="format-taste">Strg+I</kbd>
+                </button>
+                <button type="button" id="btn-quote" class="btn btn-format" data-pressed="false">
+                  <span class="format-label">Zitat</span>
+                  <kbd class="format-taste">Strg+Q</kbd>
+                </button>
+              </seitenleiste-zeile>
+            </seitenleiste-feld>
+          </seitenleiste-gruppe>
 
-          <!-- 2. Briefelemente -->
+          <!-- 2. Postvermerk -->
           <seitenleiste-gruppe class="seitenleiste-subgroup">
             <seitenleiste-feld class="seitenleiste-field-group">
               <label for="seitenleiste-postvermerk-select" class="seitenleiste-label">Postvermerk</label>
@@ -151,56 +161,9 @@
             </seitenleiste-feld>
           </seitenleiste-gruppe>
 
-          <!-- 3. Textformatierung -->
-          <seitenleiste-gruppe class="seitenleiste-subgroup">
-            <seitenleiste-feld class="seitenleiste-field-group">
-              <h3 class="seitenleiste-label" id="titel-textformatierung">Textformatierung</h3>
-              
-              <seitenleiste-zeile class="seitenleiste-btn-row format-reihe">
-                <button type="button" id="btn-bold" class="btn btn-format" data-pressed="false">
-                  <span class="format-label">Fett</span>
-                  <kbd class="format-taste">Strg+B</kbd>
-                </button>
-                <button type="button" id="btn-italic" class="btn btn-format" data-pressed="false">
-                  <span class="format-label">Kursiv</span>
-                  <kbd class="format-taste">Strg+I</kbd>
-                </button>
-                <button type="button" id="btn-quote" class="btn btn-format" data-pressed="false">
-                  <span class="format-label">Zitat</span>
-                  <kbd class="format-taste">Strg+Q</kbd>
-                </button>
-              </seitenleiste-zeile>
-            </seitenleiste-feld>
-          </seitenleiste-gruppe>
-
-          <fieldset class="seitenleiste-field-group seitenleiste-latch-group">
-            <legend class="seitenleiste-label">Brief-Optionen</legend>
-            <seitenleiste-ratsche class="latch-item">
-              <input type="checkbox" id="toggle-falzmarken" class="sr-only" checked>
-              <label for="toggle-falzmarken" class="btn-latch">
-                <span class="btn-latch-left">
-                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-scissors"></use></svg></span>
-                  <span class="btn-latch-text">Falz- &amp; Lochmarken</span>
-                </span>
-                <span class="btn-latch-led"></span>
-              </label>
-            </seitenleiste-ratsche>
-            <seitenleiste-ratsche class="latch-item" data-addon="geschaeftsangaben">
-              <input type="checkbox" id="toggle-fuss" class="sr-only">
-              <label for="toggle-fuss" class="btn-latch">
-                <span class="btn-latch-left">
-                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-building"></use></svg></span>
-                  <span class="btn-latch-text">Geschäftszeile (Fußblock)</span>
-                </span>
-                <span class="btn-latch-led"></span>
-              </label>
-            </seitenleiste-ratsche>
-          </fieldset>
-          <!-- Layout zuletzt: global, selten, wirkt auf das ganze Blatt. -->
-          <!-- 1. Format & Ansicht -->
+          <!-- 3. DIN-Layout & Marken (Brief-Vertrag: bleibt in zone-dokument) -->
           <fieldset class="seitenleiste-field-group">
-            <legend class="seitenleiste-label">DIN-Brief Layout</legend>
-            
+            <legend class="seitenleiste-label">DIN-Layout &amp; Marken</legend>
             <seitenleiste-segmente class="segmented-control segmented-control-layout">
               <input type="radio" name="layout-form" id="btn-form-a" value="form-a" class="sr-only">
               <label for="btn-form-a" title="Form A: Hoher Briefkopf (27mm)">Form A</label>
@@ -217,20 +180,34 @@
                 <span class="btn-latch-led"></span>
               </label>
             </seitenleiste-ratsche>
-            
-
             <seitenleiste-ratsche class="latch-item">
-              <input type="checkbox" id="plugin-brieffenster" class="sr-only" data-addon-toggle="brieffenster">
-              <label for="plugin-brieffenster" class="btn-latch">
+              <input type="checkbox" id="toggle-falzmarken" class="sr-only" checked>
+              <label for="toggle-falzmarken" class="btn-latch">
                 <span class="btn-latch-left">
-                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-ruler"></use></svg></span>
-                  <span class="btn-latch-text">Brieffenster (DIN)</span>
+                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-scissors"></use></svg></span>
+                  <span class="btn-latch-text">Falz- &amp; Lochmarken</span>
                 </span>
                 <span class="btn-latch-led"></span>
               </label>
             </seitenleiste-ratsche>
           </fieldset>
 
+          <!-- 4. Fußzeile anzeigen (aktiviert das Addon bei Bedarf mit) -->
+          <fieldset class="seitenleiste-field-group seitenleiste-latch-group">
+            <legend class="seitenleiste-label">Fußzeile anzeigen</legend>
+            <seitenleiste-ratsche class="latch-item" data-addon="geschaeftsangaben">
+              <input type="checkbox" id="toggle-fuss" class="sr-only">
+              <label for="toggle-fuss" class="btn-latch">
+                <span class="btn-latch-left">
+                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-building"></use></svg></span>
+                  <span class="btn-latch-text">Geschäftszeile (Fußblock)</span>
+                </span>
+                <span class="btn-latch-led"></span>
+              </label>
+            </seitenleiste-ratsche>
+          </fieldset>
+
+          <!-- 5. Unterschrift / Stempel -->
           <seitenleiste-feld class="seitenleiste-field-group">
             <span class="seitenleiste-label">Unterschrift / Stempel</span>
             <button type="button" id="btn-unterschrift-aktion" class="btn w-full" data-state="empty">
@@ -244,147 +221,149 @@
         <!-- Zone 3: Grundeinstellungen & Setup -->
         
         <section id="zone-setup" class="seitenleiste-zone seitenleiste-setup">
-          <seitenleiste-inhalt class="seitenleiste-setup-content">
-            <h3 class="seitenleiste-label">Typografie</h3>
-            <seitenleiste-feld class="seitenleiste-field-group">
-              <label for="select-schriftart" class="seitenleiste-label">Schriftart / Stil</label>
-              <select id="select-schriftart" class="seitenleiste-select w-full">
-                <optgroup label="Standard">
-                  <option value="default" selected>Inter</option>
-                </optgroup>
-              </select>
-              <button type="button" id="btn-schrift-aktion" class="btn w-full" data-font-state="empty">
-                <svg class="icon"><use href="#i-font"></use></svg> Eigene Schriftart laden
-              </button>
-              <input type="file" id="font-uploader" accept=".woff2,.ttf,.otf" class="hidden">
-            </seitenleiste-feld>
+          <seitenleiste-feld class="seitenleiste-field-group">
+            <label for="select-schriftart" class="seitenleiste-label">Schriftart / Stil</label>
+            <select id="select-schriftart" class="seitenleiste-select w-full">
+              <optgroup label="Standard">
+                <option value="default" selected>Inter</option>
+              </optgroup>
+            </select>
+            <button type="button" id="btn-schrift-aktion" class="btn w-full" data-font-state="empty">
+              <svg class="icon"><use href="#i-font"></use></svg> Eigene Schriftart laden
+            </button>
+            <input type="file" id="font-uploader" accept=".woff2,.ttf,.otf" class="hidden">
+          </seitenleiste-feld>
 
-            <h3 class="seitenleiste-label">Adressen</h3>
-            <seitenleiste-feld class="seitenleiste-field-group">
-              <p class="key-zeile">
-                <label for="input-geoapify-key" class="seitenleiste-label">Geoapify API-Key</label>
-                <a
-                  class="key-hint-link"
-                  href="https://myprojects.geoapify.com/projects"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                 >hier erstellen</a>
-              </p>
-              <input
-                type="password"
-                id="input-geoapify-key"
-                class="input-field"
-                autocomplete="off"
-                spellcheck="false"
-                placeholder="Key einfügen (optional für Adress-Vorschläge)…">
-              <small id="geoapify-status" class="input-status-hint"></small>
-            </seitenleiste-feld>
+          <seitenleiste-feld class="seitenleiste-field-group">
+            <p class="key-zeile">
+              <label for="input-geoapify-key" class="seitenleiste-label">Geoapify API-Key</label>
+              <a
+                class="key-hint-link"
+                href="https://myprojects.geoapify.com/projects"
+                target="_blank"
+                rel="noopener noreferrer"
+               >hier erstellen</a>
+            </p>
+            <input
+              type="password"
+              id="input-geoapify-key"
+              class="input-field"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Key einfügen (optional für Adress-Vorschläge)…">
+            <small id="geoapify-status" class="input-status-hint"></small>
+          </seitenleiste-feld>
 
-            <seitenleiste-gruppe class="seitenleiste-subgroup">
-              <h3 class="seitenleiste-label">Erweiterungen (Plugins)</h3>
-              <seitenleiste-ratsche class="latch-item">
-                <input type="checkbox" id="plugin-geschaeftsangaben" class="sr-only" data-addon-toggle="geschaeftsangaben">
-                <label for="plugin-geschaeftsangaben" class="btn-latch">
-                  <span class="btn-latch-left">
-                    <span class="btn-latch-icon"><svg class="icon"><use href="#i-building"></use></svg></span>
-                    <span class="btn-latch-text">Geschäftsangaben (§ 35a)</span>
-                  </span>
-                  <span class="btn-latch-led"></span>
-                </label>
-              </seitenleiste-ratsche>
-              <seitenleiste-ratsche class="latch-item">
-                <input type="checkbox" id="plugin-girocode" class="sr-only" data-addon-toggle="girocode">
-                <label for="plugin-girocode" class="btn-latch">
-                  <span class="btn-latch-left">
-                    <span class="btn-latch-icon"><svg class="icon"><use href="#i-link"></use></svg></span>
-                    <span class="btn-latch-text">GiroCode (EPC-QR)</span>
-                  </span>
-                  <span class="btn-latch-led"></span>
-                </label>
-              </seitenleiste-ratsche>
-              <seitenleiste-ratsche class="latch-item">
-                <input type="checkbox" id="plugin-fristenrechner" class="sr-only" data-addon-toggle="fristenrechner">
-                <label for="plugin-fristenrechner" class="btn-latch">
-                  <span class="btn-latch-left">
-                    <span class="btn-latch-icon"><svg class="icon"><use href="#i-file-text"></use></svg></span>
-                    <span class="btn-latch-text">Fristenrechner</span>
-                  </span>
-                  <span class="btn-latch-led"></span>
-                </label>
-              </seitenleiste-ratsche>
-              <seitenleiste-ratsche class="latch-item">
-                <input type="checkbox" id="toggle-debug" class="sr-only">
-                <label for="toggle-debug" class="btn-latch">
-                  <span class="btn-latch-left">
-                    <span class="btn-latch-icon"><svg class="icon"><use href="#i-bug"></use></svg></span>
-                    <span class="btn-latch-text">Debug-Panel</span>
-                  </span>
-                  <span class="btn-latch-led"></span>
-                </label>
-              </seitenleiste-ratsche>
+          <seitenleiste-gruppe class="seitenleiste-subgroup">
+            <h3 class="seitenleiste-label">Erweiterungen (Plugins)</h3>
+            <seitenleiste-ratsche class="latch-item">
+              <input type="checkbox" id="plugin-geschaeftsangaben" class="sr-only" data-addon-toggle="geschaeftsangaben">
+              <label for="plugin-geschaeftsangaben" class="btn-latch">
+                <span class="btn-latch-left">
+                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-building"></use></svg></span>
+                  <span class="btn-latch-text">Geschäftsangaben (§ 35a)</span>
+                </span>
+                <span class="btn-latch-led"></span>
+              </label>
+            </seitenleiste-ratsche>
+            <seitenleiste-ratsche class="latch-item">
+              <input type="checkbox" id="plugin-girocode" class="sr-only" data-addon-toggle="girocode">
+              <label for="plugin-girocode" class="btn-latch">
+                <span class="btn-latch-left">
+                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-link"></use></svg></span>
+                  <span class="btn-latch-text">GiroCode (EPC-QR)</span>
+                </span>
+                <span class="btn-latch-led"></span>
+              </label>
+            </seitenleiste-ratsche>
+            <seitenleiste-ratsche class="latch-item">
+              <input type="checkbox" id="plugin-fristenrechner" class="sr-only" data-addon-toggle="fristenrechner">
+              <label for="plugin-fristenrechner" class="btn-latch">
+                <span class="btn-latch-left">
+                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-file-text"></use></svg></span>
+                  <span class="btn-latch-text">Fristenrechner</span>
+                </span>
+                <span class="btn-latch-led"></span>
+              </label>
+            </seitenleiste-ratsche>
+            <seitenleiste-ratsche class="latch-item">
+              <input type="checkbox" id="toggle-debug" class="sr-only">
+              <label for="toggle-debug" class="btn-latch">
+                <span class="btn-latch-left">
+                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-bug"></use></svg></span>
+                  <span class="btn-latch-text">Debug-Panel</span>
+                </span>
+                <span class="btn-latch-led"></span>
+              </label>
+            </seitenleiste-ratsche>
+          </seitenleiste-gruppe>
 
-              <seitenleiste-werkbank class="seitenleiste-subgroup workbench-box">
-                <header class="workbench-header">
-                  <strong class="workbench-title"><svg class="icon"><use href="#i-file-text"></use></svg> Mehrseiten-Workbench</strong>
-                  <span id="seiten-status" class="workbench-status">Seite …</span>
-                </header>
-                <seitenleiste-zeile class="workbench-actions">
-                  <button type="button" id="btn-demo-lang" class="btn" data-addon="testbrief" data-addon-action="demo" data-addon-arg="lang" title="Fügt langen 2-3 Seiten Fließtext ein"><svg class="icon"><use href="#i-file-text"></use></svg> Langer Text</button>
-                  <button type="button" id="btn-demo-kurz" class="btn" data-addon="testbrief" data-addon-action="start" title="Zufälligen DIN-5008-Musterbrief generieren"><svg class="icon"><use href="#i-undo"></use></svg> 1 Seite</button>
-                </seitenleiste-zeile>
-              </seitenleiste-werkbank>
-            </seitenleiste-gruppe>
-
-            <seitenleiste-agent class="seitenleiste-subgroup agenten-block">
-              <header class="agenten-kopf">
-                <h3 class="seitenleiste-label" id="agenten-titel">Agent verbinden</h3>
-                <button type="button" class="agenten-info" popovertarget="agenten-info"
-                       >info</button>
-              </header>
-              <seitenleiste-ratsche class="latch-item">
-                <input type="checkbox" id="toggle-agent-kanal" class="sr-only">
-                <label for="toggle-agent-kanal" class="btn-latch">
-                  <span class="btn-latch-left">
-                    <span class="btn-latch-icon"><svg class="icon"><use href="#i-bot"></use></svg></span>
-                    <span class="btn-latch-text">Zugriff erlauben</span>
-                  </span>
-                  <span class="btn-latch-led"></span>
-                </label>
-              </seitenleiste-ratsche>
-              <small id="agenten-kanal-status" class="agenten-kanal-status">aus</small>
-              <p id="agenten-netz-hinweis" class="agenten-netz-hinweis" hidden></p>
-              <button type="button" id="btn-agent-konfig" class="btn w-full agenten-kopieren"
-                      title="Verbindungsanleitung für einen Agenten kopieren"><svg class="icon"><use href="#i-link"></use></svg> Verbindung kopieren</button>
-            </seitenleiste-agent>
-
-            <!-- Overlay: natives Popover (Top-Layer, Escape/Klick daneben schliesst) -->
-            <div id="agenten-info" popover class="agenten-popover">
-              <h4 id="agenten-info-titel">Agent verbinden</h4>
-              <p>Die Seite beschreibt ihre Fähigkeiten als <strong>15 Werkzeuge</strong> —
-                 Brief lesen und schreiben, Anrede, Datum, Fuß, Prüfung, Seiten, Export.</p>
-              <dl class="agenten-liste">
-                <dt>Agent im Terminal</dt>
-                <dd>Schalter einschalten. Die Seite meldet sich selbst bei
-                    <code>127.0.0.1:8765</code> — <strong>kein Debug-Port, kein Flag</strong>.
-                    „verbunden“ erscheint, sobald der Dienst läuft.</dd>
-                <dt>Sicherheit</dt>
-                <dd>Der Dienst hört nur auf <code>127.0.0.1</code> und lässt ausschließlich
-                    den Origin dieser Seite durch; fremde Seiten bekommen
-                    <code>403</code>. Kein Token, kein Geheimnis, nichts zu synchronisieren.</dd>
-              </dl>
-              <p class="agenten-stand" id="agenten-info-status">wird geprüft …</p>
+          <seitenleiste-gruppe class="seitenleiste-subgroup test-demo">
+            <div class="test-demo-kopf">
+              <h3 class="seitenleiste-label">Test &amp; Demo</h3>
+              <span id="seiten-status" class="workbench-status">Seite …</span>
             </div>
-          </seitenleiste-inhalt>
+            <button type="button" id="btn-testbrief" class="btn w-full" data-addon="testbrief" data-addon-action="start" title="Zufälligen DIN-5008-Musterbrief generieren">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg> Musterbrief laden
+            </button>
+            <seitenleiste-zeile class="workbench-actions">
+              <button type="button" id="btn-demo-lang" class="btn" data-addon="testbrief" data-addon-action="demo" data-addon-arg="lang" title="Fügt langen 2-3 Seiten Fließtext ein"><svg class="icon"><use href="#i-file-text"></use></svg> Langer Text</button>
+              <button type="button" id="btn-demo-kurz" class="btn" data-addon="testbrief" data-addon-action="start" title="Zufälligen DIN-5008-Musterbrief generieren"><svg class="icon"><use href="#i-undo"></use></svg> 1 Seite</button>
+            </seitenleiste-zeile>
+          </seitenleiste-gruppe>
+
+          <seitenleiste-agent class="seitenleiste-subgroup agenten-block">
+            <header class="agenten-kopf">
+              <h3 class="seitenleiste-label" id="agenten-titel">Agent verbinden</h3>
+              <button type="button" class="agenten-info" popovertarget="agenten-info"
+                     >info</button>
+            </header>
+            <seitenleiste-ratsche class="latch-item">
+              <input type="checkbox" id="toggle-agent-kanal" class="sr-only">
+              <label for="toggle-agent-kanal" class="btn-latch">
+                <span class="btn-latch-left">
+                  <span class="btn-latch-icon"><svg class="icon"><use href="#i-bot"></use></svg></span>
+                  <span class="btn-latch-text">Zugriff erlauben</span>
+                </span>
+                <span class="btn-latch-led"></span>
+              </label>
+            </seitenleiste-ratsche>
+            <small id="agenten-kanal-status" class="agenten-kanal-status">aus</small>
+            <p id="agenten-netz-hinweis" class="agenten-netz-hinweis" hidden></p>
+            <button type="button" id="btn-agent-konfig" class="btn w-full agenten-kopieren"
+                    title="Verbindungsanleitung für einen Agenten kopieren"><svg class="icon"><use href="#i-link"></use></svg> Verbindung kopieren</button>
+          </seitenleiste-agent>
+
+          <!-- Overlay: natives Popover (Top-Layer, Escape/Klick daneben schliesst) -->
+          <div id="agenten-info" popover class="agenten-popover">
+            <h4 id="agenten-info-titel">Agent verbinden</h4>
+            <p>Die Seite beschreibt ihre Fähigkeiten als <strong>15 Werkzeuge</strong> —
+               Brief lesen und schreiben, Anrede, Datum, Fuß, Prüfung, Seiten, Export.</p>
+            <dl class="agenten-liste">
+              <dt>Agent im Terminal</dt>
+              <dd>Schalter einschalten. Die Seite meldet sich selbst bei
+                  <code>127.0.0.1:8765</code> — <strong>kein Debug-Port, kein Flag</strong>.
+                  „verbunden“ erscheint, sobald der Dienst läuft.</dd>
+              <dt>Sicherheit</dt>
+              <dd>Der Dienst hört nur auf <code>127.0.0.1</code> und lässt ausschließlich
+                  den Origin dieser Seite durch; fremde Seiten bekommen
+                  <code>403</code>. Kein Token, kein Geheimnis, nichts zu synchronisieren.</dd>
+            </dl>
+            <p class="agenten-stand" id="agenten-info-status">wird geprüft …</p>
+          </div>
         </section>
 
         <!-- Zone 4: Fester Fußbereich -->
         <seitenleiste-fuss id="zone-aktionen" class="seitenleiste-footer">
-          
-          <seitenleiste-status class="save-status-row">
-            <span id="save-status" class="save-status saved" title="Alle Änderungen gespeichert">Gespeichert</span>
-          </seitenleiste-status>
+          <span id="save-status" class="save-status saved" title="Alle Änderungen gespeichert">Gespeichert</span>
           <button type="button" id="btn-reset" class="btn btn-ghost btn-danger-subtle w-full" commandfor="reset-dialog" command="show-modal"><svg class="icon"><use href="#i-trash"></use></svg> Brief zurücksetzen</button>
         </seitenleiste-fuss>
+
+        <!-- Top-Layer-Popovers der Blattfelder: ausserhalb der Zonen am Ende -->
+        <ul id="plz-suggestions-popover" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
+        <ul id="strasse-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
+        <ul id="anrede-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
+        <ul id="gruss-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
       </aside>
       <main id="viewport">
         <!-- Container bleibt: Zentrierung und Druck-Umbau hängen daran. -->

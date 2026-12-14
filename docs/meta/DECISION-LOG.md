@@ -7605,3 +7605,33 @@ scrollende Inhaltszone, und `#seitenleiste` scrollte unter 660 px selbst.
   `#btn-reset` und Status bleiben sichtbar und ueberdecken nichts.
 - Verifikation: `node tools/sidebar-xray.mjs` 324 Faelle, 0 Verletzungen;
   `node tools/seitenleisten-budget.mjs --json --alle` alle Viewports `over: 0`.
+
+
+## 2026-12-14 — Sidebar nach der Regel „Pro Brief“ vs. „Einmalig/System“ bereinigt
+
+Nutzerauftrag: Pro-Brief-Einstellungen bleiben in `Brief`, einmalige Einrichtung
+und System wandern nach `Einstellungen`; bestehende Vertraege (`#btn-form-a`,
+`#toggle-falzmarken` in `#zone-dokument`) bleiben unangetastet.
+
+- **Aktionen oben:** `#btn-print` ist der alleinige `primary`-Button („Drucken / PDF“).
+  `Exportieren`, `Öffnen`, `Kopieren`, `Markdown` liegen als einheitliche
+  `.btn.btn-kompakt`-Leiste im 2×2-Raster darunter; `Musterbrief laden` ist aus
+  der Hauptaktion raus.
+- **Kopfzeile:** `#plugin-brieffenster` ist ein Icon-Toggle neben Fokus-Modus,
+  Darstellung und Info (ID und `data-addon-toggle="brieffenster"` bleiben erhalten;
+  kein `aria-label` wegen G11/A71, nur `title`).
+- **Brief-Tab:** Reihenfolge Textformatierung → Postvermerk → DIN-Layout & Marken
+  (Form A/B, Unterrand 30 mm, Falz- & Lochmarken) → Fußzeile anzeigen
+  (`#toggle-fuss`) → Unterschrift/Stempel. `#toggle-fuss` ist auch bei
+  deaktiviertem Addon sichtbar und schaltet `geschaeftsangaben` automatisch mit
+  ein (`settings.js`).
+- **Einstellungs-Tab:** ohne `seitenleiste-inhalt`-Wrapper, ohne Doppel-
+  Überschriften (Typografie/Adressen entfernt); Gruppen: Schriftart/Stil,
+  Geoapify-API-Key, Erweiterungen (Plugins), Test & Demo (`#btn-testbrief`,
+  `#btn-demo-lang`, `#btn-demo-kurz`, `#seiten-status`) und Agent verbinden.
+- **DOM/Footer:** die vier Feld-Popover stehen am Ende der Sidebar außerhalb
+  `#zone-dokument`; `<seitenleiste-status>` ist entfernt, `#save-status` sitzt
+  direkt im Footer neben/über dem vollbreiten `#btn-reset`; Footer mit ruhiger
+  Trennlinie und kompakterem Status.
+- **Tests:** h3-Hierarchie (4), Brief-Reihenfolge, Ausgabegruppe und neue
+  Struktur-/Addon-Probe nachgezogen; 504 Tests grün, X-Ray 324 Fälle 0 Befunde.

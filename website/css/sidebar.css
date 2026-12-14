@@ -1020,20 +1020,29 @@ input[type="checkbox"]:checked + .btn-latch .btn-latch-led {
   font-size: var(--text-ui-sm);
   font-weight: 600;
   color: var(--c-danger-text);
+  background: var(--bg-card);
+  border: 1px solid var(--c-danger-border);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 8%);
   padding: var(--space-sm) var(--space-xl);
 }
 
-/* Der Hover darf die Flaeche nachts nicht abdunkeln: bei 12 % Toenung kaeme
-   selbst schwarzer Text nur auf 4,28:1. Tag: 10 % Ton als Alpha-Overlay,
-   damit der Farbton bei H 25 bleibt (Mischen gegen das Neutralgrau dreht ihn
-   auf H 270, gemessen 2026-12-14). Nacht: Flaeche angehoben (Karte ueber
-   Sidebar) — No-Flip bleibt, Kontrast steigt auf 5,71:1. */
+/* Sichtbarer Rahmen und echte Knopfflaeche statt Ghost-Text; Hover toent
+   gegen die Karte (Tag) bzw. hebt die Flaeche nachts an, damit der Kontrast
+   ueber 4,5:1 bleibt. */
 .btn-danger-subtle:hover {
   background: light-dark(
-    color-mix(in oklch, var(--c-danger) 10%, transparent),
+    color-mix(in oklch, var(--c-danger) 10%, var(--bg-card)),
     color-mix(in oklch, var(--bg-card) 80%, var(--bg-seitenleiste))
   );
+  border-color: var(--c-danger);
   color: var(--c-danger-text);
+}
+.btn-danger-subtle:active {
+  background: light-dark(
+    color-mix(in oklch, var(--c-danger) 16%, var(--bg-card)),
+    color-mix(in oklch, var(--c-danger) 18%, var(--bg-card))
+  );
+  border-color: var(--c-danger);
 }
 
 /* Autosave-Indikator: dezente Zeile zentriert ueber dem Zuruecksetzen. */

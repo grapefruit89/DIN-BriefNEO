@@ -18,7 +18,7 @@
  *  - `stripHtmlToPlaintext` Legacy-`<li>`-Migration
  *  - `readField`/`writeField`  ein Lese- und ein Schreibpfad pro Feld
  *  - `normalizeDraftWire`/`applyDraftValues`  der eine Boot-Schreiber
- *  - `setRootFlags`      die eine Quelle für `data-anlagen`/`data-fuss`
+ *  - `setRootFlags`      die eine Quelle für `data-fuss`
  *
  * Abhängigkeit: nur `field.js` (32 Zeilen). Wer hier `persistence.js`,
  * `format.js` oder `core.js` importiert, zieht den halben Graphen in den
@@ -291,14 +291,13 @@ export function clearBootFingerprint() {
 }
 
 /**
- * Die eine Quelle der CSS-Wahrheit für Anlagen und Fußzeile.
+ * Die eine Quelle der CSS-Wahrheit für die Fußzeile.
  * `applyDraftValues` (Boot) und `state-binding.renderRootFlags` (Sitzung)
  * schreiben damit denselben Wert auf dieselbe Weise.
- * @param {{ anlagen: boolean, fuss: boolean }} flags
+ * @param {{ fuss: boolean }} flags
  * @param {HTMLElement} [root]
  */
-export function setRootFlags({ anlagen, fuss }, root = document.documentElement) {
-  root.setAttribute('data-anlagen', anlagen ? 'true' : 'false');
+export function setRootFlags({ fuss }, root = document.documentElement) {
   root.setAttribute('data-fuss', fuss ? 'true' : 'false');
 }
 
@@ -340,16 +339,12 @@ export function applyDraftValues(draft, { root = document.documentElement } = {}
     if (auswahl.selectedIndex === -1) auswahl.selectedIndex = 0;
   }
 
-  const anlagen = wire['toggle-anlagen'] === true || wire['toggle-anlagen'] === 'true';
   const fuss = wire['toggle-fuss'] === true || wire['toggle-fuss'] === 'true';
-  for (const [id, an] of /** @type {[string, boolean][]} */ ([
-    ['toggle-anlagen', anlagen],
-    ['toggle-fuss', fuss],
-  ])) {
-    const box = document.getElementById(id);
-    if (box instanceof HTMLInputElement) box.checked = an;
+  {
+    const box = document.getElementById('toggle-fuss');
+    if (box instanceof HTMLInputElement) box.checked = fuss;
   }
-  setRootFlags({ anlagen, fuss }, root);
+  setRootFlags({ fuss }, root);
 
   return wire;
 }

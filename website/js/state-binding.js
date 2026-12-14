@@ -24,7 +24,7 @@ import { setRootFlags } from './draft-model.js';
 import { DEFAULT_SETTINGS, loadJSON, STORAGE_KEYS } from './persistence.js';
 import { bindIds, createState, letterState, replace, setWert, snapshot } from './state.js';
 
-const TOGGLE_IDS = new Set(['toggle-anlagen', 'toggle-fuss']);
+const TOGGLE_IDS = new Set(['toggle-fuss']);
 
 /**
  * @param {EventTarget & ParentNode} [root]
@@ -131,10 +131,9 @@ export function render(ids, origin = 'logic') {
   renderRootFlags();
 }
 
-/** Einziger Schreiber der CSS-Wahrheit für Anlagen/Fußzeile. */
+/** Einziger Schreiber der CSS-Wahrheit für die Fußzeile. */
 export function renderRootFlags() {
   setRootFlags({
-    anlagen: letterState.werte['toggle-anlagen'] === true,
     fuss: letterState.werte['toggle-fuss'] === true,
   });
 }

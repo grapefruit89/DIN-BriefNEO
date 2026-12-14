@@ -1701,21 +1701,12 @@ export function fuelleBrief(sender, recipient, dritte, themenHook, szenario) {
   unsetMeta(letterState, 'anrede', 'userSet');
   unsetMeta(letterState, 'grussformel', 'userSet');
 
-  // Zusatzblöcke: Anlagen dynamisch steuern
-  const anlagenToggle = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-anlagen'));
+  // Zusatzblöcke: Anlagen dynamisch steuern (Sichtbarkeit folgt dem Inhalt)
   const anlagenText = resolveAnlagenEintrag(szenario, themenHook);
   /* Ueber setField, wie alle anderen Felder: sonst gilt jede spaetere
      Ergaenzung dort (z. B. Sperren, Events) fuer Anlagen und Postvermerk
      nicht (Review 2026-11-12). */
-  if (anlagenText) {
-    if (anlagenToggle) anlagenToggle.checked = true;
-    document.documentElement.setAttribute('data-anlagen', 'true');
-    setField('anlagen-angabe', anlagenText);
-  } else {
-    if (anlagenToggle) anlagenToggle.checked = false;
-    document.documentElement.setAttribute('data-anlagen', 'false');
-    setField('anlagen-angabe', '');
-  }
+  setField('anlagen-angabe', anlagenText || '');
 
   const fussToggle = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-fuss'));
   if (fussToggle) {

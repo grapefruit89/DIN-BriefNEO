@@ -7521,3 +7521,24 @@ Zustandsträger.
 scannt `website/index.html` und alle geladenen JS/CSS-Ressourcen. Ein
 Wiedereinbau bricht Fitness, CI und Pre-Commit. H10 und A62 sind auf die neue
 Doktrin gezogen (`data-pressed` statt `aria-pressed`).
+
+## 2026-12-14 — Anlagen: Ghost aus dem Inhalt statt Sidebar-Schalter
+
+Nutzer: „die Anlagen als Ghost-Text eingeblendet und sobald ich diese ausfülle,
+wird der Text dann schwarz. Und rauslöschbar muss das Ganze auch sein."
+Der Sidebar-Schalter `#toggle-anlagen` („Anlagen-Vermerk") ist entfallen; die
+Sichtbarkeit folgt wie beim Postvermerk dem Feld selbst:
+
+- Leer: das Textfeld zeigt den Ghost „Anlagen" (grau, `<textarea placeholder>`);
+  die fette Überschrift ist ausgeblendet.
+- Gefüllt: `din-anlagenvermerk:has(#anlagen-angabe:not(:placeholder-shown))`
+  blendet das echte `<label class="anlagen-heading">Anlagen</label>` fett und
+  schwarz ein; wird alles gelöscht, kehrt der Ghost zurück.
+- Druck: leerer Block `display:none` (`:placeholder-shown`), gefüllt Überschrift
+  + Liste.
+- Kein `data-anlagen` mehr in Boot, `draft-model`, `state-binding`, `testbrief`.
+  `toggle-anlagen` bleibt als Legacy-Feld in Schema v5 (alte Exporte/Importe
+  bleiben gültig), steuert aber nichts mehr. API-Schalterliste ohne
+  `toggle-anlagen`.
+- Tests: 492 grün; Browser-Probe bestätigt Ghost, Fett/Umschalten, Rückkehr
+  beim Leeren und Druck ein/aus.

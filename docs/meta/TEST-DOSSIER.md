@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 491 Fälle abdecken"
+title: "Test-Dossier: was die 492 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 491 Fälle in 127 Gruppen.
+**Zahl:** 492 Fälle in 127 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -101,6 +101,7 @@ dick** ein Bereich abgedeckt ist.
 | Absatzabstand im Fließtext | 2 |
 | Absender-Ort: PLZ-Praefix und Loeschen (2026-11-22) | 2 |
 | AddressData: Reine Datenlogik und Entkopplungs-Parität (P1a) | 2 |
+| Anlagen aus Inhalt, Fusszeile als Root-Attribut (ADR-KISS-MINIMAL-JS) | 2 |
 | Anschriftfeld — Rücksendeangabe gruppiert | 2 |
 | Ansicht ist eine Radiogruppe, kein Checkbox-Trick (Befund B14) | 2 |
 | B107: stille Fehlerpfade melden | 2 |
@@ -137,7 +138,6 @@ dick** ein Bereich abgedeckt ist.
 | Zahlen lesbar machen (Tausendertrennung, 2026-11-22) | 2 |
 | #kern — kein toter data-bottom | 1 |
 | #restoreState — Kursiv | 1 |
-| Anlagen und Fusszeile als Root-Attribute (ADR-KISS-MINIMAL-JS, Weg 2) | 1 |
 | Ausgabegruppe (B75) | 1 |
 | B3-Fixes: Ziel-Sperre und veraltete Suchantworten | 1 |
 | B4: Undo-Historie nach fremdem Entwurf | 1 |

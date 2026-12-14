@@ -1042,11 +1042,6 @@ export function collectDraft() {
    * Entwuerfe ohne den Schluessel verhalten sich wie bisher. */
   if (letterState.meta.datum?.userSet) draft.datum__dirty = true;
 
-  const anlagenSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-anlagen'));
-  if (anlagenSwitch) {
-    draft['toggle-anlagen'] = anlagenSwitch.checked;
-  }
-
   const fussSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-fuss'));
   if (fussSwitch) {
     draft['toggle-fuss'] = fussSwitch.checked;

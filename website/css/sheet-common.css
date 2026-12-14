@@ -276,15 +276,22 @@ din-geschaeftsangaben > .single-line {
 }
 
 din-anlagenvermerk {
+  display: block;
   margin-top: --mm-y(attr(data-margin-top type(<number>)));
   font-size: 0.9em;
   break-inside: avoid;
 }
 
+/* „Anlagen" ist nur dann Ueberschrift, wenn Text im Feld steht; leer zeigt
+   das Textfeld selbst den Ghost-Text (placeholder). */
 .anlagen-heading {
-  display: block;
+  display: none;
   font-weight: 700;
   margin-bottom: 0;
+}
+
+din-anlagenvermerk:has(#anlagen-angabe:not(:placeholder-shown)) .anlagen-heading {
+  display: block;
 }
 
 #anlagen-angabe {

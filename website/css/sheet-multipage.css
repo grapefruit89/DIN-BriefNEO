@@ -456,8 +456,9 @@ din-blatt {
 
 /* DIN 5008 Maße Overlay an den Marken */
 
-/* Optionale DIN-Blöcke */
-#vermerke, din-anlagenvermerk, #anlagenvermerk, din-geschaeftsangaben {
+/* Optionale DIN-Blöcke (Anlagen sind nicht mehr Teil des Schalters: sie
+   erscheinen als Ghost, sobald das Feld leer ist, und drucken nur mit Inhalt). */
+#vermerke, din-geschaeftsangaben {
   display: none;
 }
 
@@ -471,13 +472,6 @@ din-blatt {
 /* Vier Zeilen à 7.5pt müssen in die 15-mm-Zone passen. `.single-line` erzwingt
    1.4em Höhe (4 × 3.70 mm + 2 mm Padding = 16.8 mm, also 1.8 mm Überlauf).
    Mit 1.2 Zeilenhöhe: 4 × 3.18 mm + 2 mm = 14.7 mm. */
-
-/* Sichtbarkeit ueber Root-Attribut data-anlagen (ADR-KISS-MINIMAL-JS).
-   Entkoppelt das Dokument vollstaendig von der Seitenleiste. */
-:root[data-anlagen="true"] din-anlagenvermerk,
-:root[data-anlagen="true"] #anlagenvermerk {
-  display: block;
-}
 
 /* Single-Line: Strikt einzeilig mit unveränderlicher, fixer Zeilenhöhe (Kein Stauchen, Kein Wachsen) */
 
@@ -629,8 +623,8 @@ din-blatt {
     break-inside: avoid !important;
   }
 
-  :root:not([data-anlagen="true"]) din-anlagenvermerk,
-  :root:not([data-anlagen="true"]) #anlagenvermerk {
+  /* Leerer Anlagenblock wird nicht gedruckt — der Ghost-Text bleibt on-screen. */
+  din-anlagenvermerk:has(#anlagen-angabe:placeholder-shown) {
     display: none !important;
   }
 

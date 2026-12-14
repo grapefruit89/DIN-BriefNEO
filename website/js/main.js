@@ -383,18 +383,6 @@ function initApp() {
       });
     }
 
-    const anlagenSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-anlagen'));
-    if (anlagenSwitch) {
-      anlagenSwitch.addEventListener('change', () => {
-        /* Attribut schreibt renderRootFlags() (state-binding). Hier bleibt nur
-           die Default-Befüllung des Anlagentexts. */
-        const anlagenEl = document.getElementById('anlagen-angabe');
-        if (anlagenEl instanceof HTMLTextAreaElement && anlagenSwitch.checked && !anlagenEl.value.trim()) {
-          applyValue('anlagen-angabe', 'Anlage 1', 'logic');
-        }
-      });
-    }
-
     // Textformatierung (B, I, ❝): Range-API, kein nativer Editing-Befehl (A52). pointerdown
     // + preventDefault haelt Fokus und Selection im #text, sonst wirkt der
     // Umbau ins Leere und auf Touch kollabiert die Auswahl.

@@ -7583,3 +7583,25 @@ Bullets bewusst weggelassen, Einträge bleiben klare Zeilen „Anlage 1: …“.
 - Testbrief-Modus versteckt den Ghost der Überschrift wie alle anderen
   optionalen Platzhalter.
 - Testfall auf die neue Überschrift-Wahrheit umgestellt; 502 Tests grün.
+
+
+## 2026-12-14 — Sidebar-X-Ray und zustandsfeste Fusszeile
+
+Der Nutzer klagte ueber `#btn-reset`, das aus dem Bild wandert und von
+`seitenleiste-status` ueberschrieben wird. Ursache war `.seitenleiste-footer`
+mit `position: sticky; bottom: 0`: bei Platzmangel ueberlagerte der Fuss die
+scrollende Inhaltszone, und `#seitenleiste` scrollte unter 660 px selbst.
+
+- Neues Werkzeug `tools/sidebar-xray.mjs` (CDP ueber `tools/runtime.mjs`):
+  prueft 3 Viewports x 2 Modi x 2 Themes x 3 Speicherstaende sowie
+  `:focus-visible`/`:hover` auf `#btn-reset` und den Aktions-Buttons; meldet
+  `leiste.clientH/scrollH`, `ausserhalb` (1 px Toleranz) und
+  `ueberlappungen` (>1x1 px, nicht verschachtelt). `--json` liefert den
+  vollstaendigen Report, sonst kompakte Zusammenfassung mit Exit 1 bei Befund.
+- `website/css/sidebar.css`: `#zone-dokument`/`#zone-setup` sind flexible
+  Scrollzonen (`flex:1; min-height:0; overflow-y:auto`), der Fuss ist ein
+  festes Flex-Element ohne Sticky. Die Medienregel, die die ganze Leiste unter
+  660 px scrollen liess, ist entfernt. G2 (Leiste scrollt nie) bleibt gruen;
+  `#btn-reset` und Status bleiben sichtbar und ueberdecken nichts.
+- Verifikation: `node tools/sidebar-xray.mjs` 324 Faelle, 0 Verletzungen;
+  `node tools/seitenleisten-budget.mjs --json --alle` alle Viewports `over: 0`.

@@ -95,20 +95,22 @@ aside.seitenleiste,
   user-select: none;             /* Verhindert versehentliches Markieren von UI-Labels */
 }
 
-/* Unterhalb des Budgets gibt es keine ehrliche Kürzung mehr: weiter sparen
-   würde Bedienelemente entfernen. Dann lieber scrollen als abschneiden —
-   die Invariante gilt für den unterstützten Bereich (>= 700 px Höhe). */
-@media (max-height: 660px) {
-  #seitenleiste {
-    overflow-y: auto;
-  }
-}
+/* Auch unterhalb des G2-Budgets bleibt die Leiste selbst ohne Scrollen:
+   die Inhaltszone scrollt intern, der Fuss bleibt sichtbar. */
 
 .seitenleiste-zone {
   display: flex;
   flex-direction: column;
   /* Klebt: ein Wert fuer alle Fensterhoehen (Budget-Gate: 700 px). */
   gap: var(--space-xs);
+  /* Nur die Inhaltszone darf bei Platzmangel scrollen (1024x600, Einstellungen);
+     die Leiste selbst und der Fuss bleiben fix, damit #btn-reset und der
+     Speicherstatus nie ueber Inhalte wandern. */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
 }
 
 /* Der Brieffenster-Schalter ist vom Einstellungs- ins Brief-Menue gewandert
@@ -979,11 +981,9 @@ input[type="checkbox"]:checked + .btn-latch .btn-latch-led {
   flex-direction: column;
   gap: var(--space-lg);
   margin-top: auto;
-  /* B74: der Fuss mit "Zuruecksetzen" lag unter der Kante. Sticky haelt ihn
-     am unteren Rand erreichbar, auch wenn die Leiste noch scrollt; der
-     Hintergrund verhindert, dass Regler durch ihn durchscheinen. */
-  position: sticky;
-  bottom: 0;
+  /* Festes Flex-Element statt Sticky-Overlay: die Inhaltszone scrollt bei
+     Platzmangel intern, der Fuss bleibt unten und ueberdeckt nichts. */
+  flex-shrink: 0;
   background: var(--bg-seitenleiste-glass);
   backdrop-filter: var(--glass-blur);
 }

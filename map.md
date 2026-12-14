@@ -42,7 +42,7 @@ summary: "Kanonische LLM-Map, Verzeichnis-Inventar und Task-to-File-Matrix für 
 | **Unterschrift, Stempel** | `website/js/signature.js`, `website/css/sheet-common.css` | `--filter=Signature` |
 | **Agenten, Werkzeug-Registry, Live-Kanal** | `website/js/werkzeuge.js`, `tools/runtime.mjs`, `docs/js/AGENTEN-KANAL.md` | `--filter="werkzeuge\|Agenten-Kanal"` |
 | **Schriften & Subsetting** | `website/js/font-feature.js`, `tools/fonts/subset_fonts.py` | `--filter=FontFeature` |
-| **Seitenleiste, Dialoge, Theme** | `website/index.html`, `website/css/sidebar.css`, `website/js/settings.js` | `--filter=SettingsManager` |
+| **Seitenleiste, Dialoge, Theme** | `website/index.html`, `website/css/sidebar.css`, `website/js/settings.js`, `tools/sidebar-xray.mjs` | `--filter=SettingsManager`, `node tools/sidebar-xray.mjs` |
 | **Farbrollen, Paletten, Themes** | `docs/css/ADR-COLOR-ROLES.md`, `website/css/base.css` | `node tools/contrast.mjs` |
 | **Boot, FOUC, Reihenfolge** | `website/js/boot.js`, `website/js/boot-state.js`, `website/js/main.js` | `--filter="Zero Scrollbars"` |
 | **Druck- & Layout-Messungen** | `tools/measure.mjs` | `node tools/measure.mjs pdf` |

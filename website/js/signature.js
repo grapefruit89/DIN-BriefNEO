@@ -24,10 +24,11 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
  */
 export function istErlaubterSignaturtyp(file) {
   const typ = String(file?.type || '').split(';')[0].trim().toLowerCase();
+  const name = String(file?.name || '').toLowerCase();
   if (typ === 'image/png' || typ === 'image/jpeg' || typ === 'image/webp' || typ === 'image/svg+xml') {
     return true;
   }
-  return typ === '' && /\.svg$/i.test(String(file?.name || ''));
+  return name.endsWith('.svg');
 }
 
 /**
@@ -36,14 +37,15 @@ export function istErlaubterSignaturtyp(file) {
  */
 function istSvgDatei(file) {
   const typ = String(file?.type || '').split(';')[0].trim().toLowerCase();
-  return typ === 'image/svg+xml' || (typ === '' && /\.svg$/i.test(String(file?.name || '')));
+  return typ === 'image/svg+xml' || String(file?.name || '').toLowerCase().endsWith('.svg');
 }
 
 /**
  * Bereinigt ein hochgeladenes SVG für die Ablage als Bild-Blob:
- *  - entfernt `<script>`-Elemente, `on*`-Attribute und `javascript:`-Links,
- *  - ergänzt fehlende bzw. unbrauchbare width/height-Angaben aus der viewBox
- *    (bzw. Standardmaßen), damit auch reine viewBox-SVGs nicht auf 0×0
+ *  - entfernt `<script>`-/`<foreignObject>`-Elemente, `on*`-Attribute und
+ *    `javascript:`-Links,
+ *  - ergänzt fehlende bzw. prozentuale width/height-Angaben aus der viewBox
+ *    (Fallback 300×100), damit auch reine viewBox-SVGs nicht auf 0×0
  *    kollabieren,
  *  - stellt den SVG-Namensraum sicher.
  * Ungültiges XML oder ein Nicht-SVG-Wurzelelement liefert null.
@@ -60,23 +62,24 @@ export function bereinigeSignaturSvg(quelltext) {
 
   const alle = [wurzel, ...wurzel.querySelectorAll('*')];
   for (const element of alle) {
-    if (element.localName.toLowerCase() === 'script') {
+    const tag = element.localName.toLowerCase();
+    if (tag === 'script' || tag === 'foreignobject') {
       element.remove();
       continue;
     }
     for (const attr of [...element.attributes]) {
       const name = attr.name.toLowerCase();
       if (name.startsWith('on')) {
-        element.removeAttribute(attr.name);
+        element.removeAttributeNode(attr);
         continue;
       }
       if ((name === 'href' || name === 'xlink:href') && /^\s*javascript:/i.test(attr.value)) {
-        element.removeAttribute(attr.name);
+        element.removeAttributeNode(attr);
       }
     }
   }
 
-  if (!wurzel.getAttribute('xmlns')) {
+  if (wurzel.getAttribute('xmlns') !== SVG_NS) {
     wurzel.setAttribute('xmlns', SVG_NS);
   }
 
@@ -88,23 +91,13 @@ export function bereinigeSignaturSvg(quelltext) {
     const zahl = Number.parseFloat(wert);
     return Number.isFinite(zahl) && zahl > 0;
   };
-  const hatBreite = positiveLaenge(wurzel.getAttribute('width'));
-  const hatHoehe = positiveLaenge(wurzel.getAttribute('height'));
-  if (hatViewBox) {
-    const [, , vw, vh] = viewBox;
-    if (!hatBreite && !hatHoehe) {
-      wurzel.setAttribute('width', String(vw));
-      wurzel.setAttribute('height', String(vh));
-    } else if (!hatBreite) {
-      const h = Number.parseFloat(wurzel.getAttribute('height') || '');
-      wurzel.setAttribute('width', String(Number((h * vw / vh).toFixed(4))));
-    } else if (!hatHoehe) {
-      const w = Number.parseFloat(wurzel.getAttribute('width') || '');
-      wurzel.setAttribute('height', String(Number((w * vh / vw).toFixed(4))));
-    }
-  } else {
-    if (!hatBreite) wurzel.setAttribute('width', '300');
-    if (!hatHoehe) wurzel.setAttribute('height', '150');
+  const fallbackBreite = hatViewBox ? viewBox[2] : 300;
+  const fallbackHoehe = hatViewBox ? viewBox[3] : 100;
+  if (!positiveLaenge(wurzel.getAttribute('width'))) {
+    wurzel.setAttribute('width', String(fallbackBreite));
+  }
+  if (!positiveLaenge(wurzel.getAttribute('height'))) {
+    wurzel.setAttribute('height', String(fallbackHoehe));
   }
 
   const serialisiert = new XMLSerializer().serializeToString(wurzel);
@@ -188,6 +181,7 @@ export class SignatureFeature {
     const bbox = this.bbox;
     const container = this.container;
     if (!bbox || !container) return;
+    if (!bbox.hasAttribute('tabindex')) bbox.setAttribute('tabindex', '0');
 
     const savedState = this.settings?.signatureState || this.settings?.signature?.transform;
     if (savedState) {
@@ -219,15 +213,20 @@ export class SignatureFeature {
       initial: null
     };
 
-    bbox.addEventListener('pointerdown', (e) => {
-      // :focus-within ersetzt den früheren .active-Zustand. preventDefault
-      // verhindert Textauswahl, unterdrückt aber auch den Standard-Fokus —
-      // deshalb explizit fokussieren.
+    /**
+     * Startet Drag/Resize/Rotate auf Container, Rahmen oder einem Anfasser.
+     * preventDefault + stopPropagation verhindern, dass der Klick an das
+     * darunterliegende contenteditable-Feld #text durchfaellt.
+     * @param {Event} event
+     */
+    const startePointerInteraktion = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const e = /** @type {PointerEvent} */ (event);
       bbox.focus({ preventScroll: true });
-      e.preventDefault();
-
-      const target = /** @type {HTMLElement} */ (e.target);
-      interaction.action = target.dataset.aktion || 'drag';
+      const target = e.target instanceof Element ? e.target : bbox;
+      const aktionElement = target.closest('[data-aktion]');
+      interaction.action = aktionElement instanceof HTMLElement ? (aktionElement.dataset.aktion || 'drag') : 'drag';
 
       interaction.startX = e.clientX;
       interaction.startY = e.clientY;
@@ -244,8 +243,16 @@ export class SignatureFeature {
          Blattbreite (210mm). Viewport-unabhaengig, im Gegensatz zu cqw. */
       interaction.pxToCqw = (25.4 / 96) / 2.1;
 
-      bbox.setPointerCapture(e.pointerId);
-    });
+      try {
+        bbox.setPointerCapture(e.pointerId);
+      } catch {
+        /* synthetische/beendete Pointer: Interaktion bleibt trotzdem aktiv */
+      }
+    };
+    container.addEventListener('pointerdown', startePointerInteraktion);
+    for (const griff of container.querySelectorAll('.unterschriftsbild-griff, .unterschriftsbild-drehgriff')) {
+      griff.addEventListener('pointerdown', startePointerInteraktion);
+    }
 
     const SNAP_TARGETS = [0, 54.74, -54.74, 90, -90, 180, -180];
     const SNAP_TOLERANCE = 2.5;
@@ -370,7 +377,7 @@ export class SignatureFeature {
         /* SVG bleibt Vektor (scharf in Vorschau, Reload und PDF). Gespeichert
            wird wie bei Rasterbildern ein Blob in IndexedDB — kein Base64 im
            localStorage/Export. */
-        const blob = new Blob([svg], { type: 'image/svg+xml' });
+        const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
         const saved = await saveBlob('signature', blob);
         if (!saved) {
           notify(Constants.TOASTS.SIGNATURE.SAVE_ERROR, 'error');

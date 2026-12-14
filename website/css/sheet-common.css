@@ -583,7 +583,9 @@ din-anlagenvermerk {
   scale: var(--sig-scale, 0.5);
   rotate: var(--sig-rot, 0deg);
   transform-origin: center center;
-  z-index: 50;
+  /* Deutlich ueber #kern/#text (die per Filter/Position einen eigenen
+     Stacking-Context bilden koennen), damit die Anfasser immer treffbar sind. */
+  z-index: 100;
   pointer-events: auto;
   display: none;
   break-inside: avoid;
@@ -594,6 +596,7 @@ din-anlagenvermerk {
 
 .unterschriftsbild-rahmen {
   position: relative;
+  z-index: 1;
   display: inline-block;
   cursor: grab;
   pointer-events: auto;
@@ -623,8 +626,9 @@ din-anlagenvermerk {
   background-color: var(--accent-color);
   border: 3px solid var(--blatt-hintergrund);
   border-radius: 50%;
-  z-index: 10;
+  z-index: 20;
   display: none;
+  pointer-events: auto;
   touch-action: none;
   box-shadow: 0 1px 3px color-mix(in oklch, var(--accent-color) 35%, transparent);
 }
@@ -637,6 +641,8 @@ din-anlagenvermerk {
   border-radius: 50%;
 }
 
+#unterschriftsbild-container[data-has-image="true"] .unterschriftsbild-griff,
+#unterschriftsbild-container[data-has-image="true"] .unterschriftsbild-drehgriff,
 .unterschriftsbild-rahmen:focus-within .unterschriftsbild-griff,
 .unterschriftsbild-rahmen:focus-within .unterschriftsbild-drehgriff,
 .unterschriftsbild-rahmen:hover .unterschriftsbild-griff,

@@ -27,7 +27,7 @@ import { applyPatch, bindIds, createState, letterState, replace, resetState, set
 import { applyState, applyValue, commitElement, hydrateStateFromDom, initStateBinding, render } from '../website/js/state-binding.js';
 import { deriveSalutation, SALUTATION_TONES, salutationVarianten, tageszeitGruss, SalutationEngine, SalutationFeature } from '../website/js/salutation.js';
 import { netzHinweisText, SettingsManager } from '../website/js/settings.js';
-import { SignatureFeature, istErlaubterSignaturtyp } from '../website/js/signature.js';
+import { bereinigeSignaturSvg, SignatureFeature, istErlaubterSignaturtyp } from '../website/js/signature.js';
 import { BLATTRAND_PX, satzspiegelHoehe, verbindeFeld, verbindeListe } from '../website/js/suggestion-list.js';
 import { geoCacheGroesse, geoCacheHash, geoCacheHole, geoCacheLeeren, geoCacheNutzung, geoCacheSetze, geoCacheZaehle, RING_MAX_BYTES } from '../website/js/geo-cache.js';
 import { blockText } from '../website/js/debug-panel.js';
@@ -5216,31 +5216,77 @@ describe('SignatureFeature: 2-Zustände Button & Handle-Bereinigung', () => {
   });
 
   it('laedt eine SVG-Unterschrift mit nur viewBox, bereinigt und mit Dimensionen', async () => {
+    const globalAny = /** @type {any} */ (globalThis);
+    const echtesBitmap = globalAny.createImageBitmap;
+    const echtesCanvas = globalAny.OffscreenCanvas;
+    let bitmapAufrufe = 0;
+    let canvasAufrufe = 0;
+    globalAny.createImageBitmap = async () => {
+      bitmapAufrufe++;
+      throw new Error('createImageBitmap darf fuer SVG nicht laufen');
+    };
+    globalAny.OffscreenCanvas = class {
+      constructor() { canvasAufrufe++; }
+      getContext() { return { drawImage() {} }; }
+      convertToBlob() { return Promise.reject(new Error('Canvas darf fuer SVG nicht laufen')); }
+    };
     const sig = new SignatureFeature();
     const img = /** @type {HTMLImageElement | null} */ (document.getElementById('unterschriftsbild-vorschau'));
     const container = document.getElementById('unterschriftsbild-container');
-    const quelle = '<svg viewBox="0 0 300 100" onload="alert(1)"><script>alert(2)</script><path d="M0 0 L300 100" stroke="black" onclick="alert(3)"/></svg>';
+    const quelle = '<svg viewBox="0 0 300 100" onload="alert(1)"><script>alert(2)</script><foreignObject><div xmlns="http://www.w3.org/1999/xhtml">x</div></foreignObject><a xlink:href="javascript:alert(3)" xmlns:xlink="http://www.w3.org/1999/xlink"><path d="M0 0 L300 100" stroke="black" onclick="alert(4)"/></a></svg>';
     const datei = new File([quelle], 'unterschrift.svg', { type: 'image/svg+xml' });
+    /** @type {any[]} */
+    const meldungen = [];
+    const abmelden = eventBus.subscribe(Events.NOTIFICATION_REQUESTED, (p) => meldungen.push(p));
     try {
       await sig.processFile(datei);
+      assertEqual(bitmapAufrufe, 0, 'SVG braucht kein createImageBitmap');
+      assertEqual(canvasAufrufe, 0, 'SVG braucht kein OffscreenCanvas');
+      assertEqual(meldungen.filter((m) => m?.type === 'error').length, 0, 'keine Fehlermeldung');
       const blob = await loadBlob('signature');
       assert(blob instanceof Blob, 'SVG liegt als Blob in IndexedDB');
-      assertEqual(blob?.type, 'image/svg+xml', 'MIME-Typ bleibt SVG');
+      assertEqual(blob?.type, 'image/svg+xml;charset=utf-8', 'MIME-Typ bleibt SVG mit Charset');
       const text = (await blob?.text()) || '';
+      assert(text.includes('xmlns="http://www.w3.org/2000/svg"'), 'xmlns auf SVG-Root gesetzt');
       assert(text.includes('width="300"') && text.includes('height="100"'), 'Dimensionen aus viewBox ergaenzt');
-      assert(!text.includes('<script') && !text.includes('alert('), 'script-Inhalt entfernt');
+      assert(!text.includes('<script') && !text.includes('<foreignObject') && !text.includes('alert('), 'script und foreignObject entfernt');
       assert(!/\son[a-z]+\s*=/i.test(text), 'on*-Attribute entfernt');
+      assert(!text.includes('javascript:'), 'javascript:-Links entfernt');
       assert(container?.dataset.hasImage === 'true', 'Signatur-Container sichtbar');
       assert(Boolean(img?.src.startsWith('blob:')), 'Vorschau nutzt Blob-URL statt data-SVG-Platzhalter');
       await warteAuf(async () => Boolean(img?.complete && img.naturalWidth === 300 && img.naturalHeight === 100));
       assertEqual(img?.naturalWidth, 300, 'viewBox-SVG rendert 300 px breit');
       assertEqual(img?.naturalHeight, 100, 'viewBox-SVG rendert 100 px hoch');
       assert(istErlaubterSignaturtyp(new File([quelle], 'stempel.SVG', { type: '' })), '.svg-Endung als Fallback bei leerem MIME-Type');
-      void datei;
+      assert(istErlaubterSignaturtyp(new File([quelle], 'stempel.SVG', { type: 'text/plain' })), 'SVG-Endung auch bei fremdem MIME-Type');
     } finally {
+      abmelden();
       sig.resetImage();
+      globalAny.createImageBitmap = echtesBitmap;
+      globalAny.OffscreenCanvas = echtesCanvas;
       await warteAuf(async () => (await loadBlob('signature')) === null);
     }
+  });
+
+  it('bereinigt SVG-Fallbackmasse und lehnt kaputtes XML ab', () => {
+    const prozent = bereinigeSignaturSvg('<svg width="100%" height="50%"><rect width="10" height="10"/></svg>');
+    assert(prozent !== null && prozent.includes('width="300"') && prozent.includes('height="100"') && prozent.includes('xmlns="http://www.w3.org/2000/svg"'), 'Prozentmasse -> Fallback 300x100 + xmlns');
+    const viewBox = bereinigeSignaturSvg('<svg viewBox="0 0 640 120" width="100%"><rect width="10" height="10"/></svg>');
+    assert(viewBox !== null && viewBox.includes('width="640"') && viewBox.includes('height="120"'), 'Prozentbreite aus viewBox ersetzt');
+    assertEqual(bereinigeSignaturSvg('<svg><parsererror>kaputt</svg>'), null, 'kaputtes XML liefert null');
+  });
+
+  it('Anfasser liegen ueber #text und stoppen pointerdown', async () => {
+    const [css, src] = await Promise.all([
+      (await fetch('/website/css/sheet-common.css')).text(),
+      (await fetch('/website/js/signature.js')).text(),
+    ]);
+    assert(/z-index:\s*100;/.test(css), 'Signatur-Container liegt ueber #text');
+    assert(css.includes('#unterschriftsbild-container[data-has-image="true"] .unterschriftsbild-griff'), 'Anfasser sind bei geladenem Bild sichtbar');
+    const griffBlock = css.slice(css.indexOf('.unterschriftsbild-griff, .unterschriftsbild-drehgriff {'));
+    assert(griffBlock.slice(0, griffBlock.indexOf('}')).includes('pointer-events: auto;'), 'Anfasser sind pointer-aktiv');
+    assert(src.includes('event.stopPropagation()') && src.includes('event.preventDefault()'), 'pointerdown stoppt Propagation und Default');
+    assert(src.includes("container.addEventListener('pointerdown'") && src.includes('.unterschriftsbild-griff, .unterschriftsbild-drehgriff'), 'Container und Griffe sind verdrahtet');
   });
 });
 

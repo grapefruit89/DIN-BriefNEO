@@ -224,6 +224,11 @@ body {
   --palette-neutral-c: 1;
   --palette-accent-h: 260;
   --palette-accent-c: 1;
+  /* Nachtflaechen sind warm (Papier/Stein), nicht kaltsilbern: bei H 250 und
+     C 0.004 wirkte der gedimmte Modus wie ein Systemdialog von 2000. Der Wert
+     gilt nur fuer die Nacht-Rollen; Presets ueberschreiben weiterhin
+     --palette-neutral-h (Tag). Siehe Variante D, gemessen 2026-12-14. */
+  --palette-night-h: 85;
 
   /* --- TAGMODUS --- */
   /* Schreibtisch 0.96 -> 0.90: das weisse Papier hat sonst keinen Rand.
@@ -270,23 +275,26 @@ body {
      Deshalb der Regler im Debug-Panel statt einer Zahl fuer alle. */
   --blatt-breite-px: 900;
   --blatt-mm-px: 793.7;
-  --c-viewport-night: oklch(calc(var(--nacht-basis) - 0.08) calc(0.004 * var(--palette-neutral-c)) var(--palette-neutral-h));
-  --c-seitenleiste-night: oklch(calc(var(--nacht-basis) + 0.08) calc(0.004 * var(--palette-neutral-c)) var(--palette-neutral-h));
-  --c-card-night: oklch(calc(var(--nacht-basis) + 0.14) calc(0.004 * var(--palette-neutral-c)) var(--palette-neutral-h));
-  --c-border-night: oklch(calc(var(--nacht-basis) - 0.06) calc(0.005 * var(--palette-neutral-c)) var(--palette-neutral-h));
-  --c-text-night: oklch(0.085 calc(0.006 * var(--palette-neutral-c)) var(--palette-neutral-h));
+  /* NO-FLIP mit warmen Papierflaechen (Variante D): Viewport knapp unter der
+     Basis, Sidebar und Karte darueber — die Staffelung waechst nach innen
+     (+0.10 / +0.16), damit Karten sich ohne harte Rahmen abheben. */
+  --c-viewport-night: oklch(calc(var(--nacht-basis) - 0.04) calc(0.012 * var(--palette-neutral-c)) var(--palette-night-h));
+  --c-seitenleiste-night: oklch(calc(var(--nacht-basis) + 0.10) calc(0.010 * var(--palette-neutral-c)) var(--palette-night-h));
+  --c-card-night: oklch(calc(var(--nacht-basis) + 0.16) calc(0.008 * var(--palette-neutral-c)) var(--palette-night-h));
+  --c-border-night: oklch(calc(var(--nacht-basis) - 0.02) calc(0.010 * var(--palette-neutral-c)) var(--palette-night-h));
+  --c-text-night: oklch(0.085 calc(0.006 * var(--palette-neutral-c)) var(--palette-night-h));
   /* Muted ist kein "fast schwarz": 0.31 war ein Mittelgrau und lag bei Basis
-     0.50 nur bei 3.07:1. 0.155 haelt auf der Sidebar (0.58) 4.5:1 ein. */
-  --c-muted-night: oklch(0.155 calc(0.02 * var(--palette-neutral-c)) var(--palette-neutral-h));
+     0.50 nur bei 3.07:1. 0.155 haelt auf der Sidebar 4.5:1 ein. */
+  --c-muted-night: oklch(0.155 calc(0.02 * var(--palette-neutral-c)) var(--palette-night-h));
   --c-accent-night: oklch(0.33 calc(0.12 * var(--palette-accent-c)) var(--palette-accent-h));
   /* Akzent als TEXT auf hellen Nachtflaechen braucht einen eigenen, dunkleren
      Wert: 0.33 ergab auf der Karte nur 3.19:1. Die Flaeche bleibt 0.33. */
   --c-accent-text-night: oklch(0.15 calc(0.10 * var(--palette-accent-c)) var(--palette-accent-h));
   --c-danger-night: oklch(0.33 0.18 25);
-  --c-segment-night: oklch(calc(var(--nacht-basis) + 0.03) calc(0.004 * var(--palette-neutral-c)) var(--palette-neutral-h));
-  --c-blatt-night: oklch(calc(var(--nacht-basis) + 0.26) calc(0.004 * var(--palette-neutral-c)) var(--palette-neutral-h));
-  --c-tinte-night: oklch(0.09 calc(0.004 * var(--palette-neutral-c)) var(--palette-neutral-h));
-  --c-schwach-night: oklch(0.36 calc(0.004 * var(--palette-neutral-c)) var(--palette-neutral-h));
+  --c-segment-night: oklch(calc(var(--nacht-basis) + 0.05) calc(0.010 * var(--palette-neutral-c)) var(--palette-night-h));
+  --c-blatt-night: oklch(calc(var(--nacht-basis) + 0.26) calc(0.008 * var(--palette-neutral-c)) var(--palette-night-h));
+  --c-tinte-night: oklch(0.09 calc(0.004 * var(--palette-neutral-c)) var(--palette-night-h));
+  --c-schwach-night: oklch(0.36 calc(0.006 * var(--palette-neutral-c)) var(--palette-night-h));
 
   /* --- DYNAMISCHE TOKEN-AUFLÖSUNG (light-dark) --- */
   --bg-viewport: light-dark(var(--c-viewport-day), var(--c-viewport-night));
@@ -294,6 +302,14 @@ body {
   --bg-seitenleiste-glass: color-mix(in oklch, light-dark(var(--c-seitenleiste-day), var(--c-seitenleiste-night)) 80%, transparent);
   --bg-card: light-dark(var(--c-card-day), var(--c-card-night));
   --border-color: light-dark(var(--c-border-day), var(--c-border-night));
+  /* Zwei Randrollen statt einer (2026-12-14):
+     `hairline` trennt nur optisch — kein 3:1 noetig, weil die Flaeche selbst
+     die Trennung traegt. `control` umrandet echte Eingabefelder und haelt
+     3:1 gegen Sidebar (3,33) und Karte (4,23) bzw. 3,29 im Tagmodus.
+     Buttons bekommen bewusst die Hairline: ein 3:1-Rand auf jeder Schaltflaeche
+     waere genau der Kasten-Look, den wir loswerden wollen. */
+  --border-hairline: light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 14%));
+  --border-control: light-dark(oklch(0.62 0.008 var(--palette-neutral-h)), oklch(0.31 0.010 var(--palette-night-h)));
   --text-primary: light-dark(var(--c-text-day), var(--c-text-night));
   --text-muted: light-dark(var(--c-muted-day), var(--c-muted-night));
 
@@ -409,13 +425,16 @@ body {
   --shadow-inset: inset 0 2px 4px oklch(0% 0 0 / 12%);
   --glass-blur: blur(20px);
 
-  /* Bedienoberflaeche: Arial-Metrik. Liberation Sans ist die freie, metrisch
-     identische Umsetzung — auf Windows/macOS greift Arial selbst, also
-     brechen UI-Texte auf allen drei Systemen gleich um. Aptos/Segoe UI/
-     -apple-system standen hier bis 2026-11-23 und machten den Umbruch
-     betriebssystemabhaengig (gemessen: Aptos 593,7 vs Liberation 638,1).
-     DIN 5008 Kap. 20.7.1 nennt ausdruecklich Arial und Helvetica. */
-  --font-system-stack: "Liberation Sans", Arial, "Helvetica Neue", Helvetica, sans-serif;
+  /* Bedienoberflaeche: dieselbe mitgelieferte Inter wie der Brief, damit die
+     App auf jedem System gleich umbricht (2026-12-14). Vorher stand hier
+     Liberation Sans/Arial — metrisch stabil, aber eine Systemannahme: die
+     Datei wird nicht ausgeliefert. Inter liegt als WOFF2 im Repo und ist
+     damit auf jeder Plattform vorhanden. Sie ist 2,5-4,9 % breiter als
+     Liberation (gemessen an den hmtx-Tabellen); die Umbruchgrenze haelt
+     `tools/seitenleisten-budget.mjs` (G2) fest.
+     DIN 5008 Kap. 20.7.1 nennt Arial fuer den BRIEF — `--font-brief-stack`
+     bleibt davon unberuehrt. */
+  --font-system-stack: "Test-Inter", system-ui, -apple-system, sans-serif;
   /* Brief-Standard: Inter 18pt, fest (Nutzerentscheidung 2026-11-27).
      Gruende: die 1 hat keinen Fussbalken (Liberation Sans setzte einen Balken
      unter den Stamm, der im Brief stoert), und Inter bietet Zwischengewichte.

@@ -2,6 +2,7 @@
 // (Draft-Sanitizing/XSS) über die ECHTE Code-Route (localStorage → loadDraft),
 // plus Draft-Roundtrip und Undo/Redo. Kein Framework, keine Mocks.
 
+import { DAY, night } from '../tools/color-tokens.mjs';
 import { ALLTAGS_HOOKS, bekanntheitsScore, bezeichne, buildAnschriftLines, expandText, Figurenkatalog, FLOSKELN, floskele, franchiseKey, fuelleBrief, generateNerdText, generiereTestEmail, generiereTestTelefon, getCharHook, hatWonkaBezug, istATier, plzNeuWuerfeln, randomBetreff, resolveFahrzeug, resolvePlz, sindIdentisch, slugify, SZENARIEN, setField as setTestbriefField, toT9, waehleAnker, waehleAnredeVariante, waehleBesetzung, waehleSzenario, zufallsStrasse } from '../website/addons/testbrief/testbrief.js';
 import { AddressData, AddressIntelligence, verkuerzeName, BUNDESLAENDER, buildFirmenIndex, buildOrtIndex, farbenFuerListe, flacheVorschlaege, getDistrict, GRUPPE_AB_PLZ, initSenderSync, normalizePostcode, ORT_FARBEN, resolveCity, resolvePostcode, ortsVorschlaege, istOrt, vorschlagZusatz } from '../website/js/address.js';
 import { adressRelevanz, ermittleGeoBias, GEO_BIAS_TTL_MS, strassenSuchPfad } from '../website/js/geoapify-addon.js';
@@ -6868,27 +6869,173 @@ describe('Nachtpalette: Text fix, Flaechen abgeleitet (kein Invertieren)', () =>
   });
 });
 
-/* Der Kontrast-Spiegel in tools/contrast.mjs haelt aufgeloeste Zahlen, keine
-   Tokens. Der Anthrazit-Hue stand dort als Literal 260 und ueberlebte so die
-   Umstellung des Tokens auf --palette-neutral-h (2026-12-14). Dieser Test haelt
-   beide Seiten zusammen, statt einen dritten Wert zu pflegen. */
-describe('Kontrast-Spiegel folgt der Palette (keine zweite Wahrheit)', () => {
-  it('Anthrazit-Hue in contrast.mjs == --palette-neutral-h', async () => {
+/* Der Kontrast-Spiegel (tools/color-tokens.mjs) haelt aufgeloeste Zahlen,
+   keine Tokens. Er wird von tools/contrast.mjs und diesem Test gemeinsam
+   benutzt; hier wird er gegen die tatsaechlichen Token in base.css geprueft —
+   inklusive calc(), var() und light-dark(). Damit faellt jede Aenderung an
+   einer Farbe auf, die den Spiegel nicht mitzieht (2026-12-14: der
+   Anthrazit-Hue stand vorher als Literal 260 und ueberlebte die Umstellung
+   auf --palette-neutral-h unbemerkt). */
+describe('Kontrast-Spiegel deckt die Tokens (keine zweite Wahrheit)', () => {
+  it('jeder Spiegel-Eintrag entspricht base.css (Tag und Nacht)', async () => {
     const css = await (await fetch('/website/css/base.css')).text();
-    const tool = await (await fetch('/tools/contrast.mjs')).text();
 
-    const palette = Number((css.match(/--palette-neutral-h:\s*([\d.]+)/) || [])[1]);
-    assert(Number.isFinite(palette), '--palette-neutral-h ist lesbar');
-
-    const tokenWert = (css.match(/--farbe-text-anthrazit:\s*([^;]+);/) || [])[1] || '';
-    assert(/var\(--palette-neutral-h\)/.test(tokenWert), 'Anthrazit erbt den Hue aus der Palette');
-
-    const spiegel = [...tool.matchAll(/anthracite:\s*\[([^\]]+)\]/g)]
-      .map((m) => /** @type {string} */ (m[1]).split(',').map(Number));
-    assertEqual(spiegel.length, 2, 'Spiegel hat einen Tag- und einen Nacht-Eintrag');
-    for (const [, , hue] of spiegel) {
-      assertEqual(hue, palette, 'Spiegel-Hue == Palette-Hue');
+    /** @type {Map<string, string>} */
+    const vars = new Map();
+    for (const block of css.matchAll(/:root\s*\{([^}]*)\}/g)) {
+      for (const m of block[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) vars.set(m[1], m[2].trim());
     }
+    assert(vars.size > 50, `Token-Basis gelesen (${vars.size})`);
+
+    /** Teilt an Top-Level-Kommas. @param {string} s @returns {string[]} */
+    const teile = (s) => {
+      const out = [];
+      let tiefe = 0;
+      let cur = '';
+      for (const ch of s) {
+        if (ch === '(') tiefe++;
+        if (ch === ')') tiefe--;
+        if (ch === ',' && tiefe === 0) { out.push(cur); cur = ''; } else cur += ch;
+      }
+      out.push(cur);
+      return out;
+    };
+
+    /** Teilt an Top-Level-Leerzeichen. @param {string} s @returns {string[]} */
+    const woerter = (s) => {
+      const out = [];
+      let tiefe = 0;
+      let cur = '';
+      for (const ch of s) {
+        if (ch === '(') tiefe++;
+        if (ch === ')') tiefe--;
+        if (/\s/.test(ch) && tiefe === 0) { if (cur) out.push(cur); cur = ''; } else cur += ch;
+      }
+      if (cur) out.push(cur);
+      return out;
+    };
+
+    /** @param {string} n @returns {number} */
+    const zahlToken = (n) => {
+      const roh = vars.get(n);
+      if (roh === undefined) throw new Error(`Variable fehlt in base.css: ${n}`);
+      return zahl(roh);
+    };
+
+    /** @param {string} roh @returns {number} */
+    const zahl = (roh) => {
+      const s = String(roh).trim();
+      if (/^-?[\d.]+%$/.test(s)) return Number(s.slice(0, -1)) / 100;
+      if (/^-?[\d.]+$/.test(s)) return Number(s);
+      const c = s.match(/^calc\((.*)\)$/s);
+      if (c) {
+        const t = c[1].replace(/var\((--[a-z0-9-]+)\)/g, (_, n) => String(zahlToken(n)));
+        const op = t.trim().match(/^(-?[\d.]+)\s*([*+-])\s*(-?[\d.]+)$/);
+        if (!op) throw new Error(`calc nicht lesbar: ${s}`);
+        const a = Number(op[1]);
+        const b = Number(op[3]);
+        return op[2] === '*' ? a * b : op[2] === '+' ? a + b : a - b;
+      }
+      const v = s.match(/^var\((--[a-z0-9-]+)\)$/);
+      if (v) return zahlToken(v[1]);
+      throw new Error(`Zahl nicht lesbar: ${s}`);
+    };
+
+    /**
+     * Loest einen Farbwert zu [L, C, H] auf.
+     * @param {string} wert
+     * @param {'tag' | 'nacht'} scheme
+     * @returns {number[]}
+     */
+    const farbe = (wert, scheme) => {
+      const w = String(wert).trim();
+      const ld = w.match(/^light-dark\(([\s\S]*)\)$/);
+      if (ld) {
+        const t = teile(ld[1]);
+        if (t.length !== 2) throw new Error(`light-dark nicht zerlegbar: ${w}`);
+        return farbe(t[scheme === 'nacht' ? 1 : 0], scheme);
+      }
+      const ok = w.match(/^oklch\(([\s\S]*)\)$/);
+      if (!ok) throw new Error(`kein oklch: ${w}`);
+      let innen = ok[1].trim();
+      /** @type {number[] | null} */
+      let basis = null;
+      const from = innen.match(/^from\s+var\((--[a-z0-9-]+)\)\s+([\s\S]*)$/);
+      if (from) {
+        const roh = vars.get(from[1]);
+        if (roh === undefined) throw new Error(`Basis fehlt: ${from[1]}`);
+        basis = farbe(roh, scheme);
+        innen = from[2];
+      }
+      const w3 = woerter(innen);
+      if (w3.length < 3) throw new Error(`oklch-Kanaele fehlen: ${w}`);
+      /** @param {string} tok @param {number} idx @returns {number} */
+      const kanal = (tok, idx) => {
+        const name = ['l', 'c', 'h'][idx];
+        if (basis) {
+          if (tok === name) return basis[idx];
+          const m = tok.match(/^calc\(([lch])\s*([*+-])\s*([\d.]+)\)$/);
+          if (m) {
+            const stelle = m[1] === 'l' ? 0 : m[1] === 'c' ? 1 : 2;
+            const v = basis[stelle];
+            return m[2] === '*' ? v * Number(m[3]) : m[2] === '+' ? v + Number(m[3]) : v - Number(m[3]);
+          }
+        }
+        return zahl(tok);
+      };
+      return [kanal(w3[0], 0), kanal(w3[1], 1), kanal(w3[2], 2)];
+    };
+
+    /* Spiegel-Name -> [Tag-Token, Nacht-Token]. */
+    /** @type {Record<string, readonly [string, string]>} */
+    const zuordnung = {
+      card: ['--c-card-day', '--c-card-night'],
+      sidebar: ['--c-seitenleiste-day', '--c-seitenleiste-night'],
+      text: ['--c-text-day', '--c-text-night'],
+      muted: ['--c-muted-day', '--c-muted-night'],
+      accent: ['--c-accent-day', '--c-accent-night'],
+      accentText: ['--c-accent-day', '--c-accent-text-night'],
+      anthracite: ['--farbe-text-anthrazit', '--farbe-text-anthrazit'],
+      white: ['--farbe-weiss', '--farbe-weiss'],
+      sheet: ['--c-blatt-day', '--c-blatt-night'],
+      tinte: ['--c-tinte-day', '--c-tinte-night'],
+      schwach: ['--c-schwach-day', '--c-schwach-night'],
+      statusErfolgText: ['--status-erfolg-text', '--status-erfolg-text'],
+      statusErfolgBg: ['--status-erfolg-bg', '--status-erfolg-bg'],
+      statusOffenText: ['--status-offen-text', '--status-offen-text'],
+      statusOffenBg: ['--status-offen-bg', '--status-offen-bg'],
+      statusFehlerText: ['--status-fehler-text', '--status-fehler-text'],
+      statusFehlerBg: ['--status-fehler-bg', '--status-fehler-bg'],
+      tone: ['--c-danger-day', '--c-danger-night'],
+      dangerText: ['--c-danger-text', '--c-danger-text'],
+    };
+
+    /** @type {string[]} */
+    const abweichungen = [];
+    /** @param {Record<string, number[]>} spiegel @param {'tag'|'nacht'} scheme */
+    const pruefe = (spiegel, scheme) => {
+      for (const [name, wert] of Object.entries(spiegel)) {
+        const tokens = zuordnung[name];
+        if (!tokens) { abweichungen.push(`${name}: kein Token zugeordnet`); continue; }
+        const token = tokens[scheme === 'nacht' ? 1 : 0];
+        if (!token) { abweichungen.push(`${name}: kein Token`); continue; }
+        const roh = vars.get(token);
+        if (roh === undefined) { abweichungen.push(`${name}: ${token} fehlt`); continue; }
+        const soll = farbe(roh, scheme);
+        for (let i = 0; i < 3; i++) {
+          if (Math.abs(soll[i] - wert[i]) > 0.003) {
+            abweichungen.push(`${name}.${'LCH'[i]} (${scheme}): Spiegel ${wert[i]} vs ${token} ${soll[i].toFixed(3)}`);
+          }
+        }
+      }
+    };
+
+    pruefe(DAY, 'tag');
+    const basis = zahlToken('--nacht-basis');
+    assertEqual(basis, 0.5, '--nacht-basis ist 0.50 (Spiegel rechnet damit)');
+    pruefe(night(basis), 'nacht');
+
+    assertEqual(abweichungen.length, 0, `Spiegel == base.css: ${abweichungen.join(' | ')}`);
   });
 });
 

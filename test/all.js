@@ -6101,6 +6101,20 @@ describe('resetDraft — Privacy (Briefdaten vs. Präferenzen)', () => {
     assertEqual(localStorage.getItem(STORAGE_KEYS.settings), settings,
       'din_settings bleibt nach resetDraft erhalten');
   });
+
+  it('laesst Datum, Anrede und Grussformel nach Reset als Ghost-Platzhalter leer (auch nach Reload)', async () => {
+    const [main, sal, boot] = await Promise.all([
+      (await fetch('/website/js/main.js')).text(),
+      (await fetch('/website/js/salutation.js')).text(),
+      (await fetch('/website/js/boot-state.js')).text(),
+    ]);
+    assert(!/draftManager\.resetDraft\(\);[\s\S]{0,220}?applyLetterDate\(\);/.test(main),
+      'Reset-Handler setzt das Datum nicht wieder auf heute');
+    assert(sal.includes("payload?.origin === 'reset'"), 'Salutation ignoriert Reset-Event');
+    assert(sal.includes("if (!entwurf || !('anrede' in entwurf))") && sal.includes("if (!entwurf || !('grussformel' in entwurf))"),
+      'gespeicherte leere Anrede/Grussfelder werden beim Boot nicht neu geseedet');
+    assert(boot.includes("!('datum' in draft)"), 'Boot setzt Datum nur beim echten Kaltstart');
+  });
 });
 
 

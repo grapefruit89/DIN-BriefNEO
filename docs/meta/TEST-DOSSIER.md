@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 508 Fälle abdecken"
+title: "Test-Dossier: was die 509 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 508 Fälle in 129 Gruppen.
+**Zahl:** 509 Fälle in 129 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -93,6 +93,7 @@ dick** ein Bereich abgedeckt ist.
 | Einstellungs-Modus ist strukturell geschlossen (Befund B14) | 3 |
 | formatIban (DIN 5008 § 11.3.1) | 3 |
 | Fristenrechner-Addon (§ 193 BGB, offline) | 3 |
+| resetDraft — Privacy (Briefdaten vs. Präferenzen) | 3 |
 | Schalter-Semantik: eine Regel statt drei (B65) | 3 |
 | Sidebar-Bereinigung 2026-12-14: Brief, Einstellungen, Kopf, Popover | 3 |
 | Strassen-Autovervollstaendigung (Geoapify) | 3 |
@@ -127,7 +128,6 @@ dick** ein Bereich abgedeckt ist.
 | Ortssuche: Stadt schlaegt Ortsteil (2026-11-22) | 2 |
 | Persistence: Import-Speichervorgang & Fehlerschutz vor Reload (B55) | 2 |
 | print-messung.mjs --modus bildschirm | 2 |
-| resetDraft — Privacy (Briefdaten vs. Präferenzen) | 2 |
 | SalutationFeature: Auto-Seed & Undo-Härtung (meta.userSet Synchronisation) | 2 |
 | Sichtbarkeit ohne JS-Spiegel (Batch 01, 2026-11-14) | 2 |
 | test/fixtures/brief-42.json | 2 |

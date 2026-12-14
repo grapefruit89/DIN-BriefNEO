@@ -143,8 +143,11 @@ try {
        und dateStyle 'long' (A48/TM1 und A50 verlangen das so, auch in
        Kommentaren). Wer format.js aendert, muss diese Zeile mitpruefen. */
     const datum = /** @type {HTMLInputElement | null} */ (document.getElementById('datum'));
-    /* Baseline ist Chrome 150+; Temporal ist dort vorhanden (B68). */
-    if (datum && !datum.value.trim()) {
+    /* Baseline ist Chrome 150+; Temporal ist dort vorhanden (B68).
+       Nur beim echten Kaltstart (ohne `datum`-Schluessel im Entwurf) heute
+       setzen: Nach „Brief zurücksetzen" steht `datum: ""` im Entwurf und der
+       Ghost-Platzhalter muss sichtbar bleiben. */
+    if (datum && !('datum' in draft) && !datum.value.trim()) {
       datum.value = Temporal.Now.zonedDateTimeISO('Europe/Berlin')
         .toPlainDate()
         .toLocaleString('de-DE', { dateStyle: 'long' });

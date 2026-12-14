@@ -277,36 +277,54 @@ din-geschaeftsangaben > .single-line {
 
 din-anlagenvermerk {
   display: block;
+  position: relative;
+  /* Eine Zeile fuer die Ueberschrift reservieren: im Ruhezustand steht das
+     Ghost-Label auf der Eingabezeile darunter, bei Fokus/Inhalt wandert es
+     nach oben in diese Zeile — ohne Layout-Sprung der Textarea. */
+  padding-top: 1.4em;
   margin-top: --mm-y(attr(data-margin-top type(<number>)));
   font-size: 0.9em;
+  line-height: 1.4;
   break-inside: avoid;
 }
 
-/* „Anlagen" steht immer an derselben Stelle: leer als fetter Ghost-Text in
-   der Platzhalterfarbe, mit Inhalt fett in Schriftfarbe. Das Textfeld traegt
-   den eigenen Platzhalter nur noch als :placeholder-shown-Anker (transparent),
-   damit der Text nicht doppelt erscheint. */
+/* Ein einziges fettes Floating-Ghost-Label: leer und un-fokussiert sitzt es
+   wie ein Platzhalter auf der Eingabezeile der Textarea; bei Fokus oder
+   Inhalt wandert es per transform sanft darueber in die Ueberschriftenposition
+   und wechselt von Ghost- zu Schriftfarbe. Die Textarea traegt nur ein
+   Leerzeichen als Platzhalter — :placeholder-shown braucht ein Attribut, aber
+   es erscheint kein doppelter Text. */
 .anlagen-heading {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
   display: block;
   font-weight: 700;
-  margin-bottom: 0;
+  line-height: 1.4;
+  margin: 0;
   color: var(--blatt-schwach);
+  cursor: text;
+  pointer-events: none;
+  translate: 0 1.4em;
+  transition:
+    translate var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 }
 
-din-anlagenvermerk:has(#anlagen-angabe:not(:placeholder-shown)) .anlagen-heading {
+#anlagenvermerk:not(:focus-within):has(#anlagen-angabe:placeholder-shown) .anlagen-heading {
+  color: var(--blatt-schwach);
+  translate: 0 1.4em;
+}
+
+#anlagenvermerk:focus-within .anlagen-heading,
+#anlagenvermerk:has(#anlagen-angabe:not(:placeholder-shown)) .anlagen-heading {
   color: inherit;
+  translate: 0 0;
 }
 
 #anlagen-angabe::placeholder {
   color: transparent;
   opacity: 0;
-}
-
-/* Leer und nicht fokussiert nimmt das Feld keinen Platz ein: der leere Block
-   zeigt nur die Ueberschrift. Beim Fokus erscheint die Eingabezeile. */
-din-anlagenvermerk:has(#anlagen-angabe:placeholder-shown):not(:focus-within) #anlagen-angabe {
-  min-height: 0;
-  height: 0;
 }
 
 #anlagen-angabe {
@@ -319,12 +337,20 @@ din-anlagenvermerk:has(#anlagen-angabe:placeholder-shown):not(:focus-within) #an
   margin: 0;
   font: inherit;
   color: inherit;
-  line-height: inherit;
+  line-height: 1.4;
   width: 100%;
   resize: none;
   overflow: hidden;
   field-sizing: content;
   min-height: 1.4em;
+}
+
+/* Leer und nicht fokussiert bleibt das Feld kompakt eine Zeile hoch; das
+   Ghost-Label steht auf dieser Zeile, kein leerer Mehrzeilenblock darunter. */
+#anlagenvermerk:not(:focus-within):has(#anlagen-angabe:placeholder-shown) #anlagen-angabe {
+  height: 1.4em;
+  min-height: 1.4em;
+  max-height: 1.4em;
 }
 
 .single-line {
@@ -675,6 +701,10 @@ din-anlagenvermerk:has(#anlagen-angabe:placeholder-shown):not(:focus-within) #an
   input[data-voll="true"],
   textarea[data-voll="true"] {
     animation: none;
+  }
+
+  .anlagen-heading {
+    transition: none;
   }
 }
 

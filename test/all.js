@@ -27,7 +27,7 @@ import { applyPatch, bindIds, createState, letterState, replace, resetState, set
 import { applyState, applyValue, commitElement, hydrateStateFromDom, initStateBinding, render } from '../website/js/state-binding.js';
 import { deriveSalutation, SALUTATION_TONES, salutationVarianten, tageszeitGruss, SalutationEngine, SalutationFeature } from '../website/js/salutation.js';
 import { netzHinweisText, SettingsManager } from '../website/js/settings.js';
-import { SignatureFeature } from '../website/js/signature.js';
+import { SignatureFeature, istErlaubterSignaturtyp } from '../website/js/signature.js';
 import { BLATTRAND_PX, satzspiegelHoehe, verbindeFeld, verbindeListe } from '../website/js/suggestion-list.js';
 import { geoCacheGroesse, geoCacheHash, geoCacheHole, geoCacheLeeren, geoCacheNutzung, geoCacheSetze, geoCacheZaehle, RING_MAX_BYTES } from '../website/js/geo-cache.js';
 import { blockText } from '../website/js/debug-panel.js';
@@ -5214,6 +5214,34 @@ describe('SignatureFeature: 2-Zustände Button & Handle-Bereinigung', () => {
     assertEqual(btn.dataset.state, 'empty');
     assert(btn.textContent?.includes('laden') || false, 'Text zeigt laden nach Reset');
   });
+
+  it('laedt eine SVG-Unterschrift mit nur viewBox, bereinigt und mit Dimensionen', async () => {
+    const sig = new SignatureFeature();
+    const img = /** @type {HTMLImageElement | null} */ (document.getElementById('unterschriftsbild-vorschau'));
+    const container = document.getElementById('unterschriftsbild-container');
+    const quelle = '<svg viewBox="0 0 300 100" onload="alert(1)"><script>alert(2)</script><path d="M0 0 L300 100" stroke="black" onclick="alert(3)"/></svg>';
+    const datei = new File([quelle], 'unterschrift.svg', { type: 'image/svg+xml' });
+    try {
+      await sig.processFile(datei);
+      const blob = await loadBlob('signature');
+      assert(blob instanceof Blob, 'SVG liegt als Blob in IndexedDB');
+      assertEqual(blob?.type, 'image/svg+xml', 'MIME-Typ bleibt SVG');
+      const text = (await blob?.text()) || '';
+      assert(text.includes('width="300"') && text.includes('height="100"'), 'Dimensionen aus viewBox ergaenzt');
+      assert(!text.includes('<script') && !text.includes('alert('), 'script-Inhalt entfernt');
+      assert(!/\son[a-z]+\s*=/i.test(text), 'on*-Attribute entfernt');
+      assert(container?.dataset.hasImage === 'true', 'Signatur-Container sichtbar');
+      assert(Boolean(img?.src.startsWith('blob:')), 'Vorschau nutzt Blob-URL statt data-SVG-Platzhalter');
+      await warteAuf(async () => Boolean(img?.complete && img.naturalWidth === 300 && img.naturalHeight === 100));
+      assertEqual(img?.naturalWidth, 300, 'viewBox-SVG rendert 300 px breit');
+      assertEqual(img?.naturalHeight, 100, 'viewBox-SVG rendert 100 px hoch');
+      assert(istErlaubterSignaturtyp(new File([quelle], 'stempel.SVG', { type: '' })), '.svg-Endung als Fallback bei leerem MIME-Type');
+      void datei;
+    } finally {
+      sig.resetImage();
+      await warteAuf(async () => (await loadBlob('signature')) === null);
+    }
+  });
 });
 
 describe('B107: stille Fehlerpfade melden', () => {
@@ -6497,23 +6525,27 @@ describe('Ein/Aus-Schalter bleiben Haken, keine gestreckte Pille (2026-11-13)', 
 });
 
 describe('Anlagen aus Inhalt, Fusszeile als Root-Attribut (ADR-KISS-MINIMAL-JS)', () => {
-  it('Anlagen: fette Ueberschrift wechselt an Ort und Stelle von Ghost zu Schwarz', async () => {
+  it('Anlagen: ein fettes Floating-Ghost-Label wandert von der Eingabezeile nach oben', async () => {
     const [common, multi, html, testbriefCss] = await Promise.all([
       (await fetch('/website/css/sheet-common.css')).text(),
       (await fetch('/website/css/sheet-multipage.css')).text(),
       (await fetch('/website/index.html')).text(),
       (await fetch('/website/addons/testbrief/testbrief.css')).text(),
     ]);
-    assert(common.includes('din-anlagenvermerk:has(#anlagen-angabe:not(:placeholder-shown)) .anlagen-heading'), 'Ueberschrift haengt am Inhalt');
-    assert(common.includes('.anlagen-heading {\n  display: block;\n  font-weight: 700;'), 'Ueberschrift immer sichtbar und fett');
+    assert(common.includes('#anlagenvermerk:not(:focus-within):has(#anlagen-angabe:placeholder-shown) .anlagen-heading'), 'Ruhezustand: Ghost-Label auf der Eingabezeile');
+    assert(common.includes('translate: 0 1.4em;'), 'Ruhezustand: Label sitzt unten auf der Eingabezeile');
+    assert(common.includes('#anlagenvermerk:focus-within .anlagen-heading'), 'Fokus hebt das Label nach oben');
+    assert(common.includes('#anlagenvermerk:has(#anlagen-angabe:not(:placeholder-shown)) .anlagen-heading'), 'Inhalt haelt das Label oben');
+    assert(common.includes('font-weight: 700;'), 'Label bleibt fett');
     assert(common.includes('color: var(--blatt-schwach);'), 'Ghost-Farbe fuer leere Anlagen');
+    assert(common.includes('color: inherit;') && common.includes('translate: 0 0;'), 'Aktiv: dunkle Farbe und Ueberschriftenposition');
     assert(common.includes('#anlagen-angabe::placeholder {\n  color: transparent;'), 'Textarea-Platzhalter nicht doppelt');
-    assert(common.includes('din-anlagenvermerk:has(#anlagen-angabe:placeholder-shown):not(:focus-within) #anlagen-angabe'), 'leeres Feld kollabiert ohne Fokus');
+    assert(common.includes('#anlagenvermerk:not(:focus-within):has(#anlagen-angabe:placeholder-shown) #anlagen-angabe'), 'leeres Feld bleibt kompakt eine Zeile hoch');
     assert(multi.includes('din-anlagenvermerk:has(#anlagen-angabe:placeholder-shown)'), 'leerer Block wird nicht gedruckt');
     assert(testbriefCss.includes('din-anlagenvermerk:has(#anlagen-angabe:placeholder-shown) .anlagen-heading'), 'Testbrief versteckt den Anlagen-Ghost');
     assert(!multi.includes('data-anlagen'), 'kein data-anlagen-Schalter mehr');
     assert(!html.includes('toggle-anlagen'), 'kein Sidebar-Schalter mehr');
-    assert(/id="anlagen-angabe"[^>]*placeholder="Anlagen"/.test(html), 'Platzhalter bleibt als :placeholder-shown-Anker');
+    assert(/id="anlagen-angabe"[^>]*placeholder=" "/.test(html), 'Platzhalter ist ein einzelnes Leerzeichen als :placeholder-shown-Anker');
   });
 
   it('Fusszeile: data-fuss in JS gesetzt, CSS liest :root[data-fuss]', async () => {

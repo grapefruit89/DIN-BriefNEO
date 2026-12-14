@@ -6735,7 +6735,10 @@ describe('Ausgabegruppe (B75)', () => {
     }
     const print = group?.querySelector('#btn-print');
     assert(print?.classList.contains('primary'), 'Drucken/PDF ist der Primary-Button');
-    assert(!group?.querySelector('#btn-testbrief'), 'Musterbrief ist nicht mehr in der Hauptaktionsgruppe');
+    const muster = group?.querySelector('#btn-testbrief');
+    assert(muster, 'Musterbrief steht wieder in der Ausgabegruppe');
+    assert(muster?.classList.contains('btn-accent'), 'Musterbrief traegt wieder die urspruengliche Acqent-Optik');
+    assert(!doc.querySelector('#zone-setup #btn-testbrief'), 'Musterbrief nicht in den Einstellungen');
     const leiste = group?.querySelector('.seitenleiste-aktionen-leiste');
     for (const id of ['btn-export-dinletter', 'btn-import-dinletter', 'btn-copy-dinletter', 'btn-export-md']) {
       const btn = leiste?.querySelector(`#${id}`);
@@ -6746,7 +6749,7 @@ describe('Ausgabegruppe (B75)', () => {
 });
 
 describe('Sidebar-Bereinigung 2026-12-14: Brief, Einstellungen, Kopf, Popover', () => {
-  it('Brieffenster-Toggle sitzt im Kopf, Musterbrief/Test & Demo in Einstellungen', async () => {
+  it('Brieffenster-Toggle sitzt im Kopf, Musterbrief oben, Test & Demo in Einstellungen', async () => {
     const [html, css, settingsSrc] = await Promise.all([
       (await fetch('/website/index.html')).text(),
       (await fetch('/website/css/sidebar.css')).text(),
@@ -6766,11 +6769,12 @@ describe('Sidebar-Bereinigung 2026-12-14: Brief, Einstellungen, Kopf, Popover', 
     const setup = doc.getElementById('zone-setup');
     const demo = setup?.querySelector('.test-demo');
     assert(demo, 'Test-&-Demo-Gruppe in den Einstellungen');
-    for (const id of ['btn-testbrief', 'btn-demo-lang', 'btn-demo-kurz']) {
+    for (const id of ['btn-demo-lang', 'btn-demo-kurz']) {
       assert(demo?.querySelector(`#${id}`), `${id} liegt in Test & Demo`);
     }
     assert(demo?.querySelector('#seiten-status'), 'Seitenstatus bleibt erhalten');
-    assert(!doc.querySelector('.seitenleiste-export-group #btn-testbrief'), 'Musterbrief nicht mehr oben');
+    assert(doc.querySelector('.seitenleiste-export-group #btn-testbrief'), 'Musterbrief steht wieder oben in der Ausgabegruppe');
+    assert(!demo?.querySelector('#btn-testbrief'), 'Musterbrief nicht in Test & Demo');
     assert(doc.querySelector('#zone-setup #plugin-geschaeftsangaben'), 'Plugin-Schalter in Einstellungen');
     assert(doc.querySelector('#zone-setup #btn-schrift-aktion'), 'Schriftart in Einstellungen');
     assert(doc.querySelector('#zone-setup #input-geoapify-key'), 'Geoapify-Key in Einstellungen');

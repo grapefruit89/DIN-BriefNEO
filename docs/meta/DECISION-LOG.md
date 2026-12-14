@@ -7641,6 +7641,10 @@ und System wandern nach `Einstellungen`; bestehende Vertraege (`#btn-form-a`,
 - **SVG-Upload:** `signature.js` akzeptiert `image/svg+xml` und `.svg` als Fallback bei leerem MIME-Type; SVG wird bereinigt (`<script>`, `on*`, `javascript:`-Links entfernt), fehlende `width`/`height` werden aus der `viewBox` ergänzt und als Vektor-Blob in IndexedDB gespeichert. Test für viewBox-only-SVG inkl. 300×100-Rendering ergänzt (505 Tests).
 - **Anlagen:** `<textarea id="anlagen-angabe">` nutzt `placeholder=" "`; `.anlagen-heading` ist ein einziges fettes Floating-Ghost-Label (leer/unfokussiert auf der Eingabezeile, fokussiert/gefüllt per Individual-`translate` in der Überschriftenposition, `color: inherit`), Textarea im Ruhezustand einzeilig; leerer Druck bleibt `display: none`.
 
+## 2026-12-14 — Orts-Invarianten unverrückbar festgeschrieben
+
+Nutzerauftrag: `#toggle-fuss` („Geschäftszeile (Fußblock)“) bleibt ausschließlich in den Einstellungen (`#zone-setup`), `#btn-testbrief` („Musterbrief laden“) bleibt ausschließlich in der Brief-Hauptansicht (`.seitenleiste-export-group`). Beide dürfen nie wieder die Plätze tauschen. Verankert in `AGENTS.md` (Orts-Invarianten) und maschinell geprüft in `test/all.js` („Orts-Invarianten …“); Testzahl 508.
+
 ## 2026-12-14 — Gate-Split + paralleler FOUC-Fuzzer (`56b36a2`)
 
 - **Gates:** `npm run check:fast` bündelt die schnellen Entwicklungs-Gates inkl. `fuzz-fouc --smoke` (8 Eckfälle); `npm run check:full` enthält die volle 128er-FOUC-Matrix. GitHub Actions führt `check:full` aus; AGENTS.md verankert die Regel (Entwicklung nur `check:fast`, `check:full` nur vor `git push`/bei Boot-/CSS-Ladeketten).

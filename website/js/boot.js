@@ -120,3 +120,34 @@ try {
    * aber ohne Ursache. Daher loggen. */
   console.error('[Boot] Initialisierung fehlgeschlagen:', e);
 }
+
+/* Zielbrowser-Hinweis: Die App ist ausschließlich für Chromium 158+ gedacht.
+   Feature-Erkennung statt User-Agent-Weiche (G10/A70); außerhalb der
+   Zielumgebung bleibt die Seite lesbar, bekommt aber einen klaren Hinweis. */
+try {
+  const hatTemporal = typeof globalThis.Temporal !== 'undefined';
+  const hatDecompression = typeof globalThis.DecompressionStream === 'function';
+  const hatPopover = typeof HTMLElement !== 'undefined'
+    && typeof HTMLElement.prototype.showPopover === 'function';
+  const hatDialog = typeof HTMLDialogElement !== 'undefined';
+  const hatCss = typeof CSS !== 'undefined'
+    && typeof CSS.supports === 'function'
+    && CSS.supports('selector(:has(*))')
+    && CSS.supports('color', 'oklch(0.5 0.1 120)');
+
+  if (!(hatTemporal && hatDecompression && hatPopover && hatDialog && hatCss)) {
+    document.documentElement.setAttribute('data-browser-unsupported', 'true');
+    /** @returns {void} */
+    const zeigeBrowserHinweis = () => {
+      const hinweis = document.getElementById('browser-hinweis');
+      if (hinweis) hinweis.hidden = false;
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', zeigeBrowserHinweis, { once: true });
+    } else {
+      zeigeBrowserHinweis();
+    }
+  }
+} catch (e) {
+  console.error('[Boot] Browser-Prüfung fehlgeschlagen:', e);
+}

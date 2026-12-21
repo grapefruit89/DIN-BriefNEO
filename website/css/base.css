@@ -199,6 +199,17 @@ body {
   transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.browser-hinweis {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 10000;
+  padding: 12px 16px;
+  background: var(--c-danger);
+  color: var(--farbe-weiss);
+  font: 14px/1.4 system-ui, sans-serif;
+  text-align: center;
+}
+
 /* Das SVG-Sprite steht als 0x0-Element im Body. Inline-Styles sind hier tot
    (CSP `style-src 'self'`), deshalb als Regel: sonst bleibt es `display:
    inline` und erzeugt eine Textzeile (18 px) über der App — gemessen

@@ -19,8 +19,9 @@
 
 ### 1. Zero-Dependency & Zero-Build
 - **100 % nativer W3C-Standard:** Reines HTML5, modernstes CSS und modulare ES-Module (`<script type="module">`).
-- **Baseline Chromium 150+ (Chrome only):** Wir nutzen modernste Webplattform-APIs ohne Polyfills, ohne Vendor-Präfixe und ohne Altlasten. Getestet mit Chrome/Helium 156.
+- **Baseline Chromium 158+ (Chrome only):** Wir nutzen modernste Webplattform-APIs ohne Polyfills, ohne Vendor-Präfixe und ohne Altlasten. Getestet mit Chromium 159. Außerhalb der Zielumgebung zeigt die App einen Hinweis; es gibt keine Fallbacks oder Cross-Browser-Zweige.
 - **Kein Frontend-Build:** Kein Node-Build-Schritt für die Ausführung der Web-App, keine Bundler (kein Vite, kein Webpack, kein Rollup), keine Frameworks (kein React, Vue oder Svelte). Der Code im Editor ist der Code im Browser.
+- **Wartungsfrei heißt hier:** keine Laufzeitabhängigkeiten und kein Build; die Zielbrowser-Baseline (Chromium 158+) und die verwendeten Plattform-APIs werden bewusst gepflegt.
 
 ### 2. Single Source of Truth (SSoT) & Columnar Gzip
 - **Kompakt & Blitzschnell:** 10.184 deutsche Postleitzahlen, Orte und Bezirke komprimiert in verlustfreiem Columnar-JSON als [`website/data/orte.json.gz`](website/data/orte.json.gz) (81.745 B).
@@ -34,6 +35,7 @@
 
 ### 4. Datensicherheit & Zero-Base64-Invariante
 - **Clientseitig:** Sämtliche Daten verbleiben im Browser des Nutzers. Kein Tracking, keine Telemetrie.
+- **Offline:** Kein Netzwerk nötig; ein lokaler/statischer HTTP-Server liefert `website/` aus (`file://` reicht wegen nativer ES-Module nicht). Kein Service Worker.
 - **Eine optionale externe Verbindung:** Die Adresssuche fragt auf Wunsch Geoapify (`api.geoapify.com`) — nur beim Tippen im Straßenfeld, nie automatisch. Ohne Netz arbeitet alles andere normal weiter.
 - **Strikte Speichertrennung:**
   - `localStorage` dient als SSoT für reine Text-Entwürfe und UI-Einstellungen.
@@ -156,8 +158,8 @@ Die App ist anschließend unter `http://127.0.0.1:8088/index.html` erreichbar.
 
 ```bash
 npm run check                # Biome Linter & Formatierung (website/)
-npm test                     # Headless-Chrome-Tests: 430 Fälle + Korpus-Gate
-npm run check:antipatterns   # 57 Antipattern-Regeln gegen die 40 A-Gesetze
+npm test                     # Headless-Chrome-Tests: 509 Tests + Korpus-Gate
+npm run check:antipatterns   # 66 Antipattern-Regeln gegen die 43 A-Gesetze
 node tools/din.mjs fitness   # Fitness Gate (muss 100.0 % clean erreichen)
 node tools/din.mjs laws      # Alle Verfassungs-Sonden prüfen
 ```

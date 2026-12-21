@@ -86,8 +86,10 @@ Zurücksetzen.
 | `GET /api/<name>` | Werkzeug ohne Argumente ausführen |
 | `POST /api/<name>` | Werkzeug mit JSON-Argumenten ausführen |
 
-- **Kein Token.** Der Dienst hört nur auf `127.0.0.1`; Browser-Anfragen von
-  fremden Origins bekommen `403` (Allowlist: die veröffentlichte Seite).
+- **Kein Token.** Der Dienst hört nur auf `127.0.0.1`, prüft den `Host`-Header
+  (`127.0.0.1:PORT` oder `localhost:PORT`) und lässt Browser-Anfragen nur vom
+  erlaubten Origin zu; `/events` und `/result` sind zusätzlich an den erlaubten
+  Origin gebunden (sonst `403`).
 - **Eine Wahrheit:** Werkzeugliste und -logik liegen in
   `website/js/werkzeuge.js` — keine Kopie im Werkzeug.
 - **CSP:** `connect-src` erlaubt `http://127.0.0.1:*`; nur die Seite selbst
@@ -106,7 +108,7 @@ Zurücksetzen.
 ## Prüfen
 
 ```bash
-npm test                                   # 434 Fälle, inkl. Werkzeug-Registry
+npm test                                   # 509 Tests, inkl. Werkzeug-Registry
 node tools/runtime.mjs live --check        # 15 Werkzeuge am Kanal
 node tools/fitness.mjs                     # Gates
 ```

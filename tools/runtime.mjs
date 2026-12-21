@@ -608,6 +608,12 @@ export async function startLive(argumente = process.argv.slice(2)) {
   }
 
   /** @param {import('node:http').IncomingMessage} anfrage */
+  function hostErlaubt(anfrage) {
+    const host = anfrage.headers.host || '';
+    return host === `127.0.0.1:${optionen.port}` || host === `localhost:${optionen.port}`;
+  }
+
+  /** @param {import('node:http').IncomingMessage} anfrage */
   function herkunftErlaubt(anfrage) {
     const origin = anfrage.headers.origin;
     if (!origin) return true; // kein Browser: curl, Agent, Dienst
@@ -660,7 +666,12 @@ export async function startLive(argumente = process.argv.slice(2)) {
     const pfad = url.pathname;
     const kopf = corsFuer(anfrage.headers.origin);
 
-    if (!herkunftErlaubt(anfrage)) {
+    if (!hostErlaubt(anfrage)) {
+      json(antwort, 403, { ok: false, fehler: 'Host nicht erlaubt' }, kopf);
+      return;
+    }
+    const browserPfad = pfad === '/events' || pfad === '/result';
+    if (!herkunftErlaubt(anfrage) || (browserPfad && !anfrage.headers.origin)) {
       json(antwort, 403, { ok: false, fehler: 'Origin nicht erlaubt' }, kopf);
       return;
     }

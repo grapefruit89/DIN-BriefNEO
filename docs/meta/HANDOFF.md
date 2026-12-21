@@ -4,7 +4,7 @@ title: "PROJEKT-BRIEFING & LLM-HANDOFF: DIN-BriefNEO"
 type: reference
 status: active
 created: '2026-08-07'
-updated: '2026-11-17'
+updated: '2026-12-21'
 tags:
   - din-briefneo
   - din-briefneo/meta
@@ -44,9 +44,9 @@ Du bist leitender System-Architekt und Co-Entwickler für DIN-BriefNEO. Nutze di
   - KEINE Frameworks (kein React, Vue, Svelte, Angular).
   - KEINE Laufzeit-Dependencies & keine Fremd-Pakete (Zero-npm-Runtime, kein CDN, keine externen Google-Fonts).
   - KEINE Polyfills oder Cross-Browser-Hacks für veraltete Browser (keine Firefox/Safari-Fallbacks; Chromium 158+ ist die alleinige Baseline).
-  - KEIN `new Date()` oder `Date.now()` (Ausschließliche Nutzung der nativen `Temporal`-API: `Temporal.Now.plainDateISO()`, `Temporal.Now.zonedDateTimeISO()`).
+  - KEIN `new Date()` oder `Date.now()` (Ausschließliche Nutzung der nativen `Temporal`-API mit expliziter IANA-Zeitzone, z. B. `Temporal.Now.zonedDateTimeISO('Europe/Berlin')`).
   - KEIN Inline-CSS und KEIN Inline-JS.
-  - KEINE Abwärtskompatibilität („Zero Legacy“): Es gibt keine externen Altnutzer. Sämtliche Altdaten-Migrationen (v1/v2/v3) sind strikt verboten; ausschließlich Schema v4 ist zulässig.
+  - KEINE Abwärtskompatibilität („Zero Legacy“): Es gibt keine externen Altnutzer. Sämtliche Altdaten-Migrationen (v1–v4) sind strikt verboten; ausschließlich Schema v5 ist zulässig.
   - KEIN Base64 in Daten oder Code (Zero-Base64-Invariante).
 - **Nativer Stack:** Native ES-Modules (`import`/`export`), Container Queries (`cqw`, `cqh`), Popover API, CSS `light-dark()`, native `DecompressionStream('gzip')` für Adressdaten, OKLCH-Farbraum.
 - **Sichtbare GitHub-Konfiguration:** Alle GitHub-Workflows und -Vorlagen (`.github/`) sind zusätzlich transparent über den sichtbaren Einstiegspunkt `github/` (Symlink-Bridge) erreichbar.
@@ -67,15 +67,13 @@ Du bist leitender System-Architekt und Co-Entwickler für DIN-BriefNEO. Nutze di
 ---
 
 ## 3. Aktueller Architektur- & Daten-Stand
-1. **Dokumenten-Format (Schema v4):**
-   - Briefe werden im hocheffizienten **Tuple-Format** exportiert und persistiert (`_meta.schema` + `fields`-Array mit exakt 35 kanonischen Indizes), identisch zur Columnar-Architektur von `figuren.json` (Schema v2.1).
-   - Key-Value-JSONs (`schema_version <= 3`) werden defensiv abgewiesen.
+1. **Dokumenten-Format (Schema v5):**
+   - Export und Import nutzen Schema v5 mit Layout-Metadaten (`form`, `marks`), allen Textfeldern und der Signatur-Transformation; ältere Schemata werden mit klarer Fehlermeldung abgelehnt (siehe `README.md` und `website/js/persistence.js`).
 2. **Quality Gates & Tests:**
-   - Test-Runner: `npm test` (183 Unit-Tests in `test/all.js` + 80 Adress-Korpus-Fälle in `test/corpus/run.js`, eigenbau-autark ohne Jest/Mocha via Headless Chrome 156).
-   - Linter: `npm run check` (Biome via `biome.json`, 0 Fehler über 21 Dateien).
-   - Antipatterns: `npm run check:antipatterns` (36 Architekturregeln erfüllt).
-   - Testbrief-Messung: `node tools/testbrief-messung.mjs -q` (Unix Rule of Silence, deterministisches CLI).
-   - Fitness-Gate: `node tools/build_db.js -q` (100.0% Evolutionary Fitness Score).
+   - Test-Runner: `npm test` (509 Tests + Korpus-Gate, eigenbau-autark ohne Jest/Mocha via Headless-Chromium 159).
+   - Linter: `npm run check` (Biome via `biome.json`, 0 Fehler; 8 bestehende Warnungen).
+   - Antipatterns: `npm run check:antipatterns` (66 Regeln, 0 blockierende Verstöße).
+   - Fitness-Gate: `node tools/fitness.mjs -q` (100.0 % Fitness Score, 43/43 A-Gesetze abgedeckt).
    - Status: Branch `main`, synchron mit `origin/main`.
 
 ---
@@ -84,36 +82,38 @@ Du bist leitender System-Architekt und Co-Entwickler für DIN-BriefNEO. Nutze di
 ```text
 DIN-BriefNEO/
 ├── website/
-│   ├── index.html         # Schlankes semantisches HTML (Formulare, Popover-Trigger)
-│   ├── css/               # base.css, sidebar.css, sheet.css, sheet-multipage.css, print.css
-│   ├── js/                # 16 Module, natives Vanilla JS (ES Modules)
-│   ├── data/              # orte.json.gz (67 KB), grosskunden.json.gz (51 KB)
-│   ├── fonts/             # WOFF2-Dateien (Inter, Aptos, Michelangelus; je ~17-23 KB)
-│   └── addons/
-│       └── testbrief/     # Popkultur-Zufallsgenerator (figuren.json + testbrief.js)
+│   ├── index.html         # Semantisches HTML (Formulare, Popover, Briefblatt)
+│   ├── css/               # base.css, sidebar.css, sheet-common.css, sheet-multipage.css
+│   ├── js/                # Native ES-Module (Vanilla JS)
+│   ├── data/              # orte.json.gz, grosskunden.json.gz
+│   ├── fonts/             # inter-variable.woff2 (+ Lizenz)
+│   └── addons/            # testbrief, brieffenster, fristenrechner, girocode, geschaeftsangaben, fokusmodus
 ├── test/
-│   ├── all.js             # 183 Unit-Tests (Kanonischer Testlauf)
-│   ├── corpus/            # 80 Adress-Korpus-Fälle (run.js + address-cases.json)
-│   └── runner.js          # Headless CDP-Runner
-├── tools/                 # Deterministische Build-, Gate- und Indexierungs-Skripte
-├── docs/                  # 00-foundation, 10-architecture, 20-implementation, 30-meta
-└── Papierkorb/            # Strukturierter Ablageort für historisierte Skripte und Altlasten
+│   ├── all.js             # 509 Unit-Tests (Kanonischer Testlauf)
+│   ├── corpus/            # Adress-Korpus-Gate (7 ok / 4 known)
+│   └── index.html         # Test-Einstiegspunkt
+├── tools/                 # Entwicklungswerkzeuge, Gates und Daten-Pipelines (nicht ausgeliefert)
+├── docs/                  # Norm, Architektur, Implementierung, Meta, Archiv
+└── .trash/                # Geschützte Ablage (Invariante)
 ```
 
 ---
 
 ## 5. Kern-Module in `website/js/`
-- `core.js`: EventBus (`dinbrief:*`), Popover-Toasts (`#hinweis-v4`), Konstanten (`Constants.SCHEMA_VERSION = 4`).
-- `persistence.js`: LocalStorage IO, Schema v5 Tuple Serializer & Parser (`DOCUMENT_SCHEMA_V5` mit 33 Indizes).
-- `address-data.js`: 100 % DOM-freie In-Memory-Adresssuche, Gzip-Streaming via `DecompressionStream`, Columnar Binary Search.
-- `address.js`: Popover-UI für Autocomplete & Tastaturnavigation, Re-Export von `ClipboardAddressParser`.
-- `clipboard-parser.js`: Intelligenter Multiline-Adress- und Impressumsparser.
-- `format.js`: Zustandsloses DIN-5008-Parsen (Datum via Temporal, Telefon, IBAN, Währung).
-- `salutation.js`: Deterministische Anrede-Engine (DIN-5008-Konformität, Titel, Partikel).
-- `multipage-controller.js`: Paged Media (`@page`), dynamische CSSStyleSheet-Injektion.
-- `draft-manager.js`: Autosave (Debounced 500ms), Undo/Redo-Stack, `ariaNotify`.
-- `settings.js`: Typografie, Layout-Stil, Farbschema (OKLCH `light-dark()`) und Addon-Toggles.
-- `main.js`: Bootstrapper, Lifecycle, globale Shortcuts (`Strg+P`, `Strg+S`).
+- `boot.js` / `boot-state.js`: FOUC-Guard, gespeicherter UI-Zustand vor dem ersten Paint, Zielbrowser-Hinweis.
+- `main.js`: Bootstrapper, Lifecycle und Event-Verdrahtung.
+- `core.js`: EventBus, Events, Konstanten, Toasts, Fehler-Ringpuffer.
+- `document.js`: Bearbeitung, Sanitizer, Caret-Logik, `collectDraft`.
+- `draft-manager.js`: Autosave, Undo/Redo-Patch-Stack.
+- `persistence.js`: Schema v5, `localStorage`-IO, Import/Export.
+- `address-data.js` / `address.js` / `address-paste.js`: Offline-PLZ-Suche, Autocomplete-Popover, Adressblock-Parser.
+- `geoapify-addon.js`: optionale Straßensuche (nur mit Key).
+- `salutation.js`: deterministische Anrede-/Grußformel-Engine.
+- `format.js`: DIN-5008-Formatierung (Datum, Telefon, IBAN, Geld) auf Basis von `Temporal`.
+- `settings.js`, `font-feature.js`, `signature.js`: Einstellungen, Schriften, Signatur.
+- `date-picker.js`, `multipage-controller.js`, `export-markdown.js`, `tab-lock.js`.
+- `werkzeuge.js`, `api.js`, `live-bridge.js`: Werkzeug-Registry, `window.dinApi`, Live-Kanal.
+- `addons.js`: On-Demand-Loader für die gekapselten Addons.
 
 ---
 
@@ -155,19 +155,13 @@ DIN-BriefNEO/
    - **Verbindliches Berichts-Schema (5 Pflicht-Punkte):**
      1. **Angefasste Dateien & Pfade:** Vollständige absolute Pfade aller geänderten, erstellten oder gelöschten Dateien inkl. Status (`git mv`, `git rm`, `edit`).
      2. **Gefundene Probleme & Konflikte:** Identifizierte Invarianten-Verstöße, Inkonsistenzen oder Regressionsrisiken (bzw. Bestätigung: *„Keine Konflikte“*).
-     3. **Vollzugsnachweis & Testmetriken:** Konkrete Ergebnisse der Testläufe (Unit-Tests bestanden/gesamt, Adress-Korpus-Gate bestanden/known, Antipattern-Prüfung 36/36).
-     4. **Fitness-Score:** Evolutionary Fitness Score via `node tools/build_db.js -q` (Soll: 100.0% clean).
+     3. **Vollzugsnachweis & Testmetriken:** Konkrete Ergebnisse der Testläufe (Unit-Tests bestanden/gesamt, Adress-Korpus-Gate bestanden/known, Antipattern-Prüfung).
+     4. **Fitness-Score:** Fitness-Score via `node tools/fitness.mjs -q` (Soll: 100.0 % clean).
      5. **Commit-Hash & Push-Bestätigung:** SHA-Hash des Git-Commits und Bestätigung des Pushes auf `main`.
 
 ---
 
 ## 7. Offene Vorhaben für Folge-Sessions (Next Tasks)
 
-1. **Die 4 bekannten Korpus-Fälle lösen (Salutation 76/80 → 80/80):**
-   - Datei: `website/js/salutation.js`
-   - Testfilter: `node tools/test-runner.mjs --filter=Salutation`
-   - Bekannte Fälle: `rev-sal-004` (Initialen Frau E. K. Meier), `rev-sal-007` (Bindestrich-Doppelname mit Adelstitel & Dr.), `sal-multi-001` (mehrere akademische Titel), `sal-casual-001` (legere Anrede bei Bindestrich-Name).
-
-2. **Doku-Warnungen bereinigen (Doc-Size > 400 Zeilen):**
-   - `docs/30-meta/BACKLOG.md`: Erledigte historische Einträge nach `BACKLOG-ARCHIV.md` überführen.
-   - `docs/30-meta/PERFEKTER-PROMPT.md`: Straffen oder in Teilmodule gliedern, um unter das 400-Zeilen-Limit zu fallen.
+- **Offener Backlog:** siehe `docs/meta/BACKLOG.md` (Stand 2026-12-21: B110 `document.js`/`address.js` thematisch teilen, aufgeschoben bis zur nächsten inhaltlichen Berührung).
+- **Bekannte Korpus-Fälle:** 4 known (`rev-sal-004`, `rev-sal-007`, `sal-multi-001`, `sal-casual-001`), siehe `npm test` und `test/corpus/run.js`.

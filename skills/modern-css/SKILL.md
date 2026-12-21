@@ -21,7 +21,7 @@ This skill combines **macro-architecture** (cascade layers, the 4 stylesheets, A
 - **No `@import` in CSS (Law A23):** Never write `@import` in stylesheets (causes blocking roundtrips). All sheets are linked via `<link rel="stylesheet">` in `index.html`.
 - **No Inline Styles (Law A25):** Never write inline `style=""` for layout, colors, or fonts. Dynamic layout uses semantic HTML `data-*` attributes (`data-x`, `data-w`, `data-h`) or CSS Custom Properties.
 - **No `filter: invert` (Law A26):** Dark Mode uses dedicated OKLCH color tokens (`[data-theme="light"]`, `[data-theme="dark"]`).
-- **Baseline Chrome 150+ (Law H11):** Take full advantage of modern web platform primitives (`:has()`, `@starting-style`, `@container`, Popover API, `field-sizing`).
+- **Baseline Chrome 158+ (Law H11):** Take full advantage of modern web platform primitives (`:has()`, `@starting-style`, `@container`, Popover API, `field-sizing`).
 
 ---
 

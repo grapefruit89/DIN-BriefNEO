@@ -690,7 +690,7 @@
     {
       "id": "P41",
       "catalog_ref": [],
-      "no_catalog_ref_reason": "CSS-Plattform-Modernisierung (Chrome 150+): Das veraltete clip: rect(...) verlangt position: absolute/fixed und ist deprecated. Ersatz: clip-path: inset(50%).",
+      "no_catalog_ref_reason": "CSS-Plattform-Modernisierung (Chromium 158+): Das veraltete clip: rect(...) verlangt position: absolute/fixed und ist deprecated. Ersatz: clip-path: inset(50%).",
       "class": "hard_ban",
       "severity": "critical",
       "check": "regex",
@@ -744,7 +744,7 @@
     {
       "id": "P44",
       "catalog_ref": [],
-      "no_catalog_ref_reason": "CSS-Plattform-Modernisierung (Chromium 150+ Baseline): Klassische transform-Funktionen (translate, scale, rotate) durch moderne CSS Individual Transform Properties (translate, scale, rotate) ersetzen.",
+      "no_catalog_ref_reason": "CSS-Plattform-Modernisierung (Chromium 158+ Baseline): Klassische transform-Funktionen (translate, scale, rotate) durch moderne CSS Individual Transform Properties (translate, scale, rotate) ersetzen.",
       "class": "hard_ban",
       "severity": "critical",
       "check": "regex",

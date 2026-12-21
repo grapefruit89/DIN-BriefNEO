@@ -95,7 +95,7 @@ Die Art der Frage bestimmt, bei welcher Pyramiden-Tier direkt eingestiegen wird.
 |---|---|---|
 | *„Gibt es dazu schon eine Entscheidung/Regel im Repo?“* | **0** | Project Truth — immer zuerst im Repo prüfen |
 | *„Ist X Teil der Web-Plattform-Spezifikation?“* | **1** | Normative Frage: WHATWG, W3C oder TC39 antworten autoritativ |
-| *„Unterstützt Chromium X ab Version 150+?“* | **2** | Kompatibilitätsfrage: Chrome Status, MDN, caniuse.com |
+| *„Unterstützt Chromium X ab Version 158+?“* | **2** | Kompatibilitätsfrage: Chrome Status, MDN, caniuse.com |
 | *„Wie benutze ich API Y konkret?“* | **3** | Context7 für versionsgenaue Dokumentation |
 | *„Was ist gängige Praxis/Architektur für Z?“* | **4** | Praxis- und Erfahrungswissen |
 
@@ -106,7 +106,7 @@ Reihenfolge nach Verbindlichkeit (höchste Autorität zuerst):
 |:---:|---|---|
 | **0** | **Project Truth** | Dieses Repository selbst — `docs/00-foundation/Immutable-Law-Catalog.md`, `AGENTS.md`, `repository.yaml` |
 | **1** | **Normative Standards** | WHATWG, W3C, TC39 |
-| **2** | **Kompatibilität** | Baseline, Chrome Platform Status, MDN (Projekt-Baseline: Chrome 150+) |
+| **2** | **Kompatibilität** | Baseline, Chrome Platform Status, MDN (Projekt-Baseline: Chrome 158+) |
 | **3** | **Technische Doku** | Context7 |
 | **4** | **Praxis & Experten** | web.dev, CSS-Tricks, Smashing Magazine |
 | **5** | **Allgemeines Web** | Niemals allein als Quelle ausreichend, nur zur ersten Orientierung |
@@ -124,7 +124,7 @@ Für alle Änderungen in `website/` (Markup, Styling, Interaktion) gilt:
 👉 **`JavaScript = Krücke`** — deklarative Plattform-Features schlagen imperativen Code (Law A51, A54).
 
 ### Schritt 0 — Feature-Verfügbarkeit prüfen (vor HTML/CSS/JS)
-Vor jeder Implementierungsentscheidung prüfen, ob das Feature in Chrome 150+ nativ verfügbar ist:
+Vor jeder Implementierungsentscheidung prüfen, ob das Feature in Chrome 158+ nativ verfügbar ist:
 
 ```bash
 node tools/check-feature.js "<feature-name>"
@@ -156,6 +156,6 @@ Der Reihe nach prüfen, bei der ersten Stufe stoppen, die das Problem löst:
 
 Operationen der Phase `plan` dürfen niemals im selben Schritt ausführen. Nach jedem `execute` folgt ein `verify`-Schritt:
 1. `npm run check --silent` (Biome Linter & Formatierung)
-2. `npm test` (183 Unit-Tests + 80 Adress-Korpus-Fälle)
-3. `node tools/build_db.js -q` (100.0% Fitness Score)
-4. `npm run check:antipatterns` (36 Architekturregeln erfüllt)
+2. `npm test` (509 Tests + Korpus-Gate)
+3. `node tools/fitness.mjs -q` (100.0 % Fitness Score)
+4. `npm run check:antipatterns` (66 Regeln, 0 blockierende Verstöße)

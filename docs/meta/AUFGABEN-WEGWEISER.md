@@ -187,7 +187,7 @@ Drift-Wächter (Tests) und Grundlage des Kaltstart-Restores.
   `docs/js/ADR-CONTENTEDITABLE-MIGRATION.md` vor dem ersten Feld.
   13 Fallstricke, die der Anlagen-Pilot aufgedeckt hat. Die Ratsche `P38` meldet
   jedes einzeilige `contenteditable` als `warning` (kein Gate, nur Sichtbarkeit).
-- **Tests filtern:** `node tools/runtime.mjs test --filter=<regex>` (Suite: 430 Fälle).
+- **Tests filtern:** `node tools/runtime.mjs test --filter=<regex>` (Suite: 509 Fälle).
 - **Visuelle Bugs (Druck, Layout, Umbruch):** Lies
   `docs/css/ADR-MESS-SCHLEIFE.md`. Heatmap als Prozess (wo ist der
   Unterschied?), `pdftotext -bbox` in Millimetern als Messmethode, Wort-Kollision

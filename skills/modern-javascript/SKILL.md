@@ -5,7 +5,7 @@ description: Modern Vanilla JavaScript standards, architecture, and security rul
 
 # Modern JavaScript (DIN-BriefNEO Edition)
 
-DIN-BriefNEO is a zero-build, zero-framework web application running natively in modern Chromium browsers with an official project baseline of **Chrome 150+** (Immutable Law Catalog H11).
+DIN-BriefNEO is a zero-build, zero-framework web application running natively in modern Chromium browsers with an official project baseline of **Chrome 158+** (Immutable Law Catalog H11).
 
 All client-side code consists of standard, unbundled W3C ECMAScript Modules (`<script type="module">`).
 

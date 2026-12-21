@@ -16,7 +16,7 @@ node tools/din.mjs <bereich> [befehl] [flags]
 ```
 
 * **`din`** — Zeigt den interaktiven Hilfe-Baum aller Bereiche.
-* **`din test`** — Startet die Test-Suite (430 Tests via Headless-Chromium CDP).
+* **`din test`** — Startet die Test-Suite (509 Tests via Headless-Chromium CDP).
 * **`din fitness [-q] [--only-rules]`** — Führt das Fitness-Gate aus (muss 100.0 % clean sein).
 * **`din laws [all|imr|structure|isolation|links|terms|coverage|ids]`** — Führt die Verfassungs-Sonden aus.
 * **`din dev [start|stop|status|live|key]`** — Dev-Server (Port 8088) + Debug-Browser (CDP 9222).
@@ -36,7 +36,7 @@ Alle Werkzeuge sind in **5 große, in sich geschlossene Deep Modules** verschmol
 * **Static Server:** Dual-Root HTTP-Server (Port 8088, no-cache, `/website/`, `/__fonts`, `/__geokey`).
 * **Browser Launcher:** Plattformübergreifende Erkennung & Headless-Chromium-Start mit `mkdtemp`-Profil und Port-Warten.
 * **CDP-Client:** Minimaler WebSocket- und JSON-RPC-Client für Chromium.
-* **Test-Runner:** Führt die gesamte 430-Test-Suite gegen `test/index.html` aus.
+* **Test-Runner:** Führt die gesamte 509-Test-Suite gegen `test/index.html` aus.
 * **MCP-Live-Kanal:** Stdio- und SSE-Bridge für Live-Inspektion im Browser.
 * **Debug-Session & Seeder:** Interaktives Debugging und Geoapify-Key-Injektion.
 
@@ -54,7 +54,7 @@ Alle Werkzeuge sind in **5 große, in sich geschlossene Deep Modules** verschmol
 * **Isolations-Sonde:** Gesetze A45 & A38: Hermetische Isolation von `website/`.
 * **Link-Integrität:** Frontmatter-, Wikilink- und Dateipfad-Validierung über die gesamte Doku.
 * **Terminologie-Sonde:** Einheitliche Begrifflichkeiten gegen `docs/norm/glossary.md`.
-* **Law-Coverage-Gate:** Meta-Gate: 100% Abdeckung aller 40 A-Gesetze durch Sonden.
+* **Law-Coverage-Gate:** Meta-Gate: 100% Abdeckung aller 43 A-Gesetze durch Sonden.
 * **ID-Register-Sonde:** Konsistenz aller B- und Gesetz-IDs.
 
 ### 🛡️ `tools/fitness.mjs` — Reality Reconciliation & Fitness-Gate (~58 KiB)

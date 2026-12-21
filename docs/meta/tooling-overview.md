@@ -51,7 +51,7 @@ node tools/din.mjs tools        # Werkzeug-Landkarte (Textform)
 node tools/din.mjs tools --json # dieselbe Landkarte maschinenlesbar
 ```
 
-`din` ist der einzige Einstiegspunkt. Es kennt sechs Bereiche — `test`,
+`din` ist der einzige Einstiegspunkt. Es kennt acht Bereiche — `test`,
 `fitness`, `laws`, `dev`, `measure`, `data`, `docs`, `content` — und delegiert
 an die Module. Unbekannte Flags gehen unverändert an das Kindskript.
 Exit-Codes: `0` ok · `1` Gate/Test rot · `2` Aufruf- oder Vorbedingung fehlt ·
@@ -78,10 +78,10 @@ Jedes Gate ist ein eigener Prozess mit Exit-Code. Sie laufen im pre-commit
 | Gate | Befehl | Erzwingt |
 |---|---|---|
 | **Biome** | `npm run check` | Lint und Format in `website/` (Version aus `biome.json`). |
-| **Unit-Tests** | `node tools/runtime.mjs test` | **434 Fälle** in `test/index.html`, headless über CDP. `npm test` ruft zusätzlich den Korpus. |
+| **Unit-Tests** | `node tools/runtime.mjs test` | **509 Fälle** in `test/index.html`, headless über CDP. `npm test` ruft zusätzlich den Korpus. |
 | **Adress-Korpus** | `node test/corpus/run.js` | 7 ok, 0 fail, 4 known, 69 skipped (nur die Anrede-Kategorie ist aktiv). |
-| **Antipatterns** | `npm run check:antipatterns` | `tools/antipatterns/{base,web,project}.json` — 47 Projektregeln (P1–P47), Web-Regeln (W*), Basisregeln. |
-| **Fitness** | `node tools/fitness.mjs` | Score muss **100 %** sein; 41/41 A-Gesetze abgedeckt; Doku-Größen und Stand-Hashes stimmen. |
+| **Antipatterns** | `npm run check:antipatterns` | `tools/antipatterns/{base,web,project}.json` — 66 Regeln (49 Projektregeln P1–P49, Web-Regeln W*, Basisregeln). |
+| **Fitness** | `node tools/fitness.mjs` | Score muss **100 %** sein; 43/43 A-Gesetze abgedeckt; Doku-Größen und Stand-Hashes stimmen. |
 | **Kontrast** | `node tools/contrast.mjs` | WCAG AA in Tag- und Nachtpalette (G3). |
 | **Seitenleiste** | `node tools/seitenleisten-budget.mjs` | Die Leiste scrollt nie, ~300 px, kein Layoutsprung (G2). |
 | **Blatt** | `node tools/blatt-scroll.mjs` | 900 px fest, Scrollen nur mehrseitig oder bewusst gezoomt (G1/G7). |
@@ -109,7 +109,7 @@ Task-to-File-Matrix genannte Pfad existiert.
 
 ```bash
 npm run check             # Biome
-npm test                  # 434 Unit-Tests + Korpus
+npm test                  # 509 Unit-Tests + Korpus
 node tools/fitness.mjs    # Score 100 % + Gesetzesabdeckung + Struktur
 node tools/no-fly.mjs     # G9/A69
 ```

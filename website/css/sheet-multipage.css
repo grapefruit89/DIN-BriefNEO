@@ -293,7 +293,7 @@ din-blatt {
   }
 
   /* ============================================================
-     BRIEFKERN: CSS Multi-column Layout Level 2 (Chromium 150+)
+     BRIEFKERN: CSS Multi-column Layout Level 2 (Chromium 158+)
      column-count: 1; column-height: var(--nutz); column-wrap: wrap;
      Lässt überlaufenden Text nahtlos in Spalte 2 (= Seite 2) fließen.
      ============================================================ */

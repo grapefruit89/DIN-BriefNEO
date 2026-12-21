@@ -1,7 +1,7 @@
 {
   "name": "din-briefneo",
   "version": "4.2.0",
-  "description": "DIN-BriefNEO — Reines natives DIN-5008-Briefsystem nach Web-Baseline Chrome 150+",
+  "description": "DIN-BriefNEO — Reines natives DIN-5008-Briefsystem nach Web-Baseline Chromium 158+",
   "scripts": {
     "din": "node tools/din.mjs",
     "test": "node tools/runtime.mjs test && node test/corpus/run.js",

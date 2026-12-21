@@ -5,7 +5,7 @@ import { Field } from './field.js';
 // @guide [[din-5008-css-architektur]]
 
 /**
- * Mehrseiten-Controller (CSS Multi-column Level 2, Baseline Chromium 150+).
+ * Mehrseiten-Controller (CSS Multi-column Level 2, Baseline Chromium 158+).
  *
  * Der Mehrseiten-Modus ist fest eingeschaltet ([[ADR-EINSEITEN-STILLGELEGT]]):
  * `main.js` mountet den Controller genau einmal. Ein Rueckweg existiert nur

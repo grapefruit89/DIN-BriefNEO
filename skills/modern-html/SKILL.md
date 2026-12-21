@@ -11,7 +11,7 @@ description: Tier 1 declarative HTML5 standards, constraint validation, native p
 > **Und erst wenn CSS nachweislich nicht ausreicht, kommt JavaScript:**
 > 👉 **`JavaScript = Krücke`** — HTML ist die fundamentale Struktur und die erste Verteidigungslinie.
 
-DIN-BriefNEO ist eine reine Vanilla-W3C-Webanwendung auf Baseline **Chrome 150+** (Immutable Law H11). In diesem Projekt übernimmt HTML Aufgaben, für die in traditionellen Frameworks Hunderte Zeilen JavaScript verschwendet werden: Formular-Validierung, Modals, Popovers, Tastatur-Führung und Barrierefreiheit.
+DIN-BriefNEO ist eine reine Vanilla-W3C-Webanwendung auf Baseline **Chrome 158+** (Immutable Law H11). In diesem Projekt übernimmt HTML Aufgaben, für die in traditionellen Frameworks Hunderte Zeilen JavaScript verschwendet werden: Formular-Validierung, Modals, Popovers, Tastatur-Führung und Barrierefreiheit.
 
 ---
 

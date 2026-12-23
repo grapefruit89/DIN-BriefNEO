@@ -107,11 +107,9 @@
         </fieldset>
 
         <seitenleiste-schnellstart class="seitenleiste-export-group">
-          <button type="button" id="btn-testbrief" class="btn btn-accent w-full" data-addon="testbrief" data-addon-action="start" title="Zufälligen DIN-5008-Musterbrief generieren">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-            <span>Musterbrief laden</span>
-          </button>
+          
           <button type="button" id="btn-print" class="btn primary w-full" title="Drucken oder als PDF speichern"><svg class="icon"><use href="#i-print"></use></svg> Drucken / PDF</button>
+          <span class="seitenleiste-label">Datei</span>
           <seitenleiste-zeile class="seitenleiste-aktionen-leiste">
             <button type="button" id="btn-export-dinletter" class="btn btn-kompakt w-full" title="Exportiert den Brief als .json-Datei"><svg class="icon"><use href="#i-download"></use></svg> Exportieren</button>
             <button type="button" id="btn-import-dinletter" class="btn btn-kompakt w-full" title="Importiert eine .json-Datei und ersetzt den aktuellen Brief"><svg class="icon"><use href="#i-folder"></use></svg> Öffnen</button>
@@ -119,6 +117,10 @@
             <button type="button" id="btn-copy-dinletter" class="btn btn-kompakt w-full" title="Kopiert das vollständige Brief-JSON direkt in die Zwischenablage"><svg class="icon"><use href="#i-copy"></use></svg> Kopieren</button>
             <button type="button" id="btn-export-md" class="btn btn-kompakt w-full" title="Lädt den Brief als Markdown-Datei (.md) herunter"><svg class="icon"><use href="#i-download"></use></svg> Markdown</button>
           </seitenleiste-zeile>
+          <button type="button" id="btn-testbrief" class="btn btn-ghost w-full" data-addon="testbrief" data-addon-action="start" title="Zufälligen DIN-5008-Musterbrief generieren">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            <span>Musterbrief laden</span>
+          </button>
         </seitenleiste-schnellstart>
 
         <section id="zone-dokument" class="seitenleiste-zone">

@@ -1085,7 +1085,6 @@ const EXCLUDED = [
   'docs/archive/',               // eingefroren (status: archived)
   'docs/meta/DECISION-LOG.md',   // append-only Chronik, Alteintraege sind Zeitdokumente
   'docs/meta/DECISION-LOG-2026-H1.md', // ausgelagertes Archiv H1 2026
-  'docs/norm/din5008.md',        // wortgetreues Normzitat (DIN 5008) -- Quelle, kein Fliesstext von uns
   'research/',                   // Laborarchiv
   '.trash/',                     // Gelöschte/ausgemusterte Altlasten
   'Papierkorb/',
@@ -1427,7 +1426,6 @@ const EXCLUDED = [
   'docs/meta/DECISION-LOG.md',
   'docs/meta/DECISION-LOG-2026-H1.md',
   'docs/meta/ID-REGISTER.md',
-  'docs/norm/din5008.md', // wortgetreues Normzitat, enthaelt OCR-Artefakte
   '.trash/',
   'Papierkorb/',
   'research/'

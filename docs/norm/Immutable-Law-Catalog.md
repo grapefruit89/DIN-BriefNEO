@@ -29,8 +29,8 @@ sections:
 > **Architecture Invariants** bzw. **Policy-as-Code** (Vorbild: ArchUnit): Regeln
 > mit IDs, die maschinell geprüft werden (`tools/reconciliation.js`,
 > `tools/build_db.js`). „Law" ist die bewusst strenge Selbstbindung des Projekts —
-> nicht zu verwechseln mit dem fachlichen Regelwerk (DIN 5008), das in
-> `docs/norm/din5008.md` steht. Siehe `docs/meta/SEMANTIC-ANCHORS.md`.
+> nicht zu verwechseln mit dem fachlichen Regelwerk (DIN 5008), dessen
+> Geometrie-Fakten in `docs/norm/din5008-zusammenfassung.md` stehen (eigene Zusammenfassung, kein Normtext). Siehe `docs/meta/SEMANTIC-ANCHORS.md`.
 
 # DIN-BriefNEO — Architectural Law: MUST-USE vs. ANTIPATTERN
 

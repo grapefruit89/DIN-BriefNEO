@@ -1038,7 +1038,7 @@ function runReconciliation() {
         // P5: Doku-Groessenwarnung (>400 Zeilen). Ausnahmen: DECISION-LOG
         // (append-only Chronik), generierte Code-Referenzen und die IMR-Registry
         // (normative SSOT des Fachmodells — darf nicht gesplittet werden).
-        const docSizeExempt = ['docs/meta/DECISION-LOG.md', 'docs/meta/DECISION-LOG-2026-H1.md', 'docs/norm/Code-Referenzen.md', 'docs/norm/IMR-Registry.md', 'docs/norm/din5008.md'];
+        const docSizeExempt = ['docs/meta/DECISION-LOG.md', 'docs/meta/DECISION-LOG-2026-H1.md', 'docs/norm/Code-Referenzen.md', 'docs/norm/IMR-Registry.md'];
         /* Bereits archivierte Dokumente sind von der Groessenregel ausgenommen:
          * Die Regel fordert als Abhilfe genau den Umzug nach docs/archive/ —
          * sie dort weiter zu melden ist eine unerfuellbare Forderung (das Archiv

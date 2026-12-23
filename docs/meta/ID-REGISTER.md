@@ -99,7 +99,7 @@ Keine neuen Nummern. Auflösung über die Alias-Tabelle.
 |---|---|
 | `E1` | Treffer aus dem Dateinamen `PHASE1-SQLITE-VEC-IMPLEMENTATION.md`. Es gibt **keinen** E-Kreis. |
 | `FTS5` | SQLite-Technik, kein Nummernkreis. |
-| `B96` | OCR-Artefakt im Normzitat `docs/norm/din5008.md` (Wortumbruch „baw. B96. eertce"). Kein Backlog-Punkt. |
+| `B96` | Historisch: OCR-Artefakt in der früheren Norm-Arbeitsfassung (2026-12-23 aus dem Repo entfernt, Issue #40). Kein Backlog-Punkt. |
 | `Chrome 155`, `DIN 5008` | Version bzw. Norm, keine ID. |
 
 ## Alias-Tabelle (alt → heute)

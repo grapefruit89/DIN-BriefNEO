@@ -44,7 +44,7 @@ docs/
 *Unveränderliche Projektprinzipien, Gesetze und DIN-Standards.*
 - **[[constitution]]** ⭐⭐⭐ — Unveränderliche Projektprinzipien und die kanonische Quellenhierarchie.
 - **[[Immutable-Law-Catalog]]** ⭐⭐⭐ — Normative Gesetzestexte: Stufe 1 (HARD BAN) bis Stufe 3 (FALLBACK).
-- **[[din5008]]** ⭐⭐⭐ — Form A & Form B Bemaßung, Faltmarken, Abstände.
+- **[[din5008-zusammenfassung]]** ⭐⭐⭐ — Form A & Form B Bemaßung, Faltmarken, Abstände (eigene Zusammenfassung, kein Normtext).
 - **[[spec]]** ⭐⭐⭐ — Fachliche Spezifikation aller Benutzerfunktionen (WAS das Produkt leistet).
 - **[[IMR-Registry]]** ⭐⭐⭐ — Alleinige Quelle der Wahrheit (SSoT) für alle 45 Custom Tags und Millimetermaße.
 - **[[longevity-guidelines]]** ⭐⭐ — 10-Jahres-Technologiekriterien und Browser-Baseline.
@@ -215,7 +215,7 @@ schlägt fehl, sobald eine Datei fehlt.
 - [[IMR-Registry]] — IMR 4.0 — DIN 5008 Tag-Registry (normatives Master-Modell)
 - [[Immutable-Law-Catalog]] — Immutable Law Catalog (MUST-USE vs FORBIDDEN)
 - [[constitution]] — Verfassung (Constitution) — DIN-BriefNEO
-- [[din5008]] — DIN 5008:2020-03 — Schreib- und Gestaltungsregeln für die Text- und Informationsverarbeitung
+- [[din5008-zusammenfassung]] — DIN 5008:2020-03, eigene Zusammenfassung der Brief-Geometrie (kein Normtext)
 - [[glossary]] — Fachbegriff-Glossar — DIN-BriefNEO
 - [[icon-system-und-quellen]] — Icon-System & SVG-Quellen
 - [[llm-modern-web-playbook-2026]] — LLM Modern Web Playbook 2026: Anweisungen für KIs & Entwickler

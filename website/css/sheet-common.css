@@ -152,6 +152,7 @@ din-lochmarke {
   input::placeholder,
   textarea::placeholder {
     color: transparent !important;
+    visibility: hidden !important;
   }
 }
 
@@ -169,6 +170,29 @@ din-lochmarke {
   :root[data-testbrief="true"] din-blatt [data-placeholder]:empty::before {
     content: none !important;
   }
+
+/* #38: Die Erststart-Ghosts (Betreff + Projekttext) laden nur das leere Blatt
+   ein. Sobald irgendein Brief-Feld Inhalt traegt, verschwinden beide — nicht
+   nur im jeweils eigenen Feld. Systemwerte (#datum, beim Kaltstart heute)
+   zaehlen nicht als Inhalt des Briefkerns. Ausserhalb von @scope, weil der Selektor
+   sonst ein din-blatt INNERHALB des Blatts suchen wuerde. */
+@media screen {
+  din-blatt:has(
+    input[data-atom]:not([data-feldtyp="systemwert"]):not([data-auto="true"]):not(:placeholder-shown),
+    textarea[data-feldtyp]:not(:placeholder-shown),
+    [contenteditable]:not(:empty)
+  ) #betreff::placeholder {
+    color: transparent !important;
+  }
+
+  din-blatt:has(
+    input[data-atom]:not([data-feldtyp="systemwert"]):not([data-auto="true"]):not(:placeholder-shown),
+    textarea[data-feldtyp]:not(:placeholder-shown),
+    [contenteditable]:not(:empty)
+  ) #text:empty::before {
+    content: none !important;
+  }
+}
 }
 
 :root[data-marks="false"] din-falzmarke-1,

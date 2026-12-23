@@ -374,7 +374,18 @@ din-blatt {
     white-space: pre-line;
   }
 
-  
+  /* Schlussblock (Issue #51): letzter Absatz + Grussformel + Name bleiben
+     als Einheit auf einer Seite. `break-after: avoid` haelt den Absatz bei
+     der Grussformel; `break-inside: avoid` verhindert zusaetzlich, dass ein
+     mehrzeiliger letzter Absatz an der Seitengrenze zerrissen wird (gemessen:
+     mit break-after allein blieben 4 Zeilen auf Seite 1, 2 auf Seite 2).
+     Die bestehende Kette #grussformel (break-after: avoid) ->
+     #unterschrift (break-inside: avoid) schliesst den Namen an. Gilt fuer
+     Bildschirm-Multicol und Druckfragmentierung. */
+  #text p:last-child {
+    break-after: avoid;
+    break-inside: avoid;
+  }
 
   #grussformel {
     display: block;

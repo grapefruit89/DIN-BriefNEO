@@ -6168,6 +6168,295 @@ describe('Absatzabstand im Fließtext', () => {
 });
 
 
+describe('Schlussblock untrennbar (Issue #51)', () => {
+  /* Einheit: letzter Fliesstextabsatz + Grussformel + #unterschrift (Name).
+   * Das Signaturbild ist ein absolut positioniertes Overlay ausserhalb des
+   * Flusses und wird in #51 bewusst nicht gekoppelt (siehe #53). Getestet wird
+   * die echte index.html im iframe, weil die Testseite die Blatt-CSS nicht
+   * laedt. */
+  const warte = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
+
+  /**
+   * Oeffnet die echte App in einem frischen iframe, setzt die Basisfelder und
+   * stellt localStorage danach exakt wieder her (keine Suite-Leichen).
+   * @param {(ctx: {doc: Document, win: Window & typeof globalThis, warteLayout: () => Promise<void>}) => Promise<void>} fn
+   */
+  async function mitBrief(fn) {
+    const sicherung = new Map();
+    for (let i = 0; i < localStorage.length; i++) {
+      const schluessel = localStorage.key(i);
+      if (schluessel !== null) sicherung.set(schluessel, localStorage.getItem(schluessel));
+    }
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const schluessel = localStorage.key(i);
+      if (schluessel !== null) keys.push(schluessel);
+    }
+    for (const schluessel of keys) localStorage.removeItem(schluessel);
+
+    const iframe = document.createElement('iframe');
+    iframe.src = '../website/index.html';
+    iframe.style.cssText = 'position: fixed; top: 0; left: 0; width: 1280px; height: 900px; border: 0; visibility: hidden; z-index: -999;';
+    document.body.appendChild(iframe);
+
+    try {
+      await new Promise((resolve, reject) => {
+        iframe.onload = () => resolve(undefined);
+        iframe.onerror = (e) => reject(e);
+        setTimeout(() => reject(new Error('Iframe Timeout')), 5000);
+      });
+      const win = /** @type {Window & typeof globalThis} */ (iframe.contentWindow);
+      const doc = /** @type {Document} */ (iframe.contentDocument);
+      if (!win || !doc) throw new Error('Iframe Content window/doc geladen');
+
+      const start = Date.now();
+      while (!win.performance.getEntriesByName('ready').length && Date.now() - start < 5000) {
+        await warte(25);
+      }
+      await doc.fonts.ready;
+      await warte(50);
+
+      const setzeFeld = (/** @type {string} */ id, /** @type {string} */ wert) => {
+        const el = doc.getElementById(id);
+        if (!el) throw new Error(`Fixture fehlt: #${id}`);
+        if (el instanceof win.HTMLInputElement) {
+          Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, 'value')?.set?.call(el, wert);
+        } else if (el instanceof win.HTMLTextAreaElement) {
+          Object.getOwnPropertyDescriptor(win.HTMLTextAreaElement.prototype, 'value')?.set?.call(el, wert);
+        } else {
+          el.textContent = wert;
+        }
+        el.dispatchEvent(new win.Event('input', { bubbles: true }));
+      };
+
+      setzeFeld('betreff', 'B');
+      setzeFeld('anrede', 'A');
+      setzeFeld('grussformel', 'Mit freundlichen Grüßen');
+      setzeFeld('unterschrift', 'Erika Mustermann');
+      setzeFeld('anlagen-angabe', 'Anlage 1');
+
+      const warteLayout = () =>
+        new Promise((resolve) => {
+          win.requestAnimationFrame(() => {
+            win.requestAnimationFrame(() => {
+              win.setTimeout(resolve, 20);
+            });
+          });
+        });
+
+      await fn({ doc, win, warteLayout });
+    } finally {
+      iframe.remove();
+      const aktuelle = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const schluessel = localStorage.key(i);
+        if (schluessel !== null) aktuelle.push(schluessel);
+      }
+      for (const schluessel of aktuelle) localStorage.removeItem(schluessel);
+      for (const [schluessel, wert] of sicherung) {
+        if (wert !== null) localStorage.setItem(schluessel, wert);
+      }
+    }
+  }
+
+  /**
+   * @param {Document} doc
+   * @param {Window & typeof globalThis} win
+   */
+  function geometrie(doc, win) {
+    const probe = doc.getElementById('probe');
+    const blatt = doc.querySelector('din-blatt');
+    if (!probe || !blatt) throw new Error('probe oder din-blatt fehlt');
+    const mm = probe.getBoundingClientRect().height / 1000;
+    const zoom = blatt.getBoundingClientRect().width / (210 * mm);
+    const cs = win.getComputedStyle(doc.documentElement);
+    const seite = Number.parseFloat(cs.getPropertyValue('--seite')) || 297;
+    const luecke = Number.parseFloat(cs.getPropertyValue('--luecke')) || 8;
+    const pitch = (seite + luecke) * mm * zoom;
+    const kernTop = /** @type {HTMLElement} */ (doc.getElementById('kern')).getBoundingClientRect().top;
+    /** @param {Element} el */
+    const seiteVon = (el) => Math.floor((el.getBoundingClientRect().top - kernTop) / pitch);
+    /** @param {number} top */
+    const seiteVonTop = (top) => Math.floor((top - kernTop) / pitch);
+    return { seiteVon, seiteVonTop };
+  }
+
+  /**
+   * @param {Document} doc
+   * @param {Window & typeof globalThis} win
+   * @param {number} anzahlAbsaetze
+   * @param {string} letzterText
+   */
+  function setzeAbsaetze(doc, win, anzahlAbsaetze, letzterText) {
+    const text = doc.getElementById('text');
+    if (!text) throw new Error('Fixture fehlt: #text');
+    const ps = [];
+    for (let i = 1; i < anzahlAbsaetze; i++) {
+      const p = doc.createElement('p');
+      p.textContent = `Zeile ${i}`;
+      ps.push(p);
+    }
+    const letzter = doc.createElement('p');
+    letzter.textContent = letzterText;
+    ps.push(letzter);
+    text.replaceChildren(...ps);
+    text.dispatchEvent(new win.Event('input', { bubbles: true }));
+  }
+
+  /**
+   * Erhoeht die Absatzzahl bis der Schlussblock auf Seite 2 wandert und
+   * liefert den Uebergang sowie den knapp passenden Stand davor.
+   * @param {Document} doc
+   * @param {Window & typeof globalThis} win
+   * @param {() => Promise<void>} warteLayout
+   * @param {string} letzterText
+   */
+  async function findeUebergang(doc, win, warteLayout, letzterText) {
+    const { seiteVon, seiteVonTop } = geometrie(doc, win);
+    /** @type {any} */
+    let vorher = null;
+    /** @type {any} */
+    let uebergang = null;
+    for (let n = 1; n <= 60; n++) {
+      setzeAbsaetze(doc, win, n, letzterText);
+      await warteLayout();
+      const lastP = doc.querySelector('#text > p:last-child');
+      const gruss = doc.getElementById('grussformel');
+      const name = doc.getElementById('unterschrift');
+      const anlage = doc.getElementById('anlagenvermerk');
+      if (!lastP || !gruss || !name || !anlage) throw new Error('Schlussblock-Elemente fehlen');
+      const range = doc.createRange();
+      range.selectNodeContents(lastP);
+      const zeilen = [...range.getClientRects()];
+      const zeilenSeiten = zeilen.map((r) => seiteVonTop(r.top));
+      const pLast = seiteVon(lastP);
+      const pGruss = seiteVon(gruss);
+      const pName = seiteVon(name);
+      const pAnlage = seiteVon(anlage);
+      assert(zeilen.length >= 1, `Absatz hat keine Zeilen (n=${n})`);
+      assertEqual(new Set(zeilenSeiten).size, 1, `Letzter Absatz reisst ueber Seiten (n=${n}, Zeilen=${zeilenSeiten.join(',')})`);
+      assertEqual(zeilenSeiten[0], pLast, `Absatz-Spitze und Zeilen auf verschiedener Seite (n=${n})`);
+      assertEqual(pLast, pGruss, `Letzter Absatz und Grussformel getrennt (n=${n}: ${pLast} vs ${pGruss})`);
+      assertEqual(pGruss, pName, `Grussformel und Name getrennt (n=${n}: ${pGruss} vs ${pName})`);
+      assert(pAnlage >= pName, `Anlagenvermerk steht vor dem Namen (n=${n})`);
+      if (pAnlage === pName) {
+        assert(
+          anlage.getBoundingClientRect().top >= name.getBoundingClientRect().bottom - 0.5,
+          `Anlagenvermerk ueberlappt den Namen (n=${n})`
+        );
+      }
+      const stand = {
+        n,
+        pLast,
+        pGruss,
+        pName,
+        pAnlage,
+        lastH: lastP.getBoundingClientRect().height,
+        grussH: gruss.getBoundingClientRect().height,
+        nameH: name.getBoundingClientRect().height,
+        zeilen: zeilen.length,
+      };
+      if (pGruss > 0) {
+        uebergang = stand;
+        break;
+      }
+      vorher = stand;
+    }
+    assert(uebergang, 'Kein Seitenuebergang des Schlussblocks gefunden');
+    assert(vorher, 'Kein knapp passender Stand vor dem Uebergang gefunden');
+    return { uebergang, vorher };
+  }
+
+  it('haelt letzten Absatz, Grussformel und Name zusammen (knapp passt / knapp nicht)', async () => {
+    await mitBrief(async ({ doc, win, warteLayout }) => {
+      setzeAbsaetze(doc, win, 1, 'Letzter Absatz');
+      await warteLayout();
+      const letzter = doc.querySelector('#text p:last-child');
+      if (!letzter) throw new Error('letzter Absatz fehlt');
+      const cs = win.getComputedStyle(letzter);
+      assertEqual(cs.breakAfter, 'avoid', 'letzter Absatz: break-after avoid');
+      assertEqual(cs.breakInside, 'avoid', 'letzter Absatz: break-inside avoid');
+      assertEqual(
+        win.getComputedStyle(/** @type {Element} */ (doc.getElementById('grussformel'))).breakAfter,
+        'avoid',
+        'Grussformel: break-after avoid'
+      );
+      assertEqual(
+        win.getComputedStyle(/** @type {Element} */ (doc.getElementById('unterschrift'))).breakInside,
+        'avoid',
+        'Name: break-inside avoid'
+      );
+
+      const { uebergang, vorher } = await findeUebergang(
+        doc,
+        win,
+        warteLayout,
+        'Letzter Absatz ENDE-MARKER'
+      );
+      assertEqual(vorher.pName, 0, 'knapp passender Block bleibt auf Seite 1');
+      assertEqual(uebergang.pLast, 1, 'knapp nicht passender Block: letzter Absatz auf Seite 2');
+      assertEqual(uebergang.pGruss, 1, 'knapp nicht passender Block: Grussformel auf Seite 2');
+      assertEqual(uebergang.pName, 1, 'knapp nicht passender Block: Name auf Seite 2');
+      assert(uebergang.pAnlage >= 1, 'Anlagenvermerk folgt dem Block');
+      assertEqual(uebergang.lastH, vorher.lastH, 'letzter Absatz wird nicht gequetscht');
+      assertEqual(uebergang.grussH, vorher.grussH, 'Grussformel wird nicht gequetscht');
+      assertEqual(uebergang.nameH, vorher.nameH, 'Name wird nicht gequetscht');
+    });
+  });
+
+  it('zerreisst einen mehrzeiligen letzten Absatz nicht (break-inside avoid)', async () => {
+    await mitBrief(async ({ doc, win, warteLayout }) => {
+      const lang =
+        'Letzter Absatz beginnt hier und laeuft ueber mehrere Zeilen, damit wir sehen ob der Absatz selbst zerreisst. '.repeat(
+          5
+        ) + 'ENDE-MARKER';
+      const { uebergang } = await findeUebergang(doc, win, warteLayout, lang);
+      assert(uebergang.zeilen >= 2, `Testtext muss mehrzeilig sein (war ${uebergang.zeilen} Zeile)`);
+      assertEqual(uebergang.pLast, 1, 'mehrzeiliger Absatz wandert geschlossen auf Seite 2');
+      assertEqual(uebergang.pGruss, 1, 'Grußformel bleibt beim mehrzeiligen Absatz');
+      assertEqual(uebergang.pName, 1, 'Name bleibt beim mehrzeiligen Absatz');
+    });
+  });
+
+  it('großes Signaturbild sprengt die Fluss-Einheit nicht (Overlay bleibt bis #53 ungekoppelt)', async () => {
+    await mitBrief(async ({ doc, win, warteLayout }) => {
+      const cv = doc.createElement('canvas');
+      cv.width = 600;
+      cv.height = 300;
+      const ctx = cv.getContext('2d');
+      if (!ctx) throw new Error('Canvas-Kontext fehlt');
+      ctx.fillStyle = 'rgb(20, 60, 180)';
+      ctx.fillRect(0, 0, 600, 300);
+      const img = /** @type {HTMLImageElement} */ (doc.getElementById('unterschriftsbild-vorschau'));
+      await new Promise((resolve, reject) => {
+        img.onload = () => resolve(undefined);
+        img.onerror = () => reject(new Error('Signatur-Testbild laedt nicht'));
+        img.src = cv.toDataURL('image/png');
+      });
+      const sig = /** @type {HTMLElement} */ (doc.getElementById('unterschriftsbild-container'));
+      sig.dataset.hasImage = 'true';
+      sig.style.setProperty('--sig-x', '25mm');
+      sig.style.setProperty('--sig-y', '180mm');
+      sig.style.setProperty('--sig-scale', '1');
+      sig.style.setProperty('--sig-rot', '0deg');
+      await warteLayout();
+
+      const { seiteVon } = geometrie(doc, win);
+      const { uebergang } = await findeUebergang(
+        doc,
+        win,
+        warteLayout,
+        'Letzter Absatz ENDE-MARKER'
+      );
+      assertEqual(uebergang.pLast, 1, 'Signaturbild aendert den Umbruch nicht');
+      assertEqual(uebergang.pGruss, 1, 'Signaturbild aendert die Einheit nicht');
+      assertEqual(uebergang.pName, 1, 'Signaturbild aendert den Namen nicht');
+      assertEqual(seiteVon(sig), 0, 'Overlay bleibt in #51 frei auf Seite 1 (#53 koppelt es)');
+    });
+  });
+});
+
+
 describe('Anschriftfelder als <input>: Speichern, Reset, Grenzen', () => {
   /* Die Testseite hat keine Brief-DOM — geprueft wird die echte index.html. */
   const ladeDoc = async () => {

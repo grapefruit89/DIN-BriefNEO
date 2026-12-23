@@ -231,9 +231,9 @@ body {
   /* --- PALETTEN-BASIS (Themes ueberschreiben nur diese vier Werte) ---
      neutral-h/c: UI-Grautoene; accent-h/c: Akzent. c ist ein Multiplikator,
      1 = heutige Saettigung. Siehe docs/css/ADR-COLOR-ROLES.md. */
-  --palette-neutral-h: 250;
-  --palette-neutral-c: 1;
-  --palette-accent-h: 260;
+  --palette-neutral-h: 82; /* #35: warmes Papier statt Blau-Grau (Windows-2000-Gefuehl) */
+  --palette-neutral-c: 3.2; /* #35: sichtbare, bewusste Neutralfarbe statt Chroma 0.005-0.008 */
+  --palette-accent-h: 248; /* #35: Tintenblau als einzige starke Farbe */
   --palette-accent-c: 1;
   /* Nachtflaechen sind warm (Papier/Stein), nicht kaltsilbern: bei H 250 und
      C 0.004 wirkte der gedimmte Modus wie ein Systemdialog von 2000. Der Wert
@@ -244,15 +244,15 @@ body {
   /* --- TAGMODUS --- */
   /* Schreibtisch 0.96 -> 0.90: das weisse Papier hat sonst keinen Rand.
      Papier bleibt reines Weiss (--c-blatt-day: 100%). */
-  --c-viewport-day: oklch(0.87 calc(0.008 * var(--palette-neutral-c)) var(--palette-neutral-h));
-  --c-seitenleiste-day: oklch(0.965 calc(0.005 * var(--palette-neutral-c)) var(--palette-neutral-h));
+  --c-viewport-day: oklch(0.86 calc(0.008 * var(--palette-neutral-c)) var(--palette-neutral-h));
+  --c-seitenleiste-day: oklch(0.955 calc(0.005 * var(--palette-neutral-c)) var(--palette-neutral-h));
   --c-card-day: oklch(1 0 0);
   --c-border-day: oklch(0.85 calc(0.008 * var(--palette-neutral-c)) var(--palette-neutral-h));
   --c-text-day: oklch(0.15 calc(0.02 * var(--palette-neutral-c)) var(--palette-neutral-h));
   --c-muted-day: oklch(0.45 calc(0.02 * var(--palette-neutral-c)) var(--palette-neutral-h));
   --c-accent-day: oklch(0.40 calc(0.14 * var(--palette-accent-c)) var(--palette-accent-h));
   --c-danger-day: oklch(0.55 0.22 25);
-  --c-segment-day: oklch(0.88 calc(0.008 * var(--palette-neutral-c)) var(--palette-neutral-h));
+  --c-segment-day: oklch(0.895 calc(0.008 * var(--palette-neutral-c)) var(--palette-neutral-h));
   --c-blatt-day: oklch(100% 0 0);
   --c-tinte-day: oklch(0% 0 0);
   --c-schwach-day: oklch(50% 0 0);
@@ -734,9 +734,9 @@ textarea[data-feldtyp]::placeholder {
    Jede Palette ueberschreibt ausschliesslich die vier Basiswerte. Der
    Standard (ohne data-palette) bleibt Slate/Blau mit den heutigen Werten.
    Verbindliche Kontrastpruefung: tools/contrast.mjs (Default + Tag). */
-:root[data-palette="slate-indigo"] { --palette-neutral-h: 250; --palette-neutral-c: 1;   --palette-accent-h: 265; --palette-accent-c: 1; }
-:root[data-palette="slate-teal"]   { --palette-neutral-h: 250; --palette-neutral-c: 1;   --palette-accent-h: 190; --palette-accent-c: 1; }
-:root[data-palette="slate-blue"]   { --palette-neutral-h: 250; --palette-neutral-c: 1;   --palette-accent-h: 250; --palette-accent-c: 1; }
+:root[data-palette="slate-indigo"] { --palette-neutral-h: 82; /* #35: warmes Papier statt Blau-Grau (Windows-2000-Gefuehl) */ --palette-neutral-c: 3.2; /* #35: sichtbare, bewusste Neutralfarbe statt Chroma 0.005-0.008 */   --palette-accent-h: 265; --palette-accent-c: 1; }
+:root[data-palette="slate-teal"]   { --palette-neutral-h: 82; /* #35: warmes Papier statt Blau-Grau (Windows-2000-Gefuehl) */ --palette-neutral-c: 3.2; /* #35: sichtbare, bewusste Neutralfarbe statt Chroma 0.005-0.008 */   --palette-accent-h: 190; --palette-accent-c: 1; }
+:root[data-palette="slate-blue"]   { --palette-neutral-h: 82; /* #35: warmes Papier statt Blau-Grau (Windows-2000-Gefuehl) */ --palette-neutral-c: 3.2; /* #35: sichtbare, bewusste Neutralfarbe statt Chroma 0.005-0.008 */   --palette-accent-h: 250; --palette-accent-c: 1; }
 :root[data-palette="mauve-indigo"] { --palette-neutral-h: 300; --palette-neutral-c: 1.3; --palette-accent-h: 265; --palette-accent-c: 1; }
 :root[data-palette="mauve-teal"]   { --palette-neutral-h: 300; --palette-neutral-c: 1.3; --palette-accent-h: 190; --palette-accent-c: 1; }
 :root[data-palette="mauve-blue"]   { --palette-neutral-h: 300; --palette-neutral-c: 1.3; --palette-accent-h: 250; --palette-accent-c: 1; }

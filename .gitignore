@@ -69,3 +69,10 @@ website/fonts/*
 # Mit fuehrendem Schraegstrich: ohne ihn trifft das Muster auch
 # website/fonts/ und haette die ausgelieferten Schriften stumm gesperrt.
 /fonts/
+
+# DIN-5008-Volltext: urheberrechtlich geschuetzte Norm, darf nicht ins
+# oeffentliche Repo (Issue #40, 2026-12-23 aus main entfernt). Eine lokale
+# Arbeitskopie unter diesem Pfad bleibt damit privat und wird nie committet.
+# Im Repo liegt nur die eigene Zusammenfassung:
+# docs/norm/din5008-zusammenfassung.md
+docs/norm/din5008.md

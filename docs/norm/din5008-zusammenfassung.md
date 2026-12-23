@@ -7,6 +7,17 @@ created: '2026-12-23'
 updated: '2026-12-23'
 tags: [din-briefneo, norm, din5008, brief]
 summary: "Selbst formulierte Zusammenfassung der für DIN-BriefNEO relevanten Maß- und Gestaltungsfakten der DIN 5008:2020-03. Kein Normtext."
+doc_links:
+  - spec
+  - Immutable-Law-Catalog
+  - ADR-TYPOGRAPHY
+  - IMR-Registry
+code_links:
+  - website/css/base.css
+  - website/css/sheet-common.css
+  - website/css/sheet-multipage.css
+depends_on:
+  - spec
 ---
 
 # DIN 5008 — eigene Zusammenfassung

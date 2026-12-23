@@ -706,8 +706,11 @@ function runReconciliation() {
       const allowedDirs = readYamlList(repoYaml, 'allowed_top_level');
       const allowedRootFiles = readYamlList(repoYaml, 'allowed_root_files');
       if (allowedDirs.length > 0 && allowedRootFiles.length > 0) {
-        const tracked = execSync('git ls-files', { cwd: targetDir, encoding: 'utf-8' })
-          .split('\n').map(s => s.trim()).filter(Boolean);
+        /* NUL-getrennt (-z): git quotet ohne -z Pfade mit Non-ASCII-Zeichen
+           (z. B. En-Dash) mit Anfuehrungszeichen; split('/') wuerde dann
+           gueltige docs/-Pfade als Top-Level-Verstoss ablehnen. */
+        const tracked = execSync('git ls-files -z', { cwd: targetDir, encoding: 'utf-8' })
+          .split('\0').filter(Boolean);
         for (const rel of tracked) {
           const top = rel.includes('/') ? rel.split('/')[0] : null;
           const ok = top === null ? allowedRootFiles.includes(rel) : allowedDirs.includes(top);

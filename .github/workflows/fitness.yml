@@ -42,6 +42,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Provide Biome (Version from biome.json)
+        run: npm install --global @biomejs/biome@2.6.3
+
       - name: Initialize Environment
         run: |
           node tools/runtime.mjs setup-home || true

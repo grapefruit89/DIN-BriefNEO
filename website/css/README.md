@@ -115,3 +115,31 @@ Die Stylesheets werden bewusst und ausschließlich über statische `<link rel="s
     ```
 - **Spezifitäts-Hygiene:**
   - `!important` wird fast ausschließlich im Print-Block verwendet, um Browser-Defaults (wie automatische Druckränder oder Farbinversionen) zu überschreiben. Screen-Styles kommen ohne Spezifitätskriege aus.
+
+---
+
+## 5. Sidebar-Komponenten-Inventar (#37)
+
+Jedes Bedienmuster der Seitenleiste ist **genau einmal** in `sidebar.css` definiert; die Zustände (Hover, Aktiv, Fokus, Deaktiviert) kommen aus denselben Tokens (`--accent-color`, `--focus-ring`, `--bg-card`, `--segment-bg`, `--text-muted`).
+
+| Rolle | Muster / Selektor | Verwendung |
+|---|---|---|
+| Kopfzeile | `seitenleiste-kopf.seitenleiste-header-row.seitenleiste-header-actions` + `.icon-btn` | genau drei Icon-Aktionen (Brieffenster, Farbschema, DIN-Leitfaden), jede mit `title` |
+| Moduswahl | `.seitenleiste-modus > .segmented-control` | Brief / Einstellungen |
+| Primäraktion | `.btn.primary` | Drucken / PDF |
+| Einklapp-Gruppe | `details.seitenleiste-einklapp` + `summary` | Datei, Geoapify-Key, Plugins, Test & Demo, Debug, Agent (natives HTML, kein JS) |
+| Sekundärknopf | `.btn` | Datei-Aktionen, Schrift, Unterschrift, Demo, Kopieren |
+| Leiser Knopf | `.btn.btn-ghost` | Musterbrief laden |
+| Schalter | `input.sr-only` + `label.btn-latch` + `.btn-latch-led` | Falzmarken, Unterrand, Fokus, Plugins, Agent |
+| Auswahlfeld | `select.seitenleiste-select` | Postvermerk, Schriftart |
+| Segmentwahl | `.segmented-control` | Modus, Form A/B |
+| Formatknöpfe | `.btn.btn-format` | Fett, Kursiv, Zitat |
+| Eingabefeld | `.input-field` | Geoapify-Key |
+| Fußzeile | `seitenleiste-fuss`, `.save-status`, `.btn-danger-subtle` | Speicherstatus, Brief zurücksetzen |
+| Popover / Overlay | `.vorschlag-liste`, `.agenten-popover`, `#hinweis-v4`, `.glass-dialog` | Vorschläge, Agent-Info, Toasts, Dialoge |
+
+**Regeln (maschinell geprüft in `test/all.js`):**
+- **Radius:** genau drei Rollen — `--seitenleiste-radius-flaeche` (8 px, Flächen wie Popover/Dialog/Toast), `--seitenleiste-radius-knopf` (6 px, Buttons/Controls/Zeilen), `--seitenleiste-radius-pille` (999 px, Pillen/LEDs). Kein anderer `border-radius`-Wert in `sidebar.css`.
+- **Schrift:** UI-Text ≥ 11,5 px (`--seitenleiste-untertitel: 0.72rem`, `--text-ui-2xs: 0.72rem`); Gruppenlabels einheitlich `.seitenleiste-label` (12 px, 600).
+- **Border-Budget:** 77 → 45 `border*`-Deklarationen inkl. Radius (ohne Radius 53 → 21), gemessen am Regex `^\s*border(?:-[a-z]+)?\s*:`. Keine Gruppenboxen mit Rahmen; Trennung über Fläche und Abstand.
+- **DOM-Tiefe:** maximale Tiefe in `#seitenleiste` 5 (vorher 7, 1-basiert ab `<aside>`); keine `seitenleiste-gruppe`-/`seitenleiste-untergruppe`-Wrapper mehr.

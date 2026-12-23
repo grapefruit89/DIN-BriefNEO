@@ -7038,8 +7038,11 @@ describe('Ausgabegruppe (B75)', () => {
     const print = group?.querySelector('#btn-print');
     assert(print?.classList.contains('primary'), 'Drucken/PDF ist der Primary-Button');
     const muster = group?.querySelector('#btn-testbrief');
-    assert(muster, 'Musterbrief steht wieder in der Ausgabegruppe');
-    assert(muster?.classList.contains('btn-accent'), 'Musterbrief traegt wieder die urspruengliche Acqent-Optik');
+    assert(muster, 'Musterbrief steht in der Ausgabegruppe');
+    /* #36/#38: Drucken/PDF ist der einzige Primary; der Musterbrief ist die
+       leise Sekundaeraktion (.btn-ghost) statt eines zweiten Akzent-Buttons. */
+    assert(muster?.classList.contains('btn-ghost'), 'Musterbrief ist die leise Sekundaeraktion (btn-ghost)');
+    assert(!muster?.classList.contains('btn-accent'), 'Musterbrief traegt keine Akzentfarbe mehr');
     assert(!doc.querySelector('#zone-setup #btn-testbrief'), 'Musterbrief nicht in den Einstellungen');
     const leiste = group?.querySelector('.seitenleiste-aktionen-leiste');
     for (const id of ['btn-export-dinletter', 'btn-import-dinletter', 'btn-copy-dinletter', 'btn-export-md']) {
@@ -8423,6 +8426,246 @@ describe('Adressblock einfuegen: Parser und Empfaengerfelder (2026-12-14)', () =
     const anrede = /** @type {HTMLInputElement} */ (document.getElementById('anrede'));
     const adresseImAnrede = einfuegen(anrede, 'Max Mustermann\nMusterstraße 1\n53111 Bonn');
     assertEqual(adresseImAnrede.defaultPrevented, false, 'Anrede gehoert nicht zu den vier Empfaengerfeldern');
+  });
+});
+
+
+describe('Design-Bündel #35–#38: Farbe, Sidebar-Ordnung, flache Hierarchie, Ghost', () => {
+  const warte = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
+
+  /**
+   * Oeffnet die echte App in einem frischen iframe mit leerem localStorage
+   * und stellt den Speicher danach wieder her.
+   * @param {(ctx: {doc: Document, win: Window & typeof globalThis}) => Promise<void>} fn
+   */
+  async function mitLeererApp(fn) {
+    const sicherung = new Map();
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k !== null) sicherung.set(k, localStorage.getItem(k));
+    }
+    localStorage.clear();
+    const iframe = document.createElement('iframe');
+    iframe.src = '../website/index.html';
+    iframe.style.cssText = 'position: fixed; top: 0; left: 0; width: 1280px; height: 900px; border: 0; visibility: hidden; z-index: -999;';
+    document.body.appendChild(iframe);
+    try {
+      await new Promise((resolve, reject) => {
+        iframe.onload = () => resolve(undefined);
+        iframe.onerror = (e) => reject(e);
+        setTimeout(() => reject(new Error('Iframe Timeout')), 5000);
+      });
+      const win = /** @type {Window & typeof globalThis} */ (iframe.contentWindow);
+      const doc = /** @type {Document} */ (iframe.contentDocument);
+      if (!win || !doc) throw new Error('Iframe Content window/doc geladen');
+      const start = Date.now();
+      while (!win.performance.getEntriesByName('ready').length && Date.now() - start < 5000) await warte(25);
+      await doc.fonts.ready;
+      await warte(80);
+      await fn({ doc, win });
+    } finally {
+      iframe.remove();
+      localStorage.clear();
+      for (const [k, v] of sicherung) if (v !== null) localStorage.setItem(k, v);
+    }
+  }
+
+  /** Setzt ein Feld wie eine Nutzereingabe. */
+  function setze(/** @type {Document} */ doc, /** @type {Window & typeof globalThis} */ win, /** @type {string} */ id, /** @type {string} */ wert) {
+    const el = doc.getElementById(id);
+    if (!el) throw new Error(`Feld fehlt: #${id}`);
+    if (el instanceof win.HTMLInputElement) {
+      Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, 'value')?.set?.call(el, wert);
+    } else if (el instanceof win.HTMLTextAreaElement) {
+      Object.getOwnPropertyDescriptor(win.HTMLTextAreaElement.prototype, 'value')?.set?.call(el, wert);
+    } else {
+      el.textContent = wert;
+    }
+    el.dispatchEvent(new win.Event('input', { bubbles: true }));
+  }
+
+  /** @returns {{betreff: boolean, text: boolean}} */
+  function ghostSichtbar(/** @type {Document} */ doc, /** @type {Window & typeof globalThis} */ win) {
+    const ph = win.getComputedStyle(/** @type {Element} */ (doc.getElementById('betreff')), '::placeholder');
+    const bf = win.getComputedStyle(/** @type {Element} */ (doc.getElementById('text')), '::before');
+    const phAus = ph.color === 'rgba(0, 0, 0, 0)' || ph.color === 'transparent';
+    const bfAus = bf.content === 'none' || bf.content === 'normal' || bf.content === '""';
+    return { betreff: !phAus, text: !bfAus };
+  }
+
+  it('#35: Tag warme Palette, Nacht unabhaengig von Tag-Chroma und Tag-Akzent', async () => {
+    const css = await (await fetch('/website/css/base.css')).text();
+    /** @param {string} name */
+    const token = (name) => {
+      const m = css.match(new RegExp(`--${name}\\s*:\\s*([^;]+);`));
+      return m ? m[1].trim() : '';
+    };
+    assertEqual(token('palette-neutral-h'), '82', 'Tag-Neutralhue warm');
+    assertEqual(token('palette-neutral-c'), '3.2', 'Tag-Chroma bewusst sichtbar');
+    assertEqual(token('palette-accent-h'), '248', 'Tag-Akzent Tintenblau');
+    assertEqual(token('palette-night-accent-h'), '260', 'Nacht-Akzent bleibt alt');
+    for (const name of ['c-viewport-night', 'c-seitenleiste-night', 'c-card-night', 'c-border-night', 'c-text-night', 'c-muted-night', 'c-accent-night', 'c-accent-text-night', 'c-segment-night', 'c-blatt-night', 'c-tinte-night', 'c-schwach-night']) {
+      const val = token(name);
+      assert(val.length > 0, `${name} existiert`);
+      assert(!val.includes('--palette-neutral-c'), `${name} haengt nicht am Tag-Chroma`);
+      assert(!val.includes('--palette-accent-h'), `${name} haengt nicht am Tag-Akzent`);
+    }
+  });
+
+  it('#36: Kopfzeile hat genau drei Icon-Aktionen, jede mit title', async () => {
+    const html = await (await fetch('/website/index.html')).text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const kopf = doc.querySelector('.seitenleiste-header-row');
+    assert(kopf, 'Kopfzeile vorhanden');
+    if (!kopf) return;
+    const icons = [...kopf.querySelectorAll(':scope > a.icon-btn, :scope > button.icon-btn, :scope > label.icon-btn')];
+    assertEqual(icons.length, 3, 'maximal drei Icon-Aktionen');
+    for (const el of icons) assert(Boolean(el.getAttribute('title')?.trim()), 'jede Icon-Aktion hat einen title');
+    assert(kopf.querySelector('#plugin-brieffenster'), 'Brieffenster-Toggle in der Kopfzeile');
+    assert(!kopf.querySelector('a[href*="github"]'), 'GitHub-Link nicht mehr in der Kopfzeile');
+    const setup = doc.getElementById('zone-setup');
+    assert(setup?.querySelector('a[href*="github"]'), 'GitHub-Link liegt in den Einstellungen');
+    assert(setup?.querySelector('#toggle-fokus-modus'), 'Fokus-Schalter liegt in den Einstellungen');
+    assert(setup?.querySelector('label[for="toggle-fokus-modus"]'), 'Fokus-Schalter ist bedienbar');
+  });
+
+  it('#36: Brief zeigt vier Gruppen; Seltenes ist in den Einstellungen eingeklappt', async () => {
+    const html = await (await fetch('/website/index.html')).text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const brief = doc.getElementById('zone-dokument');
+    const setup = doc.getElementById('zone-setup');
+    const titel = [...(brief?.querySelectorAll('.seitenleiste-label') || [])].map((e) => e.textContent.trim());
+    assertEqual(titel.join('|'), 'Textformatierung|Postvermerk|DIN-Layout & Marken|Unterschrift / Stempel', 'Brief-Gruppen genau vier');
+    const details = [...(setup?.querySelectorAll('details') || [])];
+    assert(details.length >= 5, 'Einklapp-Gruppen in den Einstellungen');
+    assert(details.every((d) => !d.hasAttribute('open')), 'alle Einklapp-Gruppen starten geschlossen');
+    for (const sel of ['#input-geoapify-key', '#plugin-geschaeftsangaben', '#toggle-fuss', '#toggle-debug', '.test-demo', '.agenten-block']) {
+      const el = setup?.querySelector(sel);
+      assert(el, `${sel} liegt in den Einstellungen`);
+      assert(el?.closest('details'), `${sel} ist eingeklappt`);
+    }
+    const datei = doc.querySelector('.seitenleiste-export-group details.datei-gruppe');
+    assert(datei, 'Datei ist eine gruppierte Einklapp-Aktion');
+    assert(!datei?.hasAttribute('open'), 'Datei startet eingeklappt');
+    assert(datei?.querySelector('.seitenleiste-aktionen-leiste'), 'Datei-Aktionen gruppiert');
+  });
+
+  it('#37: DOM-Hierarchie ist flach (max. Tiefe 5, keine Gruppen-Wrapper)', async () => {
+    const html = await (await fetch('/website/index.html')).text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const leiste = doc.getElementById('seitenleiste');
+    assert(leiste, 'Seitenleiste vorhanden');
+    if (!leiste) return;
+    let max = 0;
+    let pfad = '';
+    /** @param {Element} el @param {number} tiefe @param {string} p */
+    const geh = (el, tiefe, p) => {
+      if (tiefe > max) { max = tiefe; pfad = p; }
+      for (const kind of el.children) geh(kind, tiefe + 1, `${p}>${kind.tagName.toLowerCase()}${kind.id ? `#${kind.id}` : ''}`);
+    };
+    geh(leiste, 1, 'aside#seitenleiste');
+    assert(max <= 5, `maximale DOM-Tiefe ${max} <= 5 (${pfad})`);
+    assert(!/<seitenleiste-gruppe\b/.test(html), 'keine seitenleiste-gruppe-Wrapper');
+    assert(!/<seitenleiste-aktionen\b/.test(html), 'keine seitenleiste-aktionen-Wrapper');
+    assert(!/class="[^"]*seitenleiste-(subgroup|field-group)/.test(html), 'keine Subgroup-/Field-Group-Wrapper');
+  });
+
+  it('#37: Border-Budget gesenkt, Radius-Regel genau drei Rollen, Schrift >= 11,5 px', async () => {
+    const [css, base] = await Promise.all([
+      (await fetch('/website/css/sidebar.css')).text(),
+      (await fetch('/website/css/base.css')).text(),
+    ]);
+    const alle = [...css.matchAll(/^\s*border(?:-[a-z]+)?\s*:/gm)].length;
+    const ohneRadius = [...css.matchAll(/^\s*border(?:-(?!radius\b)[a-z]+)?\s*:/gm)].length;
+    assert(alle <= 45, `Border-Deklarationen inkl. Radius ${alle} <= 45 (main: 77)`);
+    assert(ohneRadius <= 21, `Border-Deklarationen ohne Radius ${ohneRadius} <= 21 (main: 53)`);
+    const radii = [...css.matchAll(/^\s*border-radius\s*:\s*([^;]+);/gm)].map((m) => m[1].trim());
+    const erlaubt = new Set(['var(--seitenleiste-radius-flaeche)', 'var(--seitenleiste-radius-knopf)', 'var(--seitenleiste-radius-pille)']);
+    for (const r of radii) assert(erlaubt.has(r), `Radius ${r} folgt der Rollen-Regel`);
+    assertEqual(new Set(radii).size, 3, 'genau drei Radius-Werte in der Sidebar');
+    assert(base.includes('--seitenleiste-radius-flaeche: var(--radius-md)'), 'Flaeche = 8 px');
+    assert(base.includes('--seitenleiste-radius-knopf: var(--radius-sm)'), 'Knopf = 6 px');
+    assert(base.includes('--seitenleiste-radius-pille: var(--radius-full)'), 'Pille = 999 px');
+    assert(css.includes('SIDEBAR-KOMPONENTEN'), 'Komponenten-Inventar in sidebar.css');
+    for (const rolle of ['Kopfzeile', 'Modus', 'Primaeraktion', 'Einklapp-Gruppe', 'Sekundaerknopf', 'Schalter', 'Auswahlfeld', 'Segmentwahl', 'Formatknoepfe', 'Eingabefeld', 'Fusszeile']) {
+      assert(css.includes(rolle), `Inventar nennt Rolle ${rolle}`);
+    }
+    for (const m of css.matchAll(/font-size\s*:\s*([^;]+);/g)) {
+      assert(!/^\d/.test(m[1].trim()), `font-size ${m[1].trim()} nutzt einen Token`);
+    }
+    assert(base.includes('--seitenleiste-untertitel: 0.72rem'), 'Untertitel 11,52 px');
+    assert(base.includes('--text-ui-2xs: 0.72rem'), 'Badges 11,52 px');
+    assert(!/font-size\s*:\s*(?:[0-9]|0?\.[0-6]|0?\.[0-9]+px)/.test(css.replace(/font-size\s*:\s*var\([^)]*\);/g, '')), 'keine Mikroschrift per Literal');
+  });
+
+  it('G2: Budget-Gate misst Leiste und innere Zonen in beiden Modi bei 1024x600', async () => {
+    const src = await (await fetch('/tools/seitenleisten-budget.mjs')).text();
+    assert(src.includes('seitenleiste-zone'), 'Gate misst die inneren Zonen');
+    assert(src.includes('scrollbarErlaubt'), 'Gate verbietet Scroll-Overflow');
+    assert(src.includes("[1024, 600]"), '1024x600 ist Pflicht-Viewport');
+    assert(src.includes("'brief', 'einstellungen'") || src.includes("MODI = ['brief', 'einstellungen']"), 'beide Modi werden gemessen');
+  });
+
+  it('#38: Ghost nur bei leerem Blatt, verschwindet bei jedem Inhalt, Reset bringt ihn zurueck', async () => {
+    const [common, base] = await Promise.all([
+      (await fetch('/website/css/sheet-common.css')).text(),
+      (await fetch('/website/css/base.css')).text(),
+    ]);
+    assert(common.includes('din-blatt:has('), 'globale Leer-Blatt-Regel');
+    assert(common.includes(':not([data-auto="true"])'), 'Auto-Anrede/Gruss zaehlen nicht als Brieftext');
+    assert(common.includes(':not([data-feldtyp="systemwert"])'), 'Systemdatum zaehlt nicht als Brieftext');
+    assert(/input::placeholder,\s*textarea::placeholder\s*\{[^}]*visibility:\s*hidden !important/s.test(common), 'Druck: Platzhalter nicht im PDF-Textlayer');
+    assert(/textarea\[data-feldtyp\]::placeholder\s*\{[^}]*visibility:\s*hidden !important/s.test(base), 'Druck: Textarea-Platzhalter versteckt');
+
+    await mitLeererApp(async ({ doc, win }) => {
+      assertEqual(ghostSichtbar(doc, win).betreff, true, 'Betreff-Ghost initial sichtbar');
+      assertEqual(ghostSichtbar(doc, win).text, true, 'Text-Ghost initial sichtbar');
+      const phText = doc.getElementById('betreff')?.getAttribute('placeholder') || '';
+      assert(/DIN-BriefNEO/.test(phText) && /DIN 5008/.test(phText), 'Betreff-Ghost nennt Projekt und Norm');
+      const ghostText = doc.getElementById('text')?.getAttribute('data-placeholder') || '';
+      for (const stichwort of ['Form A/B', 'Browser', 'Drucken / PDF', 'Musterbrief']) {
+        assert(ghostText.includes(stichwort), `Text-Ghost nennt ${stichwort}`);
+      }
+      assert(doc.getElementById('anrede')?.hasAttribute('data-auto'), 'Auto-Anrede ist markiert');
+
+      setze(doc, win, 'betreff', 'Nur Betreff');
+      await warte(80);
+      assertEqual(ghostSichtbar(doc, win).betreff, false, 'nur Betreff: Betreff-Ghost aus');
+      assertEqual(ghostSichtbar(doc, win).text, false, 'nur Betreff: Text-Ghost aus');
+      setze(doc, win, 'betreff', '');
+
+      setze(doc, win, 'text', 'Nur Text');
+      await warte(80);
+      assertEqual(ghostSichtbar(doc, win).betreff, false, 'nur Text: Betreff-Ghost aus');
+      assertEqual(ghostSichtbar(doc, win).text, false, 'nur Text: Text-Ghost aus');
+      setze(doc, win, 'text', '');
+
+      setze(doc, win, 'anrede', 'Hallo Frau Test,');
+      await warte(80);
+      assertEqual(ghostSichtbar(doc, win).betreff, false, 'nur Anrede: Betreff-Ghost aus');
+      assertEqual(ghostSichtbar(doc, win).text, false, 'nur Anrede: Text-Ghost aus');
+      setze(doc, win, 'anrede', 'Sehr geehrte Damen und Herren,');
+
+      setze(doc, win, 'empfaenger-name', 'Erika Mustermann');
+      await warte(80);
+      assertEqual(ghostSichtbar(doc, win).betreff, false, 'nur Name: Betreff-Ghost aus');
+      assertEqual(ghostSichtbar(doc, win).text, false, 'nur Name: Text-Ghost aus');
+      setze(doc, win, 'empfaenger-name', '');
+
+      const draft = win.localStorage.getItem('din_draft_current') || '';
+      assert(!draft.includes('DIN-BriefNEO — Ihr Brief nach DIN 5008'), 'Draft enthaelt keinen Betreff-Ghost');
+      assert(!draft.includes('Klicken und schreiben'), 'Draft enthaelt keinen Text-Ghost');
+
+      const dialog = /** @type {HTMLDialogElement} */ (doc.getElementById('reset-dialog'));
+      dialog.showModal();
+      /** @type {HTMLButtonElement} */ (dialog.querySelector('button[value="confirm"]')).click();
+      await warte(400);
+      assertEqual(/** @type {HTMLTextAreaElement | null} */ (doc.getElementById('betreff'))?.value, '', 'Reset leert den Betreff');
+      assertEqual(ghostSichtbar(doc, win).betreff, true, 'Reset bringt Betreff-Ghost zurueck');
+      assertEqual(ghostSichtbar(doc, win).text, true, 'Reset bringt Text-Ghost zurueck');
+      const nachReset = win.localStorage.getItem('din_draft_current') || '';
+      assert(!nachReset.includes('DIN-BriefNEO — Ihr Brief nach DIN 5008'), 'Draft nach Reset ohne Ghost');
+    });
   });
 });
 

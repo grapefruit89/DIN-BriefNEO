@@ -240,6 +240,8 @@ body {
      gilt nur fuer die Nacht-Rollen; Presets ueberschreiben weiterhin
      --palette-neutral-h (Tag). Siehe Variante D, gemessen 2026-12-14. */
   --palette-night-h: 85;
+  /* Nacht-Akzent bleibt beim alten Tintenblau-Ton: #35 aendert nur den Tag. */
+  --palette-night-accent-h: 260;
 
   /* --- TAGMODUS --- */
   /* Schreibtisch 0.96 -> 0.90: das weisse Papier hat sonst keinen Rand.
@@ -289,23 +291,23 @@ body {
   /* NO-FLIP mit warmen Papierflaechen (Variante D): Viewport knapp unter der
      Basis, Sidebar und Karte darueber — die Staffelung waechst nach innen
      (+0.10 / +0.16), damit Karten sich ohne harte Rahmen abheben. */
-  --c-viewport-night: oklch(calc(var(--nacht-basis) - 0.04) calc(0.012 * var(--palette-neutral-c)) var(--palette-night-h));
-  --c-seitenleiste-night: oklch(calc(var(--nacht-basis) + 0.10) calc(0.010 * var(--palette-neutral-c)) var(--palette-night-h));
-  --c-card-night: oklch(calc(var(--nacht-basis) + 0.16) calc(0.008 * var(--palette-neutral-c)) var(--palette-night-h));
-  --c-border-night: oklch(calc(var(--nacht-basis) - 0.02) calc(0.010 * var(--palette-neutral-c)) var(--palette-night-h));
-  --c-text-night: oklch(0.085 calc(0.006 * var(--palette-neutral-c)) var(--palette-night-h));
+  --c-viewport-night: oklch(calc(var(--nacht-basis) - 0.04) 0.012 var(--palette-night-h));
+  --c-seitenleiste-night: oklch(calc(var(--nacht-basis) + 0.10) 0.010 var(--palette-night-h));
+  --c-card-night: oklch(calc(var(--nacht-basis) + 0.16) 0.008 var(--palette-night-h));
+  --c-border-night: oklch(calc(var(--nacht-basis) - 0.02) 0.010 var(--palette-night-h));
+  --c-text-night: oklch(0.085 0.006 var(--palette-night-h));
   /* Muted ist kein "fast schwarz": 0.31 war ein Mittelgrau und lag bei Basis
      0.50 nur bei 3.07:1. 0.155 haelt auf der Sidebar 4.5:1 ein. */
-  --c-muted-night: oklch(0.155 calc(0.02 * var(--palette-neutral-c)) var(--palette-night-h));
-  --c-accent-night: oklch(0.33 calc(0.12 * var(--palette-accent-c)) var(--palette-accent-h));
+  --c-muted-night: oklch(0.155 0.02 var(--palette-night-h));
+  --c-accent-night: oklch(0.33 calc(0.12 * var(--palette-accent-c)) var(--palette-night-accent-h));
   /* Akzent als TEXT auf hellen Nachtflaechen braucht einen eigenen, dunkleren
      Wert: 0.33 ergab auf der Karte nur 3.19:1. Die Flaeche bleibt 0.33. */
-  --c-accent-text-night: oklch(0.15 calc(0.10 * var(--palette-accent-c)) var(--palette-accent-h));
+  --c-accent-text-night: oklch(0.15 calc(0.10 * var(--palette-accent-c)) var(--palette-night-accent-h));
   --c-danger-night: oklch(0.33 0.18 25);
-  --c-segment-night: oklch(calc(var(--nacht-basis) + 0.05) calc(0.010 * var(--palette-neutral-c)) var(--palette-night-h));
-  --c-blatt-night: oklch(calc(var(--nacht-basis) + 0.26) calc(0.008 * var(--palette-neutral-c)) var(--palette-night-h));
-  --c-tinte-night: oklch(0.09 calc(0.004 * var(--palette-neutral-c)) var(--palette-night-h));
-  --c-schwach-night: oklch(0.36 calc(0.006 * var(--palette-neutral-c)) var(--palette-night-h));
+  --c-segment-night: oklch(calc(var(--nacht-basis) + 0.05) 0.010 var(--palette-night-h));
+  --c-blatt-night: oklch(calc(var(--nacht-basis) + 0.26) 0.008 var(--palette-night-h));
+  --c-tinte-night: oklch(0.09 0.004 var(--palette-night-h));
+  --c-schwach-night: oklch(0.36 0.006 var(--palette-night-h));
 
   /* --- DYNAMISCHE TOKEN-AUFLÖSUNG (light-dark) --- */
   --bg-viewport: light-dark(var(--c-viewport-day), var(--c-viewport-night));
@@ -371,8 +373,8 @@ body {
      260/250 riss die UI-Textfarbe bei den Presets sand-* und mauve-* optisch
      aus. `tief` und `dunkel` bleiben achromatisch (C = 0), dort gibt es keinen
      Hue zu erben. */
-  --farbe-text-anthrazit:     oklch(0.20 0.02 var(--palette-neutral-h));
-  --farbe-text-leise:         oklch(0.42 0.03 var(--palette-neutral-h));
+  --farbe-text-anthrazit:     light-dark(oklch(0.20 0.02 var(--palette-neutral-h)), oklch(0.20 0.02 250));
+  --farbe-text-leise:         light-dark(oklch(0.42 0.03 var(--palette-neutral-h)), oklch(0.42 0.03 250));
   --farbe-text-tief:          oklch(15% 0 0);
   --farbe-text-dunkel:        oklch(25% 0 0);
   --farbe-linie-anthrazit:    oklch(0.35 0 0);
@@ -466,12 +468,12 @@ body {
      --seitenleiste-untertitel. Wer eine dritte Groesse braucht: erst pruefen,
      ob es wirklich eine dritte Ebene ist. */
   --seitenleiste-titel: 0.75rem;      /* 12 px  – h3, legend, Status, Speicherhinweis */
-  --seitenleiste-untertitel: 0.7rem;  /* 11,2 px – Feldunterschrift, Hinweise */
+  --seitenleiste-untertitel: 0.72rem; /* 11,52 px – Feldunterschrift, Hinweise (#37: >= 11,5 px) */
 
   /* UI-Typoskala: die zwei Seitenleisten-Groessen sind die Mitte, dazu die
      Extreme fuer Badges und Dialogtitel. Kein dritter Zwischenwert. */
-  --text-ui-2xs: 0.65rem;                       /* 10,4 px – Badges, Debug-Mikro */
-  --text-ui-xs: var(--seitenleiste-untertitel); /* 11,2 px */
+  --text-ui-2xs: 0.72rem;                       /* 11,52 px – Badges, Debug-Mikro (#37) */
+  --text-ui-xs: var(--seitenleiste-untertitel); /* 11,52 px */
   --text-ui-sm: var(--seitenleiste-titel);      /* 12 px */
   --text-ui-md: 0.85rem;                        /* 13,6 px – Buttons, Fliesstext */
   --text-ui-lg: 1rem;                           /* 16 px – Ueberschriften */
@@ -493,6 +495,11 @@ body {
   --radius-lg:   calc(5 * var(--grid-unit)); /* 10px */
   --radius-xl:   calc(6 * var(--grid-unit)); /* 12px */
   --radius-full: 999px;                      /* Pillen */
+
+  /* #37: genau drei Radius-Rollen fuer die Seitenleiste. */
+  --seitenleiste-radius-flaeche: var(--radius-md);  /* 8px: Popover, Dialog, Toast */
+  --seitenleiste-radius-knopf: var(--radius-sm);    /* 6px: Button, Control, Zeile */
+  --seitenleiste-radius-pille: var(--radius-full);  /* 999px: Pills, LEDs, Rundes */
 
   /* Steuerhoehen der Seitenleiste. Vorher hatte jedes Element seine eigene
      (15/20/30/32/34/36/38/50 px) - siehe DECISION-LOG 2026-11-13. */
@@ -718,6 +725,7 @@ din-falzmarke-1::after, din-falzmarke-2::after, din-lochmarke::after { visibilit
 /* Natives Placeholder-Hilfsmittel darf nie auf Papier landen. */
 textarea[data-feldtyp]::placeholder {
     color: transparent !important;
+    visibility: hidden !important;
 }
 
 /* Die Rücksendezeile bekommt KEINEN Unterstrich: DIN 5008 § 19.4.3 macht sie

@@ -14,11 +14,11 @@
 /** Tagwerte der Tokenspiegel. */
 export const DAY = {
   card: [1, 0, 0],
-  sidebar: [0.965, 0.005, 250],
-  text: [0.15, 0.02, 250],
-  muted: [0.45, 0.02, 250],
-  accent: [0.4, 0.14, 260],
-  anthracite: [0.2, 0.02, 250],
+  sidebar: [0.955, 0.016, 82],
+  text: [0.15, 0.064, 82],
+  muted: [0.45, 0.064, 82],
+  accent: [0.4, 0.14, 248],
+  anthracite: [0.2, 0.02, 82],
   white: [1, 0, 0],
   sheet: [1, 0, 0],
   tinte: [0, 0, 0],

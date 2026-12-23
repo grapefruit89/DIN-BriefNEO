@@ -327,8 +327,10 @@ export class SalutationFeature {
         const text = Field.getValue(el).trim();
         if (text && text !== this.#auto[kind]) {
           setMeta(letterState, kind, { userSet: true });
+          el.removeAttribute('data-auto');
         } else {
           unsetMeta(letterState, kind, 'userSet');
+          if (text) el.setAttribute('data-auto', 'true');
         }
       });
     }
@@ -392,6 +394,7 @@ export class SalutationFeature {
         return SALUTATION_TONES[ton].closings.map((text) => ({ text, gruppe: ton, wert: text }));
       },
       beiWahl: (/** @type {any} */ v) => {
+        document.getElementById('grussformel')?.removeAttribute('data-auto');
         applyValue('grussformel', v.text, 'logic');
         setMeta(letterState, 'grussformel', { userSet: true });
         eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: false });
@@ -407,6 +410,7 @@ export class SalutationFeature {
    */
   #uebernehme(v) {
     this.#setStyle(v.style);
+    document.getElementById('anrede')?.removeAttribute('data-auto');
     applyValue('anrede', v.anrede, 'logic');
     setMeta(letterState, 'anrede', { userSet: true });
     eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: false });
@@ -459,6 +463,7 @@ export class SalutationFeature {
       if (isAutoAnrede && anredeEl) {
         unsetMeta(letterState, 'anrede', 'userSet');
         this.#auto.anrede = anrede;
+        anredeEl.setAttribute('data-auto', 'true');
       }
     }
     const grussEl = document.getElementById('grussformel');
@@ -468,6 +473,7 @@ export class SalutationFeature {
       if (isAutoGruss && grussEl) {
         unsetMeta(letterState, 'grussformel', 'userSet');
         this.#auto.grussformel = gruss;
+        grussEl.setAttribute('data-auto', 'true');
       }
     }
   }
@@ -514,9 +520,11 @@ export class SalutationFeature {
 
     this.#auto[kind] = value;
     if (value === current) {
+      el.setAttribute('data-auto', 'true');
       return;
     }
     applyValue(kind, value, 'logic');
+    el.setAttribute('data-auto', 'true');
     unsetMeta(letterState, kind, 'userSet');
     eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: true });
   }

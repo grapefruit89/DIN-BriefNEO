@@ -30,7 +30,13 @@ seitenleiste-zeile {
 seitenleiste-gruppe {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--space-sm);
+  /* #37: flache Hierarchie — Gruppe ist nur Label + Bedienelemente
+     direkt auf der Sidebar-Flaeche, keine Karte, kein Rahmen. */
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
 }
 
 .seitenleiste-field-group {
@@ -353,7 +359,7 @@ fieldset.seitenleiste-field-group > legend {
   line-height: 14px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.6px;
   color: var(--text-muted);
   margin-bottom: var(--space-sm);
 }
@@ -370,7 +376,7 @@ fieldset.seitenleiste-field-group > legend {
   padding: var(--space-sm) var(--space-xl);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-hairline);
-  box-shadow: 0 1px 2px oklch(0 0 0 / 6%);
+  box-shadow: none; /* #37: flach statt Box */
   background: var(--bg-card);
   color: var(--farbe-text-anthrazit); /* WCAG 2.1 AA: Mindestens 4.5:1 Kontrast auf hellen Button-Hintergruenden */
   cursor: pointer;

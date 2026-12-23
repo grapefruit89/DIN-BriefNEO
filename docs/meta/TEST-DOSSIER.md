@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 509 Fälle abdecken"
+title: "Test-Dossier: was die 512 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 509 Fälle in 129 Gruppen.
+**Zahl:** 512 Fälle in 130 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -95,6 +95,7 @@ dick** ein Bereich abgedeckt ist.
 | Fristenrechner-Addon (§ 193 BGB, offline) | 3 |
 | resetDraft — Privacy (Briefdaten vs. Präferenzen) | 3 |
 | Schalter-Semantik: eine Regel statt drei (B65) | 3 |
+| Schlussblock untrennbar (Issue #51) | 3 |
 | Sidebar-Bereinigung 2026-12-14: Brief, Einstellungen, Kopf, Popover | 3 |
 | Strassen-Autovervollstaendigung (Geoapify) | 3 |
 | Strukturvertrag liegt nicht in der Design-Schicht (Befund B15) | 3 |

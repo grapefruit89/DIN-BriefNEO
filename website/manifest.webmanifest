@@ -1,0 +1,19 @@
+{
+  "name": "DIN-BriefNEO – Brief-Editor nach DIN 5008",
+  "short_name": "DIN-BriefNEO",
+  "description": "Normgerechter, datenschutzfreundlicher Brief-Editor nach DIN 5008. Daten bleiben lokal.",
+  "lang": "de",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "theme_color": "#f5f7fa",
+  "background_color": "#f5f7fa",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

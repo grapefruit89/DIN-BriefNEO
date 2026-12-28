@@ -36,6 +36,7 @@
 ### 4. Datensicherheit & Zero-Base64-Invariante
 - **Clientseitig:** Sämtliche Daten verbleiben im Browser des Nutzers. Kein Tracking, keine Telemetrie.
 - **Offline:** Kein Netzwerk nötig; ein lokaler/statischer HTTP-Server liefert `website/` aus (`file://` reicht wegen nativer ES-Module nicht). Kein Service Worker.
+- **Installierbar, ehrlich:** [`website/manifest.webmanifest`](website/manifest.webmanifest) + Icon machen die App in Chromium installierbar (eigenes Fenster, Homescreen). **Kein Service Worker:** Installierbarkeit ist kein Offline-Versprechen — ohne Netz startet die installierte App nur, wenn der Browser die Dateien noch im HTTP-Cache hat; Daten bleiben lokal, PLZ-Daten werden geladen.
 - **Eine optionale externe Verbindung:** Die Adresssuche fragt auf Wunsch Geoapify (`api.geoapify.com`) — nur beim Tippen im Straßenfeld, nie automatisch. Ohne Netz arbeitet alles andere normal weiter.
 - **Strikte Speichertrennung:**
   - `localStorage` dient als SSoT für reine Text-Entwürfe und UI-Einstellungen.

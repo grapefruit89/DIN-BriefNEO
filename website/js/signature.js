@@ -3,9 +3,12 @@
 // @guide [[din-5008-css-architektur]]
 
 /**
- * @file signature.js — Bild-Upload, Kompression, interaktives Drag/Resize/Rotate
- * und Persistenz der Unterschrift. Aus `settings.js` ausgelagert (2026-11-08):
- * die Signatur-Engine teilt fachlich nichts mit Theme- und Layout-Toggles.
+ * @file signature.js — Bild-Upload, Kompression, Feinjustierung und Persistenz
+ * der Unterschrift. #53: ein Upload, nur eine Stelle — der Slot im Fluss
+ * zwischen Grußformel und Name. Das Bild ist Gast im Slot (Offset ±60 px,
+ * Rotation ±15°, Skalierung), nie freier Overlay auf dem Blatt.
+ * Kern statt Addon: Die Unterschrift gehört zum Schlussblock des Briefs;
+ * ein Addon müsste Kern-DOM umbauen. Löschbar bleibt sie über Entfernen.
  */
 
 import { deleteBlob, loadBlob, saveBlob } from './binary-storage.js';
@@ -63,7 +66,8 @@ export function bereinigeSignaturSvg(quelltext) {
   const alle = [wurzel, ...wurzel.querySelectorAll('*')];
   for (const element of alle) {
     const tag = element.localName.toLowerCase();
-    if (tag === 'script' || tag === 'foreignobject') {
+    /* #61 Angriffs-Fixtures: aktive/animierte/externe Inhalte fliegen raus. */
+    if (['script', 'foreignobject', 'animate', 'animatetransform', 'animatemotion', 'set', 'mpath', 'iframe', 'object', 'embed', 'link', 'meta', 'base', 'form', 'input', 'button', 'audio', 'video'].includes(tag)) {
       element.remove();
       continue;
     }
@@ -73,7 +77,13 @@ export function bereinigeSignaturSvg(quelltext) {
         element.removeAttributeNode(attr);
         continue;
       }
-      if ((name === 'href' || name === 'xlink:href') && /^\s*javascript:/i.test(attr.value)) {
+      if (name === 'style' || name === 'src' || name === 'poster') {
+        element.removeAttributeNode(attr);
+        continue;
+      }
+      if ((name === 'href' || name === 'xlink:href') && !/^\s*#/.test(attr.value)) {
+        /* Nur interne Fragment-Referenzen (#id) bleiben; javascript:, data:,
+           http(s): und externe Dateien sind Angriffs-/Trackingfläche. */
         element.removeAttributeNode(attr);
       }
     }
@@ -116,8 +126,8 @@ export class SignatureFeature {
     this.uploader = /** @type {HTMLInputElement | null} */ (document.getElementById('unterschriftsbild-datei'));
     this.btnAktion = /** @type {HTMLButtonElement | null} */ (document.getElementById('btn-unterschrift-aktion'));
     
-    /** @type {{x: number, y: number, scale: number, rot: number}} */
-    this.state = { x: 11.9, y: 96.0, scale: 0.5, rot: 0 };
+    /** @type {{offsetX: number, offsetY: number, scale: number, rot: number}} */
+    this.state = { offsetX: 0, offsetY: 0, scale: 0.5, rot: 0 };
 
     this.bbox = document.getElementById('unterschriftsbild-box');
     this.container = document.getElementById('unterschriftsbild-container');
@@ -185,14 +195,22 @@ export class SignatureFeature {
 
     const savedState = this.settings?.signatureState || this.settings?.signature?.transform;
     if (savedState) {
+      const klemme = (/** @type {unknown} */ v, /** @type {number} */ min, /** @type {number} */ max, /** @type {number} */ fallback) =>
+        typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : fallback;
+      const istAltstand = typeof savedState.x === 'number' && typeof savedState.offsetX !== 'number';
       this.state = {
-        x: typeof savedState.x === 'number' && Number.isFinite(savedState.x) ? savedState.x : 11.9,
-        y: typeof savedState.y === 'number' && Number.isFinite(savedState.y) ? savedState.y : 96.0,
-        scale: typeof savedState.scale === 'number' && Number.isFinite(savedState.scale)
-          ? Math.max(0.15, Math.min(4.5, savedState.scale))
-          : 0.5,
-        rot: typeof savedState.rot === 'number' && Number.isFinite(savedState.rot) ? savedState.rot : 0
+        offsetX: klemme(savedState.offsetX, -60, 60, 0),
+        offsetY: klemme(savedState.offsetY, -60, 60, 0),
+        scale: klemme(savedState.scale, 0.15, 2.5, 0.5),
+        rot: klemme(savedState.rot, -15, 15, 0)
       };
+      if (istAltstand) {
+        /* Kein stiller Verlust: Größe/Drehung bleiben, die freie Position
+           wird durch den Schlussblock-Anker ersetzt — einmal melden, dann
+           neues Modell speichern, damit die Meldung nicht wiederkommt. */
+        notify('⚠️ Unterschrift an den Schlussblock verankert — Größe und Drehung übernommen, Position bitte feinjustieren', 'info');
+        this.saveState();
+      }
     }
     this.applyTransform();
 
@@ -202,7 +220,7 @@ export class SignatureFeature {
      *   centerX: number, centerY: number,
      *   startAngle: number, startDistance: number,
      *   pxToCqw?: number,
-     *   initial: {x: number, y: number, scale: number, rot: number} | null
+     *   initial: {offsetX: number, offsetY: number, scale: number, rot: number} | null
      * }} */
     const interaction = {
       action: null,
@@ -230,7 +248,7 @@ export class SignatureFeature {
 
       interaction.startX = e.clientX;
       interaction.startY = e.clientY;
-      interaction.initial = { x: this.state.x, y: this.state.y, scale: this.state.scale, rot: this.state.rot };
+      interaction.initial = { ...this.state };
 
       const rect = bbox.getBoundingClientRect();
       interaction.centerX = rect.left + rect.width / 2;
@@ -254,7 +272,7 @@ export class SignatureFeature {
       griff.addEventListener('pointerdown', startePointerInteraktion);
     }
 
-    const SNAP_TARGETS = [0, 54.74, -54.74, 90, -90, 180, -180];
+    const SNAP_TARGETS = [0];
     const SNAP_TOLERANCE = 2.5;
 
     bbox.addEventListener('pointermove', (e) => {
@@ -262,9 +280,10 @@ export class SignatureFeature {
       e.preventDefault();
 
       if (interaction.action === 'drag') {
-        const pxToCqw = interaction.pxToCqw || 0.125;
-        this.state.x = interaction.initial.x + (e.clientX - interaction.startX) * pxToCqw;
-        this.state.y = interaction.initial.y + (e.clientY - interaction.startY) * pxToCqw;
+        /* Feinjustierung statt Freiflug: Offset relativ zum Anker, ±60 px. */
+        const klemme = (/** @type {number} */ v) => Math.max(-60, Math.min(60, v));
+        this.state.offsetX = klemme(interaction.initial.offsetX + (e.clientX - interaction.startX));
+        this.state.offsetY = klemme(interaction.initial.offsetY + (e.clientY - interaction.startY));
       } else if (interaction.action === 'rotate') {
         const currentAngle = Math.atan2(e.clientY - interaction.centerY, e.clientX - interaction.centerX);
         const deltaRot = (currentAngle - interaction.startAngle) * (180 / Math.PI);
@@ -279,12 +298,12 @@ export class SignatureFeature {
             break;
           }
         }
-        this.state.rot = snapped;
+        this.state.rot = Math.max(-15, Math.min(15, snapped));
       } else if (interaction.action === 'resize') {
         const currentDist = Math.hypot(e.clientX - interaction.centerX, e.clientY - interaction.centerY);
         const scaleFactor = currentDist / (interaction.startDistance || 1);
         const newScale = interaction.initial.scale * scaleFactor;
-        this.state.scale = Math.max(0.15, Math.min(4.5, newScale));
+        this.state.scale = Math.max(0.15, Math.min(2.5, newScale));
       }
       this.applyTransform();
     });
@@ -306,14 +325,8 @@ export class SignatureFeature {
 
   applyTransform() {
     if (this.container) {
-      /* Physikalische Millimeter statt cqw: `cqw` loest gegen den naechsten
-         Query-Container auf - und das ist `#viewport`, nicht das Blatt. Auf
-         einem breiten Fenster landete die Unterschrift damit unter dem Papier
-         (gemessen 2026-11-12: 1912px Fenster -> y 1509px bei 1123px Blatthoehe).
-         Die gespeicherten Werte sind Prozent der Blattbreite (100 = 210mm). */
-      const MM_JE_PROZENT = 2.1;
-      this.container.style.setProperty('--sig-x', `${(this.state.x * MM_JE_PROZENT).toFixed(2)}mm`);
-      this.container.style.setProperty('--sig-y', `${(this.state.y * MM_JE_PROZENT).toFixed(2)}mm`);
+      this.container.style.setProperty('--sig-offset-x', `${this.state.offsetX}px`);
+      this.container.style.setProperty('--sig-offset-y', `${this.state.offsetY}px`);
       this.container.style.setProperty('--sig-scale', `${this.state.scale}`);
       this.container.style.setProperty('--sig-rot', `${this.state.rot}deg`);
     }
@@ -327,7 +340,7 @@ export class SignatureFeature {
 
   saveState() {
     if (!this.settings) this.settings = {};
-    this.settings.signatureState = { x: this.state.x, y: this.state.y, scale: this.state.scale, rot: this.state.rot };
+    this.settings.signatureState = { ...this.state };
     this.settings.signatureImage = undefined;
     this.#saveSettings();
   }
@@ -354,6 +367,10 @@ export class SignatureFeature {
    * @param {File} file
    */
   async processFile(file) {
+    if (file.size > 5 * 1024 * 1024) {
+      notify('❌ Bild zu groß — bitte höchstens 5 MB', 'error');
+      return;
+    }
     if (!istErlaubterSignaturtyp(file)) {
       notify(Constants.TOASTS.SIGNATURE.DECODE_ERROR, 'error');
       return;
@@ -420,6 +437,21 @@ export class SignatureFeature {
     ctx.drawImage(bitmap, 0, 0, width, height);
     bitmap.close();
 
+    /* #53/#61: Alpha ehrlich prüfen. JPG und deckende PNGs drucken sonst
+       als Weiß-Kasten; warnen statt verstecken (kein Multiply-Trick). */
+    try {
+      const daten = ctx.getImageData(0, 0, width, height).data;
+      let hatAlpha = false;
+      for (let i = 3; i < daten.length; i += 16) {
+        if (daten[i] < 250) { hatAlpha = true; break; }
+      }
+      if (!hatAlpha) {
+        notify('⚠️ Bild ohne Transparenz — der Hintergrund druckt als Kasten. PNG/WebP mit Alpha ist besser.', 'info');
+      }
+    } catch {
+      /* Alpha-Prüfung ist Beratung, kein Blocker. */
+    }
+
     try {
       const blob = await canvas.convertToBlob({ type: 'image/webp', quality: 0.82 });
       const saved = await saveBlob('signature', blob);
@@ -475,7 +507,7 @@ export class SignatureFeature {
       this.settings.signatureState = undefined;
     }
     
-    this.state = { x: 11.9, y: 96.0, scale: 0.5, rot: 0 };
+    this.state = { offsetX: 0, offsetY: 0, scale: 0.5, rot: 0 };
     this.applyTransform();
 
     this.#updateButtonState(false);

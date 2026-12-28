@@ -1294,7 +1294,7 @@ describe('D1 Stufe 6: Import ohne Reload', () => {
     schema_version: 5,
     fields: { text: 'IMPORTIERT', 'empfaenger-ort': '53111 Bonn', datum: '9. November 2026' },
     layout: { form: 'form-a', marks: false },
-    signature: { transform: { x: 1, y: 2, scale: 0.5, rot: 0 } }
+    signature: { transform: { offsetX: 1, offsetY: 2, scale: 0.5, rot: 0 } }
   });
 
   it('apply ersetzt RAM + DOM und ruft keinen Reload', () => {
@@ -1473,7 +1473,7 @@ describe('Import/Export: DIN-Brief-JSON-Payload (pure Funktionen)', () => {
     assert(!parseDinLetterPayload({ ...base, layout: { form: 'form-c' } }).ok, 'ungültige form abgelehnt');
     assert(!parseDinLetterPayload({ ...base, layout: { marks: 1 } }).ok, 'marks als Zahl abgelehnt');
     assert(!parseDinLetterPayload({ ...base, layout: [] }).ok, 'layout als Array abgelehnt');
-    assert(!parseDinLetterPayload({ ...base, signature: { transform: { x: 'ungueltig', y: 0, scale: 1, rot: 0 } } }).ok, 'ungültige Koordinaten abgelehnt');
+    assert(!parseDinLetterPayload({ ...base, signature: { transform: { offsetX: 'ungueltig', offsetY: 0, scale: 1, rot: 0 } } }).ok, 'ungültige Koordinaten abgelehnt');
     assert(parseDinLetterPayload({ ...base, layout: { form: 'form-a', marks: true } }).ok, 'gültiges layout akzeptiert');
   });
 
@@ -1538,7 +1538,8 @@ describe('Import/Export: DIN-Brief-JSON-Payload (pure Funktionen)', () => {
     const idxBetreff = payload._meta.schema.indexOf('betreff');
     assertEqual(payload.fields[idxBetreff], 'V4 Test');
     assert(!('placed' in payload.signature), 'signature.placed ist gestrichen (kein Leser)');
-    assertEqual(typeof payload.signature.transform.x, 'number');
+    assertEqual(typeof payload.signature.transform.offsetX, 'number');
+    assert(!('printOffset' in payload), '#52 Druckversatz steht in keinem Brief-Export');
   });
 
   it('buildDINLetterJSON erzeugt exakt dasselbe Datenmodell wie Export-Payload (SSoT / DeepEqual)', () => {
@@ -1608,7 +1609,7 @@ describe('Import/Export: DIN-Brief-JSON-Payload (pure Funktionen)', () => {
     const settings = {
       layout: 'form-a',
       marks: true,
-      signatureState: { x: 15.5, y: 102.3, scale: 0.75, rot: 2 }
+      signatureState: { offsetX: 15.5, offsetY: -4, scale: 0.75, rot: 2 }
     };
 
     const payload = buildDinLetterPayload(originalDraft, settings);
@@ -8668,6 +8669,62 @@ describe('Design-Bündel #35–#38: Farbe, Sidebar-Ordnung, flache Hierarchie, G
     });
   });
 });
+
+describe('Druck-Bündel #52/#53/#61: Kalibrierung, Signatur-Slot, Angriffs-Fixtures', () => {
+  it('#61: SVG-Sanitizer entfernt aktive und externe Inhalte', () => {
+    const angriffe = [
+      '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(2)</script><path d="M0 0h10"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><foreignObject><body xmlns="http://www.w3.org/1999/xhtml">x</body></foreignObject><path d="M0 0h10"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><a href="javascript:alert(1)"><path d="M0 0h10"/></a></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><image href="https://example.invalid/track.png"/><path d="M0 0h10"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><animate attributeName="href" values="javascript:alert(1)"/><path style="fill:url(https://example.invalid/x)" d="M0 0h10"/></svg>'
+    ];
+    for (const angriff of angriffe) {
+      const sauber = bereinigeSignaturSvg(angriff) || '';
+      assert(!/script|foreignObject|onload|javascript:|example\.invalid|animate/i.test(sauber), `Angriff bereinigt: ${angriff.slice(0, 40)}`);
+      assert(sauber.includes('<path'), 'Zeichnung bleibt erhalten');
+    }
+    const intern = bereinigeSignaturSvg('<svg xmlns="http://www.w3.org/2000/svg"><defs><path id="p" d="M0 0h10"/></defs><use href="#p"/></svg>') || '';
+    assert(intern.includes('href="#p"'), 'interne Fragment-Referenz bleibt');
+    assertEqual(bereinigeSignaturSvg('<html><body>kein SVG</body></html>'), null);
+  });
+
+  it('#53: Altstand-Transform migriert auf Anker, Werte geklemmt', () => {
+    const alt = parseDinLetterPayload({
+      format: DINLETTER_FORMAT, schema_version: 5,
+      _meta: { schema: [...DOCUMENT_SCHEMA_V5] },
+      fields: DOCUMENT_SCHEMA_V5.map(() => ''),
+      signature: { transform: { x: 40, y: 180, scale: 9, rot: 90 } }
+    });
+    assert(alt.ok, 'Altstand importierbar');
+    assertEqual(alt.signature?.transform?.offsetX, 0);
+    assertEqual(alt.signature?.transform?.offsetY, 0);
+    assertEqual(alt.signature?.transform?.scale, 2.5);
+    assertEqual(alt.signature?.transform?.rot, 15);
+  });
+
+  it('#52/#53: HTML/CSS-Vertrag (Slot im Fluss, Versatz nur Druck)', async () => {
+    const [html, common, multipage] = await Promise.all([
+      (await fetch('/website/index.html')).text(),
+      (await fetch('/website/css/sheet-common.css')).text(),
+      (await fetch('/website/css/sheet-multipage.css')).text()
+    ]);
+    const kern = html.slice(html.indexOf('id="kern"'), html.indexOf('id="folgekoepfe"'));
+    assert(kern.indexOf('id="grussformel"') < kern.indexOf('id="unterschriftsbild-container"'), 'Slot nach Grußformel');
+    assert(kern.indexOf('id="unterschriftsbild-container"') < kern.indexOf('id="unterschrift"'), 'Slot vor Name');
+    assert(kern.indexOf('id="unterschrift"') < kern.indexOf('id="anlagenvermerk"'), 'Anlagen bleiben einzeln danach');
+    assert(html.includes('id="druck-versatz-x"') && html.includes('step="0.5"'), 'Versatz in 0,5-mm-Schritten');
+    assert(html.includes('id="btn-druck-test"') && html.includes('id="btn-druck-versatz-null"'), 'Testdruck + Nullstellung');
+    assert(html.includes('§ 126 BGB'), 'Rechtshinweis an der Upload-Stelle');
+    assert(/#unterschriftsbild-container\s*\{[^}]*position:\s*relative;[^}]*height:\s*calc\(3 \* var\(--raster-zeile/s.test(common), 'Slot reserviert Höhe im Fluss');
+    assert(!common.includes('mix-blend-mode: multiply'), 'kein Multiply-Weißkasten-Trick');
+    const druck = multipage.slice(multipage.indexOf('@media print'));
+    assert(druck.includes('translate(var(--druck-versatz-x, 0mm), var(--druck-versatz-y, 0mm))'), 'Versatz nur im Druck');
+    assert(druck.includes('#kalibrier-fenster') && druck.includes('width: 85mm') && druck.includes('height: 45mm'), 'Fensterumriss 85x45');
+    assert(druck.includes('top: var(--anschriftfeld-y)'), 'Fenster an DIN-Position der Form');
+  });
+});
+
 
 run().then((ok) => {
   /** @type {any} */ (window).__TESTS_PASSED = ok;

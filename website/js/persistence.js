@@ -41,7 +41,8 @@ import { DOCUMENT_SCHEMA_V5 } from './schema.js';
  * @property {string} [previewFont]
  * @property {'formal' | 'polite' | 'casual' | string} formality
  * @property {20 | 30 | number} [randU]
- * @property {{ x: number, y: number, scale: number, rot: number }} [signatureState]
+ * @property {{ offsetX: number, offsetY: number, scale: number, rot: number }} [signatureState] #53: Offset zum Schlussblock-Anker (px)
+ * @property {{ x: number, y: number }} [printOffset] #52: Drucker-Versatz (mm), kein Brief-Inhalt
  * @property {'aus' | 'absatz' | 'zeile' | string} [fokusModus] Fokus-Modus (iA-Writer-Stil)
  * @property {boolean} [zenModus] Zen-Modus (Werkzeuge treten beim Tippen zurück)
  */
@@ -80,6 +81,8 @@ export const DEFAULT_SETTINGS = {
   zoomEinheit: 'px',
   formality: 'formal',
   randU: 20,
+  /* #52: Drucker-Eigenschaft, gehört nicht ins Brief-Schema/Export. */
+  printOffset: { x: 0, y: 0 },
   /* Fokus-Modus (iA-Writer-Stil): aus, absatz, zeile */
   fokusModus: 'aus',
   zenModus: false
@@ -387,10 +390,10 @@ export const DINLETTER_FORMAT = 'dinletter';
 
 /**
  * @typedef {object} DinLetterSignatureTransform
- * @property {number} x
- * @property {number} y
+ * @property {number} offsetX Offset zum Anker in px (-60..60)
+ * @property {number} offsetY Offset zum Anker in px (-60..60)
  * @property {number} scale
- * @property {number} rot
+ * @property {number} rot Grad (-15..15)
  */
 
 /**
@@ -480,14 +483,17 @@ export function buildDinLetterPayload(draft, settings = null) {
 
   const s = (settings && typeof settings === 'object') ? settings : {};
   const sig = s.signatureState;
+  /* #53: neues Modell (offsetX/offsetY); Altstand x/y = freie Blattposition,
+     wird ehrlich auf den Anker migriert (Offset 0), scale/rot bleiben. */
+  const klemme = (/** @type {number} */ v, /** @type {number} */ min, /** @type {number} */ max) => Math.max(min, Math.min(max, v));
   const transform = (sig && typeof sig === 'object')
     ? {
-        x: Number(sig.x) || 11.9,
-        y: Number(sig.y) || 96.0,
-        scale: Math.max(0.15, Math.min(4.5, Number(sig.scale) || 0.5)),
-        rot: Number(sig.rot) || 0
+        offsetX: klemme(Number(sig.offsetX) || 0, -60, 60),
+        offsetY: klemme(Number(sig.offsetY) || 0, -60, 60),
+        scale: klemme(Number(sig.scale) || 0.5, 0.15, 2.5),
+        rot: klemme(Number(sig.rot) || 0, -15, 15)
       }
-    : { x: 11.9, y: 96.0, scale: 0.5, rot: 0 };
+    : { offsetX: 0, offsetY: 0, scale: 0.5, rot: 0 };
 
   return {
     format: DINLETTER_FORMAT,
@@ -608,20 +614,21 @@ export function parseDinLetterPayload(input) {
       if (typeof t !== 'object' || Array.isArray(t)) {
         return fehler('Ungültige Signatur-Transformation.');
       }
-      if (
-        typeof t.x !== 'number' || !Number.isFinite(t.x) ||
-        typeof t.y !== 'number' || !Number.isFinite(t.y) ||
-        typeof t.scale !== 'number' || !Number.isFinite(t.scale) ||
-        typeof t.rot !== 'number' || !Number.isFinite(t.rot)
-      ) {
+      const istZahl = (/** @type {unknown} */ v) => typeof v === 'number' && Number.isFinite(v);
+      const neu = istZahl(t.offsetX) && istZahl(t.offsetY);
+      const alt = istZahl(t.x) && istZahl(t.y);
+      if ((!neu && !alt) || !istZahl(t.scale) || !istZahl(t.rot)) {
         return fehler('Ungültige Koordinaten in signature.transform.');
       }
+      const klemme = (/** @type {number} */ v, /** @type {number} */ min, /** @type {number} */ max) => Math.max(min, Math.min(max, v));
       signature = {
         transform: {
-          x: t.x,
-          y: t.y,
-          scale: Math.max(0.15, Math.min(4.5, t.scale)),
-          rot: t.rot
+          /* Altstand (freie Position) -> Anker-Offset 0, kein stiller Verlust
+             von scale/rot; die Position ist im neuen Modell bedeutungslos. */
+          offsetX: neu ? klemme(t.offsetX, -60, 60) : 0,
+          offsetY: neu ? klemme(t.offsetY, -60, 60) : 0,
+          scale: klemme(t.scale, 0.15, 2.5),
+          rot: klemme(t.rot, -15, 15)
         }
       };
     }

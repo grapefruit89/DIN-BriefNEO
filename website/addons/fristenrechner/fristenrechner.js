@@ -8,6 +8,7 @@
  */
 
 import { Events, eventBus } from '../../js/core.js';
+import { commitElement } from '../../js/state-binding.js';
 
 const WOCHENTAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 const PANEL_ID = 'addon-fristenrechner';
@@ -316,8 +317,11 @@ export function activate(ctx = {}) {
       absatz.textContent = satz;
       text.append(absatz);
     }
-    text.dispatchEvent(new Event('input', { bubbles: true }));
+    /* Ehrlicher Addon-Commit statt gefälschtem Nutzer-Input (#66):
+       DOM trägt die Cursor-Einfügung, die Naht übernimmt als 'addon'. */
+    commitElement(text, 'addon');
     eventBus.publish(Events.DOCUMENT_CHANGED, { origin: 'addon', feld: 'text' });
+    eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: true });
   };
 
   start.addEventListener('input', aktualisiere);

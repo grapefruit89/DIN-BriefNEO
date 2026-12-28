@@ -798,6 +798,27 @@ describe('State: reine Funktionen & Wire-Roundtrip (D1 Stufe 1)', () => {
     assertEqual(setWert(s, 'gibt-es-nicht', 'X'), null, 'unbekannte ID -> kein Patch');
   });
 
+  it('Meta-Aliasing: Undo stellt alte Herkunft wieder her (#66)', () => {
+    const s = createState({ rucksendeangabe: 'Alt' });
+    setMeta(s, 'rucksendeangabe', { herkunft: 'manuell' });
+    const patch = setWert(s, 'rucksendeangabe', 'Neu', 'auto');
+    assert(patch !== null);
+    assertEqual(s.meta.rucksendeangabe?.herkunft, 'auto');
+    if (patch) applyPatch(s, [patch], 'prev');
+    assertEqual(s.werte.rucksendeangabe, 'Alt');
+    assertEqual(s.meta.rucksendeangabe?.herkunft, 'manuell', 'prev-Meta ist eine Kopie, keine Referenz');
+  });
+
+  it('Testbrief/Geschäftsangaben schreiben Fußzeile nur über den Zustand (#66)', async () => {
+    for (const pfad of ['/website/addons/testbrief/testbrief.js', '/website/addons/geschaeftsangaben/geschaeftsangaben.js']) {
+      const src = await (await fetch(pfad)).text();
+      assert(!src.includes("setAttribute('data-fuss'"), `${pfad}: kein data-fuss als zweite Wahrheit`);
+      assert(src.includes("applyValue('toggle-fuss', false, 'addon')"), `${pfad}: applyValue ist der Schreiber`);
+    }
+    const testbrief = await (await fetch('/website/addons/testbrief/testbrief.js')).text();
+    assert(!testbrief.includes("dispatchEvent(new Event('input'"), 'kein gefälschtes Nutzer-Input im Testbrief');
+  });
+
   it('setMeta ist ein No-op ohne Änderung', () => {
     const s = createState({ rucksendeangabe: 'R' });
     const erst = setMeta(s, 'rucksendeangabe', { herkunft: 'auto' });

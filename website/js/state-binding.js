@@ -70,7 +70,7 @@ export function initStateBinding(root = document, { bus = eventBus } = {}) {
 /**
  * Übernimmt den Wert eines Feldes in den Zustand (ohne Save-Impuls).
  * @param {Element | null} el
- * @param {'user'|'logic'|'auto'} [origin]
+ * @param {'user'|'logic'|'auto'|'addon'} [origin]
  * @param {{ renderIt?: boolean }} [opts]
  * @returns {import('./state.js').PatchEntry | null}
  */
@@ -105,7 +105,11 @@ export function applyValue(id, wert, origin = 'logic') {
     bindIds(letterState, [id]);
   }
   const patch = setWert(letterState, id, wert, origin);
-  if (patch) render([id], origin);
+  if (patch) {
+    render([id], origin);
+    eventBus.publish(Events.DOCUMENT_CHANGED, { origin, feld: id });
+    eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: true });
+  }
   return patch;
 }
 

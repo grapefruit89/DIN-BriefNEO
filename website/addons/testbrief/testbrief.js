@@ -1214,22 +1214,21 @@ export function waehleAnredeVariante(name, firma = '', stunde = null, rnd = Math
 export function setField(id, value) {
   const el = document.getElementById(id);
   if (!el) return;
+  /* Ehrlicher Logik-Schreiber statt gefälschtem Nutzer-Input (#66):
+     Herkunft bleibt Addon, die Naht committet nicht als 'user'. */
   /* Adressfelder bekommen eine Sperre gegen die PLZ-/Ort-Erkennung: sonst
    * zieht der echte Ortsindex den fiktiven Ort glatt ("Kleve" -> "47533 Kleve")
    * oder oeffnet das Vorschlags-Popover. Die Sperre faellt beim ersten echten
    * Tastendruck wieder weg (address.js, trackManualInput). */
   if (SPERRE_FELDER.has(id)) el.setAttribute('data-autofill-aus', 'true');
   if (id === 'text' && typeof value === 'string' && value.includes('\n\n')) {
-    const absaetze = value.split('\n\n').filter((absatz) => absatz.trim() !== '');
-    el.replaceChildren(...absaetze.map((absatz) => {
-      const p = document.createElement('p');
-      Field.setValue(p, absatz);
-      return p;
-    }));
+    const esc = (/** @type {string} */ s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    const html = value.split('\n\n').filter((a) => a.trim() !== '')
+      .map((a) => `<p>${esc(a)}</p>`).join('');
+    applyValue(id, html, 'addon');
   } else {
-    Field.setValue(el, value || '');
+    applyValue(id, value || '', 'addon');
   }
-  el.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
 /* =========================================================================================
@@ -1708,11 +1707,9 @@ export function fuelleBrief(sender, recipient, dritte, themenHook, szenario) {
      nicht (Review 2026-11-12). */
   setField('anlagen-angabe', anlagenText || '');
 
-  const fussToggle = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-fuss'));
-  if (fussToggle) {
-    fussToggle.checked = false;
-  }
-  document.documentElement.setAttribute('data-fuss', 'false');
+  /* SSoT (#66 kritisch): Zustand schreiben, renderRootFlags projiziert
+     data-fuss; nie DOM-Attribut als zweite Wahrheit. */
+  applyValue('toggle-fuss', false, 'addon');
 
   // Postvermerk dynamisch steuern
   const postvermerk = resolvePostvermerk(szenario);
@@ -1786,15 +1783,11 @@ export function fuelleDemoText(modus) {
   if (!text) return;
 
   if (modus === 'lang') {
-    text.replaceChildren(...erstelleLangenDemoText());
+    const html = erstelleLangenDemoText().map((p) => `<p>${p.textContent ?? ''}</p>`).join('');
+    applyValue('text', html, 'addon');
   } else {
-    const p1 = document.createElement('p');
-    Field.setValue(p1, 'Sehr geehrte Damen und Herren,');
-    const p2 = document.createElement('p');
-    Field.setValue(p2, 'dies ist ein kurzer Testbrief auf einer Seite. Nutzen Sie den Button „Langer Text“ oder tippen Sie weiteren Text ein, um den automatischen Umbruch auf Folgeseiten zu testen.');
-    text.replaceChildren(p1, p2);
+    applyValue('text', '<p>Sehr geehrte Damen und Herren,</p><p>dies ist ein kurzer Testbrief auf einer Seite. Nutzen Sie den Button „Langer Text“ oder tippen Sie weiteren Text ein, um den automatischen Umbruch auf Folgeseiten zu testen.</p>', 'addon');
   }
-  text.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
 /**

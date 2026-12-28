@@ -23,6 +23,7 @@ import { collectDraft, draftFieldIds, EDITABLE_FIELD_SELECTOR, readField, writeF
 import { setRootFlags } from './draft-model.js';
 import { DEFAULT_SETTINGS, loadJSON, STORAGE_KEYS } from './persistence.js';
 import { bindIds, createState, letterState, replace, setWert, snapshot } from './state.js';
+import { darfSchreiben } from './schema.js';
 
 const TOGGLE_IDS = new Set(['toggle-fuss']);
 
@@ -100,6 +101,8 @@ export function commitElement(el, origin = 'user', { renderIt = true } = {}) {
  * @returns {import('./state.js').PatchEntry | null}
  */
 export function applyValue(id, wert, origin = 'logic') {
+  /* Eigentümer-Gate (#57): Autofill/stille Logik schreibt nie Nutzerfelder. */
+  if (!darfSchreiben(id, origin)) return null;
   if (!(id in letterState.werte)) {
     if (!document.getElementById(id)) return null;
     bindIds(letterState, [id]);

@@ -345,9 +345,9 @@ export class SettingsManager {
         this.settings.pluginGeschaeftsangaben = pluginGeschaeft.checked;
         this.updateSettings();
         if (pluginGeschaeft.checked) {
-          applyValue('toggle-fuss', true);
+          applyValue('toggle-fuss', true, 'addon');
         } else {
-          applyValue('toggle-fuss', false);
+          applyValue('toggle-fuss', false, 'addon');
         }
         eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: true });
         /* Addon über zentralen AddonManager aktivieren/deaktivieren */

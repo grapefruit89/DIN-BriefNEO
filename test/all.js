@@ -25,6 +25,7 @@ import { applyMicroTypography, formatDatum, formatIban, formatTelefonnummer, for
 import { applyImportedData, buildDINLetterJSON, initImportExport, buildDinLetterPayload, DEFAULT_SETTINGS, DINLETTER_FORMAT, DOCUMENT_SCHEMA_V5, isPrintTitleActive, istAn, load, loadJSON, MetadataService, parseDinLetterPayload, registerDraftCollector, remove, STORAGE_KEYS, save, saveJSON } from '../website/js/persistence.js?v=test3';
 import { applyPatch, bindIds, createState, letterState, replace, resetState, setMeta, setWert, snapshot, toWire, unsetMeta } from '../website/js/state.js';
 import { applyState, applyValue, commitElement, hydrateStateFromDom, initStateBinding, render } from '../website/js/state-binding.js';
+import { darfSchreiben, FELD_EIGENTUEMER } from '../website/js/schema.js';
 import { deriveSalutation, SALUTATION_TONES, salutationVarianten, tageszeitGruss, SalutationEngine, SalutationFeature } from '../website/js/salutation.js';
 import { netzHinweisText, SettingsManager } from '../website/js/settings.js';
 import { bereinigeSignaturSvg, SignatureFeature, istErlaubterSignaturtyp } from '../website/js/signature.js';
@@ -984,6 +985,22 @@ describe('D1 Stufe 3: Zustand und DOM driften nicht auseinander', () => {
     ort.dispatchEvent(new Event('input', { bubbles: true }));
 
     assertEqual(toWire(letterState), collectDraft(), 'Zustand und DOM sind deckungsgleich');
+  });
+
+  it('Eigentümer-Klassen: jedes Schema-Feld deklariert, Gate hält (#57)', () => {
+    for (const id of DOCUMENT_SCHEMA_V5) {
+      assert(['system', 'nutzer', 'saat', 'abgeleitet'].includes(FELD_EIGENTUEMER[id]), `${id} hat eine Eigentümer-Klasse`);
+    }
+    assertEqual(Object.keys(FELD_EIGENTUEMER).length, DOCUMENT_SCHEMA_V5.length, 'keine Klasse ohne Feld');
+    assert(!darfSchreiben('betreff', 'auto'), 'Autofill schreibt kein Nutzerfeld');
+    assert(!darfSchreiben('text', 'logic'), 'stille Logik schreibt kein Nutzerfeld');
+    assert(darfSchreiben('betreff', 'addon'), 'ausdrücklich ausgelöstes Addon darf');
+    assert(darfSchreiben('empfaenger-ort', 'auto'), 'Systemfeld darf Autofill');
+    assert(darfSchreiben('datum', 'logic'), 'Saatfeld darf Logik säen');
+    assert(!darfSchreiben('spacer', 'user'), 'Abgeleitetes ist nicht einstellbar');
+    hydrateStateFromDom();
+    assertEqual(applyValue('betreff', 'AUTOFILL', 'auto'), null, 'Gate blockiert in applyValue');
+    assert(letterState.werte.betreff !== 'AUTOFILL', 'Wert unverändert');
   });
 
   it('Echo-Regel: render("user") lässt das aktive Feld unangetastet', () => {

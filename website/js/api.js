@@ -112,7 +112,7 @@ function alsPlaintext(wert) {
  */
 function schreibe(id, wert) {
   const text = alsPlaintext(wert);
-  applyValue(id, text, 'logic');
+  applyValue(id, text, 'remote');
   eventBus.publish(Events.DOCUMENT_CHANGED, { origin: 'logic', feld: id });
   eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: true });
   return text;

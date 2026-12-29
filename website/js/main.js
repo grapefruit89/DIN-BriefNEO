@@ -13,7 +13,7 @@ import { Field } from './field.js';
 import { FontFeature } from './font-feature.js';
 import { applyLetterDate, formatTelefonnummer } from './format.js';
 import { initGeoapifyAddon } from './geoapify-addon.js';
-import { initImportExport, loadJSON, MetadataService, requestPersistentStorage, STORAGE_KEYS } from './persistence.js';
+import { initImportExport, load, loadJSON, MetadataService, remove, requestPersistentStorage, STORAGE_KEYS, save } from './persistence.js';
 import { SalutationFeature } from './salutation.js';
 import { initAgentenHilfe, SettingsManager } from './settings.js';
 import { SignatureFeature } from './signature.js';
@@ -142,8 +142,8 @@ function initApp() {
   bootStep('Altlasten entfernen', () => {
     /* Binär-Assets liegen seit Schema-Umstellung in IndexedDB ([[ADR-BINARY-ASSETS]]).
      * Die alten Base64-Schlüssel werden bewusst verworfen, nicht migriert. */
-    localStorage.removeItem('din_custom_font');
-    localStorage.removeItem('din_signature_asset');
+    remove('din_custom_font');
+    remove('din_signature_asset');
   });
   bootStep('Dauerhafter Speicher', () => requestPersistentStorage());
 
@@ -297,8 +297,8 @@ function initApp() {
       metaCtx = MetadataService.prepare();
       /* Einfacher Druckzaehler fuer das Debug-Panel (kein Produktivwert). */
       try {
-        const bisher = Number(localStorage.getItem('din_print_count') || '0') || 0;
-        localStorage.setItem('din_print_count', String(bisher + 1));
+        const bisher = Number(load('din_print_count', '0')) || 0;
+        save('din_print_count', String(bisher + 1));
       } catch {
         /* Speicher voll/gesperrt: der Zaehler ist nicht wichtig genug fuer eine Meldung. */
       }

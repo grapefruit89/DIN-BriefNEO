@@ -49,3 +49,21 @@ export function feldWert(ziel) {
   if (el instanceof HTMLTextAreaElement) return el.value;
   return (/** @type {{ textContent?: string | null }} */ (el).textContent || '').trim();
 }
+
+/**
+ * Mod-97-Prüfsumme einer IBAN (ISO 7064 MOD 97-10), ohne Formatprüfung.
+ * Kanonische Rechnung für Addon und Werkzeug-Schicht.
+ * @param {string} iban
+ * @returns {boolean}
+ */
+export function ibanGueltig(iban) {
+  const s = String(iban || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  if (s.length < 15 || s.length > 34) return false;
+  const umgestellt = s.slice(4) + s.slice(0, 4);
+  let rest = 0;
+  for (const zeichen of umgestellt) {
+    const wert = zeichen >= 'A' ? String(zeichen.charCodeAt(0) - 55) : zeichen;
+    for (const ziffer of wert) rest = (rest * 10 + Number(ziffer)) % 97;
+  }
+  return rest === 1;
+}

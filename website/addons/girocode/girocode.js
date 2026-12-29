@@ -7,8 +7,7 @@
  * (Project Nayuki, MIT, Single-File-ESM); keine Netzabfrage.
  */
 
-import { feldWert } from '../../js/field.js';
-import { ibanGueltig } from '../geschaeftsangaben/geschaeftsangaben.js';
+import { feldWert, ibanGueltig } from '../../js/field.js';
 import { Ecc, QrCode } from './qrcodegen.js';
 
 const PANEL_ID = 'addon-girocode';

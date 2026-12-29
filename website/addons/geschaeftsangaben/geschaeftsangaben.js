@@ -2,7 +2,10 @@
 // @adr [[ADR-JS]]
 
 import { infoLog } from '../../js/core.js';
-import { feldWert } from '../../js/field.js';
+import { feldWert, ibanGueltig } from '../../js/field.js';
+
+export { ibanGueltig };
+
 import { applyValue } from '../../js/state-binding.js';
 
 /* addons/geschaeftsangaben/geschaeftsangaben.js
@@ -38,23 +41,6 @@ import { applyValue } from '../../js/state-binding.js';
 
 /** @typedef {{ ok: boolean, fehler?: string }} Pruefung */
 
-/**
- * Mod-97-Prüfsumme einer IBAN (ISO 7064 MOD 97-10), ohne Formatprüfung.
- * Kanonische Rechnung für Addon und Werkzeug-Schicht.
- * @param {string} iban
- * @returns {boolean}
- */
-export function ibanGueltig(iban) {
-  const s = String(iban || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-  if (s.length < 15 || s.length > 34) return false;
-  const umgestellt = s.slice(4) + s.slice(0, 4);
-  let rest = 0;
-  for (const zeichen of umgestellt) {
-    const wert = zeichen >= 'A' ? String(zeichen.charCodeAt(0) - 55) : zeichen;
-    for (const ziffer of wert) rest = (rest * 10 + Number(ziffer)) % 97;
-  }
-  return rest === 1;
-}
 
 /**
  * Prüft eine IBAN nach ISO 13616: Ländercode/Format plus Mod-97.

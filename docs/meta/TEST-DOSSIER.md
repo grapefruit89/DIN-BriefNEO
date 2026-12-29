@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 537 Fälle abdecken"
+title: "Test-Dossier: was die 545 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 537 Fälle in 137 Gruppen.
+**Zahl:** 545 Fälle in 140 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -106,6 +106,8 @@ dick** ein Bereich abgedeckt ist.
 | Textfelder sind native Felder (Migration 2026-11-12) | 3 |
 | Tote Zustaende bleiben weg (Issue #17, 2026-11-14) | 3 |
 | Variable Font: eine Datei fuer 400/600/700 | 3 |
+| W53-W63 — Regel-Ratsche P1 (#68, A77-A79) | 3 |
+| W64-W70 — P0-Ratsche Architekturgrenzen (#68, A80) | 3 |
 | Absatzabstand im Fließtext | 2 |
 | Absender-Ort: PLZ-Praefix und Loeschen (2026-11-22) | 2 |
 | AddressData: Reine Datenlogik und Entkopplungs-Parität (P1a) | 2 |
@@ -114,6 +116,7 @@ dick** ein Bereich abgedeckt ist.
 | Ansicht ist eine Radiogruppe, kein Checkbox-Trick (Befund B14) | 2 |
 | B107: stille Fehlerpfade melden | 2 |
 | B52 Addon-Plugin-Vertrag (Poka-Yoke) | 2 |
+| Command-Naht (#67) | 2 |
 | CSS: Feld-Chrom gilt für contenteditable UND native Felder | 2 |
 | D1 Stufe 2: Save-Pfad über toWire ist byte-gleich | 2 |
 | D2: Fingerprint verhindert den zweiten Boot-Schreibvorgang | 2 |

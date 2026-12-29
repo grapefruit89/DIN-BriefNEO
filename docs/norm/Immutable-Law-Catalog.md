@@ -247,6 +247,12 @@ Soweit nicht anders markiert: HARD BAN.
 
 ------
 
+
+### P0-Ratsche Architekturgrenzen (Amendment 2026-12-29, Issue #68 P0)
+
+| # | Stufe | ANTIPATTERN | Ersatz | Grund |
+| A80 | HARD BAN / Ratsche | `filter: invert()` jeder Stärke; Div/Span-als-Button; globale window-Zustände (Bestand 3 eingefroren, nur sinkend); direkte `letterState`-Mutation außerhalb `state.js`; `localStorage` außerhalb Persistenz-Schicht mit benannten Ausnahmen; Kern-Import aus `addons/` außerhalb Registry; Addon-zu-Addon-Import; nicht-modales `dialog.show()` (W52) | Nacht-Tokens; natives `button` mit `commandfor`; Modulzustand; Zustands-Naht `applyValue`; `load/save/remove`; ADDON_REGISTRY; gemeinsame Logik im Kern; `command="show-modal"` | Ausgebaute Mechanismen dürfen nicht zurückkommen; Addons bleiben löschbar, Zustand hat einen Eigentümer. Sonden: W52, W64–W70. IDs W64–W70/A80 sind nach PR #81 (W53–W63, A77–A79) reserviert. |
+
 ## PART III — SINGLE SOURCE, KEINE 15 KOPIEN
 
 Der Catalog existiert **einmal**. Andere Dokumente verlinken ihn.

@@ -7,7 +7,7 @@
  * Oberfläche; keine Netzabfragen, keine Bibliothek.
  */
 
-import { entferneBefehl, Events, eventBus, registriereBefehl } from '../../js/core.js';
+import { Events, entferneBefehl, eventBus, registriereBefehl } from '../../js/core.js';
 import { commitElement } from '../../js/state-binding.js';
 
 const WOCHENTAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];

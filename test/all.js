@@ -1833,6 +1833,54 @@ describe('W12-W29 — JS/HTML-Altlasten (#43 Bündel 1, A72/A73)', () => {
   });
 });
 
+describe('W30-W52 — CSS/Plattform/Verdrahtung (#43 Bündel 2/3, A74-A76)', () => {
+  const FIXTURES = {
+    W30: ['margin-left: 1rem;', 'margin-inline-start: 1rem;'],
+    W31: ['text-align: left;', 'text-align: start;'],
+    W32: ['word-wrap: break-word;', 'overflow-wrap: break-word;'],
+    W33: ['transition: all 1s;', 'transition: opacity 1s;'],
+    W34: ['outline: none;', 'outline: 2px solid currentColor;'],
+    W35: ['height: 100vh;', 'height: 100dvh;'],
+    W36: ['font-size: 16px;', 'font-size: 1rem;'],
+    W37: ['transition: width 1s;', 'transition: scale 1s;'],
+    W38: ['will-change: transform;', 'translate: 1rem;'],
+    W39: ['color: red !important;', 'color: red;'],
+    W40: ['Math.random();', 'crypto.randomUUID();'],
+    W41: ['p.then(f);', 'await p;'],
+    W42: ["addEventListener('scroll', f);", 'new IntersectionObserver(f);'],
+    W43: ['el.innerText;', 'el.textContent;'],
+    W44: ["a.localeCompare(b, 'de');", "a.localeCompare(b, 'de-DE');"],
+    W45: ['JSON.parse(JSON.stringify(x));', 'structuredClone(x);'],
+    W46: ['try { f(); } catch {}', 'try { f(); } catch (e) { console.warn(e); }'],
+    W47: ['test.only("x", f);', 'test("x", f);'],
+    W48: ["const apiKey = 'abcdefgh123';", 'const apiKey = eingabe;'],
+    W49: ['<img src="http://example.org/x.png">', '<img src="https://example.org/x.png">'],
+    W50: ["el.addEventListener('click', f);", "el.addEventListener('command', f);"],
+    W51: ["if (ev.key === 'Escape') {}", 'popover.hidePopover();'],
+    W52: ['dialog.showModal();', 'button.commandForElement = dialog;'],
+  };
+  it('jede Regel trifft ihren Verstoß und lässt die erlaubte Form durch', async () => {
+    const data = await (await fetch('/tools/antipatterns/web.json')).json();
+    for (const [id, [positiv, negativ]] of Object.entries(FIXTURES)) {
+      const rule = data.rules.find((/** @type {any} */ r) => r.id === id);
+      assert(rule, `${id} existiert`);
+      const re = new RegExp(rule.pattern);
+      assert(re.test(positiv), `${id} findet: ${positiv}`);
+      assert(!re.test(negativ), `${id} lässt durch: ${negativ}`);
+      assert(new RegExp(rule.ignore_line_pattern).test(`// ${positiv}`), `${id} ignoriert Kommentare`);
+    }
+  });
+  it('Zähler-Ratschen frieren den Bestand ein (nur sinkend)', async () => {
+    const data = await (await fetch('/tools/antipatterns/web.json')).json();
+    const max = Object.fromEntries(data.rules.map((/** @type {any} */ r) => [r.id, r.max_violations]));
+    assertEqual(max.W30, 50, 'W30 physisch');
+    assertEqual(max.W39, 98, 'W39 !important');
+    assertEqual(max.W41, 12, 'W41 .then');
+    assertEqual(max.W50, 5, 'W50 Klick-Handler');
+    assertEqual(max.W51, 2, 'W51 Escape');
+  });
+});
+
 describe('Popover: geschlossene Overlays blockieren keine Klickfläche', () => {
   it('belegt im geschlossenen Zustand keinen Layout-Kasten', () => {
     const popovers = [...document.querySelectorAll('[popover]')];
@@ -3500,7 +3548,7 @@ describe('Init degradiert statt abzubrechen (Invariante 2026-11-22)', () => {
     /* Neue Verdrahtung (#67): Der Knopf feuert ein Command-Event am
        commandfor-Ziel #seitenleiste, der delegierte Listener faengt es in
        der Capture-Phase. Ohne Ziel und Attribute taete der Klick nichts. */
-    box.innerHTML = '<aside id="seitenleiste"><button id="btn-export-dinletter" commandfor="seitenleiste" command="--exportieren"></button></aside>';
+    box.innerHTML = '<button id="btn-export-dinletter" commandfor="seitenleiste" command="--exportieren"></button>';
     document.body.append(box);
     const original = /** @type {any} */ (window).showSaveFilePicker;
     let dateiname = null;

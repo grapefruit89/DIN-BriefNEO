@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 545 Fälle abdecken"
+title: "Test-Dossier: was die 551 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 545 Fälle in 140 Gruppen.
+**Zahl:** 551 Fälle in 141 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -47,18 +47,19 @@ dick** ein Bereich abgedeckt ist.
 | SalutationEngine: Anrede-Ableitung (pure Funktion & KISS) | 9 |
 | Geo-Cache: Ringspeicher im localStorage (2026-11-22) | 8 |
 | PLZ-Daten-Integration (Teil 1: echte Datensätze) | 8 |
+| Adressbuch, Absender-Profile, Brief-Verlauf (#50/#28) | 7 |
 | Design-Bündel #35–#38: Farbe, Sidebar-Ordnung, flache Hierarchie, Ghost | 7 |
 | Addon-Lebenszyklus (activate/dispose) | 6 |
 | Anschriftfeld — DIN-Zone reserviert | 6 |
 | applyMicroTypography & formatElementMicroTypography (DIN 5008 § 7.2 & § 8.2 — Plan 10) | 6 |
 | FontFeature: Minimalistischer 2-Zustände Font-Button & Kaskade | 6 |
-| Geschäftsangaben (Addon, § 35a GmbHG) | 6 |
 | Straßen-Nähe: woher der Bias kommt (2026-11-22) | 6 |
 | Textformatierung — Toolbar | 6 |
 | window.dinApi: Brief-Schnittstelle für Agenten (2026-11-22) | 6 |
 | Anschriftfelder als <input>: Speichern, Reset, Grenzen | 5 |
 | Betreff — unter Falzmarke 1 (DIN 20.9.2) | 5 |
 | Caret in nativen Feldern (Befund B12) | 5 |
+| Geschäftsangaben (Addon, § 35a GmbHG) | 5 |
 | GiroCode-Addon (EPC069-12, offline) | 5 |
 | ortsVorschlaege: eine Wahrheit fuer Feld und Debug (2026-11-22) | 5 |
 | parseDinLetterPayload — Schema-Reihenfolge | 5 |

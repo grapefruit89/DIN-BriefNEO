@@ -1,0 +1,73 @@
+/* website/addons/verlauf/verlauf.css
+ * Externes Stylesheet statt <style>-Injektion: die CSP setzt
+ * `style-src 'self'`, damit blockiert Chromium jeden per JS erzeugten
+ * <style>-Knoten. Ein <link rel="stylesheet"> ist davon nicht betroffen.
+ * Panel fest positioniert wie der Fristenrechner: die Seitenleiste
+ * bekommt keinen neuen Inhalt (G2 Pattex, keine Layoutsprünge).
+ * Die Liste hat feste Maximalhöhe mit eigenem Überlauf.
+ */
+
+#addon-verlauf {
+  position: fixed;
+  inset-inline-start: 6mm;
+  inset-block-end: 6mm;
+  width: 72mm;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 2.5mm;
+  background: Canvas;
+  color: CanvasText;
+  border: 0.3mm solid currentColor;
+  border-radius: 1.5mm;
+  font: 8pt/1.35 system-ui, sans-serif;
+  z-index: 40;
+  display: grid;
+  gap: 1.5mm;
+}
+
+#addon-verlauf h3 {
+  margin: 0;
+  font-size: 9pt;
+}
+
+#addon-verlauf .verlauf-hinweis,
+#addon-verlauf .verlauf-leer {
+  margin: 0;
+}
+
+#addon-verlauf .verlauf-gruppe {
+  display: grid;
+  gap: 1mm;
+}
+
+#addon-verlauf .verlauf-gruppe summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#addon-verlauf .verlauf-zeile {
+  display: flex;
+  align-items: center;
+  gap: 1mm;
+}
+
+#addon-verlauf .verlauf-zeile span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#addon-verlauf button {
+  font: inherit;
+}
+
+#addon-verlauf .verlauf-status {
+  font-weight: 600;
+}
+
+@media print {
+  #addon-verlauf {
+    display: none;
+  }
+}

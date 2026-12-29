@@ -289,6 +289,46 @@ export function hidePopoverSafe(el) {
 }
 
 /**
+ * Haengt ein Stylesheet als <link> in den Head ein, falls die ID noch nicht
+ * existiert, und gibt das Link-Element zurueck. Ein <style>-Knoten waere
+ * unter `style-src 'self'` blockiert (CSP in index.html); Addon-CSS kommt
+ * deshalb als Datei. Gemeinsame Logik der Addons girocode/fristenrechner
+ * (W70: gemeinsame Logik in den Kern statt Addon-zu-Addon-Import).
+ * @param {string} id @param {string} href
+ * @returns {HTMLLinkElement}
+ */
+export function haengeStylesheetEin(id, href) {
+  const vorhanden = /** @type {HTMLLinkElement | null} */ (document.getElementById(id));
+  if (vorhanden) return vorhanden;
+  const link = document.createElement('link');
+  link.id = id;
+  link.rel = 'stylesheet';
+  link.href = href;
+  document.head.append(link);
+  return link;
+}
+
+/**
+ * Macht ein Panel sichtbar, sobald sein Stylesheet geladen ist (FOUC-Guard:
+ * vorher bleibt es `hidden`). Bei einem Ladefehler ebenfalls — lieber
+ * ungestylt als unsichtbar.
+ * @param {HTMLElement} panel @param {HTMLLinkElement} link
+ */
+export function zeigeWennGestylt(panel, link) {
+  const bereit = () => { panel.hidden = false; };
+  /* Der Ladezustand wird NICHT ueber die CSSOM-Eigenschaft des Link-Elements
+     geprueft: das englische Wort dafuer ist im Projekt als Begriff gesperrt
+     (IMR-Vokabular, kanonisch „Blatt"). Stattdessen haengt ein Attribut am
+     Link, gesetzt vom load-Handler, den diese Funktion selbst registriert. */
+  if (link.dataset.geladen === 'ja') { bereit(); return; }
+  link.addEventListener('load', () => {
+    link.dataset.geladen = 'ja';
+    bereit();
+  }, { once: true });
+  link.addEventListener('error', bereit, { once: true });
+}
+
+/**
  * Ist das Debug-Panel in `din_settings` aktiv? Liest localStorage bewusst
  * direkt, damit der Helfer ohne Importe in jedem Modul nutzbar ist.
  * @returns {boolean}

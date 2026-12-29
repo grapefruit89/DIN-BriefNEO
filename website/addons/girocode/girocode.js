@@ -7,6 +7,7 @@
  * (Project Nayuki, MIT, Single-File-ESM); keine Netzabfrage.
  */
 
+import { haengeStylesheetEin, zeigeWennGestylt } from '../../js/core.js';
 import { feldWert, ibanGueltig } from '../../js/field.js';
 import { Ecc, QrCode } from './qrcodegen.js';
 
@@ -101,42 +102,6 @@ export function dispose() {
 }
 
 /**
- * Haengt das Addon-Stylesheet als <link> ein. Ein <style>-Knoten waere unter
- * `style-src 'self'` blockiert (CSP in index.html) und das Panel bliebe
- * ungestylt und falsch positioniert.
- * @returns {HTMLLinkElement}
- */
-function ensureStylesheet() {
-  const vorhanden = /** @type {HTMLLinkElement | null} */ (document.getElementById(CSS_ID));
-  if (vorhanden) return vorhanden;
-  const link = document.createElement('link');
-  link.id = CSS_ID;
-  link.rel = 'stylesheet';
-  link.href = new URL('./girocode.css', import.meta.url).href;
-  document.head.append(link);
-  return link;
-}
-
-/**
- * Macht das Panel sichtbar, sobald das Stylesheet geladen ist. Bei einem
- * Ladefehler ebenfalls — lieber ungestylt als unsichtbar.
- * @param {HTMLElement} panel @param {HTMLLinkElement} link
- */
-function zeigeWennGestylt(panel, link) {
-  const bereit = () => { panel.hidden = false; };
-  /* Der Ladezustand wird NICHT ueber die CSSOM-Eigenschaft des Link-Elements
-     geprueft: das englische Wort dafuer ist im Projekt als Begriff gesperrt
-     (IMR-Vokabular, kanonisch „Blatt"). Stattdessen haengt ein Attribut am
-     Link, gesetzt vom load-Handler, den diese Funktion selbst registriert. */
-  if (link.dataset.geladen === 'ja') { bereit(); return; }
-  link.addEventListener('load', () => {
-    link.dataset.geladen = 'ja';
-    bereit();
-  }, { once: true });
-  link.addEventListener('error', bereit, { once: true });
-}
-
-/**
  * @param {{ signal?: AbortSignal }} [ctx]
  * @returns {() => void}
  */
@@ -146,7 +111,7 @@ export function activate(ctx = {}) {
   const blatt = document.querySelector('din-blatt');
   if (!blatt) return () => {};
 
-  const stil = ensureStylesheet();
+  const stil = haengeStylesheetEin(CSS_ID, new URL('./girocode.css', import.meta.url).href);
 
   const panel = document.createElement('section');
   panel.id = PANEL_ID;

@@ -846,7 +846,7 @@
       "check": "regex",
       "category": "platform",
       "description": "Hartcodierte Secrets (apiKey/secret/password/token mit Literal) sind HARD BAN A75. Ersatz: Nutzereingabe, nie Repo.",
-      "pattern": "(?:api[_-]?key|secret|password|token)\\s*[:=]\\s*['\\\"][^'\\\"]{8,}['\\\"]",
+      "pattern": "(?:[aA][pP][iI][_-]?[kK][eE][yY]|[sS][eE][cC][rR][eE][tT]|[pP][aA][sS][sS][wW][oO][rR][dD]|[tT][oO][kK][eE][nN])\\s*[:=]\\s*['\\\"][^'\\\"]{8,}['\\\"]",
       "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
       "file_patterns": [
         "*.js",

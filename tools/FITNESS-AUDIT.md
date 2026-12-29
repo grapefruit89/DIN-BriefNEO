@@ -8,6 +8,8 @@
 > in `tools/fitness.mjs` nannte nicht existierende Verzeichnisse (Befund 8);
 > es beschreibt jetzt das reale flache Layout. Dazu ein veralteter
 > Kommentar zur Neutral-Severity (Befund 1).
+> **Zeilennummern** gelten für `main` `7adab99` und verschieben sich
+> nach dem Merge dieses PR (z. B. `tools/fitness.mjs:1478` → `:1489`).
 
 ## Bottom Line
 
@@ -17,7 +19,7 @@ Conformance, Features) ist 100.* Es heißt **nicht**: „alles geprüft,
 alles gut". Mehrere Prüfungen können still ausfallen, sich selbst
 heilen, Treffer melden ohne zu zählen oder nur informativ sein — und
 der Score bleibt trotzdem 100. Das Gate ist als Ratsche gegen bekannte
-Verstöße brauchbar; als Vollständigkeitsbeweis ist es es nicht. Die
+Verstöße brauchbar; als Vollständigkeitsbeweis ist es das nicht. Die
 neun Befunde unten sind die Stellen, an denen ein grüner Lauf weniger
 aussagt, als er klingt.
 
@@ -44,11 +46,13 @@ aussagt, als er klingt.
 - `low`-Logs (z. B. Doku > 400 Zeilen, `:1054`; Taxonomie-Skip, `:724`)
   senken den Score nicht und blockieren nicht. Im Quiet-Erfolgsfall
   werden nur neutrale Hinweise ausgegeben (`:1623-1629`) — ein
-  `low`-Log ist dann **unsichtbar**, obwohl der Lauf „clean" meldet.
+  `low`-Log ist dann **unsichtbar**, obwohl der Lauf Erfolg meldet.
 
 **Gegenbeispiel:** Eine Doku-Datei mit 401 Zeilen plus ein übersprungener
 Taxonomie-Check erzeugen zwei `low`-Logs; `node tools/fitness.mjs -q`
-meldet trotzdem `100.0 % (clean)`.
+meldet trotzdem `100.0 %`. Das Suffix `(clean)` erscheint im aktuellen
+Repo nicht, weil zwei neutrale Dauerhinweise existieren und ausgegeben
+werden — die `low`-Logs bleiben daneben trotzdem unsichtbar.
 
 ### 2. Selbstheilung: Das Gate repariert, statt Drift zu melden
 
@@ -87,23 +91,29 @@ meldet trotzdem `100.0 % (clean)`.
 
 - Die Schichten `web` und `project` werden als **optional** geladen
   (`tools/fitness.mjs:229-232` mit `isOptional=true`, `:140-142`):
-  Fehlt `tools/antipatterns/web.json` oder `project.json`, läuft das
-  Gate mit weniger Regeln weiter — ohne Warnung, ohne Score-Abzug.
-  Nur `base.json` ist Pflicht (`:225`).
+  Fehlt eine Schicht, lädt das Gate selbst still mit weniger Regeln
+  weiter — ohne Warnung, ohne Score-Abzug. Nur `base.json` ist Pflicht
+  (`:225`). Ob der Lauf insgesamt grün bleibt, entscheidet aber ein
+  anderes Gate (siehe Gegenbeispiel).
 - Regel **P25** (`tools/antipatterns/project.json:418`, `severity:
-  critical`) hat ein leeres Pattern (`"pattern": ""`). Leere Patterns
-  werden nie geprüft (`tools/fitness.mjs:477`: `else if (rule.pattern)`),
-  die Regel zählt aber als geprüft und bestanden (`:495-499`). Ein
-  kritisches Verbot, das strukturell nie feuern kann, erhöht den Nenner
-  der bestandenen Regeln.
+  critical`) hat ein leeres Pattern (`"pattern": ""`) und ist als
+  `check: "review"` deklariert, also als **manuelle Prüfung** — kein
+  automatischer Check. Leere Patterns werden nie geprüft
+  (`tools/fitness.mjs:477`: `else if (rule.pattern)`), die Regel zählt
+  aber als geprüft und bestanden (`:495-499`). Ein kritisches Verbot,
+  das strukturell nie feuern kann, erhöht den Nenner der bestandenen
+  Regeln.
 - Der Custom-Check **A38** (`tools/fitness.mjs:242`) hängt an der
   Regel-ID `A38` — eine solche Regel existiert in keiner der drei
   JSON-Schichten (dort gibt es nur `catalog_ref: ["A38"]`, z. B. P2).
   Der Code ist tot; die eigentliche A38-Durchsetzung liegt in
   `tools/laws.mjs` (Isolation-Sonde), nicht hier.
 
-**Gegenbeispiel:** `tools/antipatterns/project.json` umbenennen →
-`node tools/fitness.mjs -q` bleibt grün, nur mit weniger Regeln.
+**Gegenbeispiel (live geprüft):** `tools/antipatterns/project.json`
+umbenennen → Lauf endet mit **Exit 1**, weil das Wegweiser-Gate die
+Datei vermisst; die optionale Schicht allein hätte ihn nicht gestoppt.
+`tools/antipatterns/web.json` umbenennen → Lauf bleibt **grün**, aber
+die Gesetzes-Abdeckung fällt sichtbar auf **38/43**.
 
 ### 5. Korpus: 80 Fälle, 7 durchsetzbar
 
@@ -115,7 +125,7 @@ nicht 80. Die Zahl steht ehrlich in der Ausgabe (`7 ok, 0 fail,
 4 known, 69 skipped`, `:89`), geht aber in der Kurzform „Korpus grün"
 verloren.
 
-### 6. Kontrast: Nacht-Override nur informativ, Tint-Rechnung mit Gamma-Fehler
+### 6. Kontrast: Nacht-Override nur informativ, Tint-Luminanz ohne Linearisierung
 
 - Tag und Nacht-Default (`--nacht-basis: 0.50`) müssen AA erfüllen;
   der Override-Bereich 0.38–0.46 (und bis 0.68) wird nur ausgegeben
@@ -128,9 +138,13 @@ verloren.
   (`tools/contrast.mjs:140-143`), `srgbLuminanz` gewichtet sie aber
   direkt, ohne vorher zu linearisieren (`:150-152`), während
   `luminance()` für die Hauptpaare korrekt linear rechnet (`:36-49`).
-  Dazu wird der Hintergrund als Alpha-Blend im gamma-kodierten Raum
-  gemischt (`:146-148`, `:167`), nicht linear. Die Tint-Verhältnisse
-  sind damit Näherungen mit systematischem Fehler, keine WCAG-Werte.
+  Das Mischen des Hintergrunds als Alpha-Blend im gamma-kodierten Raum
+  (`:146-148`, `:167`) ist dagegen **kein** Fehler — es entspricht dem
+  Alpha-Compositing des Browsers. Der echte Fehler ist allein die
+  fehlende Linearisierung vor der Luminanz. Korrekt gerechnet fällt
+  der Tint-Kontrast am Tag von **6,75 auf 5,95** und in der Nacht von
+  **10,05 auf 4,76** — die ausgegebenen Tint-Verhältnisse sind damit
+  systematisch zu günstig, keine WCAG-Werte.
 - Ortston 0 ist ausgeschlossen (`:157`: `nummer > 0`); geprüft werden
   nur die Töne 1..n. Ob Ton 0 real vorkommt, entscheidet die CSS —
   das Gate deckt ihn jedenfalls nicht ab.
@@ -141,19 +155,24 @@ verloren.
   Browser, Launch-Fehler oder fehlender Seite mit `SKIP` und
   **Exit 0** (`tools/blatt-scroll.mjs:31-53`,
   `tools/seitenleisten-budget.mjs:43-65`). In `check:full` zählt das
-  als bestandener Job. Auf einer Maschine ohne Chromium sind G1/G2/G7
-  damit ungemessen grün.
+  als bestandener Job. Für diese beiden Gates sind G1/G2/G7 auf einer
+  Maschine ohne Chromium damit ungemessen grün. Dass ganz `check:full`
+  ohne Browser grün durchläuft, ist damit **nicht** belegt — belegt ist
+  nur der Skip-Exit-0 von Blatt- und Sidebar-Gate.
 - Die Sidebar-Messung überspringt `null`-Ergebnisse still
   (`tools/seitenleisten-budget.mjs:102-103`: `if (!m) continue;`).
-  Fehlt `#seitenleiste` in allen Modi/Viewports, ist `ergebnisse`
-  leer, `verletzt` leer — Exit 0 ohne eine einzige Messung (`:130`,
-  `:155`).
+  **Hypothese (aus dem Code abgeleitet, nicht durchgespielt):** Fehlt
+  `#seitenleiste` in allen Modi/Viewports, ist `ergebnisse` leer,
+  `verletzt` leer — Exit 0 ohne eine einzige Messung (`:130`, `:155`).
 - Der Test-Runner wertet `failed === 0` als Erfolg
   (`tools/runtime.mjs:484`); ein Lauf mit `total: 0` (kein einziger
-  Test ausgeführt, z. B. Filter ohne Treffer) besteht damit ebenfalls.
+  Test ausgeführt) bestünde damit ebenfalls. Auch das ist aus dem Code
+  abgeleitet, nicht live durchgespielt.
 
-**Gegenbeispiel:** `npm test` mit einem `--filter`, der nichts trifft,
-oder `check:full` ohne installierten Browser — alles grün, nichts gemessen.
+**Gegenbeispiel:** Blatt- oder Sidebar-Gate ohne installierten Browser
+starten — `SKIP`, Exit 0, nichts gemessen. (Ein früher hier genanntes
+`npm test -- --filter`-Beispiel war falsch: Das Argument geht an den
+Korpus-Runner am Ende der Kette, nicht an den Test-Runner.)
 
 ### 8. Generierte Struktur beschrieb ein Repo, das es nicht gibt (in diesem PR gefixt)
 

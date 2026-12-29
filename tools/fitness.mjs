@@ -1429,9 +1429,11 @@ ${produktionscodeTabelle()}
 | fixture.mjs | Fixture-Drift-Check (Test-Felder gegen website/index.html) |
 | color-tokens.mjs | Farb-Token-Spiegel fuer Kontrast-Gate und Browser-Tests |
 | antipatterns/ | Antipattern-Regelschichten (base.json, web.json, project.json) |
-| data/ | PLZ-/Grosskunden-Rohdaten der Daten-Pipeline |
+| data/ | PLZ- und Kreissitz-Daten der Daten-Pipeline (OpenPLZ, Wikidata) |
 | fonts/ | DIN-5008 Font-Subsetting (Python) |
 | browser-audit.html | Interaktives Browser-Feature-Audit (GUI) |
+| README.md | Werkzeug-Uebersicht und Einstieg |
+| boilerplate.config.json | Konfiguration der Boilerplate-/Frontmatter-Pruefung |
 
 ## Dokumentation (\`docs/\`)
 | Ordner | Zweck |

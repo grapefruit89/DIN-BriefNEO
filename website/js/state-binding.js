@@ -22,8 +22,8 @@ import { Events, eventBus } from './core.js';
 import { collectDraft, draftFieldIds, EDITABLE_FIELD_SELECTOR, readField, writeField } from './document.js';
 import { setRootFlags } from './draft-model.js';
 import { DEFAULT_SETTINGS, loadJSON, STORAGE_KEYS } from './persistence.js';
-import { bindIds, createState, letterState, replace, setWert, snapshot } from './state.js';
 import { darfSchreiben } from './schema.js';
+import { bindIds, createState, letterState, replace, setWert, snapshot } from './state.js';
 
 const TOGGLE_IDS = new Set(['toggle-fuss']);
 

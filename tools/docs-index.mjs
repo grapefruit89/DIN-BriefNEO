@@ -166,7 +166,7 @@ if (process.argv.includes('--write')) {
     console.error(`FEHLER: Doku-Drift (${drift.length}):`);
     for (const d of drift.slice(0, 15)) console.error(`  ${d}`);
   }
-  console.error(`FEHLER: ${fehlend.length} Doku-Datei(en) sind von docs/index.md nicht erreichbar:`);
+  if (fehlend.length > 0) console.error(`FEHLER: ${fehlend.length} Doku-Datei(en) sind von docs/index.md nicht erreichbar:`);
   for (const f of fehlend.slice(0, 15)) console.error(`  ${path.relative(ROOT, f)}`);
   if (fehlend.length > 15) console.error(`  … und ${fehlend.length - 15} weitere`);
   console.error('\nAbhilfe: neue Datei ins Verzeichnis legen, dann `node tools/docs-index.mjs --write`.');

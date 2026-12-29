@@ -1598,9 +1598,254 @@ return { checkIds };
 export const { checkIds } = idRegister;
 
 /* ==================================================================
-   9. Orchestrator & CLI
+   9. Regel-Ratsche P1 (#68): Struktur-Guards, die kein Regex kann
    ================================================================== */
-export const SONDE_NAMEN = ["imr", "structure", "isolation", "links", "terms", "coverage", "ids"];
+/**
+ * Mechanische P1-Guards aus dem Ratsche-Audit #68, die als Zeilen-Regex
+ * Fehlalarme erzeugen wuerden und deshalb hier als Strukturpruefung laufen:
+ * EventBus-Topic-Katalog, Addon-Vertrag (dispose/lazy), Selektor-Tiefe,
+ * Motor-Datenkatalog-Heuristik, repository.yaml-Pfade, Ausnahme-Ablaufdatum,
+ * Fixture-Paar-Pflicht ab W53, Byte-/DOM-Budgets, Multi-Tab-Guard-Bestand.
+ * Jede Schwelle ist der gemessene Bestand auf main c78ec24 (2026-12-29),
+ * eingefroren: Wachstum bricht das Gate, Senken ist jederzeit erlaubt.
+ */
+const regelRatsche = (() => {
+  /* Addon-eigenes Topic ausserhalb des Kern-Katalogs (core.js Events).
+     Dokumentiert statt versteckt: genau dieses eine, kein Wildwuchs. */
+  const ADDON_TOPICS = new Set(['dinbrief:testbrief.generated']);
+  const BUDGET_BYTES = { '.js': 742310, '.css': 173349, '.html': 43947 };
+  const BUDGET_DOM_ELEMENTE = 517;
+  const MAX_SELEKTOR_TIEFE = 4;
+  const MAX_LITERAL_LAUF = 39; // laengster String-Literal-Lauf im Kern: 33 (live-bridge)
+
+  function lies(root, rel) {
+    const p = path.join(root, rel);
+    return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null;
+  }
+  /* HTML-Kommentare ohne Regex-replace entfernen (CodeQL:
+     js/incomplete-multi-character-sanitization). Index-Scan statt
+     Muster: '<!--' suchen, bis '-->' ueberspringen, Rest behalten.
+     Unterminierter Kommentar schluckt den Rest wie im Browser. */
+  function ohneHtmlKommentare(html) {
+    let out = '';
+    let i = 0;
+    for (;;) {
+      const start = html.indexOf('<!--', i);
+      if (start < 0) { out += html.slice(i); break; }
+      out += html.slice(i, start);
+      const ende = html.indexOf('-->', start + 4);
+      if (ende < 0) break;
+      i = ende + 3;
+    }
+    return out;
+  }
+  function walkFiles(dir, exts, out = []) {
+    if (!fs.existsSync(dir)) return out;
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) walkFiles(full, exts, out);
+      else if (exts.includes(path.extname(e.name).toLowerCase())) out.push(full);
+    }
+    return out;
+  }
+  /* Kommentare maskieren, Zeilenzahl erhalten (Topics in Doku sind keine Topics). */
+  function ohneKommentare(src) {
+    return src
+      .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+      .replace(/^\s*\/\/.*$/gm, '');
+  }
+
+  function checkRegelRatsche(root) {
+    const violations = [];
+    const v = (file, message, line) => violations.push({ file, message, ...(line ? { line } : {}) });
+    const website = path.join(root, 'website');
+    const jsFiles = walkFiles(website, ['.js']);
+    const rel = (f) => path.relative(root, f).replace(/\\/g, '/');
+
+    /* --- EventBus-Topics: Katalog in core.js ist die einzige Wahrheit --- */
+    const core = lies(root, 'website/js/core.js') || '';
+    const katalog = new Set([...core.matchAll(/'(dinbrief:[a-z0-9.]+)'/g)].map((m) => m[1]));
+    for (const f of jsFiles) {
+      const src = ohneKommentare(fs.readFileSync(f, 'utf8'));
+      for (const m of src.matchAll(/'(dinbrief:[a-z0-9.]+)'/g)) {
+        if (!katalog.has(m[1]) && !ADDON_TOPICS.has(m[1])) {
+          v(rel(f), `EventBus-Topic "${m[1]}" steht nicht im Katalog (core.js Events) — Topic dort registrieren oder bus.publish(Events.*) nutzen (A79).`,
+            src.slice(0, m.index).split('\n').length);
+        }
+      }
+    }
+
+    /* --- Addon-Vertrag: Registry = Ordner, activate braucht Abbruchweg, lazy --- */
+    const addonsJs = lies(root, 'website/js/addons.js') || '';
+    const registry = [...addonsJs.matchAll(/^\s{2}(\w+):\s*\(\)\s*=>\s*import\('\.\.\/addons\/([\w-]+)\/([\w-]+)\.js'\)/gm)]
+      .map((m) => ({ id: m[1], dir: m[2], file: m[3] }));
+    const addonRoot = path.join(website, 'addons');
+    const ordner = fs.existsSync(addonRoot)
+      ? fs.readdirSync(addonRoot, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)
+      : [];
+    for (const dir of ordner) {
+      if (!registry.some((r) => r.dir === dir)) {
+        v(`website/addons/${dir}`, `Addon-Ordner "${dir}" fehlt in der Registry (website/js/addons.js) — toter oder unregistrierter Code (A79).`);
+      }
+    }
+    for (const r of registry) {
+      const relFile = `website/addons/${r.dir}/${r.file}.js`;
+      const src = lies(root, relFile);
+      if (src === null) { v(relFile, `Registry zeigt auf fehlende Datei ${relFile} (A79).`); continue; }
+      const hatActivate = /export\s+(?:async\s+)?function\s+activate\b|export\s*\{[^}]*\bas\s+activate\b/.test(src);
+      const hatRun = /export\s+(?:async\s+)?function\s+run\b/.test(src);
+      if (!hatActivate && !hatRun) v(relFile, `Addon "${r.id}" exportiert weder activate() noch run() — Vertrag gebrochen (A79).`);
+      if (hatActivate) {
+        const hatDispose = /export\s+(?:async\s+)?function\s+dispose\b/.test(src);
+        const hatSignal = /ctx\??\.signal\.addEventListener\(\s*['"]abort['"]/.test(src);
+        const gibtCleanupZurueck = /return\s*\(\s*\)\s*=>/.test(src);
+        if (!hatDispose && !hatSignal && !gibtCleanupZurueck) {
+          v(relFile, `Addon "${r.id}" hat activate() ohne Abbruchweg (dispose-Export, ctx.signal-abort oder Cleanup-Rueckgabe) — Reste nach Abschalten (A79).`);
+        }
+      }
+    }
+    /* Lazy: Kern importiert Addons nie statisch, index.html laedt keine Addon-Assets. */
+    for (const f of walkFiles(path.join(website, 'js'), ['.js'])) {
+      const src = ohneKommentare(fs.readFileSync(f, 'utf8'));
+      if (/^\s*import\s+(?:[^;]*from\s*)?['"][^'"]*addons\//m.test(src)) {
+        v(rel(f), 'Statischer Addon-Import im Kern — Addons laden nur lazy ueber die Registry (A79).');
+      }
+    }
+    const indexHtml = lies(root, 'website/index.html') || '';
+    if (/(?:src|href)\s*=\s*["'][^"']*addons\//.test(indexHtml)) {
+      v('website/index.html', 'Addon-Asset direkt in index.html geladen — lazy ueber Registry statt Boot-Pfad (A79).');
+    }
+
+    /* --- Selektor-Tiefe: Compounds je Selektor, :is/:has-Inhalte zaehlen nicht --- */
+    for (const f of walkFiles(website, ['.css'])) {
+      const css = fs.readFileSync(f, 'utf8')
+        .replace(/\/\*[\s\S]*?\*\//g, ' ')
+        .replace(/"[^"]*"|'[^']*'/g, '""');
+      for (const m of css.matchAll(/([^{}]+)\{/g)) {
+        const prelude = m[1].split(';').pop().trim();
+        if (!prelude || prelude.startsWith('@')) continue;
+        /* Top-Level-Kommata trennen, Klammer-Inhalte (:is/:has/:not) entfernen. */
+        const teile = [];
+        let tiefe = 0; let aktuell = '';
+        for (const c of prelude) {
+          if (c === '(') tiefe++;
+          if (c === ')') tiefe--;
+          if (c === ',' && tiefe === 0) { teile.push(aktuell); aktuell = ''; } else aktuell += c;
+        }
+        teile.push(aktuell);
+        for (const teil of teile) {
+          let ohneKlammern = ''; let klammerTiefe = 0;
+          for (const c of teil) {
+            if (c === '(') klammerTiefe++;
+            else if (c === ')') klammerTiefe--;
+            else if (klammerTiefe === 0) ohneKlammern += c;
+          }
+          const compounds = ohneKlammern.split(/\s*[>+~]\s*|\s+/).filter(Boolean);
+          if (compounds.length > MAX_SELEKTOR_TIEFE) {
+            v(rel(f), `Selektor-Tiefe ${compounds.length} > Budget ${MAX_SELEKTOR_TIEFE}: "${teil.trim().slice(0, 80)}" — flacher selektieren, Layer/Klasse statt Kaskaden-Kette (A78).`);
+          }
+        }
+      }
+    }
+
+    /* --- Motor-Datenkatalog-Heuristik: grosse Literal-Listen gehoeren in JSON --- */
+    for (const f of walkFiles(path.join(website, 'js'), ['.js'])) {
+      const zeilen = fs.readFileSync(f, 'utf8').split('\n');
+      let lauf = 0; let start = 0;
+      zeilen.forEach((zeile, i) => {
+        if (/^\s*(['"`]).*\1\s*,\s*$/.test(zeile)) { if (lauf === 0) start = i + 1; lauf++; }
+        else {
+          if (lauf > MAX_LITERAL_LAUF) {
+            v(rel(f), `${lauf} String-Literale am Stueck ab Zeile ${start} — Datenkatalog in JSON mit _meta-Schema statt Motor-Code (#55, A79).`, start);
+          }
+          lauf = 0;
+        }
+      });
+      if (lauf > MAX_LITERAL_LAUF) v(rel(f), `${lauf} String-Literale am Stueck ab Zeile ${start} — Datenkatalog in JSON (#55, A79).`, start);
+    }
+
+    /* --- repository.yaml: strukturierte Pfade muessen existieren --- */
+    const yaml = lies(root, 'repository.yaml');
+    if (yaml === null) v('repository.yaml', 'repository.yaml fehlt.');
+    else {
+      const pfadFelder = /^\s*(?:law_catalog|browser_agent_guide|platform_research_roadmap|inventory_doc|vocabulary_ref|tool_inventory_ref|spec|build|serve|browser_agent|platform_research|regenerate_with|schema|governance_contract):\s*(\S+)\s*$/gm;
+      const strukturKeys = /^ {2}([\w./-]+\/):\s*$/gm;
+      const subKeys = /^ {6}([\w./-]+):\s/gm;
+      const kandidaten = new Set();
+      for (const re of [pfadFelder, strukturKeys, subKeys]) {
+        for (const m of yaml.matchAll(re)) kandidaten.add(m[1]);
+      }
+      for (const p of kandidaten) {
+        if (!p.includes('/') && !/\.\w+$/.test(p)) continue;
+        if (!fs.existsSync(path.join(root, p))) {
+          v('repository.yaml', `Pfad "${p}" existiert nicht — Maschinenvertrag darf nicht luegen; Pfad korrigieren oder Eintrag entfernen (A79).`);
+        }
+      }
+    }
+
+    /* --- Ausnahmen: Begruendung + Ablaufdatum Pflicht, Ablauf = rot --- */
+    const heute = new Date().toISOString().slice(0, 10);
+    for (const name of ['base.json', 'web.json', 'project.json']) {
+      const relFile = `tools/antipatterns/${name}`;
+      let doc;
+      try { doc = JSON.parse(lies(root, relFile) || '{}'); } catch { continue; }
+      for (const rule of doc.rules || []) {
+        for (const ex of rule.exemptions || []) {
+          if (!ex.reason || !String(ex.reason).trim()) {
+            v(relFile, `Ausnahme ${rule.id} (${ex.file}) ohne reason — jede Ausnahme braucht eine Begruendung (A79).`);
+          }
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(ex.expires || '')) {
+            v(relFile, `Ausnahme ${rule.id} (${ex.file}) ohne expires (YYYY-MM-DD) — Ausnahmen laufen ab, sonst wird die Ratsche Gummi (A79).`);
+          } else if (ex.expires < heute) {
+            v(relFile, `Ausnahme ${rule.id} (${ex.file}) ist am ${ex.expires} abgelaufen — pruefen, verlaengern mit Grund oder Ausnahme streichen (A79).`);
+          }
+        }
+      }
+    }
+
+    /* --- Fixture-Paar-Pflicht ab W53 (aeltere Regeln: Rest-Issue) --- */
+    const testSrc = lies(root, 'test/all.js') || '';
+    let webDoc = { rules: [] };
+    try { webDoc = JSON.parse(lies(root, 'tools/antipatterns/web.json') || '{}'); } catch { /* oben gemeldet */ }
+    for (const rule of webDoc.rules || []) {
+      const m = /^W(\d+)$/.exec(rule.id || '');
+      if (m && Number(m[1]) >= 53 && !new RegExp(`\\b${rule.id}:\\s*\\[`).test(testSrc)) {
+        v('test/all.js', `Regel ${rule.id} ohne Positiv-/Negativ-Fixture in test/all.js — Fixture-Paar ist Pflicht ab W53 (A79).`);
+      }
+    }
+
+    /* --- Budgets: Bytes je Typ + DOM-Elemente, Bestand eingefroren --- */
+    for (const [ext, budget] of Object.entries(BUDGET_BYTES)) {
+      const summe = walkFiles(website, [ext]).reduce((s, f) => s + fs.statSync(f).size, 0);
+      if (summe > budget) {
+        v('website', `Byte-Budget ${ext}: ${summe} > ${budget} eingefroren — Wachstum nur mit Begruendung und Budget-Anhebung im selben PR (A79).`);
+      }
+    }
+    const domElemente = (ohneHtmlKommentare(indexHtml).match(/<[a-z][\w-]*/g) || []).length;
+    if (domElemente > BUDGET_DOM_ELEMENTE) {
+      v('website/index.html', `DOM-Budget: ${domElemente} Elemente > ${BUDGET_DOM_ELEMENTE} eingefroren — neue UI-Flaeche braucht Begruendung (G6/A79).`);
+    }
+
+    /* --- Multi-Tab-Guard-Bestand: Tab-Lock + storage-Sync duerfen nicht still fallen --- */
+    const tabLock = lies(root, 'website/js/tab-lock.js') || '';
+    if (!/navigator\.locks\.request|navigator\.locks\s*\n?\s*\.request/.test(tabLock) || !/new BroadcastChannel/.test(tabLock)) {
+      v('website/js/tab-lock.js', 'Multi-Tab-Guard fehlt: Web-Locks-Sperre + BroadcastChannel-Uebergabe sind Bestand und duerfen nicht still entfernt werden (A79).');
+    }
+    const draftManager = lies(root, 'website/js/draft-manager.js') || '';
+    if (!/addEventListener\(\s*['"]storage['"]/.test(draftManager) || !/MULTI_TAB/.test(draftManager)) {
+      v('website/js/draft-manager.js', 'Multi-Tab-Sync fehlt: storage-Listener mit MULTI_TAB-Meldung ist Bestand (kein stilles Last-Writer-Wins, A79).');
+    }
+
+    return { violations };
+  }
+  return { checkRegelRatsche };
+})();
+export const { checkRegelRatsche } = regelRatsche;
+
+/* ==================================================================
+   10. Orchestrator & CLI
+   ================================================================== */
+export const SONDE_NAMEN = ["imr", "structure", "isolation", "links", "terms", "coverage", "ids", "ratsche"];
 
 export const SONDEN = {
   imr: (root) => ({ violations: checkImr(root).violations }),
@@ -1610,6 +1855,7 @@ export const SONDEN = {
   terms: (root) => checkTerminology(root),
   coverage: (root) => checkLawCoverage(root),
   ids: (root) => checkIds(root),
+  ratsche: (root) => checkRegelRatsche(root),
 };
 
 export function runLaws(names = ["all"], targetDir = ROOT) {

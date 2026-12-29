@@ -6,10 +6,10 @@
 # zu erraten oder zu duplizieren.
 #
 # Quelle der Wahrheit bleibt weiterhin AGENTS.md fuer Verhaltensregeln
-# und docs/00-foundation/Immutable-Law-Catalog.md fuer Technologie-Regeln.
+# und docs/norm/Immutable-Law-Catalog.md fuer Technologie-Regeln.
 # repository.yaml verweist auf diese, statt sie zu duplizieren.
 #
-# Stand: 2026-09-10. AI-AGENTS-CLI.md und mcp_research.md unter docs/30-meta/ (Root aufgeraeumt).
+# Stand: 2026-12-29. Pfade gegen Bestand geprueft (tools/laws.mjs ratsche, A79).
 
 schema_version: 1
 
@@ -20,9 +20,9 @@ project:
     Geschaeftsbriefe. Kein Build-Step, keine npm-Abhaengigkeiten,
     Deployment ueber GitHub Pages.
   governance_contract: AGENTS.md
-  law_catalog: docs/00-foundation/Immutable-Law-Catalog.md
-  browser_agent_guide: docs/30-meta/AI-AGENTS-CLI.md
-  platform_research_roadmap: docs/30-meta/mcp_research.md
+  law_catalog: docs/norm/Immutable-Law-Catalog.md
+  browser_agent_guide: docs/meta/AI-AGENTS-CLI.md
+  platform_research_roadmap: docs/meta/PLATTFORM-WATCHLIST.md
   workflow_modes: [light, full]
   branching: branchless-on-main
   fitness_gate:
@@ -31,16 +31,12 @@ project:
     engine: tools/fitness.mjs
 
 structure:
-  docs/30-meta/AI-AGENTS-CLI.md:
+  docs/meta/AI-AGENTS-CLI.md:
     purpose: >
       Kurzguide: Chrome DevTools MCP an die laufende App haengen.
       Sichtpruefung A4-Viewport, Sidebar, Anrede, Postvermerk.
       Kein Gesetz, keine Foundation.
 
-  docs/30-meta/mcp_research.md:
-    purpose: >
-      Roadmap: Plattform-APIs (BCD, chromestatus) on demand nachschlagen,
-      ohne Catalog oder Baseline zu ueberschreiben. Kein laufender Dienst.
 
   website/:
     purpose: Ausgelieferte Anwendung (das eigentliche Produkt)
@@ -57,21 +53,21 @@ structure:
       tools/dev.sh: Dev-Server (Port 8088, no-cache) + Debug-Browser (CDP 9222); stoppt alte Instanzen, Vanilla-Modus, Live-Kanal
       tools/runtime.mjs: Deep Module Browser-, Server- und Test-Laufzeit (Port 8088, CDP 9222, Headless)
       tools/measure.mjs: Deep Module Blatt-, Druck- & PDF-Geometrie, TTC-Messung & Testbriefe
-      tools/laws.mjs: Deep Module 7 Verfassungs- und Architektur-Sonden
+      tools/laws.mjs: Deep Module 8 Verfassungs- und Architektur-Sonden
       tools/fitness.mjs: Deep Module Fitness-Gate, Reality Reconciliation & Wegweiser-Prüfung
       tools/content.mjs: Deep Module Daten-Pipelines (PLZ, Großkunden), Backlog-Sync, Test-Dossier, Feature & ADR
       tools/antipatterns/: JSON-Regeldateien fuer den Scrub-Check (base/web/project layered)
-    inventory_doc: docs/30-meta/tooling-overview.md
+    inventory_doc: docs/meta/tooling-overview.md
 
   docs/:
     purpose: Dokumentation nach Schema V6 (YAML-Frontmatter-Pflicht)
     subpaths:
-      docs/00-foundation/: Verfassung, Gesetzeskatalog, Grundprinzipien
-      docs/10-architecture/: ADRs, Architektur-Entscheidungen
-      docs/20-implementation/: Feature-spezifische Implementierungs-Guides
-      docs/30-meta/: Meta-Dokumentation (Schema, Changelog, Decision-Log, Templates, Prozess-/Workflow-Policies)
-      docs/30-meta/HANDOFF.md: Verbindliches Projekt-Briefing und LLM-Handoff-Vertrag
-    schema: docs/30-meta/schema-v6.json
+      docs/norm/: Verfassung, Gesetzeskatalog, Grundprinzipien
+      docs/css/: CSS-Architektur und Farbrollen-ADRs
+      docs/js/: JS-Architektur, Agenten-Kanal, Implementierungs-Guides
+      docs/meta/: Meta-Dokumentation (Schema, Decision-Log, ID-Register, Templates, Prozess-/Workflow-Policies)
+      docs/meta/HANDOFF.md: Verbindliches Projekt-Briefing und LLM-Handoff-Vertrag
+    schema: docs/meta/schema-v6.json
 
   skills/:
     purpose: >
@@ -87,9 +83,6 @@ structure:
     status: aktiv
     decided_over: agent/skills/ (flach im Projekt-Root konsolidiert)
 
-  build/:
-    purpose: Generierte Artefakte (Code-Referenzen, Function-Traceability). Liegt extern unter ~/.din-briefneo/build/ und wird von tools/build_db.js bei jedem Gate-Lauf neu erzeugt.
-    regenerate_with: tools/build_db.js
 
 
    .github/:
@@ -148,7 +141,7 @@ taxonomy:
     - .gitattributes
   roles:
     website: Produkt (HTML/CSS/JS/Daten), kein Build-Step
-    docs: Lebende Doku (00-foundation/10-architecture/20-implementation/30-meta)
+    docs: Lebende Doku (norm/meta/css/js/data)
     skills: Kanonische Agent-Skills & Workflow-Entscheidungslogik (SSoT)
     tools: Build/Gate/Tooling (Node, zero-dep)
     test: Zero-Dependency Unit-Tests
@@ -161,12 +154,12 @@ taxonomy:
 entrypoints:
   build: tools/fitness.mjs
   serve: tools/dev.sh
-  browser_agent: docs/30-meta/AI-AGENTS-CLI.md
-  platform_research: docs/30-meta/mcp_research.md
+  browser_agent: docs/meta/AI-AGENTS-CLI.md
+  platform_research: docs/meta/PLATTFORM-WATCHLIST.md
 
-vocabulary_ref: docs/30-meta/tooling-overview.md
+vocabulary_ref: docs/meta/tooling-overview.md
 
-tool_inventory_ref: docs/30-meta/tooling-overview.md
+tool_inventory_ref: docs/meta/tooling-overview.md
 
 open_items:
   # Punkte aus dem ChatGPT-Brainstorm, die repository.yaml bewusst NICHT
@@ -204,6 +197,6 @@ open_items:
   - id: platform-research-on-demand
     description: >
       Agent soll BCD/chromestatus fragen koennen, ohne Catalog zu schreiben.
-      Spezifiziert in docs/30-meta/mcp_research.md. Noch kein Implementierungsauftrag.
+      Spezifiziert in docs/meta/AI-AGENTS-CLI.md. Noch kein Implementierungsauftrag.
     status: open
-    spec: docs/30-meta/mcp_research.md
+    spec: docs/meta/PLATTFORM-WATCHLIST.md

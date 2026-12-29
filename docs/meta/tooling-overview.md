@@ -78,9 +78,9 @@ Jedes Gate ist ein eigener Prozess mit Exit-Code. Sie laufen im pre-commit
 | Gate | Befehl | Erzwingt |
 |---|---|---|
 | **Biome** | `npm run check` | Lint und Format in `website/` (Version aus `biome.json`). |
-| **Unit-Tests** | `node tools/runtime.mjs test` | **512 Fälle** in `test/index.html`, headless über CDP. `npm test` ruft zusätzlich den Korpus. |
+| **Unit-Tests** | `node tools/runtime.mjs test` | **515 Fälle** in `test/index.html`, headless über CDP. `npm test` ruft zusätzlich den Korpus. |
 | **Adress-Korpus** | `node test/corpus/run.js` | 7 ok, 0 fail, 4 known, 69 skipped (nur die Anrede-Kategorie ist aktiv). |
-| **Antipatterns** | `npm run check:antipatterns` | `tools/antipatterns/{base,web,project}.json` — 114 Regeln (49 Projektregeln P1–P49, 59 Web-Regeln W1–W70, 6 Basisregeln). |
+| **Antipatterns** | `npm run check:antipatterns` | `tools/antipatterns/{base,web,project}.json` — 125 Regeln (49 Projektregeln P1–P49, 70 Web-Regeln W1–W70, 6 Basisregeln). |
 | **Fitness** | `node tools/fitness.mjs` | Score muss **100 %** sein; 43/43 A-Gesetze abgedeckt; Doku-Größen und Stand-Hashes stimmen. |
 | **Kontrast** | `node tools/contrast.mjs` | WCAG AA in Tag- und Nachtpalette (G3). |
 | **Seitenleiste** | `node tools/seitenleisten-budget.mjs` | Die Leiste scrollt nie, ~300 px, kein Layoutsprung (G2). |
@@ -109,7 +109,7 @@ Task-to-File-Matrix genannte Pfad existiert.
 
 ```bash
 npm run check             # Biome
-npm test                  # 512 Unit-Tests + Korpus
+npm test                  # 515 Unit-Tests + Korpus
 node tools/fitness.mjs    # Score 100 % + Gesetzesabdeckung + Struktur
 node tools/no-fly.mjs     # G9/A69
 ```

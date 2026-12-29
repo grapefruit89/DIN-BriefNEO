@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "layer": "web",
   "id_space": "JSON-IDs (W*) bleiben. Normative IDs nur in catalog_ref.",
   "description": "Web-Mechanik-Sonden. In website/css/*.css gilt 100 % OKLCH / light-dark() / color-mix() (W4-W6 als HARD BAN). Norm: Immutable-Law-Catalog.",
@@ -203,7 +203,9 @@
       "exemptions": [
         {
           "file": "website/addons/girocode/qrcodegen.js",
-          "pattern": ".*"
+          "pattern": ".*",
+          "reason": "Fremdcode qrcodegen (Nayuki), var-Bestand unveraendert uebernommen",
+          "expires": "2027-06-30"
         }
       ]
     },
@@ -225,7 +227,9 @@
       "exemptions": [
         {
           "file": "website/addons/girocode/qrcodegen.js",
-          "pattern": ".*"
+          "pattern": ".*",
+          "reason": "Fremdcode qrcodegen (Nayuki), ==-Bestand unveraendert uebernommen",
+          "expires": "2027-06-30"
         }
       ]
     },
@@ -486,7 +490,9 @@
       "exemptions": [
         {
           "file": "website/js/core.js",
-          "pattern": "debugAktiv"
+          "pattern": "debugAktiv",
+          "reason": "debugLog-Gate selbst darf console nutzen",
+          "expires": "2027-06-30"
         }
       ]
     },
@@ -706,7 +712,9 @@
       "exemptions": [
         {
           "file": "website/addons/testbrief/testbrief.js",
-          "line_range": "*"
+          "line_range": "*",
+          "reason": "Testbrief-Wuerfeln ist Produkt (Math.random erlaubt)",
+          "expires": "2027-06-30"
         }
       ]
     },
@@ -930,17 +938,232 @@
       "exemptions": [
         {
           "file": "website/js/tab-lock.js",
-          "pattern": "dialog\\.showModal"
+          "pattern": "dialog\\.showModal",
+          "reason": "Zustandsgetriebener Tab-Lock-Dialog, kein Klick-Overlay",
+          "expires": "2027-06-30"
         },
         {
           "file": "website/js/persistence.js",
-          "pattern": "importDialog\\.showModal"
+          "pattern": "importDialog\\.showModal",
+          "reason": "Import-Dialog aus Datei-Flow, kein commandfor moeglich",
+          "expires": "2027-06-30"
         },
         {
           "file": "website/js/core.js",
-          "pattern": "popover\\.showPopover"
+          "pattern": "popover\\.showPopover",
+          "reason": "Core-Wrapper showPopoverSafe mit Guard",
+          "expires": "2027-06-30"
         }
       ]
+    },
+    {
+      "id": "W53",
+      "catalog_ref": [
+        "A77"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "arguments-Objekt ist HARD BAN A77 (Property auftrag.arguments bleibt erlaubt). Ersatz: Rest-Parameter.",
+      "pattern": "(?<![\\w$.])arguments\\b(?!\\s*[?:])",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 0,
+      "exemptions": [],
+      "replacement": "(...args)"
+    },
+    {
+      "id": "W54",
+      "catalog_ref": [
+        "A77"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "with-Statement ist HARD BAN A77 (Temporal datum.with() bleibt erlaubt). Ersatz: explizite Referenzen.",
+      "pattern": "^\\s*with\\s*\\(",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 0,
+      "exemptions": [],
+      "replacement": "explizite Variable"
+    },
+    {
+      "id": "W55",
+      "catalog_ref": [
+        "A77"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "Labels (goto-artig) sind HARD BAN A77. Ersatz: Funktion/Flag/early return.",
+      "pattern": "^\\s*[A-Za-z_$][\\w$]*\\s*:\\s*(?:for|while|do)\\b|^\\s*(?:break|continue)\\s+[A-Za-z_$][\\w$]*\\s*;",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 0,
+      "exemptions": [],
+      "replacement": "early return"
+    },
+    {
+      "id": "W56",
+      "catalog_ref": [
+        "A77"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "Proxy/Reflect fuer State ist HARD BAN A77 (ADR: kein Proxy, Patch-API). Ersatz: applyValue/Patch.",
+      "pattern": "\\bnew\\s+Proxy\\s*\\(|\\bReflect\\s*\\.",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 0,
+      "exemptions": [],
+      "replacement": "Patch-API (applyValue)"
+    },
+    {
+      "id": "W57",
+      "catalog_ref": [
+        "A77"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "platform",
+      "description": "toLocaleString/Date/Time ohne explizites 'de-DE' ist HARD BAN A77 (Intl/localeCompare deckt W44). Ersatz: 'de-DE' oder Temporal/Intl mit 'de-DE'.",
+      "pattern": "\\.toLocale(?:String|DateString|TimeString)\\s*\\(\\s*(?!['\"]de-DE['\"])",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 0,
+      "exemptions": [],
+      "replacement": "toLocaleString('de-DE', ...)"
+    },
+    {
+      "id": "W58",
+      "catalog_ref": [
+        "A77"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "platform",
+      "description": "void-Fire-and-Forget (floating Promise, bewusst markiert) ist Zaehler-Ratsche A77, Bestand 36 eingefroren, nur sinkend; neues void braucht Begruendung im PR und Senkung an anderer Stelle. Reflow-void ohne Aufruf zaehlt nicht.",
+      "pattern": "^\\s*void\\s+(?![\\w$.]+\\s*;)",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 36,
+      "exemptions": [],
+      "replacement": "await + try/catch"
+    },
+    {
+      "id": "W59",
+      "catalog_ref": [
+        "A78"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "css",
+      "description": "z-index ueber 100 ist Budget-Ratsche A78, Bestand 3 eingefroren (9999/10000 Altlasten), nur sinkend. Ersatz: Popover Top-Layer oder Skala <=100.",
+      "pattern": "z-index\\s*:\\s*(?:[2-9]\\d{2,}|\\d{4,})\\b",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.css"
+      ],
+      "max_violations": 3,
+      "exemptions": [],
+      "replacement": "Top-Layer / z-index <= 100"
+    },
+    {
+      "id": "W60",
+      "catalog_ref": [
+        "A78"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "css",
+      "description": "Breiten-Breakpoints (@media min/max-width) sind Zaehler-Ratsche A78, Bestand 2 eingefroren (900px Mobil-Hinweis + Sidebar, #44-Entscheidung offen); print/reduced-motion bleiben frei.",
+      "pattern": "@media[^{]*\\(\\s*(?:max|min)-width\\s*:",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.css"
+      ],
+      "max_violations": 2,
+      "exemptions": [],
+      "replacement": "bestehender Breakpoint / Container-Query"
+    },
+    {
+      "id": "W61",
+      "catalog_ref": [
+        "A79"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "architecture",
+      "description": "Addon schreibt Storage direkt ist HARD BAN A79 (fremde Keys, Datenverlust beim Entfernen). Ersatz: Kern-Persistenz-API, eigener Namensraum nur ueber Kern.",
+      "pattern": "\\b(?:localStorage|sessionStorage)\\s*\\.|\\bindexedDB\\s*\\.",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "website/addons/**/*.js"
+      ],
+      "max_violations": 0,
+      "exemptions": [],
+      "replacement": "Kern-Persistenz-API"
+    },
+    {
+      "id": "W62",
+      "catalog_ref": [
+        "A79"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "architecture",
+      "description": "Addon definiert Kern-Geometrie-Tokens (--blatt-breite/-hoehe, --seitenleiste*) ist HARD BAN A79 (G1/G2). Lesen via var() bleibt erlaubt.",
+      "pattern": "--(?:blatt-breite|blatt-hoehe|seitenleiste[\\w-]*)\\s*:",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "website/addons/**/*.css"
+      ],
+      "max_violations": 0,
+      "exemptions": [],
+      "replacement": "nur var(--token) lesen"
+    },
+    {
+      "id": "W63",
+      "catalog_ref": [
+        "A79"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "architecture",
+      "description": "EventBus-Umgehung (dispatchEvent CustomEvent dinbrief:*) ist Zaehler-Ratsche A79, Bestand 1 eingefroren (testbrief.generated, katalogisiert in laws.mjs), nur sinkend. Ersatz: bus.publish(Events.*).",
+      "pattern": "dispatchEvent\\s*\\(\\s*new\\s+CustomEvent\\s*\\(\\s*['\"]dinbrief:",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 1,
+      "exemptions": [],
+      "replacement": "bus.publish(Events.*)"
     },
     {
       "id": "W64",
@@ -1016,7 +1239,9 @@
       "exemptions": [
         {
           "file": "website/js/state.js",
-          "pattern": "letterState"
+          "pattern": "letterState",
+          "reason": "state.js ist die einzige Schreibstelle des letterState (SSoT-Naht)",
+          "expires": "2027-06-30"
         }
       ]
     },
@@ -1039,27 +1264,39 @@
       "exemptions": [
         {
           "file": "website/js/persistence.js",
-          "pattern": "localStorage"
+          "pattern": "localStorage",
+          "reason": "Persistenz-Schicht bzw. benannte Altzugriffe, Abbau ueber load/save/remove",
+          "expires": "2027-06-30"
         },
         {
           "file": "website/js/boot.js",
-          "pattern": "localStorage"
+          "pattern": "localStorage",
+          "reason": "Persistenz-Schicht bzw. benannte Altzugriffe, Abbau ueber load/save/remove",
+          "expires": "2027-06-30"
         },
         {
           "file": "website/js/boot-state.js",
-          "pattern": "localStorage"
+          "pattern": "localStorage",
+          "reason": "Persistenz-Schicht bzw. benannte Altzugriffe, Abbau ueber load/save/remove",
+          "expires": "2027-06-30"
         },
         {
           "file": "website/js/core.js",
-          "pattern": "localStorage"
+          "pattern": "localStorage",
+          "reason": "Persistenz-Schicht bzw. benannte Altzugriffe, Abbau ueber load/save/remove",
+          "expires": "2027-06-30"
         },
         {
           "file": "website/js/debug-panel.js",
-          "pattern": "localStorage"
+          "pattern": "localStorage",
+          "reason": "Persistenz-Schicht bzw. benannte Altzugriffe, Abbau ueber load/save/remove",
+          "expires": "2027-06-30"
         },
         {
           "file": "website/js/geo-cache.js",
-          "pattern": "localStorage"
+          "pattern": "localStorage",
+          "reason": "Persistenz-Schicht bzw. benannte Altzugriffe, Abbau ueber load/save/remove",
+          "expires": "2027-06-30"
         }
       ]
     },
@@ -1082,7 +1319,9 @@
       "exemptions": [
         {
           "file": "website/js/addons.js",
-          "pattern": "addons/"
+          "pattern": "addons/",
+          "reason": "Registry ist der einzige Kern-zu-Addon-Einhaengepunkt",
+          "expires": "2027-06-30"
         }
       ]
     },
@@ -1105,7 +1344,9 @@
       "exemptions": [
         {
           "file": "website/js/addons.js",
-          "pattern": "addons/"
+          "pattern": "addons/",
+          "reason": "Registry ist der einzige Kern-zu-Addon-Einhaengepunkt",
+          "expires": "2027-06-30"
         }
       ]
     }

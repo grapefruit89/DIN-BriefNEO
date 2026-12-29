@@ -945,6 +945,30 @@ function runReconciliation() {
     }
   }
 
+
+  // --- Regel-Ratsche P1 (#68): Struktur-Guards aus laws.mjs Sektion 9 ---
+  conformanceChecked += 1;
+  {
+    let ratscheViolations = [];
+    try {
+      ratscheViolations = laws.checkRegelRatsche(targetDir).violations;
+    } catch (err) {
+      ratscheViolations = [{ file: 'tools/laws.mjs', line: 1, message: `Regel-Ratsche fehlgeschlagen (fail-closed): ${err.message}` }];
+    }
+    if (ratscheViolations.length === 0) {
+      conformancePassed += 1;
+    } else {
+      for (const v of ratscheViolations) {
+        logs.push({
+          file_path: v.file,
+          check_type: 'regel_ratsche',
+          severity: 'critical',
+          message: v.line ? `${v.message} (Zeile ${v.line})` : v.message
+        });
+      }
+    }
+  }
+
   const docFiles = getFilesRecursively(targetDir);
   if (!fs.existsSync(path.join(targetDir, 'docs', 'STRUCTURE.md'))) {
     logs.push({
@@ -1417,7 +1441,7 @@ ${produktionscodeTabelle()}
 | runtime.mjs | Browser-, CDP- und Dev-Laufzeit (Static-Server, CDP, Test-Runner, Live-Kanal) |
 | measure.mjs | Geometrie-, Druck-, PDF-, TTC- und Pixel-Messung |
 | fitness.mjs | Fitness-Score-Engine, Struktur-Generator, Stand-Hash, Repo-Map-Check |
-| laws.mjs | Die 7 Verfassungs-Sonden (imr, structural, isolation, links, terms, coverage, ids) |
+| laws.mjs | Die 8 Verfassungs-Sonden (imr, structural, isolation, links, terms, coverage, ids, ratsche) |
 | content.mjs | Daten-Pipelines & Inhalts-Sync (PLZ, Grosskunden, Backlog, Dossier, Chrome-Radar, ADR) |
 | contrast.mjs | WCAG-Kontrast-Gate (Farb-Tokens, Tag/Nacht, getoente Zeilen) |
 | blatt-scroll.mjs | Gate G1/G7: Blattbreite 900 px, Scrollen nur mehrseitig/Zoom |

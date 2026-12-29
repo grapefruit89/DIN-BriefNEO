@@ -41,8 +41,8 @@ import { DOCUMENT_SCHEMA_V5 } from './schema.js';
  * @property {string} [previewFont]
  * @property {'formal' | 'polite' | 'casual' | string} formality
  * @property {20 | 30 | number} [randU]
- * @property {{ offsetX: number, offsetY: number, scale: number, rot: number }} [signatureState] #53: Offset zum Schlussblock-Anker (px)
- * @property {{ x: number, y: number }} [printOffset] #52: Drucker-Versatz (mm), kein Brief-Inhalt
+ * @property {{ offsetX: number, offsetY: number, scale: number, rot: number }} [signatureState] Offset zum Schlussblock-Anker (px)
+ * @property {{ x: number, y: number }} [printOffset] Drucker-Versatz (mm), kein Brief-Inhalt
  * @property {'aus' | 'absatz' | 'zeile' | string} [fokusModus] Fokus-Modus (iA-Writer-Stil)
  * @property {boolean} [zenModus] Zen-Modus (Werkzeuge treten beim Tippen zurück)
  */

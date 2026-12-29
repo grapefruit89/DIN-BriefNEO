@@ -604,6 +604,7 @@ din-anlagenvermerk {
    darin und definiert die Blockhöhe nie. Anlagenvermerk bleibt einzeln. */
 #unterschriftsbild-container {
   position: relative;
+  z-index: 2;
   display: block;
   height: calc(3 * var(--raster-zeile, 4.5mm));
   break-inside: avoid;

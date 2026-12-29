@@ -2733,13 +2733,13 @@ describe('51-storage: Primitive KISS Funktionen & STORAGE_KEYS', () => {
   it('Export enthält kein Base64 und kein Signaturbild — nur signature.transform', () => {
     const payload = buildDinLetterPayload(
       { text: 'Testtext' },
-      { signatureState: { x: 12, y: 95, scale: 0.6, rot: 5 } }
+      { signatureState: { offsetX: 12, offsetY: 9, scale: 0.6, rot: 5 } }
     );
     const serialized = JSON.stringify(payload);
     assert(!/base64/i.test(serialized), 'Export enthält kein Base64');
     assert(!serialized.includes('data:image'), 'Export enthält keine Bilddaten');
     assert(!('font' in payload), 'kein font-Feld im Export');
-    assertEqual(payload.signature.transform.x, 12, 'die Position ist enthalten');
+    assertEqual(payload.signature.transform.offsetX, 12, 'die Position ist enthalten');
   });
 });
 
@@ -5282,7 +5282,7 @@ describe('SignatureFeature: 2-Zustände Button & Handle-Bereinigung', () => {
       (await fetch('/website/css/sheet-common.css')).text(),
       (await fetch('/website/js/signature.js')).text(),
     ]);
-    assert(/z-index:\s*100;/.test(css), 'Signatur-Container liegt ueber #text');
+    assert(/#unterschriftsbild-container\s*\{[^}]*z-index:\s*2;/.test(css), 'Signatur-Slot liegt ueber #text');
     assert(css.includes('#unterschriftsbild-container[data-has-image="true"] .unterschriftsbild-griff'), 'Anfasser sind bei geladenem Bild sichtbar');
     const griffBlock = css.slice(css.indexOf('.unterschriftsbild-griff, .unterschriftsbild-drehgriff {'));
     assert(griffBlock.slice(0, griffBlock.indexOf('}')).includes('pointer-events: auto;'), 'Anfasser sind pointer-aktiv');
@@ -8694,6 +8694,7 @@ describe('Druck-Bündel #52/#53/#61: Kalibrierung, Signatur-Slot, Angriffs-Fixtu
       format: DINLETTER_FORMAT, schema_version: 5,
       _meta: { schema: [...DOCUMENT_SCHEMA_V5] },
       fields: DOCUMENT_SCHEMA_V5.map(() => ''),
+      layout: { form: 'form-b', marks: true },
       signature: { transform: { x: 40, y: 180, scale: 9, rot: 90 } }
     });
     assert(alt.ok, 'Altstand importierbar');

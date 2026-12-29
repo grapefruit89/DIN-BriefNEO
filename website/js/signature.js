@@ -12,7 +12,7 @@
  */
 
 import { deleteBlob, loadBlob, saveBlob } from './binary-storage.js';
-import { Constants, notify, setzeIconText } from './core.js';
+import { Constants, notify, registriereBefehl, setzeIconText } from './core.js';
 
 /** Typ-Referenz auf den SettingsManager (nur Typ, kein Laufzeit-Import). */
 /** @typedef {import('./settings.js').SettingsManager} SettingsManager */
@@ -158,7 +158,7 @@ export class SignatureFeature {
     });
 
     if (this.btnAktion) {
-      this.btnAktion.addEventListener('click', () => {
+      registriereBefehl('unterschrift-aktion', () => {
         if (this.btnAktion?.dataset.state === 'loaded') {
           this.resetImage();
         } else {

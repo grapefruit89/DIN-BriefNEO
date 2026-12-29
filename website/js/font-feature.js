@@ -10,7 +10,7 @@
  */
 
 import { deleteBlob, loadBlob, saveBlob } from './binary-storage.js';
-import { Constants, notify, setzeIconText, transitionOn } from './core.js';
+import { Constants, notify, registriereBefehl, setzeIconText, transitionOn } from './core.js';
 import { DEFAULT_SETTINGS, loadJSON, STORAGE_KEYS, saveJSON } from './persistence.js';
 
 /** Typ-Referenz auf den SettingsManager (nur Typ, kein Laufzeit-Import). */
@@ -406,7 +406,7 @@ export class FontFeature {
     }
 
     if (this.btnFontAction) {
-      this.btnFontAction.addEventListener('click', () => {
+      registriereBefehl('schrift-aktion', () => {
         const btn = /** @type {HTMLButtonElement} */ (this.btnFontAction);
         if (btn.dataset.fontState === 'loaded') {
           this.resetFont();

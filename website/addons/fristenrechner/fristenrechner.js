@@ -7,7 +7,7 @@
  * Oberfläche; keine Netzabfragen, keine Bibliothek.
  */
 
-import { Events, eventBus } from '../../js/core.js';
+import { entferneBefehl, Events, eventBus, registriereBefehl } from '../../js/core.js';
 import { commitElement } from '../../js/state-binding.js';
 
 const WOCHENTAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
@@ -326,7 +326,9 @@ export function activate(ctx = {}) {
 
   start.addEventListener('input', aktualisiere);
   preset.addEventListener('change', aktualisiere);
-  knopf.addEventListener('click', onInsert);
+  knopf.setAttribute('commandfor', 'seitenleiste');
+  knopf.setAttribute('command', '--fristen-einfuegen');
+  registriereBefehl('fristen-einfuegen', onInsert);
   panel.append(titel, start, preset, ausgabe, auswahl, knopf);
   document.body.append(panel);
   aktualisiere();
@@ -334,7 +336,7 @@ export function activate(ctx = {}) {
   cleanup = () => {
     start.removeEventListener('input', aktualisiere);
     preset.removeEventListener('change', aktualisiere);
-    knopf.removeEventListener('click', onInsert);
+    entferneBefehl('fristen-einfuegen');
     panel.remove();
     document.getElementById(CSS_ID)?.remove();
     cleanup = null;

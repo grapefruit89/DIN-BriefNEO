@@ -6419,7 +6419,7 @@ describe('Schlussblock untrennbar (Issue #51)', () => {
     });
   });
 
-  it('großes Signaturbild sprengt die Fluss-Einheit nicht (Overlay bleibt bis #53 ungekoppelt)', async () => {
+  it('großes Signaturbild sprengt die Fluss-Einheit nicht (Slot im Fluss, #53)', async () => {
     await mitBrief(async ({ doc, win, warteLayout }) => {
       const cv = doc.createElement('canvas');
       cv.width = 600;
@@ -6436,8 +6436,8 @@ describe('Schlussblock untrennbar (Issue #51)', () => {
       });
       const sig = /** @type {HTMLElement} */ (doc.getElementById('unterschriftsbild-container'));
       sig.dataset.hasImage = 'true';
-      sig.style.setProperty('--sig-x', '25mm');
-      sig.style.setProperty('--sig-y', '180mm');
+      sig.style.setProperty('--sig-offset-x', '0px');
+      sig.style.setProperty('--sig-offset-y', '0px');
       sig.style.setProperty('--sig-scale', '1');
       sig.style.setProperty('--sig-rot', '0deg');
       await warteLayout();
@@ -6452,7 +6452,7 @@ describe('Schlussblock untrennbar (Issue #51)', () => {
       assertEqual(uebergang.pLast, 1, 'Signaturbild aendert den Umbruch nicht');
       assertEqual(uebergang.pGruss, 1, 'Signaturbild aendert die Einheit nicht');
       assertEqual(uebergang.pName, 1, 'Signaturbild aendert den Namen nicht');
-      assertEqual(seiteVon(sig), 0, 'Overlay bleibt in #51 frei auf Seite 1 (#53 koppelt es)');
+      assertEqual(seiteVon(sig), 1, 'Slot wandert mit der Einheit auf Seite 2 (#53)');
     });
   });
 });

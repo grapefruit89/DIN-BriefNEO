@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "layer": "web",
   "id_space": "JSON-IDs (W*) bleiben. Normative IDs nur in catalog_ref.",
   "description": "Web-Mechanik-Sonden. In website/css/*.css gilt 100 % OKLCH / light-dark() / color-mix() (W4-W6 als HARD BAN). Norm: Immutable-Law-Catalog.",
@@ -43,7 +43,7 @@
       "class": "hard_ban",
       "severity": "critical",
       "check": "regex",
-      "category": "css",
+      "category": "platform",
       "description": "HEX-Farbwert im CSS gefunden. In website/css/*.css ist 100 % OKLCH / light-dark() / color-mix() Pflicht (C1/A16-A20 verschaerft fuer CSS).",
       "pattern": "(?<=[: ,\\t(/])#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\\b",
       "ignore_line_pattern": "^\\s*(?://|\\*|/\\*)",
@@ -61,7 +61,7 @@
       "class": "hard_ban",
       "severity": "critical",
       "check": "regex",
-      "category": "css",
+      "category": "platform",
       "description": "rgb()/rgba()-Farbwert im CSS gefunden. In website/css/*.css ist 100 % OKLCH / light-dark() / color-mix() Pflicht (C1/A16-A20 verschaerft fuer CSS).",
       "pattern": "\\brgba?\\(.*?\\)",
       "ignore_line_pattern": "^\\s*(?://|\\*|/\\*)",
@@ -79,7 +79,7 @@
       "class": "hard_ban",
       "severity": "critical",
       "check": "regex",
-      "category": "css",
+      "category": "platform",
       "description": "hsl()/hsla()-Farbwert im CSS gefunden. In website/css/*.css ist 100 % OKLCH / light-dark() / color-mix() Pflicht (C1/A16-A20 verschaerft fuer CSS).",
       "pattern": "\\bhsla?\\(.*?\\)",
       "ignore_line_pattern": "^\\s*(?://|\\*|/\\*)",
@@ -129,7 +129,7 @@
       "class": "hard_ban",
       "severity": "critical",
       "check": "regex",
-      "category": "javascript",
+      "category": "platform",
       "description": "Dynamische Codeausfuehrung und HTML-Injektion (eval, new Function, String-Timer, insertAdjacentHTML, document.write) ist Catalog HARD BAN A65 (XSS/CSP-Pfad, im Debugger nicht schrittweise verfolgbar). Ersatz: createElement/textContent, Timer mit Funktionsreferenz; HTML-Strings ueber sanitizeRichText()/DOMParser + replaceChildren().",
       "pattern": "\\beval\\s*\\(|\\bnew\\s+Function\\s*\\(|\\binsertAdjacentHTML\\s*\\(|\\bdocument\\.write\\s*\\(|\\b(?:setTimeout|setInterval)\\s*\\(\\s*['\\\"`]",
       "file_patterns": [
@@ -145,7 +145,7 @@
       "class": "hard_ban",
       "severity": "critical",
       "check": "regex",
-      "category": "javascript",
+      "category": "platform",
       "description": "Fremd-Framework oder Utility-Bibliothek importiert (A66). Zero-Dependency-Doktrin: native DOM-, fetch- und ES-Modul-APIs. Typischer Modell-Reflex: 'nimm dafuer eine Bibliothek'.",
       "pattern": "\\bfrom\\s+['\\\"](?:react|vue|svelte|angular|preact|alpinejs|jquery|lodash|underscore|ramda|axios|tailwindcss|bootstrap|bulma)(?:['\\\"/])",
       "file_patterns": [
@@ -506,6 +506,441 @@
         "*.html"
       ],
       "exemptions": []
+    },
+    {
+      "id": "W30",
+      "catalog_ref": [
+        "A74"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "css",
+      "description": "Physische CSS-Eigenschaften (margin/padding/border-left/right, left/right) sind Ratsche A74, Bestand 50 eingefroren, nur sinkend. Ersatz: logische Eigenschaften (margin-inline-start, inset-inline-start).",
+      "pattern": "(?<![\\w-])(?:margin|padding|border)-(?:left|right)\\s*:|(?<![\\w-])(?:left|right)\\s*:",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.css"
+      ],
+      "max_violations": 50,
+      "exemptions": []
+    },
+    {
+      "id": "W31",
+      "catalog_ref": [
+        "A74"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "css",
+      "description": "text-align: left/right ist Ratsche A74, Bestand 3 eingefroren. Ersatz: start/end.",
+      "pattern": "^\\s*text-align\\s*:\\s*(?:left|right)\\b",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.css"
+      ],
+      "max_violations": 2,
+      "exemptions": []
+    },
+    {
+      "id": "W32",
+      "catalog_ref": [
+        "A74"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "css",
+      "description": "word-wrap/grid-gap sind HARD BAN A74 (deprecated). Ersatz: overflow-wrap/gap.",
+      "pattern": "(?<![\\w-])(?:word-wrap|grid-(?:column-|row-)?gap)\\s*:",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.css"
+      ],
+      "max_violations": 0,
+      "exemptions": []
+    },
+    {
+      "id": "W33",
+      "catalog_ref": [
+        "A74"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "css",
+      "description": "transition: all ist HARD BAN A74. Ersatz: Eigenschaften einzeln nennen.",
+      "pattern": "transition\\s*:[^;]*\\ball\\b",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.css"
+      ],
+      "max_violations": 0,
+      "exemptions": []
+    },
+    {
+      "id": "W34",
+      "catalog_ref": [
+        "A74"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "css",
+      "description": "outline: none/0 ist Ratsche A74, Bestand 5 eingefroren. Ersatz: :focus-visible-Indikator statt Entfernen.",
+      "pattern": "outline\\s*:\\s*(?:none|0)\\b",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.css"
+      ],
+      "max_violations": 5,
+      "exemptions": []
+    },
+    {
+      "id": "W35",
+      "catalog_ref": [
+        "A74"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "css",
+      "description": "100vh ist HARD BAN A74. Ersatz: 100dvh.",
+      "pattern": "(?<![\\w-])100vh\\b",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.css"
+      ],
+      "max_violations": 0,
+      "exemptions": []
+    },
+    {
+      "id": "W36",
+      "catalog_ref": [
+        "A74"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "css",
+      "description": "font-size in px ist HARD BAN A74. Ersatz: rem/em oder Token.",
+      "pattern": "font-size\\s*:[^;]*\\dpx\\b",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.css"
+      ],
+      "max_violations": 0,
+      "exemptions": []
+    },
+    {
+      "id": "W37",
+      "catalog_ref": [
+        "A74"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "css",
+      "description": "Layout-Animation (transition auf width/height/top/left/right/bottom/margin/padding) ist Ratsche A74, Bestand 3 eingefroren. Ersatz: translate/scale/opacity.",
+      "pattern": "transition(?:-property)?\\s*:[^;]*\\b(?:width|height|top|left|right|bottom|margin|padding)\\b",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.css"
+      ],
+      "max_violations": 3,
+      "exemptions": []
+    },
+    {
+      "id": "W38",
+      "catalog_ref": [
+        "A74"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "css",
+      "description": "will-change ist Budget-Ratsche A74, maximal 3 Stellen. Ersatz: nur gezielt vor Animation, danach entfernen.",
+      "pattern": "(?<![\\w-])will-change\\s*:",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.css"
+      ],
+      "max_violations": 3,
+      "exemptions": []
+    },
+    {
+      "id": "W39",
+      "catalog_ref": [
+        "A74"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "css",
+      "description": "!important ist Budget-Ratsche A74, Bestand 98 eingefroren, Wachstum nur mit Begruendung im PR. Ersatz: Spezifitaet/Kaskade ordnen.",
+      "pattern": "!important\\s*(?:;|})",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.css"
+      ],
+      "max_violations": 98,
+      "exemptions": []
+    },
+    {
+      "id": "W40",
+      "catalog_ref": [
+        "A75"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "platform",
+      "description": "Math.random ausserhalb des Testbrief-Addons ist HARD BAN A75. Ersatz: crypto.randomUUID()/getRandomValues.",
+      "pattern": "\\bMath\\.random\\s*\\(",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 0,
+      "exemptions": [
+        {
+          "file": "website/addons/testbrief/testbrief.js",
+          "line_range": "*"
+        }
+      ]
+    },
+    {
+      "id": "W41",
+      "catalog_ref": [
+        "A75"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "platform",
+      "description": ".then-Ketten sind Ratsche A75, Bestand 12 eingefroren, nur sinkend. Ersatz: await.",
+      "pattern": "\\.then\\s*\\(",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 12,
+      "exemptions": []
+    },
+    {
+      "id": "W42",
+      "catalog_ref": [
+        "A75"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "platform",
+      "description": "Scroll-/Resize-Listener sind Ratsche A75, Bestand 1 eingefroren. Ersatz: ResizeObserver/IntersectionObserver/Scroll-Driven Animations.",
+      "pattern": "addEventListener\\(\\s*['\\\"](?:scroll|resize)['\\\"]",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 1,
+      "exemptions": []
+    },
+    {
+      "id": "W43",
+      "catalog_ref": [
+        "A75"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "platform",
+      "description": "innerText ist HARD BAN A75 (Layout-Thrash, unvorhersehbar). Ersatz: textContent.",
+      "pattern": "\\.innerText\\b",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 0,
+      "exemptions": []
+    },
+    {
+      "id": "W44",
+      "catalog_ref": [
+        "A75"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "platform",
+      "description": "localeCompare/Intl ohne explizites 'de-DE' ist Ratsche A75, Bestand 10 ('de') eingefroren. Ersatz: 'de-DE' explizit.",
+      "pattern": "localeCompare\\((?![^)]*['\\\"]de-DE['\\\"])|new Intl\\.\\w+\\((?!\\s*['\\\"]de-DE['\\\"])",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 10,
+      "exemptions": []
+    },
+    {
+      "id": "W45",
+      "catalog_ref": [
+        "A75"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "platform",
+      "description": "JSON-Deep-Clone ist HARD BAN A75. Ersatz: structuredClone.",
+      "pattern": "JSON\\.parse\\(\\s*JSON\\.stringify\\s*\\(",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 0,
+      "exemptions": []
+    },
+    {
+      "id": "W46",
+      "catalog_ref": [
+        "A75"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "platform",
+      "description": "Leere/stille catch sind Ratsche A75, Bestand 5 eingefroren. Ersatz: Fehler loggen oder begruendet behandeln.",
+      "pattern": "catch\\s*(?:\\([^)]*\\))?\\s*\\{\\s*\\}|\\.catch\\(\\s*(?:\\([^)]*\\)|[\\w$]+)\\s*=>\\s*\\{\\s*\\}\\s*\\)",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 5,
+      "exemptions": []
+    },
+    {
+      "id": "W47",
+      "catalog_ref": [
+        "A75"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "platform",
+      "description": "test.only/test.skip sind HARD BAN A75. Hinweis: Fitness scannt website/, Testdateien deckt diese Sonde nicht ab (Rest).",
+      "pattern": "\\b(?:test|it|describe)\\.(?:only|skip)\\s*\\(",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 0,
+      "exemptions": []
+    },
+    {
+      "id": "W48",
+      "catalog_ref": [
+        "A75"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "platform",
+      "description": "Hartcodierte Secrets (apiKey/secret/password/token mit Literal) sind HARD BAN A75. Ersatz: Nutzereingabe, nie Repo.",
+      "pattern": "(?:[aA][pP][iI][_-]?[kK][eE][yY]|[sS][eE][cC][rR][eE][tT]|[pP][aA][sS][sS][wW][oO][rR][dD]|[tT][oO][kK][eE][nN])\\s*[:=]\\s*['\\\"][^'\\\"]{8,}['\\\"]",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js",
+        "*.html"
+      ],
+      "max_violations": 0,
+      "exemptions": []
+    },
+    {
+      "id": "W49",
+      "catalog_ref": [
+        "A75"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "platform",
+      "description": "http://-Ressourcen (Mixed Content) sind HARD BAN A75, Ausnahme lokaler Live-Kanal 127.0.0.1. Ersatz: https.",
+      "pattern": "(?:src|href)\\s*=\\s*[\\\"']http://(?!127\\.0\\.0\\.1)|url\\(\\s*[\\\"']?http://(?!127\\.)|fetch\\(\\s*[\\\"']http://(?!127\\.)",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js",
+        "*.css",
+        "*.html"
+      ],
+      "max_violations": 0,
+      "exemptions": []
+    },
+    {
+      "id": "W50",
+      "catalog_ref": [
+        "A76"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "platform",
+      "description": "Klick-Handler sind Zähler-Ratsche A76, Bestand 15 eingefroren, nur sinkend (#67 baut ab). Ersatz: Invoker Commands/Custom Commands, ein delegierter command-Listener.",
+      "pattern": "addEventListener\\(\\s*['\\\"]click['\\\"]|\\.onclick\\s*=",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 15,
+      "exemptions": []
+    },
+    {
+      "id": "W51",
+      "catalog_ref": [
+        "A76"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "platform",
+      "description": "Eigene Escape-Logik ist Zähler-Ratsche A76, Bestand 2 eingefroren, nur sinkend. Ersatz: natives Popover/Dialog Light Dismiss.",
+      "pattern": "\\.key\\s*(?:===|!==)\\s*['\\\"]Escape['\\\"]",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 2,
+      "exemptions": []
+    },
+    {
+      "id": "W52",
+      "catalog_ref": [
+        "A76"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "platform",
+      "description": "Direktes showModal/showPopover ist HARD BAN A76 mit benannten Ausnahmen (zustandsgetriebener Tab-Lock, Import-Dialog, Core-Wrapper). Ersatz: commandfor/command.",
+      "pattern": "\\.(?:showModal|showPopover)\\s*\\(",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 0,
+      "exemptions": [
+        {
+          "file": "website/js/tab-lock.js",
+          "pattern": "dialog\\.showModal"
+        },
+        {
+          "file": "website/js/persistence.js",
+          "pattern": "importDialog\\.showModal"
+        },
+        {
+          "file": "website/js/core.js",
+          "pattern": "popover\\.showPopover"
+        }
+      ]
     }
   ]
 }

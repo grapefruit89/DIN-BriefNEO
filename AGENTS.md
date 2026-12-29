@@ -46,7 +46,7 @@ Probe in `test/all.js` ergänzen, hier eintragen.
 2. **Vanilla Web & Zero-Build:** Ausschließlich reines HTML5, CSS (OKLCH, modern) und native ES-Module. **Kein Webpack, kein Vite, kein Babel, kein TypeScript, kein Runtime-Framework**.
 3. **Persistenz & Datenintegrität:** `localStorage` nur für Text-Entwürfe (`din_draft`); `IndexedDB` für Binär-Blobs. Kein Base64 in JS-Modulen (Law A64).
 4. **Verfassungsschutz:** `.trash/` ist eine geschützte Invariante und darf nicht gelöscht werden. `website/fonts/` enthält die produktiven `.woff2`-Dateien.
-5. **Verworfen bleibt verworfen:** Abgelehnte Features in `docs/90-archive/` oder `docs/30-meta/DECISION-LOG.md` werden niemals ohne expliziten Nutzerauftrag reaktiviert.
+5. **Verworfen bleibt verworfen:** Abgelehnte Features in `docs/archive/` oder `docs/meta/DECISION-LOG.md` werden niemals ohne expliziten Nutzerauftrag reaktiviert.
 6. **Addon-Architektur:** Neue optionale Funktionen leben gekapselt unter `website/addons/<name>/` mit `activate()`/`dispose()`; Details in [`website/addons/README.md`](website/addons/README.md). Kein Feature-Creep im Kern (G6).
 
 ---
@@ -55,7 +55,7 @@ Probe in `test/all.js` ergänzen, hier eintragen.
 | Aufgabe | Kanonischer Befehl | Funktion |
 | :--- | :--- | :--- |
 | **Lokale Vorschau** | `./tools/dev.sh` (`din-dev`) | Server Port 8088 (no-cache) + Debug-Browser (CDP `:9222`); beendet alte Instanzen deterministisch |
-| **Unit- & Korpus-Tests** | `npm test` | Führt Chromium Unit-Tests & Korpus-Gate (515 Tests · Korpus 7 ok / 4 known) aus |
+| **Unit- & Korpus-Tests** | `npm test` | Führt Chromium Unit-Tests & Korpus-Gate aus; Zahlen stehen generiert in `docs/meta/TEST-DOSSIER.md` |
 | **Fitness-Gate & SSoT** | `node tools/fitness.mjs` | Reality Reconciliation, Fitness-Score muss 100% sein |
 | **Wegweiser-Gate** | `node tools/fitness.mjs repo-map` | Prüft Pfad-Existenz und Vollständigkeit der JS-Module |
 

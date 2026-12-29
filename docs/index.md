@@ -110,6 +110,7 @@ docs/
 - **[[tooling-overview]]** — Bestandsaufnahme aller Hilfswerkzeuge in `tools/`.
 - **[[FAEHIGKEITSMATRIX]]** — Fähigkeitsmatrix: Aufgaben, Dateien, Aufrufer, Entscheidungen.
 - [[ADR-REGISTER]] — ADR-Status, Doku-Inventur, eine Wahrheit pro Information
+- [[TRANSFER-LOG]] — DIN-Muster in andere Repos, Ergebniszeilen
 - **[[TEMPLATES]]** — Vorlagen für neue Architektur-Entscheidungen und Guides.
 
 ---
@@ -202,7 +203,8 @@ schlägt fehl, sobald eine Datei fehlt.
 - [[SCRATCHPAD]] — Scratchpad — 'sollten wir reinschauen', noch nicht entschieden
 - [[SEMANTIC-ANCHORS]] — SEMANTIC-ANCHORS: Projektbegriffe und ihre etablierten Namen
 - [[TEMPLATES]] — Vorlagen für Dokumente (ADR & Guide)
-- [[TEST-DOSSIER]] — Test-Dossier: was die 545 Fälle abdecken
+- [[TEST-DOSSIER]] — Test-Dossier: was die 544 Fälle abdecken
+- [[TRANSFER-LOG]] — Transfer-Log — DIN-Muster in andere Repos
 - [[salutation-review-todo]] — To-do & Review-Auftrag: Salutation-Engine Grenzfälle (4/80 Korpus-Fälle)
 - [[tooling-overview]] — Tool-Inventur — tools/
 

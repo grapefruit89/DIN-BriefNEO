@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="website/og-image.png" width="720" alt="DIN-BriefNEO: Brief-Editor nach DIN 5008">
+  <img src="website/og-image.png" width="720" alt="DIN-BriefNEO: Brief-Editor nach DIN 5008 (Blatt-Ausschnitt; echter App-Screenshot noch offen, Refs #39)">
 </p>
 
 <p align="center">
@@ -19,6 +19,13 @@
 </p>
 
 ---
+
+## In Kürze
+
+Brief schreiben wie auf Papier, Form A oder B wählen, drucken oder als PDF
+speichern. Kein Konto, keine Installation, Daten bleiben lokal; nur die
+optionale Adresssuche fragt auf Wunsch einen externen Dienst. Details zu
+Bedienung und Datenschutz stehen unten, Architektur danach.
 
 ## 🏛️ Die 5 Architektur-Säulen
 

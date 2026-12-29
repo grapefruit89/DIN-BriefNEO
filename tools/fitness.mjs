@@ -1424,7 +1424,7 @@ ${produktionscodeTabelle()}
 | seitenleisten-budget.mjs | Gate G2: Seitenleiste und Zonen scrollen nie |
 | sidebar-xray.mjs | Sidebar-Messung (Diagnose) |
 | fuzz-fouc.mjs | FOUC-Matrix (Boot-/CSS-Ladekette) |
-| no-fly.mjs | No-Fly-Gate (u. a. WebMCP-Verbot G9) |
+| no-fly.mjs | No-Fly-Gate (G9) |
 | docs-index.mjs | Docs-Index-Check und -Generator |
 | fixture.mjs | Fixture-Drift-Check (Test-Felder gegen website/index.html) |
 | color-tokens.mjs | Farb-Token-Spiegel fuer Kontrast-Gate und Browser-Tests |

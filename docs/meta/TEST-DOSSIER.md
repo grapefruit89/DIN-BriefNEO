@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 512 Fälle abdecken"
+title: "Test-Dossier: was die 522 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 512 Fälle in 130 Gruppen.
+**Zahl:** 522 Fälle in 132 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -47,6 +47,7 @@ dick** ein Bereich abgedeckt ist.
 | SalutationEngine: Anrede-Ableitung (pure Funktion & KISS) | 9 |
 | Geo-Cache: Ringspeicher im localStorage (2026-11-22) | 8 |
 | PLZ-Daten-Integration (Teil 1: echte Datensätze) | 8 |
+| Design-Bündel #35–#38: Farbe, Sidebar-Ordnung, flache Hierarchie, Ghost | 7 |
 | Addon-Lebenszyklus (activate/dispose) | 6 |
 | Anschriftfeld — DIN-Zone reserviert | 6 |
 | applyMicroTypography & formatElementMicroTypography (DIN 5008 § 7.2 & § 8.2 — Plan 10) | 6 |
@@ -88,6 +89,7 @@ dick** ein Bereich abgedeckt ist.
 | Datum überlebt den Reload (F5, Batch 05) | 3 |
 | DraftManager: Anlagen-Restore (M2 Datenverlust-Fix) | 3 |
 | DraftManager: Sanitizing (XSS-Schutz, echte Route localStorage → loadDraft) | 3 |
+| Druck-Bündel #52/#53/#61: Kalibrierung, Signatur-Slot, Angriffs-Fixtures | 3 |
 | Druck: A4-Seite ohne Ueberlauf (Print-CSS-Vertrag) | 3 |
 | Ein Blatt ist ganz sichtbar, ab zwei Blaettern darf gescrollt werden (2026-12-03) | 3 |
 | Einstellungs-Modus ist strukturell geschlossen (Befund B14) | 3 |

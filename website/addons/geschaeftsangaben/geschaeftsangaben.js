@@ -132,10 +132,12 @@ export function aktiviere() {
   /* Kein stiller Fehlschlag: das Ergebnis steht im Konsolen-Log, sichtbar für
    * den, der es sucht, ohne den Brief anzufassen. */
   infoLog('[Geschäftsangaben] Prüfung:', pruefungen);
-  return () => {
-    /* SSoT (#66): Zustand schreiben, Projektion folgt. */
-    applyValue('toggle-fuss', false, 'addon');
-  };
+  return dispose;
+}
+
+/** Addon-Vertrag (#82): Cleanup als dispose-Export wie alle Addons. */
+export function dispose() {
+  applyValue('toggle-fuss', false, 'addon');
 }
 
 export { aktiviere as activate };

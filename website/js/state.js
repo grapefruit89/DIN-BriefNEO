@@ -12,7 +12,7 @@
  *
  * Regeln, die dieses Modul festhält:
  *  - `werte` enthält nur Feld-IDs, nie `__quelle`/`__dirty`.
- *  - `meta` gehört zum Feld, nicht zum Wert (Herkunft/Absicht/Sperre).
+ *  - `meta` gehört zum Feld, nicht zum Wert (Herkunft/Absicht).
  *  - `ids` ist der Feldsatz, der tatsächlich existiert (DOM beim Start,
  *    gespeicherte Schlüssel beim Import) — nicht das Export-Schema.
  *  - Kein Proxy, kein Reducer: vier Funktionen mit klaren Signaturen.
@@ -29,12 +29,11 @@ import { DOCUMENT_SCHEMA_V5 } from './schema.js';
  */
 
 /**
- * Herkunft/Sperre eines Feldes. Gehört NICHT in den Wert:
+ * Herkunft/Absicht eines Feldes. Gehört NICHT in den Wert:
  * derselbe Text kann vom Nutzer oder vom Helfer stammen.
  * @typedef {object} FeldMeta
  * @property {Herkunft} [herkunft]  // ersetzt data-quelle + data-autofilled
  * @property {boolean}  [userSet]   // ersetzt data-dirty (Datum, Anrede, Gruß)
- * @property {boolean}  [sperre]    // ersetzt data-autofill-aus (Feld-Fähigkeit)
  */
 
 /**
@@ -175,7 +174,7 @@ export function setWert(state, id, wert, origin = 'logic') {
 }
 
 /**
- * Einziger Schreibpfad für Feld-Meta (Herkunft, Absicht, Sperre).
+ * Einziger Schreibpfad für Feld-Meta (Herkunft, Absicht).
  * @param {LetterState} state
  * @param {string} id
  * @param {FeldMeta} metaPatch

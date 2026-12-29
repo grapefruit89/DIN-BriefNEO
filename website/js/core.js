@@ -69,9 +69,10 @@ export const Constants = {
 
 export const EVENT_PREFIX = 'dinbrief:';
 
-/**
- * Zentrale typisierte Event-Namen für das Pub/Sub-System.
- */
+/* Payload-Vertrag (#82): CHANGED {origin?,feld?,draft?}, SAVE_REQUESTED
+ * {debounce?}, SAVE_FAILED/NOTIFICATION {message,type?}, Rest {}. */
+/** @typedef {{origin?:string,feld?:string,draft?:object,debounce?:boolean,message?:string,type?:string}} EventPayload */
+/** Zentrale typisierte Event-Namen. */
 export const Events = Object.freeze({
   NOTIFICATION_REQUESTED: 'dinbrief:notification.requested',
   DOCUMENT_SAVE_REQUESTED: 'dinbrief:document.save.requested',
@@ -90,7 +91,7 @@ export function createEventBus(target = new EventTarget()) {
     /**
      * Publiziert ein typisiertes Event an alle aktiven Subscriber.
      * @param {string} topic
-     * @param {Record<string, unknown>} [payload]
+     * @param {EventPayload} [payload]
      */
     publish(topic, payload = {}) {
       if (!topic.startsWith(EVENT_PREFIX)) {
@@ -107,7 +108,7 @@ export function createEventBus(target = new EventTarget()) {
     /**
      * Registriert einen Handler für ein bestimmtes Topic.
      * @param {string} topic
-     * @param {(detail: any) => void} handler
+     * @param {(detail: EventPayload) => void} handler
      * @param {{ signal?: AbortSignal }} [options]
      * @returns {() => void} Unsubscribe-Funktion
      */

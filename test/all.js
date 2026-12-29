@@ -1782,10 +1782,21 @@ describe('W1 — Kommentare', () => {
   });
 });
 
-describe('W12-W29 — JS/HTML-Altlasten (#43 Bündel 1, A72/A73)', () => {
+describe('W2-W29 — JS/HTML-Altlasten (#43 Bündel 1, A72/A73)', () => {
   /* Positiv-/Negativ-Fixtures je Regel: Verstoß wird gefunden, Kommentar,
      Schutzprüfung und erlaubte Form schlagen nicht fehl an. */
   const FIXTURES = {
+    W2: ['const x = new XMLHttpRequest();', 'const x = await fetch(url);'],
+    W3: ['el.innerHTML = x;', 'el.textContent = x;'],
+    W4: ['color: #fff;', 'color: oklch(1 0 0);'],
+    W5: ['color: rgb(1,2,3);', 'color: oklch(0.5 0 0);'],
+    W6: ['color: hsl(1,2%,3%);', 'color: oklch(0.5 0 0);'],
+    W8: ['eval(x);', 'JSON.parse(x);'],
+    W9: ["import x from 'react';", "import x from './x.js';"],
+    W10: ['const x = require("fs");', 'const x = await import("./x.js");'],
+    W11: ['alert(x);', 'showToast(x);'],
+    'P-NO-OVERFLOW-SCROLL': ['overflow: scroll;', 'overflow: auto;'],
+    'P-NO-100VW': ['width: 100vw;', 'width: 100%;'],
     W12: ['var x = 1;', 'const x = 1;'],
     W13: ['if (a == b) {}', 'if (a == null) {}'],
     W14: ['s.substr(1);', 's.slice(1);'],
@@ -1812,10 +1823,9 @@ describe('W12-W29 — JS/HTML-Altlasten (#43 Bündel 1, A72/A73)', () => {
       const rule = data.rules.find((/** @type {any} */ r) => r.id === id);
       assert(rule, `${id} existiert`);
       const re = new RegExp(rule.pattern);
-      const ignoreRe = new RegExp(rule.ignore_line_pattern);
       assert(re.test(positiv), `${id} findet: ${positiv}`);
       assert(!re.test(negativ), `${id} lässt durch: ${negativ}`);
-      assert(ignoreRe.test(`// ${positiv}`), `${id} ignoriert Kommentarzeilen`);
+      if (rule.ignore_line_pattern) assert(new RegExp(rule.ignore_line_pattern).test(`// ${positiv}`), `${id} ignoriert Kommentarzeilen`);
     }
   });
 
@@ -1905,7 +1915,7 @@ describe('W53-W63 — Regel-Ratsche P1 (#68, A77-A79)', () => {
     const data = await (await fetch('/tools/antipatterns/web.json')).json();
     const max = Object.fromEntries(data.rules.map((/** @type {any} */ r) => [r.id, r.max_violations]));
     assertEqual(max.W58, 36, 'W58 void-Fire-and-Forget');
-    assertEqual(max.W59, 3, 'W59 z-index ueber 100');
+    assertEqual(max.W59, 0, 'W59 z-index ueber 100');
     assertEqual(max.W60, 2, 'W60 Breiten-Breakpoints');
     assertEqual(max.W63, 1, 'W63 EventBus-Umgehung');
   });

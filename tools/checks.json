@@ -1,0 +1,98 @@
+{
+  "_meta": {
+    "herkunft": "Issue #55 (Motor von Informationen entkoppeln), Muster website/addons/testbrief/figuren.json",
+    "regeln": [
+      "Eine Zeile pro Sub-Gate; neues Sub-Gate = Datenzeile plus Export in tools/laws.mjs, kein neuer Boilerplate-Block in tools/fitness.mjs.",
+      "export muss eine Funktion in tools/laws.mjs sein und { violations: [...] } oder ein Array liefern.",
+      "meldung: standard = message; zeile = message + (Zeile n); terminology/ids = Sonderformate der Alt-Sonden, keine neuen Eintraege damit.",
+      "Fail-closed: fehlender Export, Schemafehler oder Wurf zaehlen als critical-Verletzung, nie als bestanden.",
+      "severity ist immer critical; eine Lockerung braucht Begruendung im PR und eine Aenderung hier, nicht im Motor."
+    ],
+    "schema": "din-checks/1",
+    "spalten": [
+      "id",
+      "checkType",
+      "export",
+      "werkzeug",
+      "meldung",
+      "fehlerName",
+      "coverageInfo",
+      "beschreibung"
+    ]
+  },
+  "checks": [
+    {
+      "beschreibung": "IMR-Registry-Invarianten, nur registrierte din-* im Website-Code, data-*-Geometrie exakt zur Registry",
+      "checkType": "imr",
+      "export": "checkImr",
+      "id": "imr",
+      "meldung": "standard",
+      "werkzeug": "tools/imr.js",
+      "fehlerName": "IMR-Check"
+    },
+    {
+      "beschreibung": "Wikilinks und Frontmatter doc_links/depends_on aufloesbar",
+      "checkType": "links",
+      "export": "checkLinks",
+      "id": "links",
+      "meldung": "standard",
+      "werkzeug": "tools/links.js",
+      "fehlerName": "Link-Check"
+    },
+    {
+      "beschreibung": "Hermetik A45: website/ allein lauffaehig",
+      "checkType": "isolation",
+      "export": "checkIsolation",
+      "id": "isolation",
+      "meldung": "zeile",
+      "werkzeug": "tools/isolation.js",
+      "fehlerName": "Hermetik-Check"
+    },
+    {
+      "beschreibung": "Struktur-Gate: Gesetze, die ein Parser statt Regex prueft",
+      "checkType": "structural_laws",
+      "export": "checkStructuralLaws",
+      "id": "structural",
+      "meldung": "zeile",
+      "werkzeug": "tools/structural-laws.js",
+      "fehlerName": "Struktur-Gate"
+    },
+    {
+      "beschreibung": "Meta-Gate: Verbindung Law Catalog <-> Sonden, Abdeckung nur berichtet",
+      "checkType": "law_coverage",
+      "coverageInfo": true,
+      "export": "checkLawCoverage",
+      "id": "coverage",
+      "meldung": "zeile",
+      "werkzeug": "tools/lawcoverage.js",
+      "fehlerName": "Meta-Gate"
+    },
+    {
+      "beschreibung": "Ein Sachverhalt, ein Begriff; Kanon in docs/norm/glossary.md",
+      "checkType": "terminology",
+      "export": "checkTerminology",
+      "id": "terminology",
+      "meldung": "terminology",
+      "werkzeug": "tools/terminology.js",
+      "fehlerName": "Terminologie-Check"
+    },
+    {
+      "beschreibung": "Ein Punkt, eine ID; Nummernkreise in docs/meta/ID-REGISTER.md",
+      "checkType": "ids",
+      "export": "checkIds",
+      "id": "ids",
+      "meldung": "ids",
+      "werkzeug": "tools/id-register.js",
+      "fehlerName": "ID-Check"
+    },
+    {
+      "beschreibung": "Regel-Ratsche #68: Struktur-Guards, Byte-/DOM-/Addon-Budgets aus tools/budgets.json",
+      "checkType": "regel_ratsche",
+      "export": "checkRegelRatsche",
+      "id": "ratsche",
+      "meldung": "zeile-optional",
+      "werkzeug": "tools/laws.mjs",
+      "fehlerName": "Regel-Ratsche"
+    }
+  ]
+}

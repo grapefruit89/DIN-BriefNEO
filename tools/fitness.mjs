@@ -742,228 +742,72 @@ function runReconciliation() {
     }
   }
 
-  // --- IMR-Check (docs/10-architecture/IMR-Registry.md = SSOT) --------------
-  // Werkzeug: tools/imr.js. Prueft die Registry-Invarianten (45 Atome, 3 System,
-  // 42 Inhalt, keine verbotenen Aliase), dass der Website-Code nur registrierte
-  // `din-*` verwendet und dass die `data-*`-Geometrie exakt der Registry entspricht.
-  conformanceChecked += 1;
+  // --- Sub-Gates als Tabelle (#55): Katalog ist Daten, Motor ist dumm ---
+  // tools/checks.json traegt eine Zeile pro Sub-Gate (Muster figuren.json).
+  // Neues Sub-Gate = Datenzeile plus Export in tools/laws.mjs. Fail-closed:
+  // Katalogfehler, fehlender Export oder Wurf zaehlen als critical, nie als
+  // bestanden. Meldungsformate der Alt-Sonden bleiben exakt erhalten.
   {
-    let imrViolations = [];
+    let katalog = null;
     try {
-      imrViolations = laws.checkImr(targetDir).violations;
-    } catch (err) {
-      // Fail-closed: ein ausgefallenes Sub-Gate darf den Fitness-Score nicht heben.
-      imrViolations = [{ file: 'tools/imr.js', message: `IMR-Check fehlgeschlagen (fail-closed): ${err.message}` }];
-    }
-    if (imrViolations.length === 0) {
-      conformancePassed += 1;
-    } else {
-      for (const v of imrViolations) {
-        logs.push({
-          file_path: v.file,
-          check_type: 'imr',
-          severity: 'critical',
-          message: v.message
-        });
+      katalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'checks.json'), 'utf-8'));
+      if (katalog?._meta?.schema !== 'din-checks/1' || !Array.isArray(katalog.checks) || katalog.checks.length === 0) {
+        throw new Error('Schema din-checks/1 oder checks[] fehlt');
       }
-    }
-  }
-
-  // --- Link-Check (Wikilinks [[...]] + Frontmatter doc_links/depends_on) ----
-  // Werkzeug: tools/links.js. Faengt tote Wikilinks/Frontmatter-Links, die der
-  // Markdown-Link-Check weiter unten NICHT sieht (der prueft nur `[](path)`).
-  // Ausnahmen (Code-Fences/-Spans, Template-Platzhalter, Chronik, 90-archive,
-  // supersedes-Lineage): siehe tools/links.js.
-  conformanceChecked += 1;
-  {
-    let linkViolations = [];
-    try {
-      linkViolations = laws.checkLinks(targetDir).violations;
-    } catch (err) {
-      // Fail-closed: ein ausgefallenes Sub-Gate darf den Fitness-Score nicht heben.
-      linkViolations = [{ file: 'tools/links.js', message: `Link-Check fehlgeschlagen (fail-closed): ${err.message}` }];
-    }
-    if (linkViolations.length === 0) {
-      conformancePassed += 1;
-    } else {
-      for (const v of linkViolations) {
-        logs.push({
-          file_path: v.file,
-          check_type: 'links',
-          severity: 'critical',
-          message: v.message
-        });
+      const ids = new Set();
+      for (const c of katalog.checks) {
+        if (!c.id || !c.checkType || !c.export || !c.werkzeug || !c.meldung || ids.has(c.id)) {
+          throw new Error(`Katalogzeile unvollstaendig oder doppelt: ${c.id || '?'}`);
+        }
+        ids.add(c.id);
       }
-    }
-  }
-
-  // --- Hermetik-Check (website/ muss allein lauffaehig sein, Catalog A45) ---
-  // Werkzeug: tools/isolation.js. A45 stand seit 2026-06 im Catalog, wurde aber von
-  // nichts geprueft. Jetzt Invariante: kopiert man website/ allein auf einen Webserver,
-  // darf nichts fehlen. @adr/@guide-Kommentare bleiben erlaubt (Traceability ohne
-  // Laufzeitwirkung) -- deren Gegenstueck prueft tools/links.js.
-  conformanceChecked += 1;
-  {
-    let isoViolations = [];
-    try {
-      isoViolations = laws.checkIsolation(targetDir).violations;
     } catch (err) {
-      // Fail-closed: ein ausgefallenes Sub-Gate darf den Fitness-Score nicht heben.
-      isoViolations = [{ file: 'tools/isolation.js', line: 1, message: `Hermetik-Check fehlgeschlagen (fail-closed): ${err.message}` }];
-    }
-    if (isoViolations.length === 0) {
-      conformancePassed += 1;
-    } else {
-      for (const v of isoViolations) {
-        logs.push({
-          file_path: v.file,
-          check_type: 'isolation',
-          severity: 'critical',
-          message: `${v.message} (Zeile ${v.line})`
-        });
-      }
-    }
-  }
-
-  // --- Struktur-Gate: Gesetze, die ein Parser statt Regex prueft ---
-  conformanceChecked += 1;
-  {
-    let structuralViolations = [];
-    try {
-      structuralViolations = laws.checkStructuralLaws(targetDir);
-    } catch (err) {
-      // Fail-closed: ein ausgefallenes Sub-Gate darf den Fitness-Score nicht heben.
-      structuralViolations = [{ file: 'tools/structural-laws.js', line: 1, message: `Struktur-Gate fehlgeschlagen (fail-closed): ${err.message}` }];
-    }
-    if (structuralViolations.length === 0) {
-      conformancePassed += 1;
-    } else {
-      for (const v of structuralViolations) {
-        logs.push({
-          file_path: v.file,
-          check_type: 'structural_laws',
-          severity: 'critical',
-          message: `${v.message} (Zeile ${v.line})`
-        });
-      }
-    }
-  }
-
-  // --- Meta-Gate: die Pruefer selbst (Law Catalog <-> Sonden) ---
-  // Werkzeug: tools/lawcoverage.js. Anlass: dreimal stand eine Norm ungeprueft da,
-  // und die Inventur fand Sonden, die Gesetze beanspruchten, die es nicht gibt (A16/A20),
-  // bzw. Gesetze durchsetzten, ohne sie zu benennen (W1/W3). Geprueft wird die
-  // VERBINDUNG Norm<->Pruefung, nicht die Abdeckungsquote: die wird nur berichtet,
-  // weil eine erzwungene 100%-Quote nur Schein-Sonden erzeugen wuerde.
-  conformanceChecked += 1;
-  {
-    let covViolations = [];
-    let coverage = null;
-    try {
-      const res = laws.checkLawCoverage(targetDir);
-      covViolations = res.violations;
-      coverage = res.coverage;
-    } catch (err) {
-      // Fail-closed: ein ausgefallenes Sub-Gate darf den Fitness-Score nicht heben.
-      covViolations = [{ file: 'tools/lawcoverage.js', line: 1, message: `Meta-Gate fehlgeschlagen (fail-closed): ${err.message}` }];
-    }
-    if (covViolations.length === 0) {
-      conformancePassed += 1;
-    } else {
-      for (const v of covViolations) {
-        logs.push({
-          file_path: v.file,
-          check_type: 'law_coverage',
-          severity: 'critical',
-          message: `${v.message} (Zeile ${v.line})`
-        });
-      }
-    }
-    if (coverage) {
+      conformanceChecked += 1;
       logs.push({
-        file_path: 'docs/norm/Immutable-Law-Catalog.md',
-        check_type: 'law_coverage',
-        severity: 'info',
-        message: `Abdeckung: ${coverage.covered}/${coverage.laws} A-Gesetze maschinell geprueft. Ohne Pruefung: ${coverage.uncovered.join(', ')}`
+        file_path: 'tools/checks.json',
+        check_type: 'checks_katalog',
+        severity: 'critical',
+        message: `Pruef-Katalog unlesbar (fail-closed): ${err.message}`
       });
+      katalog = null;
     }
-  }
-
-  // --- Terminologie-Check ("Ein Sachverhalt, ein Begriff", AGENTS.md 5.5) ---
-  // Werkzeug: tools/terminology.js. Die Begriffsliste steht NICHT im Code, sondern
-  // in der Tabelle "Kanonische Begriffe" in docs/norm/glossary.md --
-  // sonst waere das Modul selbst die zweite Kopie des Kanons. Ausgenommen:
-  // archive (eingefroren), DECISION-LOG (append-only), research/, das Glossar selbst.
-  conformanceChecked += 1;
-  {
-    let termViolations = [];
-    try {
-      termViolations = laws.checkTerminology(targetDir).violations;
-    } catch (err) {
-      // Fail-closed: ein ausgefallenes Sub-Gate darf den Fitness-Score nicht heben.
-      termViolations = [{ file: 'tools/terminology.js', line: 1, found: err.message, canonical: 'tool muss laden' }];
-    }
-    if (termViolations.length === 0) {
-      conformancePassed += 1;
-    } else {
-      for (const v of termViolations) {
-        logs.push({
-          file_path: v.file,
-          check_type: 'terminology',
-          severity: 'critical',
-          message: `Verdraengte Begriffsvariante "${v.found}" in Zeile ${v.line} -- kanonisch ist "${v.canonical}" (siehe glossary.md, Kanonische Begriffe)`
-        });
+    for (const check of katalog?.checks || []) {
+      conformanceChecked += 1;
+      let violations = [];
+      let coverage = null;
+      try {
+        const fn = laws[check.export];
+        if (typeof fn !== 'function') throw new Error(`Export ${check.export} fehlt in tools/laws.mjs`);
+        const res = fn(targetDir);
+        violations = Array.isArray(res) ? res : res.violations;
+        if (!Array.isArray(violations)) throw new Error(`Export ${check.export} liefert keine violations[]`);
+        coverage = res?.coverage || null;
+      } catch (err) {
+        // Fail-closed: ein ausgefallenes Sub-Gate darf den Fitness-Score nicht heben.
+        const basis = { file: check.werkzeug, message: `${check.fehlerName || check.id} fehlgeschlagen (fail-closed): ${err.message}` };
+        if (check.meldung === 'terminology') violations = [{ ...basis, line: 1, found: err.message, canonical: 'tool muss laden' }];
+        else if (check.meldung === 'ids') violations = [{ ...basis, line: 1, rule: 'FAIL-CLOSED' }];
+        else if (check.meldung.startsWith('zeile')) violations = [{ ...basis, line: 1 }];
+        else violations = [basis];
       }
-    }
-  }
-
-  // --- ID-Check ("Ein Punkt, eine ID", ID-Register 2026-11-17) ---
-  // Werkzeug: tools/id-register.js. Die Nummernkreise stehen NICHT im Code,
-  // sondern in docs/meta/ID-REGISTER.md. Geprueft werden: Aufloesbarkeit
-  // jeder B-Referenz, Verwendung ausgelaufener Praefixe (S/R/F/T/M) und die
-  // Deckung des Registers gegen Law Catalog, Antipattern-Datei und Backlog.
-  conformanceChecked += 1;
-  {
-    let idViolations = [];
-    try {
-      idViolations = laws.checkIds(targetDir).violations;
-    } catch (err) {
-      // Fail-closed: ein ausgefallenes Sub-Gate darf den Fitness-Score nicht heben.
-      idViolations = [{ file: 'tools/id-register.js', line: 1, rule: 'FAIL-CLOSED', message: `ID-Check fehlgeschlagen (fail-closed): ${err.message}` }];
-    }
-    if (idViolations.length === 0) {
-      conformancePassed += 1;
-    } else {
-      for (const v of idViolations) {
-        logs.push({
-          file_path: v.file,
-          check_type: 'ids',
-          severity: 'critical',
-          message: `${v.message} (${v.rule}, Zeile ${v.line})`
-        });
+      if (violations.length === 0) {
+        conformancePassed += 1;
+      } else {
+        for (const v of violations) {
+          let message = v.message;
+          if (check.meldung === 'zeile') message = `${v.message} (Zeile ${v.line})`;
+          else if (check.meldung === 'zeile-optional') message = v.line ? `${v.message} (Zeile ${v.line})` : v.message;
+          else if (check.meldung === 'terminology') message = `Verdraengte Begriffsvariante "${v.found}" in Zeile ${v.line} -- kanonisch ist "${v.canonical}" (siehe glossary.md, Kanonische Begriffe)`;
+          else if (check.meldung === 'ids') message = `${v.message} (${v.rule}, Zeile ${v.line})`;
+          logs.push({ file_path: v.file, check_type: check.checkType, severity: 'critical', message });
+        }
       }
-    }
-  }
-
-
-  // --- Regel-Ratsche P1 (#68): Struktur-Guards aus laws.mjs Sektion 9 ---
-  conformanceChecked += 1;
-  {
-    let ratscheViolations = [];
-    try {
-      ratscheViolations = laws.checkRegelRatsche(targetDir).violations;
-    } catch (err) {
-      ratscheViolations = [{ file: 'tools/laws.mjs', line: 1, message: `Regel-Ratsche fehlgeschlagen (fail-closed): ${err.message}` }];
-    }
-    if (ratscheViolations.length === 0) {
-      conformancePassed += 1;
-    } else {
-      for (const v of ratscheViolations) {
+      if (check.coverageInfo && coverage) {
         logs.push({
-          file_path: v.file,
-          check_type: 'regel_ratsche',
-          severity: 'critical',
-          message: v.line ? `${v.message} (Zeile ${v.line})` : v.message
+          file_path: 'docs/norm/Immutable-Law-Catalog.md',
+          check_type: check.checkType,
+          severity: 'info',
+          message: `Abdeckung: ${coverage.covered}/${coverage.laws} A-Gesetze maschinell geprueft. Ohne Pruefung: ${coverage.uncovered.join(', ')}`
         });
       }
     }
@@ -1458,6 +1302,8 @@ ${produktionscodeTabelle()}
 | browser-audit.html | Interaktives Browser-Feature-Audit (GUI) |
 | README.md | Werkzeug-Uebersicht und Einstieg |
 | boilerplate.config.json | Konfiguration der Boilerplate-/Frontmatter-Pruefung |
+| checks.json | Pruef-Katalog als Daten (#55): eine Zeile pro Sub-Gate, fitness.mjs ist nur der Laeufer |
+| budgets.json | Budget-Ratsche als Daten (#60 in #55): Byte-/DOM-/Addon-/Asset-Budgets, eingefrorener Bestand |
 
 ## Dokumentation (\`docs/\`)
 | Ordner | Zweck |

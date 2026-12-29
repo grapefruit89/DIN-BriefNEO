@@ -1,0 +1,31 @@
+{
+  "_meta": {
+    "herkunft": "Issue #60 in #55 gefaltet: Budget-Ratsche aus logorepo, Manifest/Varianten verworfen. Bestand gemessen auf main e16a63d (2026-12-29), eingefroren.",
+    "regeln": [
+      "Wachstum ueber ein Budget bricht das Gate (critical). Senken ist jederzeit erlaubt und soll hier nachgezogen werden.",
+      "Anheben nur mit Begruendung im selben PR, nie still. Kein generiertes Manifest, keine Varianten.",
+      "Neues Addon ohne Budget-Eintrag bricht das Gate: Eintrag mit gemessenem Bestand und Begruendung ergaenzen.",
+      "addonsBytes zaehlt alle Dateien unter website/addons/<name>/, assetsBytes alle Dateien unter dem angegebenen website/-Pfad."
+    ],
+    "schema": "din-budgets/1"
+  },
+  "addonsBytes": {
+    "bezugszeichen": 5230,
+    "brieffenster": 42099,
+    "debug-panel": 26539,
+    "fokusmodus": 11926,
+    "fristenrechner": 13891,
+    "geschaeftsangaben": 8220,
+    "girocode": 59045,
+    "testbrief": 246047
+  },
+  "assetsBytes": {
+    "fonts": 50555
+  },
+  "bytesJeTyp": {
+    ".css": 173349,
+    ".html": 43979,
+    ".js": 742310
+  },
+  "domElemente": 517
+}

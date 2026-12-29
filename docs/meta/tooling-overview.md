@@ -102,6 +102,8 @@ Task-to-File-Matrix genannte Pfad existiert.
 | `tools/antipatterns/*.json` | Regeln mit `catalog_ref` auf den Law Catalog; eine HARD-BAN-Regel mit `severity: info` wird als Abdeckungslücke gemeldet. |
 | `tools/browser-audit.html` | Manuelle Prüfseite für Browser-APIs. |
 | `tools/boilerplate.config.json` | Konfiguration der Boilerplate-Prüfung. |
+| `tools/checks.json` | Prüf-Katalog als Daten (#55): eine Zeile pro Sub-Gate, `fitness.mjs` ist nur der Läufer. |
+| `tools/budgets.json` | Budget-Ratsche als Daten (#60 in #55 gefaltet): Byte-/DOM-/Addon-/Asset-Budgets. |
 | `tools/CONSOLIDATION-BLUEPRINT.md` | Historischer Konsolidierungsplan (2026-11-27) — Historie, kein Wegweiser. |
 | `tools/data/` | Rohdaten und Ableitungen der Daten-Pipelines. |
 

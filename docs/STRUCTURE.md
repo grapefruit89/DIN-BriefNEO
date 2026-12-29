@@ -81,6 +81,8 @@ depends_on: []
 | browser-audit.html | Interaktives Browser-Feature-Audit (GUI) |
 | README.md | Werkzeug-Uebersicht und Einstieg |
 | boilerplate.config.json | Konfiguration der Boilerplate-/Frontmatter-Pruefung |
+| checks.json | Pruef-Katalog als Daten (#55): eine Zeile pro Sub-Gate, fitness.mjs ist nur der Laeufer |
+| budgets.json | Budget-Ratsche als Daten (#60 in #55): Byte-/DOM-/Addon-/Asset-Budgets, eingefrorener Bestand |
 
 ## Dokumentation (`docs/`)
 | Ordner | Zweck |

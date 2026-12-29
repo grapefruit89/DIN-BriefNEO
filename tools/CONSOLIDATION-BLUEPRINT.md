@@ -4,6 +4,15 @@
 > Etappen 2–6 bleiben Vorschlag bis zum jeweiligen Go (§11).
 > **Erstellt:** 2026-11-27 · **Überarbeitet:** 2026-11-27 (8 Hydrogen-Korrekturen, §0)
 > **Geltungsbereich:** `/home/moritz/repos/DIN-BriefNEO/tools/`
+> **Frischprüfung 2026-12-29 (Issue #55, main `e16a63d`):** Inventur liegt in
+> `docs/meta/FAEHIGKEITSMATRIX.md`. Umgesetzt: Etappe 1 (`din.mjs`), Antipattern-
+> Regeln als JSON, Prüf-Katalog `tools/checks.json` (Sub-Gates als Tabelle statt
+> Boilerplate), Budgets als Daten `tools/budgets.json` (#60). Weiter offen und
+> NICHT durch diesen Blueprint vorweggenommen: ein Scan statt mehrerer Walker,
+> Prüfen/Generieren trennen (`fitness.mjs` schreibt noch STRUCTURE), Modulgröße
+> 200–500 Zeilen (`fitness.mjs`/`laws.mjs`/`content.mjs` bleiben Monolithen).
+> Etappen 2–6 in der November-Form sind überholt, wo sie Dateien nennen, die es
+> nicht mehr gibt; die Schichtung K1 gilt weiter.
 > **Methode:** alles unten Genannte ist am Arbeitsbaum gemessen (Befehle im Anhang, §12).
 > **Nicht geprüft (ungeprüft):** Laufzeitverhalten der Skripte, die eine laufende
 > Browser-Session voraussetzen (CDP 9222 / Server 8088 waren beim Audit nicht aktiv).

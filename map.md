@@ -21,7 +21,7 @@ summary: "Kanonische LLM-Map, Verzeichnis-Inventar und Task-to-File-Matrix für 
 | [`docs/`](docs/) | Doku gespiegelt: `docs/css/`, `docs/js/`, `docs/data/`, `docs/norm/`, `docs/meta/` |
 | [`tools/`](tools/) | CLI-Werkzeuge: Server (`dev.sh`), Gates (`build_db.js`), Runner |
 | `fonts/` | Rohschriften (`.ttf`) und Typografie-Pipeline (`fonts/subset_fonts.py`). **Nicht versioniert** (Lizenz) — Zeichensatz und Aufbau: [`docs/norm/ADR-TYPOGRAPHY.md`](docs/norm/ADR-TYPOGRAPHY.md) |
-| [`test/`](test/) | Test-Suite: Unit-Tests, Korpus-Gate (76/80), Chrome-Runner ([`test/all.js`](test/all.js)) |
+| [`test/`](test/) | Test-Suite: Unit-Tests, Korpus-Gate, Chrome-Runner; Zahlen in `docs/meta/TEST-DOSSIER.md` ([`test/all.js`](test/all.js)) |
 | `skills/` | Agenten-Skills, flach im Root (Pfad in `opencode.json`) |
 | `parked/` | Eingefrorene Vorarbeit, bewusst außerhalb von `website/` |
 | `.trash/` | Geschützt, nie löschen |

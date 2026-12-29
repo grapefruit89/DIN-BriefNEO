@@ -56,3 +56,8 @@ We restore the `<din-infoblock>` (or sender input fields) and introduce a dedica
 
 > [!WARNING] Stille Abhängigkeit (ergänzt 2026-08-08)
 > Es gibt **keinen automatischen Check**, der greift, wenn `absender-namenszeile`/`absender-strasse`/`absender-ort` umbenannt oder `address.js` verändert wird — die Rücksendezeile (`#rucksendezeile`) und `#unterschrift` würden dann stillschweigend aufhören zu synchronisieren, ohne Fehlermeldung. Kein akuter Bug, nur ein Hinweis für den nächsten, der an dieser Datei arbeitet: die drei Feld-IDs oben sind ein informeller Vertrag, kein technisch erzwungener.
+
+## Angleichung 2026-12-29 (Refs #65)
+
+Mechanik heute über Schema-Felder und Eigentümerklassen in `website/js/schema.js` (`rucksendeangabe` system, Absenderfelder nutzer/system), nicht über das alte Elementmodell.
+Status-Wahrheit: `docs/meta/ADR-REGISTER.md`.

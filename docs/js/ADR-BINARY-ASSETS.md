@@ -103,3 +103,8 @@ unter HARD BAN.
 - [[ADR-DATA-PERSISTENCE]] — Schema v3 und LocalStorage-Migration
 - [[ADR-RUNTIME-CONTEXT]] — warum kein `file://`, Verbote A34–A37
 - [[ADR-ANTIPATTERN]] — Abschnittszuordnung der Verbote
+
+## Angleichung 2026-12-29 (Refs #65)
+
+`din_signature_asset` ist kein aktiver Speicherpfad mehr: `website/js/main.js` löscht den Alt-Key nur. Binär-Assets liegen in IndexedDB (`website/js/binary-storage.js`), Base64 in localStorage bleibt verboten.
+Status-Wahrheit: `docs/meta/ADR-REGISTER.md`.

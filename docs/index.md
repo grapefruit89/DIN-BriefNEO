@@ -109,6 +109,8 @@ docs/
 - **`docs/meta/schema-v6.json`** — Frontmatter-Schema V6 (Pflichtfelder, Typen).
 - **[[tooling-overview]]** — Bestandsaufnahme aller Hilfswerkzeuge in `tools/`.
 - **[[FAEHIGKEITSMATRIX]]** — Fähigkeitsmatrix: Aufgaben, Dateien, Aufrufer, Entscheidungen.
+- [[ADR-REGISTER]] — ADR-Status, Doku-Inventur, eine Wahrheit pro Information
+- [[TRANSFER-LOG]] — DIN-Muster in andere Repos, Ergebniszeilen
 - **[[TEMPLATES]]** — Vorlagen für neue Architektur-Entscheidungen und Guides.
 
 ---
@@ -179,6 +181,7 @@ schlägt fehl, sobald eine Datei fehlt.
 
 ### `docs/meta/`
 
+- [[ADR-REGISTER]] — ADR-Register — Status, Geltung und Doku-Inventur
 - [[AI-AGENTS-CLI]] — Sichtpruefung: Chrome DevTools MCP an die laufende App
 - [[ARBEITSANWEISUNG-GEOCODING-BENCHMARK]] — Arbeitsanweisung: Geocoding Benchmark (Geoapify vs. Nominatim vs. Photon)
 - [[AUFGABEN-WEGWEISER]] — Aufgaben-Wegweiser — Absicht → Datei → Test → Gate
@@ -200,7 +203,8 @@ schlägt fehl, sobald eine Datei fehlt.
 - [[SCRATCHPAD]] — Scratchpad — 'sollten wir reinschauen', noch nicht entschieden
 - [[SEMANTIC-ANCHORS]] — SEMANTIC-ANCHORS: Projektbegriffe und ihre etablierten Namen
 - [[TEMPLATES]] — Vorlagen für Dokumente (ADR & Guide)
-- [[TEST-DOSSIER]] — Test-Dossier: was die 491 Fälle abdecken
+- [[TEST-DOSSIER]] — Test-Dossier: was die 544 Fälle abdecken
+- [[TRANSFER-LOG]] — Transfer-Log — DIN-Muster in andere Repos
 - [[salutation-review-todo]] — To-do & Review-Auftrag: Salutation-Engine Grenzfälle (4/80 Korpus-Fälle)
 - [[tooling-overview]] — Tool-Inventur — tools/
 
@@ -217,7 +221,7 @@ schlägt fehl, sobald eine Datei fehlt.
 - [[IMR-Registry]] — IMR 4.0 — DIN 5008 Tag-Registry (normatives Master-Modell)
 - [[Immutable-Law-Catalog]] — Immutable Law Catalog (MUST-USE vs FORBIDDEN)
 - [[constitution]] — Verfassung (Constitution) — DIN-BriefNEO
-- [[din5008-zusammenfassung]] — DIN 5008:2020-03, eigene Zusammenfassung der Brief-Geometrie (kein Normtext)
+- [[din5008-zusammenfassung]] — DIN 5008 — eigene Zusammenfassung der Brief-Geometrie
 - [[glossary]] — Fachbegriff-Glossar — DIN-BriefNEO
 - [[icon-system-und-quellen]] — Icon-System & SVG-Quellen
 - [[llm-modern-web-playbook-2026]] — LLM Modern Web Playbook 2026: Anweisungen für KIs & Entwickler

@@ -111,6 +111,31 @@ for (const d of dateien) {
 
 const fehlend = dateien.filter((d) => d !== INDEX && !erreicht.has(d));
 
+/* #42/#64: Register-Vollständigkeit, Archiv-Kopf und tote relative Links in
+   den drei Einstiegsdateien sind Gate, nicht Pflegewunsch. */
+const registerPfad = path.join(DOCS, 'meta', 'ADR-REGISTER.md');
+const registerText = fs.existsSync(registerPfad) ? fs.readFileSync(registerPfad, 'utf8') : '';
+const adrDateien = alleMarkdown(DOCS).filter((d) => path.basename(d).startsWith('ADR-') && path.basename(d) !== 'ADR-REGISTER.md');
+const adrFehlend = adrDateien.filter((d) => !registerText.includes(`[[${path.basename(d, '.md')}]]`));
+const archivKopfFehlt = !fs.existsSync(path.join(DOCS, 'archive', 'README.md'));
+const toteLinks = [];
+for (const rel of ['AGENTS.md', 'map.md', 'README.md']) {
+  const text = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+  for (const [, zielRoh] of text.matchAll(/\]\(([^)]+)\)/g)) {
+    const ziel = zielRoh.trim().replace(/^<|>$/g, '').split(/\s+/)[0];
+    if (/^(https?:|mailto:|#|data:)/.test(ziel)) continue;
+    const pfad = decodeURIComponent(ziel.split('#')[0]);
+    if (pfad && !fs.existsSync(path.normalize(path.join(ROOT, path.dirname(rel), pfad)))) {
+      toteLinks.push(`${rel} -> ${ziel}`);
+    }
+  }
+}
+const drift = [
+  ...adrFehlend.map((d) => `ADR fehlt im Register: ${path.relative(ROOT, d)}`),
+  ...(archivKopfFehlt ? ['docs/archive/README.md fehlt (Archiv-Kopf)'] : []),
+  ...toteLinks.map((l) => `toter Link: ${l}`),
+];
+
 const block = [
   START,
   '## 📇 Vollständiger Dateiindex',
@@ -134,10 +159,14 @@ const block = [
 if (process.argv.includes('--write')) {
   fs.writeFileSync(INDEX, `${ohneBlock.trimEnd()}\n\n${block}\n`);
   console.log(`docs/index.md: ${dateien.length - 1} Dateien im Index erfasst.`);
-} else if (fehlend.length === 0) {
+} else if (fehlend.length === 0 && drift.length === 0) {
   console.log(`docs/index.md: alle ${dateien.length - 1} aktiven Dateien erreichbar.`);
-} else if (process.argv.includes('--check')) {
-  console.error(`FEHLER: ${fehlend.length} Doku-Datei(en) sind von docs/index.md nicht erreichbar:`);
+} else if (process.argv.includes('--check') || drift.length > 0) {
+  if (drift.length > 0) {
+    console.error(`FEHLER: Doku-Drift (${drift.length}):`);
+    for (const d of drift.slice(0, 15)) console.error(`  ${d}`);
+  }
+  if (fehlend.length > 0) console.error(`FEHLER: ${fehlend.length} Doku-Datei(en) sind von docs/index.md nicht erreichbar:`);
   for (const f of fehlend.slice(0, 15)) console.error(`  ${path.relative(ROOT, f)}`);
   if (fehlend.length > 15) console.error(`  … und ${fehlend.length - 15} weitere`);
   console.error('\nAbhilfe: neue Datei ins Verzeichnis legen, dann `node tools/docs-index.mjs --write`.');

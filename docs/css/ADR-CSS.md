@@ -254,3 +254,8 @@ f("CSS @starting-style Transitionen", typeof CSS !== "undefined" && CSS.supports
 f("CSS text-wrap: balance", typeof CSS !== "undefined" && CSS.supports && CSS.supports("text-wrap: balance"), "Chrome 114", "Produktiv"),
 f("HTML Checkbox Switch", typeof document !== "undefined" && "switch" in document.createElement("input"), "Chrome 135", "Produktiv")
 ```
+
+## Angleichung 2026-12-29 (Refs #65)
+
+ResizeObserver ist kein Layout-Loop-Verstoß, solange er nur misst und keine Geometrie schreibt: Belege `website/js/main.js` und `website/js/multipage-controller.js`. Komponentenbestand steht generiert in `docs/STRUCTURE.md`, nicht als Handliste hier.
+Status-Wahrheit: `docs/meta/ADR-REGISTER.md`.

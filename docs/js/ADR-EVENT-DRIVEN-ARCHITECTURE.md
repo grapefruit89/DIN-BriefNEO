@@ -28,7 +28,7 @@ sections:
 
 ## 1. Status und Geltungsbereich
 
-**Status:** Proposed – Annahme durch die Projektverantwortlichen erforderlich.
+**Status:** Accepted — umgesetzt in `website/js/core.js` (Angleichung 2026-12-29, Refs #65).
 
 Diese ADR dokumentiert die modulübergreifende Kommunikationsarchitektur von DIN-BriefNEO. Sie beschreibt die lose gekoppelte Interaktion zwischen unabhängigen Modulen und Services, nicht die fachliche DIN-5008-Semantik des Briefmodells.
 
@@ -248,3 +248,8 @@ export function createEventBus(target = new EventTarget()) {
 - Unit-Tests für EventBus und Topic-Verträge in `test/all.js`.
 - Fitness Gate Prüfung via `node tools/fitness.mjs` (Evolutionary Fitness 100%).
 - Traceability-Verknüpfungen zu `core.js`, `document.js` und `main.js`.
+
+## Angleichung 2026-12-29 (Refs #65)
+
+Umgesetzt in `website/js/core.js`: sechs eingefrorene Topics mit Präfix `dinbrief:` (notification.requested, document.save.requested/saved/failed, plugin.multipage.toggled, document.changed). Status daher Accepted.
+Status-Wahrheit: `docs/meta/ADR-REGISTER.md`.

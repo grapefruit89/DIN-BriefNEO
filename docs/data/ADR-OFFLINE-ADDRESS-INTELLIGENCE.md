@@ -52,3 +52,8 @@ Mit der Erstellung des optimierten, nur **68 KB** großen Gzip-gepackten PLZ/Ort
 - **Positiv (100% Offline-Resilienz):** PLZ- und Ortsvalidierung funktionieren im Flugzeug, im Funkloch und komplett ohne Internetzugang.
 - **Positiv (Datenschutz / DSGVO):** Keine Nutzeradressen werden an Dritte übertragen, solange nur PLZ und Ort getippt werden.
 - **Negativ / Aufwand:** Das Brotli-Asset (`de_plz_ort.json.br`) muss in den Distributions-Assets mitgeliefert werden (~70 KB zusätzliches Dateivolumen).
+
+## Angleichung 2026-12-29 (Refs #65)
+
+Offline-PLZ ist Stufe 1 und Standard. Geoapify ist eine bewusste, optionale Opt-in-Stufe nur bei hinterlegtem Key und Tippen im Straßenfeld, kein Ersatz der Offline-Engine.
+Status-Wahrheit: `docs/meta/ADR-REGISTER.md`.

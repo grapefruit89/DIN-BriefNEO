@@ -326,3 +326,8 @@ Zeichen, die die Quelle nicht hat: `U+00AD` (bedingter Trennstrich), `U+2300`
 (⌀), `U+2714-2716`, `U+2718` und `U+27E8-27E9`. Diese rendert die
 Systemschrift. Vollständige Datei-Abdeckung und Messwerte:
 `Nobara-PC: /home/moritz/repos/DIN-BriefNEO/website/fonts/README.md`.
+
+## Angleichung 2026-12-29 (Refs #65)
+
+Liberation Sans ist entfernt (Dateien, Lizenz, Preset). Verbleibende Erwähnungen sind Begründung/Historie oder System-Fallback-Namen, keine mitgelieferte Schrift. Inter Variable ist die einzige Briefschrift.
+Status-Wahrheit: `docs/meta/ADR-REGISTER.md`.

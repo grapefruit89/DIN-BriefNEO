@@ -21,20 +21,7 @@
  * @typedef {Record<string, string | boolean>} DraftMap
  */
 
-const MONATE = [
-  'Januar',
-  'Februar',
-  'März',
-  'April',
-  'Mai',
-  'Juni',
-  'Juli',
-  'August',
-  'September',
-  'Oktober',
-  'November',
-  'Dezember'
-];
+import { leseDatum } from './date-picker.js';
 
 /**
  * Wandelt den Rich-Text des Briefkerns in Markdown.
@@ -164,12 +151,8 @@ export function briefAlsMarkdown(draft) {
  * @returns {string}
  */
 export function markdownDateiname(datumText) {
-  const treffer = String(datumText || '').match(/(\d{1,2})\.\s*([A-Za-zÄÖÜäöüß]+)\s+(\d{4})/);
-  if (!treffer) return 'brief.md';
-  const monat = MONATE.findIndex((m) => m.toLowerCase() === treffer[2].toLowerCase()) + 1;
-  if (!monat) return 'brief.md';
-  const tag = String(treffer[1]).padStart(2, '0');
-  return `brief-${treffer[3]}-${String(monat).padStart(2, '0')}-${tag}.md`;
+  const datum = leseDatum(datumText);
+  return datum ? `brief-${datum.toString()}.md` : 'brief.md';
 }
 
 /**

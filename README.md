@@ -175,6 +175,30 @@ Der `pre-commit`-Hook fährt Linter, Tests, Antipattern- und Fitness-Gate.
 
 ---
 
+## 🗂️ Repo-Aufbau: Warum der Root so aussieht
+
+Jeder Eintrag im Root hat einen Grund; was ein Werkzeug nur im Root
+findet, bleibt dort und wird hier erklärt statt versteckt:
+
+| Eintrag | Grund |
+| :--- | :--- |
+| `website/` | Die ausgelieferte App — das Produkt |
+| `docs/`, `test/`, `tools/` | Dokumentation, Test-Suite, Gates und Werkzeuge |
+| `README.md`, `CHANGELOG.md`, `LICENSE` | Einstieg, Änderungen, Lizenz |
+| `AGENTS.md`, `map.md` | Verbindliche Regeln und Wegweiser für Agenten |
+| `CLAUDE.md`, `GEMINI.md` | Symlinks auf `AGENTS.md` — Claude Code bzw. Gemini CLI erwarten genau diese Namen im Root |
+| `opencode.json` | OpenCode-Konfiguration; OpenCode liest sie im Root, sie zeigt auf `skills/` |
+| `skills/` | Agenten-Skills, bewusst flach im Root (Entscheidung in `repository.yaml`), Pfad steht in `opencode.json` |
+| `parked/` | Eingefrorene Vorarbeit außerhalb von `website/`, damit dort nur ausgelieferter Code steht |
+| `.trash/` | Geschützt, wird nicht gelöscht (Repo-Invariante) |
+| `github` | Symlink auf `.github/`, damit Workflows und Templates sichtbar sind statt versteckt |
+| `githooks/` | Pre-Commit-Hook (`git config core.hooksPath githooks`) |
+| `repository.yaml` | Maschinenlesbare Taxonomie; das Fitness-Gate erzwingt sie |
+| `package.json`, `biome.json`, `jsconfig.json` | Werkzeug-Konfiguration, die im Root liegen muss |
+| `envelope.svg` | Logo oben in dieser README |
+
+---
+
 ## 📜 Lizenz & Sicherheit
 
 **Code:** [MIT-Lizenz](LICENSE) — frei nutzen, modifizieren und weitergeben.

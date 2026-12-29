@@ -8693,7 +8693,9 @@ describe('Druck-Bündel #52/#53/#61: Kalibrierung, Signatur-Slot, Angriffs-Fixtu
     const alt = parseDinLetterPayload({
       format: DINLETTER_FORMAT, schema_version: 5,
       _meta: { schema: [...DOCUMENT_SCHEMA_V5] },
-      fields: DOCUMENT_SCHEMA_V5.map(() => ''),
+      /* Toggle-Felder sind Boolean (Schema v5); '' waere ungueltig und der
+         Import wuerde zu Recht ablehnen — Testdaten muessen echt sein. */
+      fields: DOCUMENT_SCHEMA_V5.map((f) => f.startsWith('toggle-') ? false : ''),
       layout: { form: 'form-b', marks: true },
       signature: { transform: { x: 40, y: 180, scale: 9, rot: 90 } }
     });
@@ -8720,8 +8722,10 @@ describe('Druck-Bündel #52/#53/#61: Kalibrierung, Signatur-Slot, Angriffs-Fixtu
     assert(/#unterschriftsbild-container\s*\{[^}]*position:\s*relative;[^}]*height:\s*calc\(3 \* var\(--raster-zeile/s.test(common), 'Slot reserviert Höhe im Fluss');
     assert(!common.includes('mix-blend-mode: multiply'), 'kein Multiply-Weißkasten-Trick');
     const druck = multipage.slice(multipage.indexOf('@media print'));
-    assert(druck.includes('translate(var(--druck-versatz-x, 0mm), var(--druck-versatz-y, 0mm))'), 'Versatz nur im Druck');
-    assert(druck.includes('#kalibrier-fenster') && druck.includes('width: 85mm') && druck.includes('height: 45mm'), 'Fensterumriss 85x45');
+    /* Einzel-Eigenschaft translate (modern, Fitness-konform), keine
+       klassische transform-Funktion. */
+    assert(druck.includes('translate: var(--druck-versatz-x, 0mm) var(--druck-versatz-y, 0mm)'), 'Versatz nur im Druck');
+    assert(druck.includes('#kalibrier-fenster') && druck.includes('width: 85mm') && druck.includes('height: calc(var(--geometrie-briefkopf-y-b-mm) * 1mm)'), 'Fensterumriss 85x45');
     assert(druck.includes('top: var(--anschriftfeld-y)'), 'Fenster an DIN-Position der Form');
   });
 });

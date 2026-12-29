@@ -56,7 +56,9 @@
       "exemptions": [
         {
           "file": "website/js/document.js",
-          "pattern": "istVoll\\(|scrollWidth\\s*>\\s*\\w+\\.clientWidth"
+          "pattern": "istVoll\\(|scrollWidth\\s*>\\s*\\w+\\.clientWidth",
+          "reason": "Vollstaendigkeits-Messung am Blattfeld, kein Text-Fitting (P3-Ausnahme)",
+          "expires": "2027-06-30"
         }
       ],
       "replacement": "A49-Ausnahme 2026-11-12 (DECISION-LOG): Eingabe wird bei voller Feldbreite verworfen. text-fit ist Projekt-HARD-BAN P39."
@@ -176,7 +178,8 @@
         {
           "file": "website/js/binary-storage.js",
           "line_range": "*",
-          "reason": "Einziger erlaubter Ort fuer Binaer-Assets (ADR-BINARY-ASSETS, A34-Ausnahme)"
+          "reason": "Einziger erlaubter Ort fuer Binaer-Assets (ADR-BINARY-ASSETS, A34-Ausnahme)",
+          "expires": "2027-06-30"
         }
       ]
     },
@@ -410,7 +413,8 @@
         {
           "file": "website/js/core.js",
           "line_range": "*",
-          "reason": "Definition von showPopoverSafe und hidePopoverSafe mit Guard und try/catch"
+          "reason": "Definition von showPopoverSafe und hidePopoverSafe mit Guard und try/catch",
+          "expires": "2027-06-30"
         }
       ]
     },
@@ -647,11 +651,15 @@
       "exemptions": [
         {
           "file": "website/index.html",
-          "pattern": "id=\"text\"[\\s>]"
+          "pattern": "id=\"text\"[\\s>]",
+          "reason": "Briefkern #text bleibt contenteditable bis ADR-Entscheidung (#65)",
+          "expires": "2027-06-30"
         },
         {
           "file": "website/index.html",
-          "pattern": "^\\s*<!--"
+          "pattern": "^\\s*<!--",
+          "reason": "Briefkern #text bleibt contenteditable bis ADR-Entscheidung (#65)",
+          "expires": "2027-06-30"
         }
       ]
     },

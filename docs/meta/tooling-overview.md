@@ -80,7 +80,7 @@ Jedes Gate ist ein eigener Prozess mit Exit-Code. Sie laufen im pre-commit
 | **Biome** | `npm run check` | Lint und Format in `website/` (Version aus `biome.json`). |
 | **Unit-Tests** | `node tools/runtime.mjs test` | **509 Fälle** in `test/index.html`, headless über CDP. `npm test` ruft zusätzlich den Korpus. |
 | **Adress-Korpus** | `node test/corpus/run.js` | 7 ok, 0 fail, 4 known, 69 skipped (nur die Anrede-Kategorie ist aktiv). |
-| **Antipatterns** | `npm run check:antipatterns` | `tools/antipatterns/{base,web,project}.json` — 107 Regeln (49 Projektregeln P1–P49, 52 Web-Regeln W1–W52, 6 Basisregeln). |
+| **Antipatterns** | `npm run check:antipatterns` | `tools/antipatterns/{base,web,project}.json` — 118 Regeln (49 Projektregeln P1–P49, 63 Web-Regeln W1–W63, 6 Basisregeln). |
 | **Fitness** | `node tools/fitness.mjs` | Score muss **100 %** sein; 43/43 A-Gesetze abgedeckt; Doku-Größen und Stand-Hashes stimmen. |
 | **Kontrast** | `node tools/contrast.mjs` | WCAG AA in Tag- und Nachtpalette (G3). |
 | **Seitenleiste** | `node tools/seitenleisten-budget.mjs` | Die Leiste scrollt nie, ~300 px, kein Layoutsprung (G2). |

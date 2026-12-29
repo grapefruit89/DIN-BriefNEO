@@ -83,7 +83,7 @@ const WERKZEUGE = [
   { name: 'fitness', group: 'fitness', summary: 'Deep Module: Reality Reconciliation Score-Engine, Wegweiser-Gate & docs/STRUCTURE.md', file: 'tools/fitness.mjs', gate: true },
 
   // Gesetze
-  { name: 'laws', group: 'laws', summary: 'Deep Module: 7 Verfassungs-Sonden (IMR, Struktur, Isolation, Links, Terme, Abdeckung, IDs)', file: 'tools/laws.mjs', gate: true },
+  { name: 'laws', group: 'laws', summary: 'Deep Module: 8 Verfassungs-Sonden (IMR, Struktur, Isolation, Links, Terme, Abdeckung, IDs, Ratsche)', file: 'tools/laws.mjs', gate: true },
 
   // Inhalte
   { name: 'content', group: 'content', summary: 'Deep Module: Columnar-PLZ & Grosskunden, Backlog-Sync, Test-Dossier, Chrome-Feature, ADR-Check', file: 'tools/content.mjs', gate: false },

@@ -156,6 +156,7 @@ export class SettingsManager {
     if (this.settings.pluginGirocode === true) void toggleAddon('girocode', true);
     if (this.settings.pluginBrieffenster === true) void toggleAddon('brieffenster', true);
     if (this.settings.pluginFristenrechner === true) void toggleAddon('fristenrechner', true);
+    if (this.settings.debugPanel === true) void toggleAddon('debug', true);
   }
 
   /** #52: Druckversatz normalisieren (0,5-mm-Schritte, ±10 mm), CSS-Variablen

@@ -13,7 +13,7 @@ doc_links:
 code_links:
   - website/js/suggestion-list.js
   - website/js/geo-cache.js
-  - website/js/debug-panel.js
+  - website/addons/debug-panel/debug-panel.js
   - website/js/address.js
   - website/js/salutation.js
   - website/css/sidebar.css

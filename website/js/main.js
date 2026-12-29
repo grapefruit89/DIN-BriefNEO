@@ -5,7 +5,7 @@
 import { initAddonDispatcher } from './addons.js';
 import { AddressIntelligence, initOfflineAddresses, initSenderSync } from './address.js';
 import { initApi } from './api.js';
-import { debugLog, Events, eventBus, initToastSystem, installiereLog, registriereBefehl } from './core.js';
+import { Events, eventBus, initToastSystem, installiereLog, registriereBefehl } from './core.js';
 import { initDatePicker } from './date-picker.js';
 import { initFormatSync, toggleBlockquote, toggleInlineFormat, UIProtections } from './document.js';
 import { DraftManager } from './draft-manager.js';
@@ -258,23 +258,6 @@ function initApp() {
     fontFeature.init();
   });
   bootStep('Addons', () => initAddonDispatcher());
-
-  /* Debug-Panel: Schalter in den Einstellungen (Standard aus). Modul wird nur
-     bei Bedarf geladen; Sichtbarkeit macht CSS (:has), nicht dieses Skript. */
-  bootStep('Debug-Panel', () => {
-    const schalter = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-debug'));
-    if (!schalter) return;
-    const laden = () => {
-      void (async () => {
-        const m = await import('./debug-panel.js');
-        m.initDebugPanel();
-      })().catch((err) => debugLog('[Debug-panel] konnte nicht laden:', err));
-    };
-    if (schalter.checked) laden();
-    schalter.addEventListener('change', () => {
-      if (schalter.checked) laden();
-    });
-  });
 
   bootStep('Darstellung freigeben', () => {
     /* Idempotentes Netz: boot-state.js hat die Maske bereits entfernt. Steht

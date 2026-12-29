@@ -1287,12 +1287,6 @@
           "expires": "2027-06-30"
         },
         {
-          "file": "website/js/debug-panel.js",
-          "pattern": "localStorage",
-          "reason": "Persistenz-Schicht bzw. benannte Altzugriffe, Abbau ueber load/save/remove",
-          "expires": "2027-06-30"
-        },
-        {
           "file": "website/js/geo-cache.js",
           "pattern": "localStorage",
           "reason": "Persistenz-Schicht bzw. benannte Altzugriffe, Abbau ueber load/save/remove",

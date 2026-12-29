@@ -31,7 +31,7 @@ import { netzHinweisText, SettingsManager } from '../website/js/settings.js';
 import { bereinigeSignaturSvg, SignatureFeature, istErlaubterSignaturtyp } from '../website/js/signature.js';
 import { BLATTRAND_PX, satzspiegelHoehe, verbindeFeld, verbindeListe } from '../website/js/suggestion-list.js';
 import { geoCacheGroesse, geoCacheHash, geoCacheHole, geoCacheLeeren, geoCacheNutzung, geoCacheSetze, geoCacheZaehle, RING_MAX_BYTES } from '../website/js/geo-cache.js';
-import { blockText } from '../website/js/debug-panel.js';
+import { blockText } from '../website/addons/debug-panel/debug-panel.js';
 import { assert, assertEqual, describe, it, run } from './runner.js';
 import { baueEpcPayload, erzeugeQrMatrix, normalisiereBetrag, renderQrSvg } from '../website/addons/girocode/girocode.js';
 import { Ecc, QrCode } from '../website/addons/girocode/qrcodegen.js';
@@ -2790,7 +2790,7 @@ describe('Debug-Panel: kein FOUC beim Reload (2026-12-10)', () => {
   });
 
   it('debug-panel.js setzt das Attribut nach dem ersten Wertschreiben', async () => {
-    const js = await (await fetch('/website/js/debug-panel.js')).text();
+    const js = await (await fetch('/website/addons/debug-panel/debug-panel.js')).text();
     const init = js.slice(js.indexOf('export function initDebugPanel'));
     const aktualisiere = init.indexOf('aktualisiere();');
     const bereit = init.indexOf("setAttribute('data-debug-bereit'");

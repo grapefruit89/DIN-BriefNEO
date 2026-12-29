@@ -11,37 +11,29 @@
  * Das × im Panel ist ein `<label for="toggle-debug">` und schaltet den
  * Schalter nativ aus — kein JS zum Schließen.
  *
- * Geladen wird das Modul nur, wenn der Schalter an ist (main.js), und die
- * Aktualisierung läuft nur, solange das Panel sichtbar ist.
+ * Geladen wird das Modul nur, wenn der Schalter an ist (Addon-Registry,
+ * `data-addon-toggle="debug"`), und die Aktualisierung läuft nur,
+ * solange das Panel sichtbar ist. Markup und CSS bleiben statisch im Kern
+ * (`index.html`/`sidebar.css`) — der FOUC-Guard (`data-debug-bereit`)
+ * haengt daran; dieses Addon fuellt nur die Werte.
  *
  * Bewusst NICHT: eigene Sonden, Zähler im Produktivpfad, Diagramme.
  */
 
-import { flacheVorschlaege, ortsVorschlaege, vorschlagZusatz } from './address.js';
-import { AddressIntelligence } from './address-data.js';
-import { BREITE_MAX, BREITE_ORIGINAL, nachtCss, nachtKontrastMin, passendeBreite, speichereAnsicht, wendeBlattBreite, wendeNachtpalette } from './ansicht.js';
-import { holeLog, registriereBefehl } from './core.js';
-import { collectDraft } from './document.js';
-import { feldWert } from './field.js';
-import { aktuelleStunde, formatZahl } from './format.js';
-import { geoCacheGroesse } from './geo-cache.js';
-import { strassenSuchPfad } from './geoapify-addon.js';
-import { buildDINLetterJSON, DEFAULT_SETTINGS, load, loadJSON, STORAGE_KEYS } from './persistence.js';
-import { aktuelleTonalitaet, SALUTATION_TONES, salutationVarianten } from './salutation.js';
+import { flacheVorschlaege, ortsVorschlaege, vorschlagZusatz } from '../../js/address.js';
+import { AddressIntelligence } from '../../js/address-data.js';
+import { BREITE_MAX, BREITE_ORIGINAL, nachtCss, nachtKontrastMin, passendeBreite, speichereAnsicht, wendeBlattBreite, wendeNachtpalette } from '../../js/ansicht.js';
+import { holeLog, registriereBefehl } from '../../js/core.js';
+import { collectDraft } from '../../js/document.js';
+import { feldWert } from '../../js/field.js';
+import { aktuelleStunde, formatZahl } from '../../js/format.js';
+import { geoCacheGroesse } from '../../js/geo-cache.js';
+import { strassenSuchPfad } from '../../js/geoapify-addon.js';
+import { buildDINLetterJSON, DEFAULT_SETTINGS, load, loadJSON, STORAGE_KEYS, speicherBytes } from '../../js/persistence.js';
+import { aktuelleTonalitaet, SALUTATION_TONES, salutationVarianten } from '../../js/salutation.js';
 
 /** @param {number} bytes @returns {string} */
 const alsKb = (bytes) => `${formatZahl(Math.round(bytes / 102.4) / 10)} KB`;
-
-/** @returns {number} Groesse des localStorage in Bytes (UTF-16) */
-function speicherBytes() {
-  let summe = 0;
-  for (let i = 0; i < localStorage.length; i++) {
-    const schluessel = localStorage.key(i) || '';
-    summe += (schluessel.length + (localStorage.getItem(schluessel) || '').length) * 2;
-  }
-  return summe;
-}
-
 
 /** @type {ReturnType<typeof setInterval> | null} */
 let timer = null;
@@ -542,6 +534,27 @@ function initAnsichtRegler() {
   }, 1500);
 }
 
+/**
+ * Addon-Vertrag: activate startet wie bisher `initDebugPanel()`, dispose
+ * stoppt den Takt und nimmt das Bereitschafts-Attribut zurueck, damit das
+ * Panel beim Wiedereinschalten erst nach dem ersten Wertschreiben erscheint
+ * (FOUC-Guard). Die Befehle bleiben registriert (Map-Eintraege, beim
+ * Reaktivieren ueberschrieben) — wie vor dem Umzug.
+ * @returns {() => void} dispose
+ */
+export function activate() {
+  initDebugPanel();
+  return dispose;
+}
+
+export function dispose() {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+  document.getElementById('debug-panel')?.removeAttribute('data-debug-bereit');
+}
+
 export function aktualisiere() {
   /** @param {string} id @param {string | number} wert */
   const setze = (id, wert) => {
@@ -562,8 +575,8 @@ export function aktualisiere() {
   setze('dbg-adressbuch', formatZahl(Array.isArray(adressbuch) ? adressbuch.length : 0));
   setze('dbg-cache', `${formatZahl(cache.eintraege)} · ${alsKb(cache.bytes)} · ${formatZahl(cache.gewaehlt)} gewählt`);
   setze('dbg-speicher', alsKb(speicherBytes()));
-  setze('dbg-entwurf', alsKb((localStorage.getItem(STORAGE_KEYS.draft) || '').length * 2));
-  setze('dbg-gedruckt', formatZahl(Number(localStorage.getItem('din_print_count') || '0') || 0));
+  setze('dbg-entwurf', alsKb((load(STORAGE_KEYS.draft, '') || '').length * 2));
+  setze('dbg-gedruckt', formatZahl(Number(load('din_print_count', '0') || '0') || 0));
 
   const root = document.documentElement;
   setze('dbg-layout', root.dataset.layout === 'form-a' ? 'Form A' : 'Form B');

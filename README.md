@@ -120,7 +120,7 @@ Eigene Schriftdateien (`.woff2`, `.ttf`, `.otf`) können über „Eigene Schrift
 
 - **Kalender** ([`website/js/date-picker.js`](website/js/date-picker.js)): Monatsgitter auf `Temporal`, Pfeiltasten, „Heute".
 - **Agenten-API** ([`website/js/api.js`](website/js/api.js)): `window.dinApi` mit `hilfe()`, `lesen()`, `setzen(id, wert)`, `anrede()`, `adresse()`, `datum()`, `exportieren()` — ein Agent kann den Brief füllen, ohne das DOM zu kennen.
-- **Debug-Panel** ([`website/js/debug-panel.js`](website/js/debug-panel.js)): zeigt, welche Anrede- und Adressteile erkannt wurden, mit Kopierknöpfen.
+- **Debug-Panel** ([`website/addons/debug-panel/debug-panel.js`](website/addons/debug-panel/debug-panel.js)): zeigt, welche Anrede- und Adressteile erkannt wurden, mit Kopierknöpfen.
 
 ---
 

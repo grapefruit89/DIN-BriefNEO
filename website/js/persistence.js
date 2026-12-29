@@ -146,6 +146,20 @@ export function save(key, value) {
   }
 }
 
+/** @returns {number} Groesse des localStorage in Bytes (UTF-16), nur Diagnose */
+export function speicherBytes() {
+  let summe = 0;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const schluessel = localStorage.key(i) || '';
+      summe += (schluessel.length + (localStorage.getItem(schluessel) || '').length) * 2;
+    }
+  } catch {
+    return 0;
+  }
+  return summe;
+}
+
 /**
  * Entfernt einen Schlüssel aus dem LocalStorage.
  * @param {string} key

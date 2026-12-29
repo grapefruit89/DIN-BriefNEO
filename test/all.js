@@ -3497,7 +3497,10 @@ describe('Init degradiert statt abzubrechen (Invariante 2026-11-22)', () => {
     /* Export, Kopieren und Import sind drei Features. Ein fehlender
        Import-Knopf darf den Export nicht abschalten. */
     const box = document.createElement('div');
-    box.innerHTML = '<button id="btn-export-dinletter"></button>';
+    /* Neue Verdrahtung (#67): Der Knopf feuert ein Command-Event am
+       commandfor-Ziel #seitenleiste, der delegierte Listener faengt es in
+       der Capture-Phase. Ohne Ziel und Attribute taete der Klick nichts. */
+    box.innerHTML = '<aside id="seitenleiste"><button id="btn-export-dinletter" commandfor="seitenleiste" command="--exportieren"></button></aside>';
     document.body.append(box);
     const original = /** @type {any} */ (window).showSaveFilePicker;
     let dateiname = null;

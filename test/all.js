@@ -1881,6 +1881,52 @@ describe('W30-W52 — CSS/Plattform/Verdrahtung (#43 Bündel 2/3, A74-A76)', () 
   });
 });
 
+describe('W53-W63 — Regel-Ratsche P1 (#68, A77-A79)', () => {
+  const FIXTURES = {
+    W53: ['return arguments[0];', 'return auftrag.arguments || {};'],
+    W54: ['with (obj) { x(); }', 'return datum.with({ day: 1 });'],
+    W55: ['aussen: for (;;) { break aussen; }', 'for (;;) { break; }'],
+    W56: ['const s = new Proxy(state, {});', 'const s = structuredClone(state);'],
+    W57: ['d.toLocaleString();', "d.toLocaleString('de-DE');"],
+    W58: ['void speichere();', 'await speichere();'],
+    W59: ['z-index: 9999;', 'z-index: 100;'],
+    W60: ['@media (max-width: 600px) { }', '@media print { }'],
+    W61: ["localStorage.setItem('x', 'y');", "applyValue('feld', 'y', 'addon');"],
+    W62: ['--blatt-breite: 800px;', 'color: var(--blatt-text);'],
+    W63: ["document.dispatchEvent(new CustomEvent('dinbrief:neu'));", 'bus.publish(Events.DOCUMENT_CHANGED);'],
+  };
+  it('jede Regel trifft ihren Verstoß und lässt die erlaubte Form durch', async () => {
+    const data = await (await fetch('/tools/antipatterns/web.json')).json();
+    for (const [id, [positiv, negativ]] of Object.entries(FIXTURES)) {
+      const rule = data.rules.find((/** @type {any} */ r) => r.id === id);
+      assert(rule, `${id} existiert`);
+      const re = new RegExp(rule.pattern);
+      assert(re.test(positiv), `${id} findet: ${positiv}`);
+      assert(!re.test(negativ), `${id} lässt durch: ${negativ}`);
+      assert(new RegExp(rule.ignore_line_pattern).test(`// ${positiv}`), `${id} ignoriert Kommentare`);
+    }
+  });
+  it('Zähler-Ratschen frieren den Bestand ein (nur sinkend)', async () => {
+    const data = await (await fetch('/tools/antipatterns/web.json')).json();
+    const max = Object.fromEntries(data.rules.map((/** @type {any} */ r) => [r.id, r.max_violations]));
+    assertEqual(max.W58, 36, 'W58 void-Fire-and-Forget');
+    assertEqual(max.W59, 3, 'W59 z-index ueber 100');
+    assertEqual(max.W60, 2, 'W60 Breiten-Breakpoints');
+    assertEqual(max.W63, 1, 'W63 EventBus-Umgehung');
+  });
+  it('Ausnahmen tragen Begründung und Ablaufdatum', async () => {
+    for (const datei of ['base', 'web', 'project']) {
+      const data = await (await fetch(`/tools/antipatterns/${datei}.json`)).json();
+      for (const rule of data.rules) {
+        for (const ex of rule.exemptions || []) {
+          assert(ex.reason && ex.reason.trim(), `${rule.id} Ausnahme ${ex.file} hat reason`);
+          assert(/^\d{4}-\d{2}-\d{2}$/.test(ex.expires || ''), `${rule.id} Ausnahme ${ex.file} hat expires`);
+        }
+      }
+    }
+  });
+});
+
 describe('Popover: geschlossene Overlays blockieren keine Klickfläche', () => {
   it('belegt im geschlossenen Zustand keinen Layout-Kasten', () => {
     const popovers = [...document.querySelectorAll('[popover]')];

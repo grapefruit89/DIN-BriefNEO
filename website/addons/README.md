@@ -30,4 +30,5 @@ nicht verändern.
 | `girocode/` | EPC069-12-GiroCode als SVG |
 | `testbrief/` | Popkultur-Testbrief-Generator |
 | `bezugszeichen/` | Bezugszeichenzeile — vorbereitet, inaktiv (#49), kein Rendering |
+| `vorlagen/` | Brief-Vorlagen als Popover-Dropdown (#48) |
 | `debug-panel/` | Debug-Panel-Werte (Schalter „Debug-Panel“); Markup/CSS statisch im Kern, FOUC-Guard |

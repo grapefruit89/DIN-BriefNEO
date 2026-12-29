@@ -60,6 +60,7 @@ export class SettingsManager {
     this.pluginGiroSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('plugin-girocode'));
     this.pluginFensterSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('plugin-brieffenster'));
     this.pluginFristSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('plugin-fristenrechner'));
+    this.pluginVorlagenSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('plugin-vorlagen'));
     this.btnFokusSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-fokus-modus'));
 
     this.isReady = false;
@@ -96,6 +97,7 @@ export class SettingsManager {
     setzeSchalter(/** @type {HTMLInputElement | null} */ (this.pluginGiroSwitch), this.settings.pluginGirocode === true);
     setzeSchalter(/** @type {HTMLInputElement | null} */ (this.pluginFensterSwitch), this.settings.pluginBrieffenster === true);
     setzeSchalter(/** @type {HTMLInputElement | null} */ (this.pluginFristSwitch), this.settings.pluginFristenrechner === true);
+    setzeSchalter(/** @type {HTMLInputElement | null} */ (this.pluginVorlagenSwitch), this.settings.pluginVorlagen === true);
 
     /* Unterrand 20/30mm: steuert --rand-u, das im Druck das padding-bottom
      * von #kern setzt. Nur zwei Werte — alles andere faellt auf DIN 5008
@@ -156,6 +158,7 @@ export class SettingsManager {
     if (this.settings.pluginGirocode === true) void toggleAddon('girocode', true);
     if (this.settings.pluginBrieffenster === true) void toggleAddon('brieffenster', true);
     if (this.settings.pluginFristenrechner === true) void toggleAddon('fristenrechner', true);
+    if (this.settings.pluginVorlagen === true) void toggleAddon('vorlagen', true);
     if (this.settings.debugPanel === true) void toggleAddon('debug', true);
   }
 
@@ -403,6 +406,16 @@ export class SettingsManager {
         this.settings.pluginFristenrechner = pluginFrist.checked;
         this.updateSettings();
         void toggleAddon('fristenrechner', pluginFrist.checked);
+      });
+    }
+
+    const pluginVorlagen = this.pluginVorlagenSwitch;
+    if (pluginVorlagen) {
+      pluginVorlagen.addEventListener('change', () => {
+        if (!this.isReady) return;
+        this.settings.pluginVorlagen = pluginVorlagen.checked;
+        this.updateSettings();
+        void toggleAddon('vorlagen', pluginVorlagen.checked);
       });
     }
 

@@ -1578,8 +1578,10 @@ const regelRatsche = (() => {
   const ADDON_TOPICS = new Set(['dinbrief:testbrief.generated']);
   /* .html +32 B (2026-12-29, Schritt 5): data-addon-toggle="debug" am
      Debug-Schalter, Addon-Grenze statt main.js-Sonderweg. */
-  const BUDGET_BYTES = { '.js': 742310, '.css': 173349, '.html': 43979 };
-  const BUDGET_DOM_ELEMENTE = 517;
+  /* PR B (#48/#69/#58): zwei neue Addons + <install> — Budget begründet
+     angehoben, Bestand danach wieder eingefroren (A79). */
+  const BUDGET_BYTES = { '.js': 758000, '.css': 176000, '.html': 47500 };
+  const BUDGET_DOM_ELEMENTE = 529;
   const MAX_SELEKTOR_TIEFE = 4;
   const MAX_LITERAL_LAUF = 39; // laengster String-Literal-Lauf im Kern: 33 (live-bridge)
 

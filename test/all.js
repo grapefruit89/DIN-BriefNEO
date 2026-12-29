@@ -39,6 +39,7 @@ import { ibanGueltig } from '../website/addons/geschaeftsangaben/geschaeftsangab
 import { fensterGeometrie, pruefeFensterPassung, stempelSvg, umschlagGeometrie, UMSCHLAG, activate as fensterActivate, dispose as fensterDispose } from '../website/addons/brieffenster/brieffenster.js';
 import { berechneFrist, feiertage, feiertagName, fristSatz, naechsterWerktag, activate as fristActivate, dispose as fristDispose } from '../website/addons/fristenrechner/fristenrechner.js';
 import { activate as giroActivate, dispose as giroDispose } from '../website/addons/girocode/girocode.js';
+import { activate as vorlagenActivate, dispose as vorlagenDispose, leseVorlagen, markierePlatzhalter } from '../website/addons/vorlagen/vorlagen.js';
 
 /* STORAGE_KEYS.draft ('din_draft_current') ist der autoritative Draft-Key. */
 const DRAFT_KEY = STORAGE_KEYS.draft;
@@ -8339,6 +8340,24 @@ describe('Fristenrechner-Addon (§ 193 BGB, offline)', () => {
 });
 
 describe('Addon-Lebenszyklus (activate/dispose)', () => {
+  it('Vorlagen-Popover: Templates, Invoker, Bestätigung statt Überschreiben (#48)', async () => {
+    const html = await (await fetch('/website/addons/vorlagen/vorlagen.html')).text();
+    const vorlagen = leseVorlagen(new DOMParser().parseFromString(html, 'text/html'));
+    assertEqual(vorlagen.length, 5, 'fünf Vorlagen als <template>');
+    assert(vorlagen.every((v) => v.felder.betreff && v.felder.text), 'Betreff/Text gefüllt');
+    assert(markierePlatzhalter('bis [Datum] <b>').includes('<mark class="vorlage-platzhalter">[Datum]</mark>'), 'Platzhalter erkennbar');
+    assert(!markierePlatzhalter('<b>').includes('<b>'), 'HTML wird escaped');
+    await vorlagenActivate();
+    const knopf = document.querySelector('#addon-vorlagen button');
+    assertEqual(knopf?.getAttribute('command'), 'toggle-popover', 'Öffnen deklarativ ohne JS');
+    assertEqual(knopf?.getAttribute('commandfor'), 'addon-vorlagen-popover', 'Invoker-Ziel');
+    const popover = document.getElementById('addon-vorlagen-popover');
+    assert(popover?.hasAttribute('popover'), 'natives Popover');
+    vorlagenDispose();
+    assert(!document.getElementById('addon-vorlagen'), 'dispose entfernt restlos');
+    assert(!document.getElementById('addon-vorlagen-css'), 'CSS entfernt');
+  });
+
   it('GiroCode und Fristenrechner erscheinen und verschwinden restlos', async () => {
     /** @param {HTMLLinkElement} link */
     const warteAufCss = (link) => new Promise((ok, fehler) => {

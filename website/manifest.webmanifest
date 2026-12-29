@@ -3,6 +3,7 @@
   "short_name": "DIN-BriefNEO",
   "description": "Normgerechter, datenschutzfreundlicher Brief-Editor nach DIN 5008. Daten bleiben lokal.",
   "lang": "de",
+  "id": ".",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

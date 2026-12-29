@@ -8358,6 +8358,16 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
     assert(!document.getElementById('addon-vorlagen-css'), 'CSS entfernt');
   });
 
+  it('Install-Element deklarativ, Manifest-id, kein Service Worker (#69)', async () => {
+    const html = await (await fetch('/website/index.html')).text();
+    assert(html.includes('<install>'), '<install> im HTML, kein JS-Polyfill');
+    assert(html.includes('Browser-Menü'), 'Fallback ohne Support ist ehrlicher Hinweis');
+    const manifest = await (await fetch('/website/manifest.webmanifest')).json();
+    assertEqual(manifest.id, '.', 'Manifest trägt explizite id (Voraussetzung <install>)');
+    const main = await (await fetch('/website/js/main.js')).text();
+    assert(!main.includes('serviceWorker'), 'kein Service Worker durch die Hintertür');
+  });
+
   it('GiroCode und Fristenrechner erscheinen und verschwinden restlos', async () => {
     /** @param {HTMLLinkElement} link */
     const warteAufCss = (link) => new Promise((ok, fehler) => {

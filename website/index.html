@@ -195,6 +195,14 @@
           </label>
           <a class="seitenleiste-link" href="https://github.com/grapefruit89/DIN-BriefNEO" target="_blank" rel="noopener noreferrer">Projekt auf GitHub</a>
 
+          <!-- #69: Deklaratives <install> (Chrome 158), 0 Zeilen JS, kein
+               Service Worker. Ohne Support bleibt der Fallback-Text als
+               ehrlicher Hinweis aufs Browser-Menü, kein toter Button. -->
+          <details class="seitenleiste-einklapp">
+            <summary class="seitenleiste-label">App installieren</summary>
+            <install><span class="seitenleiste-unterzeile">Installation über das Browser-Menü (App installieren).</span></install>
+          </details>
+
           <details class="seitenleiste-einklapp">
             <summary class="seitenleiste-label">Geoapify API-Key</summary>
             <label for="input-geoapify-key" class="seitenleiste-unterzeile">Optional für Adressvorschläge</label>

@@ -7,7 +7,7 @@
  * Oberfläche; keine Netzabfragen, keine Bibliothek.
  */
 
-import { Events, entferneBefehl, eventBus, registriereBefehl } from '../../js/core.js';
+import { Events, entferneBefehl, eventBus, haengeStylesheetEin, registriereBefehl, zeigeWennGestylt } from '../../js/core.js';
 import { commitElement } from '../../js/state-binding.js';
 
 const WOCHENTAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
@@ -212,41 +212,6 @@ export function dispose() {
 }
 
 /**
- * Haengt das Addon-Stylesheet als <link> ein. Ein <style>-Knoten waere unter
- * `style-src 'self'` blockiert (CSP in index.html).
- * @returns {HTMLLinkElement}
- */
-function ensureStylesheet() {
-  const vorhanden = /** @type {HTMLLinkElement | null} */ (document.getElementById(CSS_ID));
-  if (vorhanden) return vorhanden;
-  const link = document.createElement('link');
-  link.id = CSS_ID;
-  link.rel = 'stylesheet';
-  link.href = new URL('./fristenrechner.css', import.meta.url).href;
-  document.head.append(link);
-  return link;
-}
-
-/**
- * Macht das Panel sichtbar, sobald das Stylesheet geladen ist — bei einem
- * Ladefehler ebenfalls, lieber ungestylt als unsichtbar.
- * @param {HTMLElement} panel @param {HTMLLinkElement} link
- */
-function zeigeWennGestylt(panel, link) {
-  const bereit = () => { panel.hidden = false; };
-  /* Der Ladezustand wird NICHT ueber die CSSOM-Eigenschaft des Link-Elements
-     geprueft: das englische Wort dafuer ist im Projekt als Begriff gesperrt
-     (IMR-Vokabular, kanonisch „Blatt"). Stattdessen haengt ein Attribut am
-     Link, gesetzt vom load-Handler, den diese Funktion selbst registriert. */
-  if (link.dataset.geladen === 'ja') { bereit(); return; }
-  link.addEventListener('load', () => {
-    link.dataset.geladen = 'ja';
-    bereit();
-  }, { once: true });
-  link.addEventListener('error', bereit, { once: true });
-}
-
-/**
  * @param {{ signal?: AbortSignal }} [ctx]
  * @returns {() => void}
  */
@@ -254,7 +219,7 @@ export function activate(ctx = {}) {
   dispose();
   if (typeof document === 'undefined') return () => {};
 
-  const stil = ensureStylesheet();
+  const stil = haengeStylesheetEin(CSS_ID, new URL('./fristenrechner.css', import.meta.url).href);
 
   const panel = document.createElement('section');
   panel.id = PANEL_ID;

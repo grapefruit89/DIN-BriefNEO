@@ -29,3 +29,4 @@ nicht verändern.
 | `geschaeftsangaben/` | Fußzeile nach § 35a GmbHG |
 | `girocode/` | EPC069-12-GiroCode als SVG |
 | `testbrief/` | Popkultur-Testbrief-Generator |
+| `bezugszeichen/` | Bezugszeichenzeile — vorbereitet, inaktiv (#49), kein Rendering |

@@ -1,0 +1,15 @@
+/* Bezugszeichenzeile (Issue #49) — vorbereitet, inaktiv.
+   Dieses Stylesheet wird nirgends geladen: kein <link> in index.html,
+   kein Import im Kern, activate() injiziert es nicht. Es hält nur die
+   Geometrie fest, damit eine spätere Aktivierung nicht bei null anfängt.
+   Aktivierung ist eine ausdrückliche Nutzer-Entscheidung (G6). */
+
+.bezugszeichenzeile {
+  /* Unter Anschriftfeld/Informationsblock, oberhalb des Briefkerns.
+     Die Kern-Tokens bleiben die einzige Geometrie-Wahrheit. */
+  inset-block-start: calc(var(--geometrie-infoblock-y-b-mm) * 1mm);
+  inset-inline: calc(25 * 1mm) calc(20 * 1mm);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  column-gap: calc(5 * 1mm);
+}

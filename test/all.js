@@ -7114,9 +7114,9 @@ describe('Sidebar-Bereinigung 2026-12-14: Brief, Einstellungen, Kopf, Popover', 
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const hinweis = doc.getElementById('mobil-hinweis');
     assert(hinweis, '#mobil-hinweis existiert');
-    assertEqual(hinweis.tagName, 'DETAILS', 'Hinweis ist natives details (schliessbar ohne JS)');
-    assert(hinweis.querySelector('summary'), 'Hinweis hat summary zum Schliessen');
-    assert(hinweis.classList.contains('nicht-drucken'), 'Hinweis ist als nicht-drucken markiert');
+    assertEqual(hinweis?.tagName, 'DETAILS', 'Hinweis ist natives details (schliessbar ohne JS)');
+    assert(hinweis?.querySelector('summary'), 'Hinweis hat summary zum Schliessen');
+    assert(hinweis?.classList.contains('nicht-drucken'), 'Hinweis ist als nicht-drucken markiert');
     const css = await (await fetch('/website/css/base.css')).text();
     assert(css.includes('@media (max-width: 900px), (pointer: coarse)'), 'Einblendung per Media Query (schmal oder grober Zeiger)');
     assert(/\.mobil-hinweis \{\s*display: none;/.test(css), 'auf Desktop nicht vorhanden');

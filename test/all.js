@@ -8210,6 +8210,15 @@ describe('CalVer: Version ist ein Datum, eine Quelle (#45)', () => {
   });
 });
 
+
+describe('Aussendarstellung: Titel sagt, was es ist (#39)', () => {
+  it('Seitentitel und og:title ohne Pure Refactored', async () => {
+    const html = await (await fetch('/website/index.html')).text();
+    assert(html.includes('<title translate="no">DIN-BriefNEO – Brief-Editor nach DIN 5008</title>'), 'nutzerverstaendlicher Seitentitel');
+    assert(!html.includes('Pure Refactored'), 'alter Titel Pure Refactored noch vorhanden');
+  });
+});
+
 describe('G10: Nur Chromium 158+ (Nutzer-Gesetz)', () => {
   it('Doktrin steht in AGENTS, Law-Catalog und Baseline-Guideline', async () => {
     const [agents, katalog, guideline, paket] = await Promise.all([

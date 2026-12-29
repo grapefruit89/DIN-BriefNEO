@@ -5,8 +5,13 @@
 <h1 align="center">DIN-BriefNEO</h1>
 
 <p align="center">
-  <strong>Open-Source DIN-5008-Briefgenerator (Form A & Form B) als reine W3C-Web-Applikation.</strong><br>
-  Wartungsfrei auf Lebenszeit. Ohne Backend. Keine Frameworks. Keine npm-Laufzeitabhängigkeiten.
+  <strong>Normgerechte Briefe nach DIN 5008 schreiben, drucken, als PDF speichern — Form A und Form B.</strong><br>
+  Kostenlos, ohne Konto, ohne Installation: Die App läuft im Browser (Chromium 158+),
+  und deine Daten bleiben lokal auf deinem Rechner.
+</p>
+
+<p align="center">
+  <img src="website/og-image.png" width="720" alt="DIN-BriefNEO: Brief-Editor nach DIN 5008">
 </p>
 
 <p align="center">

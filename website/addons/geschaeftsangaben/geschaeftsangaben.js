@@ -3,7 +3,9 @@
 
 import { infoLog } from '../../js/core.js';
 import { feldWert, ibanGueltig } from '../../js/field.js';
+
 export { ibanGueltig };
+
 import { applyValue } from '../../js/state-binding.js';
 
 /* addons/geschaeftsangaben/geschaeftsangaben.js

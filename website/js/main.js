@@ -13,7 +13,7 @@ import { Field } from './field.js';
 import { FontFeature } from './font-feature.js';
 import { applyLetterDate, formatTelefonnummer } from './format.js';
 import { initGeoapifyAddon } from './geoapify-addon.js';
-import { initImportExport, load, loadJSON, MetadataService, remove, requestPersistentStorage, save, STORAGE_KEYS } from './persistence.js';
+import { initImportExport, load, loadJSON, MetadataService, remove, requestPersistentStorage, STORAGE_KEYS, save } from './persistence.js';
 import { SalutationFeature } from './salutation.js';
 import { initAgentenHilfe, SettingsManager } from './settings.js';
 import { SignatureFeature } from './signature.js';

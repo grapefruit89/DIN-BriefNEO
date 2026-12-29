@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "layer": "web",
   "id_space": "JSON-IDs (W*) bleiben. Normative IDs nur in catalog_ref.",
   "description": "Web-Mechanik-Sonden. In website/css/*.css gilt 100 % OKLCH / light-dark() / color-mix() (W4-W6 als HARD BAN). Norm: Immutable-Law-Catalog.",
@@ -928,8 +928,8 @@
       "severity": "critical",
       "check": "regex",
       "category": "platform",
-      "description": "Direktes showModal/showPopover ist HARD BAN A76 mit benannten Ausnahmen (zustandsgetriebener Tab-Lock, Import-Dialog, Core-Wrapper). Ersatz: commandfor/command.",
-      "pattern": "\\.(?:showModal|showPopover)\\s*\\(",
+      "description": "Direktes showModal/showPopover/show (nicht-modal) ist HARD BAN A76/A80 mit benannten Ausnahmen (zustandsgetriebener Tab-Lock, Import-Dialog, Core-Wrapper). Ersatz: commandfor/command (show-modal).",
+      "pattern": "\\.(?:showModal|showPopover|show)\\s*\\(",
       "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
       "file_patterns": [
         "*.js"
@@ -1164,6 +1164,191 @@
       "max_violations": 1,
       "exemptions": [],
       "replacement": "bus.publish(Events.*)"
+    },
+    {
+      "id": "W64",
+      "catalog_ref": [
+        "A80"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "css",
+      "description": "filter: invert() in jeder Stärke ist HARD BAN A80 (G3 Nachtgesetz, kein Invertieren). Ersatz: Nacht-Tokens/oklch.",
+      "pattern": "filter\\s*:[^;}]*\\binvert\\s*\\(",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.css"
+      ],
+      "max_violations": 0,
+      "exemptions": []
+    },
+    {
+      "id": "W65",
+      "catalog_ref": [
+        "A80"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "html",
+      "description": "Div/Span-als-Button (role=button/tabindex/onclick) ist HARD BAN A80. Ersatz: natives button mit commandfor/command.",
+      "pattern": "<(div|span)\\b[^>]*\\b(role\\s*=\\s*[\\\"']button|tabindex|onclick)",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.html",
+        "*.js"
+      ],
+      "max_violations": 0,
+      "exemptions": []
+    },
+    {
+      "id": "W66",
+      "catalog_ref": [
+        "A80"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "Globale window/globalThis-Zustände sind Ratsche A80, Bestand 3 eingefroren (dinApi, Boot-Fingerprint-Naht x2), nur sinkend. Ersatz: Modulzustand/Registry.",
+      "pattern": "\\(window\\)\\.\\w+\\s*=|\\(globalThis\\)|\\bwindow\\.\\w+\\s*=(?!=)|\\bglobalThis\\.\\w+\\s*=(?!=)",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 3,
+      "exemptions": []
+    },
+    {
+      "id": "W67",
+      "catalog_ref": [
+        "A80"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "Direkte letterState-Mutation außerhalb state.js ist HARD BAN A80. Ersatz: setWert/setMeta/applyValue über die Zustands-Naht.",
+      "pattern": "letterState(?:\\.\\w+|\\[[^\\]]*\\])+\\s*(?:\\+=|-=|\\+\\+|--|=(?!=))|letterState\\.\\w+\\.(?:push|add|delete|clear|splice)\\s*\\(|delete\\s+letterState",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 0,
+      "exemptions": [
+        {
+          "file": "website/js/state.js",
+          "pattern": "letterState",
+          "reason": "state.js ist die einzige Schreibstelle des letterState (SSoT-Naht)",
+          "expires": "2027-06-30"
+        }
+      ]
+    },
+    {
+      "id": "W68",
+      "catalog_ref": [
+        "A80"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "localStorage/sessionStorage außerhalb Persistenz-Schicht ist HARD BAN A80 mit benannten Ausnahmen (Pre-Paint-Boot, Debug-Diagnose, Geo-Cache-Eigentümer, Core-Helfer). Ersatz: load/save/remove aus persistence.js.",
+      "pattern": "\\b(localStorage|sessionStorage)\\s*(?:\\.\\w+|\\[)",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 0,
+      "exemptions": [
+        {
+          "file": "website/js/persistence.js",
+          "pattern": "localStorage",
+          "reason": "Persistenz-Schicht bzw. benannte Altzugriffe, Abbau ueber load/save/remove",
+          "expires": "2027-06-30"
+        },
+        {
+          "file": "website/js/boot.js",
+          "pattern": "localStorage",
+          "reason": "Persistenz-Schicht bzw. benannte Altzugriffe, Abbau ueber load/save/remove",
+          "expires": "2027-06-30"
+        },
+        {
+          "file": "website/js/boot-state.js",
+          "pattern": "localStorage",
+          "reason": "Persistenz-Schicht bzw. benannte Altzugriffe, Abbau ueber load/save/remove",
+          "expires": "2027-06-30"
+        },
+        {
+          "file": "website/js/core.js",
+          "pattern": "localStorage",
+          "reason": "Persistenz-Schicht bzw. benannte Altzugriffe, Abbau ueber load/save/remove",
+          "expires": "2027-06-30"
+        },
+        {
+          "file": "website/js/debug-panel.js",
+          "pattern": "localStorage",
+          "reason": "Persistenz-Schicht bzw. benannte Altzugriffe, Abbau ueber load/save/remove",
+          "expires": "2027-06-30"
+        },
+        {
+          "file": "website/js/geo-cache.js",
+          "pattern": "localStorage",
+          "reason": "Persistenz-Schicht bzw. benannte Altzugriffe, Abbau ueber load/save/remove",
+          "expires": "2027-06-30"
+        }
+      ]
+    },
+    {
+      "id": "W69",
+      "catalog_ref": [
+        "A80"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "Kern-Import aus website/addons/ außerhalb der Registry (addons.js) ist HARD BAN A80 (Import-Graph/Löschbarkeit). Ersatz: ADDON_REGISTRY oder Kernmodul.",
+      "pattern": "(?:from\\s+|import\\s*\\()\\s*['\\\"][^'\\\"]*addons/",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 0,
+      "exemptions": [
+        {
+          "file": "website/js/addons.js",
+          "pattern": "addons/",
+          "reason": "Registry ist der einzige Kern-zu-Addon-Einhaengepunkt",
+          "expires": "2027-06-30"
+        }
+      ]
+    },
+    {
+      "id": "W70",
+      "catalog_ref": [
+        "A80"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "Addon-zu-Addon-Import ist HARD BAN A80 (Löschbarkeit). Ersatz: gemeinsame Logik in den Kern, Registry-Dispatcher.",
+      "pattern": "(?:from\\s+|import\\s*\\()\\s*['\\\"]\\.\\./(?!.*\\.css)[a-z-]+/",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "max_violations": 0,
+      "exemptions": [
+        {
+          "file": "website/js/addons.js",
+          "pattern": "addons/",
+          "reason": "Registry ist der einzige Kern-zu-Addon-Einhaengepunkt",
+          "expires": "2027-06-30"
+        }
+      ]
     }
   ]
 }

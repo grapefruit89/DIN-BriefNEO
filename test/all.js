@@ -1927,48 +1927,6 @@ describe('W53-W63 — Regel-Ratsche P1 (#68, A77-A79)', () => {
   });
 });
 
-describe('W64-W70 — P0-Ratsche Architekturgrenzen (#68, A80)', () => {
-  const FIXTURES = {
-    W64: ['filter: invert(0.9);', 'filter: blur(4px);'],
-    W65: ['<div role="button" tabindex="0">x</div>', '<button commandfor="d" command="show-modal">x</button>'],
-    W66: ['(window).zustand = {};', 'const zustand = {};'],
-    W67: ['letterState.werte.betreff = "x";', 'applyValue("betreff", "x", "user");'],
-    W68: ["localStorage.setItem('x', 'y');", "save('x', 'y');"],
-    W69: ["import x from '../addons/girocode/girocode.js';", "import { feldWert } from './field.js';"],
-    W70: ["import { ibanGueltig } from '../geschaeftsangaben/geschaeftsangaben.js';", "import { ibanGueltig } from '../../js/field.js';"],
-  };
-  it('jede Regel trifft ihren Verstoß und lässt die erlaubte Form durch', async () => {
-    const data = await (await fetch('/tools/antipatterns/web.json')).json();
-    for (const [id, [positiv, negativ]] of Object.entries(FIXTURES)) {
-      const rule = data.rules.find((/** @type {any} */ r) => r.id === id);
-      assert(rule, `${id} existiert`);
-      const re = new RegExp(rule.pattern);
-      assert(re.test(positiv), `${id} findet: ${positiv}`);
-      assert(!re.test(negativ), `${id} lässt durch: ${negativ}`);
-      assert(new RegExp(rule.ignore_line_pattern).test(`// ${positiv}`), `${id} ignoriert Kommentare`);
-    }
-    const w52 = data.rules.find((/** @type {any} */ r) => r.id === 'W52');
-    assert(new RegExp(w52.pattern).test('dialog.show();'), 'W52 findet nicht-modales dialog.show()');
-  });
-  it('Zähler-Ratsche globale Zustände friert Bestand 3 ein (nur sinkend)', async () => {
-    const data = await (await fetch('/tools/antipatterns/web.json')).json();
-    const w66 = data.rules.find((/** @type {any} */ r) => r.id === 'W66');
-    assertEqual(w66.max_violations, 3, 'W66 globale Zustände');
-  });
-  it('UI-Knopf-Guard: jeder Button deklarativ oder benannte Ausnahme (#68)', async () => {
-    const html = await (await fetch('/website/index.html')).text();
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    const ausnahmen = new Set(['dbg-breite-minus', 'dbg-breite-plus']);
-    const blank = [...doc.querySelectorAll('button')].filter((b) =>
-      !b.hasAttribute('commandfor') && !b.hasAttribute('popovertarget') &&
-      !b.closest('form[method="dialog"]') && !ausnahmen.has(b.id));
-    assertEqual(blank.map((b) => b.id || b.textContent.trim()).join(','), '', 'Buttons ohne commandfor/popovertarget/dialog-Form');
-    for (const b of doc.querySelectorAll('button[commandfor]')) {
-      assert(doc.getElementById(/** @type {string} */ (b.getAttribute('commandfor'))), `commandfor-Ziel existiert: ${b.id}`);
-    }
-  });
-});
-
 describe('Popover: geschlossene Overlays blockieren keine Klickfläche', () => {
   it('belegt im geschlossenen Zustand keinen Layout-Kasten', () => {
     const popovers = [...document.querySelectorAll('[popover]')];

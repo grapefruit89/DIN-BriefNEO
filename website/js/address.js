@@ -1037,9 +1037,12 @@ function schreibeGeparsteAdresse(adresse) {
     if (!(el instanceof HTMLInputElement)) continue;
     let wert = werte[id];
     if (el.maxLength > 0) wert = wert.slice(0, el.maxLength);
-    if (applyValue(id, wert, 'logic')) {
+    /* Paste ist eine ausdrückliche Nutzeraktion, keine stille Logik:
+       Origin 'user', sonst blockiert das Eigentümer-Gate (#57)
+       das Nutzerfeld empfaenger-name. */
+    if (applyValue(id, wert, 'user')) {
       geaendert = true;
-      eventBus.publish(Events.DOCUMENT_CHANGED, { origin: 'logic', feld: id });
+      eventBus.publish(Events.DOCUMENT_CHANGED, { origin: 'user', feld: id });
     }
   }
   if (geaendert) eventBus.publish(Events.DOCUMENT_SAVE_REQUESTED, { debounce: false });

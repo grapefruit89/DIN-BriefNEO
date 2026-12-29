@@ -8695,7 +8695,7 @@ describe('Druck-Bündel #52/#53/#61: Kalibrierung, Signatur-Slot, Angriffs-Fixtu
       _meta: { schema: [...DOCUMENT_SCHEMA_V5] },
       /* Toggle-Felder sind Boolean (Schema v5); '' waere ungueltig und der
          Import wuerde zu Recht ablehnen — Testdaten muessen echt sein. */
-      fields: DOCUMENT_SCHEMA_V5.map((f) => f.startsWith('toggle-') ? false : ''),
+      fields: DOCUMENT_SCHEMA_V5.map((/** @type {string} */ f) => f.startsWith('toggle-') ? false : ''),
       layout: { form: 'form-b', marks: true },
       signature: { transform: { x: 40, y: 180, scale: 9, rot: 90 } }
     });

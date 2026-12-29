@@ -1568,7 +1568,7 @@ export const { checkIds } = idRegister;
  * Fehlalarme erzeugen wuerden und deshalb hier als Strukturpruefung laufen:
  * EventBus-Topic-Katalog, Addon-Vertrag (dispose/lazy), Selektor-Tiefe,
  * Motor-Datenkatalog-Heuristik, repository.yaml-Pfade, Ausnahme-Ablaufdatum,
- * Fixture-Paar-Pflicht ab W53, Byte-/DOM-Budgets, Multi-Tab-Guard-Bestand.
+ * Fixture-Paar-Pflicht ab W2, Byte-/DOM-Budgets, Multi-Tab-Guard-Bestand.
  * Jede Schwelle ist der gemessene Bestand auf main c78ec24 (2026-12-29),
  * eingefroren: Wachstum bricht das Gate, Senken ist jederzeit erlaubt.
  */
@@ -1662,11 +1662,7 @@ const regelRatsche = (() => {
       if (!hatActivate && !hatRun) v(relFile, `Addon "${r.id}" exportiert weder activate() noch run() — Vertrag gebrochen (A79).`);
       if (hatActivate) {
         const hatDispose = /export\s+(?:async\s+)?function\s+dispose\b/.test(src);
-        const hatSignal = /ctx\??\.signal\.addEventListener\(\s*['"]abort['"]/.test(src);
-        const gibtCleanupZurueck = /return\s*\(\s*\)\s*=>/.test(src);
-        if (!hatDispose && !hatSignal && !gibtCleanupZurueck) {
-          v(relFile, `Addon "${r.id}" hat activate() ohne Abbruchweg (dispose-Export, ctx.signal-abort oder Cleanup-Rueckgabe) — Reste nach Abschalten (A79).`);
-        }
+        if (!hatDispose) v(relFile, `Addon "${r.id}" ohne dispose-Export — Vertrag #82 vereinheitlicht.`);
       }
     }
     /* Lazy: Kern importiert Addons nie statisch, index.html laedt keine Addon-Assets. */
@@ -1768,14 +1764,14 @@ const regelRatsche = (() => {
       }
     }
 
-    /* --- Fixture-Paar-Pflicht ab W53 (aeltere Regeln: Rest-Issue) --- */
+    /* --- Fixture-Paar-Pflicht ab W2 (aeltere Regeln: Rest-Issue) --- */
     const testSrc = lies(root, 'test/all.js') || '';
     let webDoc = { rules: [] };
     try { webDoc = JSON.parse(lies(root, 'tools/antipatterns/web.json') || '{}'); } catch { /* oben gemeldet */ }
     for (const rule of webDoc.rules || []) {
       const m = /^W(\d+)$/.exec(rule.id || '');
-      if (m && Number(m[1]) >= 53 && !new RegExp(`\\b${rule.id}:\\s*\\[`).test(testSrc)) {
-        v('test/all.js', `Regel ${rule.id} ohne Positiv-/Negativ-Fixture in test/all.js — Fixture-Paar ist Pflicht ab W53 (A79).`);
+      if (m && Number(m[1]) >= 2 && !new RegExp(`\\b${rule.id}:\\s*\\[`).test(testSrc)) {
+        v('test/all.js', `Regel ${rule.id} ohne Positiv-/Negativ-Fixture in test/all.js — Fixture-Paar ist Pflicht ab W2 (A79).`);
       }
     }
 

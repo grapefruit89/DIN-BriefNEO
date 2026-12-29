@@ -1079,13 +1079,13 @@
       "severity": "critical",
       "check": "regex",
       "category": "css",
-      "description": "z-index ueber 100 ist Budget-Ratsche A78, Bestand 3 eingefroren (9999/10000 Altlasten), nur sinkend. Ersatz: Popover Top-Layer oder Skala <=100.",
+      "description": "z-index ueber 100 ist Budget-Ratsche A78, Bestand 0 (#82 Altlasten auf 100 abgebaut). Ersatz: Popover Top-Layer oder Skala <=100.",
       "pattern": "z-index\\s*:\\s*(?:[2-9]\\d{2,}|\\d{4,})\\b",
       "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
       "file_patterns": [
         "*.css"
       ],
-      "max_violations": 3,
+      "max_violations": 0,
       "exemptions": [],
       "replacement": "Top-Layer / z-index <= 100"
     },

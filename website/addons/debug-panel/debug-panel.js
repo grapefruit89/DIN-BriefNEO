@@ -29,7 +29,7 @@ import { feldWert } from '../../js/field.js';
 import { aktuelleStunde, formatZahl } from '../../js/format.js';
 import { geoCacheGroesse } from '../../js/geo-cache.js';
 import { strassenSuchPfad } from '../../js/geoapify-addon.js';
-import { buildDINLetterJSON, DEFAULT_SETTINGS, load, loadJSON, speicherBytes, STORAGE_KEYS } from '../../js/persistence.js';
+import { buildDINLetterJSON, DEFAULT_SETTINGS, load, loadJSON, STORAGE_KEYS, speicherBytes } from '../../js/persistence.js';
 import { aktuelleTonalitaet, SALUTATION_TONES, salutationVarianten } from '../../js/salutation.js';
 
 /** @param {number} bytes @returns {string} */

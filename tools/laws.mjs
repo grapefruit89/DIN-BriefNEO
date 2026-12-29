@@ -1622,6 +1622,23 @@ const regelRatsche = (() => {
     const p = path.join(root, rel);
     return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null;
   }
+  /* HTML-Kommentare ohne Regex-replace entfernen (CodeQL:
+     js/incomplete-multi-character-sanitization). Index-Scan statt
+     Muster: '<!--' suchen, bis '-->' ueberspringen, Rest behalten.
+     Unterminierter Kommentar schluckt den Rest wie im Browser. */
+  function ohneHtmlKommentare(html) {
+    let out = '';
+    let i = 0;
+    for (;;) {
+      const start = html.indexOf('<!--', i);
+      if (start < 0) { out += html.slice(i); break; }
+      out += html.slice(i, start);
+      const ende = html.indexOf('-->', start + 4);
+      if (ende < 0) break;
+      i = ende + 3;
+    }
+    return out;
+  }
   function walkFiles(dir, exts, out = []) {
     if (!fs.existsSync(dir)) return out;
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -1804,7 +1821,7 @@ const regelRatsche = (() => {
         v('website', `Byte-Budget ${ext}: ${summe} > ${budget} eingefroren — Wachstum nur mit Begruendung und Budget-Anhebung im selben PR (A79).`);
       }
     }
-    const domElemente = (indexHtml.replace(/<!--[\s\S]*?-->/g, '').match(/<[a-z][\w-]*/g) || []).length;
+    const domElemente = (ohneHtmlKommentare(indexHtml).match(/<[a-z][\w-]*/g) || []).length;
     if (domElemente > BUDGET_DOM_ELEMENTE) {
       v('website/index.html', `DOM-Budget: ${domElemente} Elemente > ${BUDGET_DOM_ELEMENTE} eingefroren — neue UI-Flaeche braucht Begruendung (G6/A79).`);
     }

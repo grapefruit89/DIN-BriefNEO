@@ -108,6 +108,7 @@ docs/
 - **[[SCRATCHPAD]]** — bewusst zurückgestellte, noch nicht entschiedene Punkte (kein Backlog).
 - **`docs/meta/schema-v6.json`** — Frontmatter-Schema V6 (Pflichtfelder, Typen).
 - **[[tooling-overview]]** — Bestandsaufnahme aller Hilfswerkzeuge in `tools/`.
+- **[[FAEHIGKEITSMATRIX]]** — Fähigkeitsmatrix: Aufgaben, Dateien, Aufrufer, Entscheidungen.
 - **[[TEMPLATES]]** — Vorlagen für neue Architektur-Entscheidungen und Guides.
 
 ---
@@ -187,6 +188,7 @@ schlägt fehl, sobald eine Datei fehlt.
 - [[BRANCH-anrede-dropdown]] — BRANCH-STATUS: experiment/anrede-dropdown
 - [[DECISION-LOG-2026-H1]] — DECISION-LOG Archiv — Mai–August 2026
 - [[DECISION-LOG]] — Chronologisches Entscheidungs-Log: DECISION-LOG.md
+- [[FAEHIGKEITSMATRIX]] — Fähigkeitsmatrix — Aufgaben, Dateien, Aufrufer, Entscheidungen
 - [[Feature-Matrix]] — Feature-Matrix — aktueller Produktumfang
 - [[HANDOFF]] — PROJEKT-BRIEFING & LLM-HANDOFF: DIN-BriefNEO
 - [[ID-REGISTER]] — ID-Register — Nummernkreise, Vergabe und Auslauf

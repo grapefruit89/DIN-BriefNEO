@@ -87,3 +87,5 @@ Alle Werkzeuge sind in **5 große, in sich geschlossene Deep Modules** verschmol
 * **`tools/antipatterns/`:** Layered JSON-Regelsätze (`base.json`, `web.json`, `project.json`).
 * **`tools/data/`:** Statische Zuordnungen (`plz_states.json`).
 * **`tools/boilerplate.config.json`:** Konfiguration der Fitness-Schichten.
+* **`tools/checks.json`:** Prüf-Katalog als Daten (#55) — eine Zeile pro Sub-Gate; neues Sub-Gate = Datenzeile plus Export in `laws.mjs`.
+* **`tools/budgets.json`:** Budget-Ratsche als Daten (#60) — Byte-/DOM-/Addon-/Asset-Budgets, Wachstum bricht das Gate.

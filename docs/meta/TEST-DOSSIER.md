@@ -1,6 +1,6 @@
 ---
 id: "test-dossier"
-title: "Test-Dossier: was die 522 Fälle abdecken"
+title: "Test-Dossier: was die 537 Fälle abdecken"
 status: "active"
 type: "reference"
 created: "2026-11-15"
@@ -25,7 +25,7 @@ supersedes: []
 `node tools/content.mjs tests --check` bricht ab, wenn dieses Verzeichnis nicht
 mehr zu `test/all.js` passt.
 
-**Zahl:** 522 Fälle in 132 Gruppen.
+**Zahl:** 537 Fälle in 137 Gruppen.
 Gezählt per Textsuche über `describe(`/`it(` am Zeilenanfang — auskommentierte
 und dynamisch erzeugte Fälle zählen **nicht** mit. Die Einzelfälle stehen im
 Lauf (`node tools/runtime.mjs test`); hier steht, **wo** sie liegen und **wie
@@ -37,10 +37,10 @@ dick** ein Bereich abgedeckt ist.
 | Testbrief: Thema, Besetzung und Szenario | 19 |
 | Import/Export: DIN-Brief-JSON-Payload (pure Funktionen) | 16 |
 | Figurenkatalog & DIN-5008-Anschrift (Schema v2.1 Tuples) | 13 |
+| State: reine Funktionen & Wire-Roundtrip (D1 Stufe 1) | 12 |
 | Sanitizer: Mutation-XSS-Muster (B108) | 11 |
 | Adressblock einfuegen: Parser und Empfaengerfelder (2026-12-14) | 10 |
 | PLZ-Vorschlaege: Ausklappen ab 8, Ortsfarben (2026-11-13) | 10 |
-| State: reine Funktionen & Wire-Roundtrip (D1 Stufe 1) | 10 |
 | 51-storage: Primitive KISS Funktionen & STORAGE_KEYS | 9 |
 | Anrede-Varianten (Auswahl am Feld, 2026-11-22) | 9 |
 | formatTelefonnummer (DIN 5008 11.3.2) | 9 |
@@ -63,11 +63,14 @@ dick** ein Bereich abgedeckt ist.
 | ortsVorschlaege: eine Wahrheit fuer Feld und Debug (2026-11-22) | 5 |
 | parseDinLetterPayload — Schema-Reihenfolge | 5 |
 | SettingsManager: Drill-Down Modus-Umschaltung (Seitenleiste) | 5 |
+| Sidebar-Bereinigung 2026-12-14: Brief, Einstellungen, Kopf, Popover | 5 |
 | SignatureFeature: 2-Zustände Button & Handle-Bereinigung | 5 |
 | AddressDomain: Reine PLZ- und Adressauflösung (Phase 3) | 4 |
 | Amtliche Gemeinden je PLZ (OpenPLZ, 2026-12-10) | 4 |
 | Anlagen-Migration | 4 |
+| Bezugszeichen (Addon, vorbereitet und inaktiv, #49) | 4 |
 | Brieffenster-Addon (DIN 5008, Form A/B) | 4 |
+| D1 Stufe 3: Zustand und DOM driften nicht auseinander | 4 |
 | D1 Stufe 4: Undo/Redo als Patch-Stack | 4 |
 | D1 Stufe 6: Import ohne Reload | 4 |
 | D2: ein Wert-Schreiber, eine Allowlist (ersetzt B69-Selektor-Ratsche) | 4 |
@@ -85,7 +88,6 @@ dick** ein Bereich abgedeckt ist.
 | toggleInlineFormat — Italic | 4 |
 | Vorschlagslisten: Hoehe bis 20 mm vor den Blatt-Unterrand (2026-11-22) | 4 |
 | Agenten-Kanal ohne Debug-Port (live-bridge.js, 2026-12-02) | 3 |
-| D1 Stufe 3: Zustand und DOM driften nicht auseinander | 3 |
 | Datum überlebt den Reload (F5, Batch 05) | 3 |
 | DraftManager: Anlagen-Restore (M2 Datenverlust-Fix) | 3 |
 | DraftManager: Sanitizing (XSS-Schutz, echte Route localStorage → loadDraft) | 3 |
@@ -98,7 +100,6 @@ dick** ein Bereich abgedeckt ist.
 | resetDraft — Privacy (Briefdaten vs. Präferenzen) | 3 |
 | Schalter-Semantik: eine Regel statt drei (B65) | 3 |
 | Schlussblock untrennbar (Issue #51) | 3 |
-| Sidebar-Bereinigung 2026-12-14: Brief, Einstellungen, Kopf, Popover | 3 |
 | Strassen-Autovervollstaendigung (Geoapify) | 3 |
 | Strukturvertrag liegt nicht in der Design-Schicht (Befund B15) | 3 |
 | Tab-Sperre (B81, 2026-12-07) | 3 |
@@ -139,14 +140,18 @@ dick** ein Bereich abgedeckt ist.
 | tools/measure.mjs (pdf-Modus) | 2 |
 | Unterrand (20/30) | 2 |
 | W1 — Kommentare | 2 |
+| W12-W29 — JS/HTML-Altlasten (#43 Bündel 1, A72/A73) | 2 |
+| W30-W52 — CSS/Plattform/Verdrahtung (#43 Bündel 2/3, A74-A76) | 2 |
 | WYSIWYG — Bildschirm und Druck gleich | 2 |
 | Zahlen lesbar machen (Tausendertrennung, 2026-11-22) | 2 |
 | #kern — kein toter data-bottom | 1 |
 | #restoreState — Kursiv | 1 |
 | Ausgabegruppe (B75) | 1 |
+| Aussendarstellung: Titel sagt, was es ist (#39) | 1 |
 | B3-Fixes: Ziel-Sperre und veraltete Suchantworten | 1 |
 | B4: Undo-Historie nach fremdem Entwurf | 1 |
 | Betreff — Abstand zum Infoblock | 1 |
+| CalVer: Version ist ein Datum, eine Quelle (#45) | 1 |
 | Datum — letztes Leitwort im Infoblock (DIN 19.5) | 1 |
 | Debug-Panel ist standardmaessig aus (2026-11-22) | 1 |
 | din-geschaeftsangaben — kein toter data-bottom | 1 |

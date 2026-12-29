@@ -165,7 +165,7 @@ Die App ist anschließend unter `http://127.0.0.1:8088/index.html` erreichbar.
 ```bash
 npm run check                # Biome Linter & Formatierung (website/)
 npm test                     # Headless-Chrome-Tests: 509 Tests + Korpus-Gate
-npm run check:antipatterns   # 84 Antipattern-Regeln gegen die A-Gesetze A1–A73
+npm run check:antipatterns   # 107 Antipattern-Regeln gegen die A-Gesetze A1–A76
 node tools/din.mjs fitness   # Fitness Gate (muss 100.0 % clean erreichen)
 node tools/din.mjs laws      # Alle Verfassungs-Sonden prüfen
 ```

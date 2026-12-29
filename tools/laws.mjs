@@ -1576,7 +1576,9 @@ const regelRatsche = (() => {
   /* Addon-eigenes Topic ausserhalb des Kern-Katalogs (core.js Events).
      Dokumentiert statt versteckt: genau dieses eine, kein Wildwuchs. */
   const ADDON_TOPICS = new Set(['dinbrief:testbrief.generated']);
-  const BUDGET_BYTES = { '.js': 742310, '.css': 173349, '.html': 43947 };
+  /* .html +32 B (2026-12-29, Schritt 5): data-addon-toggle="debug" am
+     Debug-Schalter, Addon-Grenze statt main.js-Sonderweg. */
+  const BUDGET_BYTES = { '.js': 742310, '.css': 173349, '.html': 43979 };
   const BUDGET_DOM_ELEMENTE = 517;
   const MAX_SELEKTOR_TIEFE = 4;
   const MAX_LITERAL_LAUF = 39; // laengster String-Literal-Lauf im Kern: 33 (live-bridge)

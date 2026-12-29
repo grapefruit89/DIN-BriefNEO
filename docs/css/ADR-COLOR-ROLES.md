@@ -94,5 +94,5 @@ erst nach Kontrastlauf zum Default.
 ## Dateien
 
 - `website/css/base.css` — Basisvariablen, Rollen, Presets
-- `website/js/debug-panel.js` — Vorschau-Auswahl
+- `website/addons/debug-panel/debug-panel.js` — Vorschau-Auswahl
 - `tools/contrast.mjs` — Gate

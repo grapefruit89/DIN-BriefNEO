@@ -68,7 +68,7 @@ Eingang → Ausgang | Format | Abhängigkeiten | Überlappung | Entscheidung.
 | Agenten-API im Browser | `website/js/api.js` (`window.dinApi`) | UI-Addon | Browser/manuell | Aufruf → Brief-State | JS | Browser-API | Registry-Überlappung zu werkzeuge.js | behalten, SSOT klären |
 | Agenten-Registry/Ausführung | `website/js/werkzeuge.js` (944 LOC, 15 Werkzeuge) | UI-Addon | Browser | Werkzeugname → Ausführung, llms.txt-Quelle | JS | Browser-API | dritte Registry neben api/din | behalten (SSOT), Sichten generieren |
 | Live-Kanal zum Agenten | `website/js/live-bridge.js` | UI-Addon | Browser/manuell | HTTP lokal ↔ Registry | JS | Browser-API, lokaler Dienst | keine; Risiko opt-in ohne Token | behalten, Risiko offen |
-| Debug-UI | `website/js/debug-panel.js` (629 LOC) | Diagnose | Browser/manuell | Messwerte → Panel | JS | Browser-API | Addon-Grenze: liegt in `js/` | in Modul/Addon (leichtester Umzug) |
+| Debug-UI | `website/addons/debug-panel/debug-panel.js` | Diagnose | Browser/manuell | Messwerte → Panel | JS | Browser-API | Markup/CSS statisch im Kern (FOUC-Guard) | behalten (Addon, Schritt 5) |
 | Addon-Registry/Dispatcher | `website/js/addons.js` | UI-Addon | Browser | Schalter → activate/dispose | JS | Browser-API | keine | behalten |
 
 ## Addons

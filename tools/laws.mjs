@@ -1577,9 +1577,14 @@ const regelRatsche = (() => {
      Dokumentiert statt versteckt: genau dieses eine, kein Wildwuchs. */
   const ADDON_TOPICS = new Set(['dinbrief:testbrief.generated']);
   /* .html +32 B (2026-12-29, Schritt 5): data-addon-toggle="debug" am
-     Debug-Schalter, Addon-Grenze statt main.js-Sonderweg. */
-  const BUDGET_BYTES = { '.js': 742310, '.css': 173349, '.html': 43979 };
-  const BUDGET_DOM_ELEMENTE = 517;
+     Debug-Schalter, Addon-Grenze statt main.js-Sonderweg.
+     PR A (#50/#28, 2026-12-29): Addon verlauf (Adressbuch/Profile/
+     Verlauf) — .js +24659 B, .css +1444 B, .html +299 B, DOM +4
+     (Schalter + Label in Erweiterungen). Neue Funktion auf
+     ausdruecklichen Auftrag, kein Kern-Wachstum: Addon ist lazy und
+     loeschbar, Kern-Diff nur Registry/Schalter/Settings. */
+  const BUDGET_BYTES = { '.js': 766969, '.css': 174793, '.html': 44278 };
+  const BUDGET_DOM_ELEMENTE = 521;
   const MAX_SELEKTOR_TIEFE = 4;
   const MAX_LITERAL_LAUF = 39; // laengster String-Literal-Lauf im Kern: 33 (live-bridge)
 

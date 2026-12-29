@@ -39,6 +39,7 @@ import { ibanGueltig } from '../website/addons/geschaeftsangaben/geschaeftsangab
 import { fensterGeometrie, pruefeFensterPassung, stempelSvg, umschlagGeometrie, UMSCHLAG, activate as fensterActivate, dispose as fensterDispose } from '../website/addons/brieffenster/brieffenster.js';
 import { berechneFrist, feiertage, feiertagName, fristSatz, naechsterWerktag, activate as fristActivate, dispose as fristDispose } from '../website/addons/fristenrechner/fristenrechner.js';
 import { activate as giroActivate, dispose as giroDispose } from '../website/addons/girocode/girocode.js';
+import { activate as verlaufActivate, bookEntryToFields, BOOK_KEYS, clearHistory, deleteBookEntry, dispose as verlaufDispose, exportiereDaten, HISTORY_KEY, historyToImport, importiereDaten, listBook, listHistory, saveBookEntry, saveToHistory } from '../website/addons/verlauf/verlauf.js';
 
 /* STORAGE_KEYS.draft ('din_draft_current') ist der autoritative Draft-Key. */
 const DRAFT_KEY = STORAGE_KEYS.draft;
@@ -8505,6 +8506,121 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
   });
 });
 
+
+describe('Adressbuch, Absender-Profile, Brief-Verlauf (#50/#28)', () => {
+  const raeume = () => {
+    localStorage.removeItem(HISTORY_KEY);
+    localStorage.removeItem(BOOK_KEYS.sender);
+    localStorage.removeItem(BOOK_KEYS.recipient);
+  };
+
+  it('Profil speichern, gleicher Eintrag aktualisiert statt dupliziert, loeschen geht', () => {
+    raeume();
+    try {
+      const a = saveBookEntry('sender', { name: 'Erika Mustermann', strasse: 'Musterweg 1', ort: '10115 Berlin', tel: '030 1', mail: 'e@example.org' });
+      assert(a.ok, 'gespeichert');
+      assertEqual(listBook('sender').length, 1, 'ein Profil');
+      saveBookEntry('sender', { name: 'erika mustermann', strasse: 'Musterweg 1', ort: '10115 Berlin', tel: '030 2', mail: 'e@example.org' });
+      assertEqual(listBook('sender').length, 1, 'kein Doppel bei anderer Schreibweise');
+      assertEqual(listBook('sender')[0].tel, '030 2', 'aktualisiert');
+      saveBookEntry('sender', { name: 'Firma GmbH', strasse: 'Werkstr. 2', ort: '10115 Berlin' });
+      assertEqual(listBook('sender').length, 2, 'Privat und Firma getrennt');
+      assert(deleteBookEntry('sender', listBook('sender')[0].id), 'loeschen bekannt');
+      assert(!deleteBookEntry('sender', 'gibt-es-nicht'), 'loeschen unbekannt false');
+    } finally { raeume(); }
+  });
+
+  it('Empfaenger laden fuellt nur Empfaengerfelder', () => {
+    const felder = bookEntryToFields('recipient', { id: 'x', kind: 'recipient', label: 'F', firma: 'Firma', name: 'Max', strasse: 'Str. 1', ort: '10115 Berlin', usedAt: '' });
+    assertEqual(Object.keys(felder).sort().join(','), 'empfaenger-firma,empfaenger-name,empfaenger-ort,empfaenger-strasse', 'nur Empfaenger');
+    const absender = bookEntryToFields('sender', { id: 'y', kind: 'sender', label: 'E', name: 'Erika', strasse: 'Weg 1', ort: '10115 Berlin', tel: '030', mail: 'e@example.org', usedAt: '' });
+    assertEqual(absender['absender-mail'], 'e@example.org', 'Absender-Mail');
+  });
+
+  it('Verlauf: Ringpuffer 10, kein Doppel, defekte Eintraege verworfen, Importpfad ok', () => {
+    raeume();
+    try {
+      for (let i = 1; i <= 12; i++) {
+        const r = saveToHistory({ betreff: `Brief ${i}`, text: `Inhalt ${i}` });
+        assert(r.ok, `Brief ${i} gespeichert`);
+      }
+      assertEqual(listHistory().length, 10, 'Ringpuffer 10');
+      assertEqual(listHistory()[0].label, 'Brief 12', 'neuester zuerst');
+      assertEqual(listHistory()[9].label, 'Brief 3', 'aelteste weg');
+      saveToHistory({ betreff: 'Brief 12', text: 'Inhalt 12' });
+      assertEqual(listHistory().length, 10, 'derselbe Brief kein Doppel');
+      const imp = historyToImport(listHistory()[0].id);
+      assert(imp?.ok, 'historyToImport ok');
+      assertEqual(imp && imp.ok ? imp.fields.betreff : '', 'Brief 12', 'Betreff kommt zurueck');
+      const roh = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      roh.push({ id: 'kaputt' }, null, 'muell');
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(roh));
+      assertEqual(listHistory().length, 10, 'defekte Eintraege verworfen');
+      clearHistory();
+      assertEqual(listHistory().length, 0, 'geleert');
+    } finally { raeume(); }
+  });
+
+  it('uebergrosser Brief wird abgelehnt, Verlauf unveraendert', () => {
+    raeume();
+    try {
+      saveToHistory({ betreff: 'Klein', text: 'x' });
+      const r = saveToHistory({ betreff: 'Gross', text: 'x'.repeat(600 * 1024) });
+      assert(!r.ok, 'abgelehnt');
+      assertEqual(listHistory().length, 1, 'unveraendert');
+      assertEqual(listHistory()[0].label, 'Klein', 'alter Eintrag bleibt');
+    } finally { raeume(); }
+  });
+
+  it('Export/Import fuehrt zusammen, falsches Format wird abgelehnt', () => {
+    raeume();
+    try {
+      saveBookEntry('recipient', { firma: 'Firma A', strasse: 'Str. 1', ort: '10115 Berlin' });
+      saveToHistory({ betreff: 'Exportbrief', text: 'Hallo' });
+      const datei = JSON.stringify(exportiereDaten());
+      raeume();
+      const r = importiereDaten(datei);
+      assert(r.ok, 'import ok');
+      assertEqual(listBook('recipient').length, 1, 'Empfaenger da');
+      assertEqual(listHistory().length, 1, 'Verlauf da');
+      importiereDaten(datei);
+      assertEqual(listBook('recipient').length, 1, 'zweiter Import kein Doppel im Buch');
+      assertEqual(listHistory().length, 1, 'zweiter Import kein Doppel im Verlauf');
+      assert(!importiereDaten('{"format":"fremd","version":1}').ok, 'fremdes Format abgelehnt');
+      assert(!importiereDaten('kein json').ok, 'kaputtes JSON abgelehnt');
+    } finally { raeume(); }
+  });
+
+  it('Panel erscheint und verschwindet restlos, Daten bleiben (loeschbares Addon)', async () => {
+    raeume();
+    saveBookEntry('sender', { name: 'Erika Mustermann', ort: '10115 Berlin' });
+    try {
+      verlaufActivate({});
+      const panel = document.getElementById('addon-verlauf');
+      assert(panel, 'Panel vorhanden');
+      assert((panel?.textContent || '').includes('Erika Mustermann'), 'Profil im Panel');
+      const css = document.getElementById('addon-verlauf-css');
+      assert(css instanceof HTMLLinkElement, 'Stylesheet als <link> (CSP)');
+      verlaufDispose();
+      assert(!document.getElementById('addon-verlauf'), 'Panel entfernt');
+      assert(!document.getElementById('addon-verlauf-css'), 'Stylesheet entfernt');
+      assertEqual(listBook('sender').length, 1, 'Daten bleiben nach dispose');
+      verlaufDispose();
+    } finally {
+      verlaufDispose();
+      raeume();
+    }
+  });
+
+  it('Addon loeschbar: Boot-Kern kennt verlauf nicht, nur Registry/Schalter/Settings', async () => {
+    for (const pfad of ['/website/js/main.js', '/website/js/boot.js', '/website/js/boot-state.js', '/website/js/state.js', '/website/js/schema.js']) {
+      const src = await (await fetch(pfad)).text();
+      assert(!/verlauf/i.test(src), `${pfad} ohne Addon-Spur`);
+    }
+    const registry = await (await fetch('/website/js/addons.js')).text();
+    assert(registry.includes("verlauf: () => import('../addons/verlauf/verlauf.js')"), 'ein Registry-Eintrag');
+  });
+});
 
 describe('CalVer: Version ist ein Datum, eine Quelle (#45)', () => {
   it('package.json traegt JJ.MM.TT und CHANGELOG denselben Stand', async () => {

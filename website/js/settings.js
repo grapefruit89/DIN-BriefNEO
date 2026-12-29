@@ -60,6 +60,7 @@ export class SettingsManager {
     this.pluginGiroSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('plugin-girocode'));
     this.pluginFensterSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('plugin-brieffenster'));
     this.pluginFristSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('plugin-fristenrechner'));
+    this.pluginVerlaufSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('plugin-verlauf'));
     this.btnFokusSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-fokus-modus'));
 
     this.isReady = false;
@@ -96,6 +97,7 @@ export class SettingsManager {
     setzeSchalter(/** @type {HTMLInputElement | null} */ (this.pluginGiroSwitch), this.settings.pluginGirocode === true);
     setzeSchalter(/** @type {HTMLInputElement | null} */ (this.pluginFensterSwitch), this.settings.pluginBrieffenster === true);
     setzeSchalter(/** @type {HTMLInputElement | null} */ (this.pluginFristSwitch), this.settings.pluginFristenrechner === true);
+    setzeSchalter(/** @type {HTMLInputElement | null} */ (this.pluginVerlaufSwitch), this.settings.pluginVerlauf === true);
 
     /* Unterrand 20/30mm: steuert --rand-u, das im Druck das padding-bottom
      * von #kern setzt. Nur zwei Werte — alles andere faellt auf DIN 5008
@@ -140,6 +142,7 @@ export class SettingsManager {
     document.documentElement.setAttribute('data-plugin-girocode', this.settings.pluginGirocode === true ? 'true' : 'false');
     document.documentElement.setAttribute('data-plugin-brieffenster', this.settings.pluginBrieffenster === true ? 'true' : 'false');
     document.documentElement.setAttribute('data-plugin-fristenrechner', this.settings.pluginFristenrechner === true ? 'true' : 'false');
+    document.documentElement.setAttribute('data-plugin-verlauf', this.settings.pluginVerlauf === true ? 'true' : 'false');
 
     const fokusGespeichert = Boolean(this.settings.fokusModus && this.settings.fokusModus !== 'aus');
     if (this.btnFokusSwitch) {
@@ -156,6 +159,7 @@ export class SettingsManager {
     if (this.settings.pluginGirocode === true) void toggleAddon('girocode', true);
     if (this.settings.pluginBrieffenster === true) void toggleAddon('brieffenster', true);
     if (this.settings.pluginFristenrechner === true) void toggleAddon('fristenrechner', true);
+    if (this.settings.pluginVerlauf === true) void toggleAddon('verlauf', true);
     if (this.settings.debugPanel === true) void toggleAddon('debug', true);
   }
 
@@ -403,6 +407,16 @@ export class SettingsManager {
         this.settings.pluginFristenrechner = pluginFrist.checked;
         this.updateSettings();
         void toggleAddon('fristenrechner', pluginFrist.checked);
+      });
+    }
+
+    const pluginVerlauf = this.pluginVerlaufSwitch;
+    if (pluginVerlauf) {
+      pluginVerlauf.addEventListener('change', () => {
+        if (!this.isReady) return;
+        this.settings.pluginVerlauf = pluginVerlauf.checked;
+        this.updateSettings();
+        void toggleAddon('verlauf', pluginVerlauf.checked);
       });
     }
 

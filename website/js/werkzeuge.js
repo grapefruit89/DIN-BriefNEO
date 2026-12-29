@@ -796,7 +796,7 @@ export const WERKZEUGE = [
       if (iban) {
         /* Kanonische Mod-97-Rechnung des IBAN-Addons; dynamisch, damit die
            Werkzeug-Schicht schlank bleibt und das Addon nicht doppelt prueft. */
-        const { ibanGueltig } = await import('../addons/geschaeftsangaben/geschaeftsangaben.js');
+        const { ibanGueltig } = await import('./field.js');
         if (!ibanGueltig(iban)) befund('fehler', 'fuss-iban', 'IBAN-Prüfsumme stimmt nicht.');
       }
       const bic = String(werte['fuss-bic'] ?? '').trim().toUpperCase();

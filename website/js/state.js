@@ -25,7 +25,7 @@ import { DOCUMENT_SCHEMA_V5 } from './schema.js';
 
 /**
  * @typedef {'auto' | 'manuell'} Herkunft
- * @typedef {'user'|'logic'|'auto'|'undo'|'redo'|'import'|'remote'|'reset'} Origin
+ * @typedef {'user'|'logic'|'auto'|'addon'|'undo'|'redo'|'import'|'remote'|'reset'} Origin
  */
 
 /**
@@ -156,7 +156,7 @@ export function setWert(state, id, wert, origin = 'logic') {
   if (!(id in state.werte)) return null;
   const prevWert = state.werte[id];
   if (prevWert === wert) return null;
-  const prevMeta = state.meta[id] ?? null;
+  const prevMeta = state.meta[id] ? { ...state.meta[id] } : null;
   state.werte[id] = wert;
   state.rev++;
   /* Nur eine programmatische Füllung markiert sich selbst als 'auto'.
@@ -169,7 +169,7 @@ export function setWert(state, id, wert, origin = 'logic') {
     m.herkunft = 'auto';
     state.meta[id] = m;
   }
-  const patch = { id, prev: { wert: prevWert, meta: prevMeta }, next: { wert, meta: state.meta[id] ?? null } };
+  const patch = { id, prev: { wert: prevWert, meta: prevMeta }, next: { wert, meta: state.meta[id] ? { ...state.meta[id] } : null } };
   state.journal.push(patch);
   return patch;
 }
@@ -232,7 +232,7 @@ export function applyPatch(state, entries, richtung) {
     if (!(e.id in state.werte)) continue;
     const ziel = e[richtung];
     state.werte[e.id] = ziel.wert;
-    if (ziel.meta) state.meta[e.id] = ziel.meta; else delete state.meta[e.id];
+    if (ziel.meta) state.meta[e.id] = { ...ziel.meta }; else delete state.meta[e.id];
     ids.push(e.id);
   }
   state.rev++;

@@ -3,6 +3,7 @@
 
 import { infoLog } from '../../js/core.js';
 import { feldWert } from '../../js/field.js';
+import { applyValue } from '../../js/state-binding.js';
 
 /* addons/geschaeftsangaben/geschaeftsangaben.js
  * Geschäftsangaben auf Geschäftsbriefen (§ 35a GmbHG) und Bankdaten
@@ -156,12 +157,8 @@ export function aktiviere() {
    * den, der es sucht, ohne den Brief anzufassen. */
   infoLog('[Geschäftsangaben] Prüfung:', pruefungen);
   return () => {
-    const fussSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-fuss'));
-    if (fussSwitch?.checked) {
-      fussSwitch.checked = false;
-      fussSwitch.dispatchEvent(new Event('change', { bubbles: true }));
-      document.documentElement.setAttribute('data-fuss', 'false');
-    }
+    /* SSoT (#66): Zustand schreiben, Projektion folgt. */
+    applyValue('toggle-fuss', false, 'addon');
   };
 }
 

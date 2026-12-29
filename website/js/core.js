@@ -444,6 +444,9 @@ export function registriereBefehl(name, handler) {
   befehle.set(name, handler);
   if (befehlsNahtAktiv) return;
   befehlsNahtAktiv = true;
+  /* Capture-Phase ist Pflicht: CommandEvent wird am commandfor-Ziel
+   * dispatcht und bubbelt nicht (bubbles=false) — ein Bubble-Listener auf
+   * document saehe es nie. Capture laeuft von document zum Ziel hinab. */
   document.addEventListener('command', (ereignis) => {
     const befehl = /** @type {{ command?: string, source?: EventTarget | null }} */ (ereignis);
     if (!befehl.command?.startsWith('--')) return;
@@ -451,5 +454,5 @@ export function registriereBefehl(name, handler) {
     if (!handler) return;
     ereignis.preventDefault();
     handler(befehl.source instanceof HTMLElement ? befehl.source : null);
-  });
+  }, true);
 }

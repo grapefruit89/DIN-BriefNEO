@@ -9,7 +9,7 @@ import { istAdressEinfuegung, parseAdresse, pruefePlzOrt } from '../website/js/a
 import { adressRelevanz, ermittleGeoBias, GEO_BIAS_TTL_MS, strassenSuchPfad } from '../website/js/geoapify-addon.js';
 import { AddressData as AddressDataDirect, AddressIntelligence as AddressIntelligenceDirect, BUNDESLAENDER as BUNDESLAENDERDirect, buildFirmenIndex as buildFirmenIndexDirect, buildOrtIndex as buildOrtIndexDirect, getDistrict as getDistrictDirect, normalizePostcode as normalizePostcodeDirect, resolveCity as resolveCityDirect, resolvePostcode as resolvePostcodeDirect } from '../website/js/address-data.js';
 import { deleteBlob, loadBlob, saveBlob } from '../website/js/binary-storage.js';
-import { Constants, createEventBus, Events, eventBus, initToastSystem } from '../website/js/core.js';
+import { Constants, createEventBus, Events, eventBus, initToastSystem, registriereBefehl } from '../website/js/core.js';
 import { leseDatum, monatsName } from '../website/js/date-picker.js';
 import { briefAlsMarkdown, markdownDateiname, richTextAlsMarkdown } from '../website/js/export-markdown.js';
 import { initApi } from '../website/js/api.js';
@@ -7188,12 +7188,35 @@ describe('Command-Naht (#67)', () => {
       (await fetch('/website/js/core.js')).text(),
     ]);
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    for (const [id, befehl] of [['btn-print', '--drucken'], ['btn-bold', '--fett'], ['btn-export-dinletter', '--exportieren'], ['btn-theme-toggle', '--thema']]) {
+    const knoepfe = [['btn-theme-toggle', '--thema'], ['btn-print', '--drucken'], ['btn-export-dinletter', '--exportieren'], ['btn-import-dinletter', '--importieren'], ['btn-copy-dinletter', '--kopieren'], ['btn-export-md', '--markdown'], ['btn-bold', '--fett'], ['btn-italic', '--kursiv'], ['btn-quote', '--zitat'], ['btn-druck-test', '--druck-test'], ['btn-druck-versatz-null', '--druck-versatz-null'], ['btn-agent-konfig', '--agent-konfig']];
+    assert(knoepfe.length === 12, 'alle 12 deklarativen Kern-Knoepfe geprueft');
+    for (const [id, befehl] of knoepfe) {
       const btn = doc.getElementById(id);
       assert(btn?.getAttribute('command') === befehl, `${id} traegt command=${befehl}`);
       assert(btn?.getAttribute('commandfor') === 'seitenleiste', `${id} zielt auf die Seitenleiste`);
     }
     assert((core.match(/addEventListener\('command'/g) || []).length === 1, 'genau ein delegierter command-Listener im Kern');
+  });
+
+  it('echter Klick erreicht den Handler genau einmal (CommandEvent bubbelt nicht)', () => {
+    /* Regression: CommandEvent wird am commandfor-Ziel dispatcht,
+     * bubbles=false. Ohne Capture-Phase saehe document ihn nie und alle
+     * 12 Knoepfe taeten nichts — Regex auf Quelltext beweist das nicht. */
+    const ziel = document.createElement('aside');
+    ziel.id = 'seitenleiste-testziel';
+    const knopf = document.createElement('button');
+    knopf.setAttribute('commandfor', 'seitenleiste-testziel');
+    knopf.setAttribute('command', '--testbefehl-67');
+    document.body.append(ziel, knopf);
+    let laeufe = 0;
+    /** @type {HTMLElement | null} */
+    let quelle = null;
+    registriereBefehl('testbefehl-67', (q) => { laeufe += 1; quelle = q; });
+    knopf.click();
+    assertEqual(laeufe, 1, 'Handler lief genau einmal');
+    assert(quelle === knopf, 'Handler bekommt den ausloesenden Knopf als Quelle');
+    ziel.remove();
+    knopf.remove();
   });
 });
 

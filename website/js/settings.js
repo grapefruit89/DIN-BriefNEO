@@ -142,31 +142,6 @@ export class SettingsManager {
     document.documentElement.setAttribute('data-plugin-fristenrechner', this.settings.pluginFristenrechner === true ? 'true' : 'false');
 
     const fokusGespeichert = Boolean(this.settings.fokusModus && this.settings.fokusModus !== 'aus');
-    /* #52: Kalibrierung — Eingaben, Nullstellung (G4), Fenster-Testdruck. */
-    const versatzX = document.getElementById('druck-versatz-x');
-    const versatzY = document.getElementById('druck-versatz-y');
-    const versatzAendern = () => {
-      if (!this.isReady) return;
-      this.settings.printOffset = {
-        x: versatzX instanceof HTMLInputElement ? Number(versatzX.value) || 0 : 0,
-        y: versatzY instanceof HTMLInputElement ? Number(versatzY.value) || 0 : 0
-      };
-      this.updateSettings();
-    };
-    versatzX?.addEventListener('change', versatzAendern);
-    versatzY?.addEventListener('change', versatzAendern);
-    registriereBefehl('druck-versatz-null', () => {
-      this.settings.printOffset = { x: 0, y: 0 };
-      this.updateSettings();
-    });
-    registriereBefehl('druck-test', () => {
-      document.documentElement.dataset.printMode = 'kalibrierung';
-      window.print();
-    });
-    window.addEventListener('afterprint', () => {
-      delete document.documentElement.dataset.printMode;
-    });
-
     if (this.btnFokusSwitch) {
       this.btnFokusSwitch.checked = fokusGespeichert;
     }

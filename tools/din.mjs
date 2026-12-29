@@ -77,7 +77,7 @@ const WERKZEUGE = [
   { name: 'dev', group: 'dev', summary: 'Dev-Starter: Server 8088 + Debug-Browser (CDP 9222): start|stop|status|live|key', file: 'tools/dev.sh', gate: false },
 
   // Messen
-  { name: 'measure', group: 'measure', summary: 'Deep Module: Bildschirm-, Druck- & PDF-Geometrie, TTC-Timing, Testbriefe & Pixel-Diffs', file: 'tools/measure.mjs', gate: true },
+  { name: 'measure', group: 'measure', summary: 'Deep Module: Bildschirm-, Druck- & PDF-Geometrie, TTC-Timing, Testbriefe & Pixel-Diffs (Diagnose, kein CI-Gate)', file: 'tools/measure.mjs', gate: false },
 
   // Fitness
   { name: 'fitness', group: 'fitness', summary: 'Deep Module: Reality Reconciliation Score-Engine, Wegweiser-Gate & docs/STRUCTURE.md', file: 'tools/fitness.mjs', gate: true },
@@ -95,6 +95,11 @@ const WERKZEUGE = [
   { name: 'seitenleisten-budget', group: 'gate', summary: 'Gate G2: Seitenleiste scrollt nie, ~300 px, kein Layoutsprung', file: 'tools/seitenleisten-budget.mjs', gate: true },
   { name: 'docs-index', group: 'gate', summary: 'Doku-Landkarte: jede aktive Datei aus docs/index.md erreichbar (--write/--check)', file: 'tools/docs-index.mjs', gate: true },
   { name: 'no-fly', group: 'gate', summary: 'Gate G9/A69: entfernte Pfade bleiben entfernt; --list zeigt die Blacklist', file: 'tools/no-fly.mjs', gate: true },
+
+  { name: 'fixture', group: 'gate', summary: 'Gate: Test-Felder in test/index.html gegen website/index.html (--check in CI)', file: 'tools/fixture.mjs', gate: true },
+  { name: 'color-tokens', group: 'sonstiges', summary: 'Farb-Token-Spiegel fuer contrast.mjs und Browser-Test, kein eigener Aufruf', file: 'tools/color-tokens.mjs', gate: false },
+  { name: 'sidebar-xray', group: 'sonstiges', summary: 'CDP-Diagnose Seitenleiste, manuell; Gate ist seitenleisten-budget', file: 'tools/sidebar-xray.mjs', gate: false },
+  { name: 'browser-audit', group: 'sonstiges', summary: 'Statische Browser-Feature-Audit-Seite, kein Aufrufer/Gate', file: 'tools/browser-audit.html', gate: false },
 
   // Schriften
   { name: 'fonts', group: 'fonts', summary: 'DIN-5008-Font-Subsetting (Inter → website/fonts; lokale Testschriften)', file: 'tools/fonts/subset_fonts.py', gate: false },
@@ -165,12 +170,12 @@ const BEREICHE = [
   ],
   [
     'fitness',
-    'Fitness-Gate + Score (build_db) oder nur Regeln (Pre-Commit)',
+    'Fitness-Gate + Score oder nur Regeln (Pre-Commit)',
     'din fitness [-q] [--only-rules] [repo-map]',
   ],
   [
     'laws',
-    'Gesetzes-Sonden: IMR, Struktur, Isolation, Links, Terme, Abdeckung, IDs',
+    'Gesetzes-Sonden: IMR, Struktur, Isolation, Links, Terme, Abdeckung, IDs, Ratsche',
     'din laws [all|imr|structure|isolation|links|terms|coverage|ids]',
   ],
   [
@@ -190,8 +195,8 @@ const BEREICHE = [
   ],
   [
     'docs',
-    'Doku-Sync: Backlog, Test-Dossier, Struktur-Index',
-    'din docs backlog|tests|index [--check]',
+    'Doku-Sync: Backlog, Test-Dossier, Struktur-Index, llms.txt',
+    'din docs backlog|tests|index|tools [--check]',
   ],
   [
     'content',
@@ -229,6 +234,7 @@ const UNTERBEFEHLE = {
     ['backlog', 'BACKLOG.md-Tabelle synchronisieren/ prüfen', 'din docs backlog [--check]'],
     ['tests', 'TEST-DOSSIER.md schreiben/ prüfen', 'din docs tests [--check]'],
     ['index', 'docs/STRUCTURE.md + Fitness-Score erzeugen', 'din docs index'],
+    ['tools', 'llms.txt-Werkzeugliste aus WERKZEUGE (--check = Gate)', 'din docs tools --check'],
   ],
   content: [
     ['feature', 'Chrome-Feature-Status abfragen (chromestatus.com)', 'din content feature popover'],
@@ -444,6 +450,7 @@ function main(argv) {
       if (unter === 'backlog') return nodeSkript('tools/content.mjs', ['backlog', ...weite]);
       if (unter === 'tests') return nodeSkript('tools/content.mjs', ['tests', ...weite]);
       if (unter === 'index') return nodeSkript('tools/fitness.mjs', ['-q', ...weite]);
+      if (unter === 'tools') return nodeSkript('tools/content.mjs', ['tools', ...weite]);
       return unbekannt('Unterbefehl', 'docs', unter);
     }
 

@@ -10,7 +10,7 @@
 
 import { toggleAddon } from './addons.js';
 import { wendeGespeicherteAnsicht } from './ansicht.js';
-import { Events, eventBus, transitionOn } from './core.js';
+import { Events, eventBus, registriereBefehl, transitionOn } from './core.js';
 import { DEFAULT_SETTINGS, istAn, loadJSON, STORAGE_KEYS, saveJSON } from './persistence.js';
 import { applyValue } from './state-binding.js';
 
@@ -142,31 +142,6 @@ export class SettingsManager {
     document.documentElement.setAttribute('data-plugin-fristenrechner', this.settings.pluginFristenrechner === true ? 'true' : 'false');
 
     const fokusGespeichert = Boolean(this.settings.fokusModus && this.settings.fokusModus !== 'aus');
-    /* #52: Kalibrierung — Eingaben, Nullstellung (G4), Fenster-Testdruck. */
-    const versatzX = document.getElementById('druck-versatz-x');
-    const versatzY = document.getElementById('druck-versatz-y');
-    const versatzAendern = () => {
-      if (!this.isReady) return;
-      this.settings.printOffset = {
-        x: versatzX instanceof HTMLInputElement ? Number(versatzX.value) || 0 : 0,
-        y: versatzY instanceof HTMLInputElement ? Number(versatzY.value) || 0 : 0
-      };
-      this.updateSettings();
-    };
-    versatzX?.addEventListener('change', versatzAendern);
-    versatzY?.addEventListener('change', versatzAendern);
-    document.getElementById('btn-druck-versatz-null')?.addEventListener('click', () => {
-      this.settings.printOffset = { x: 0, y: 0 };
-      this.updateSettings();
-    });
-    document.getElementById('btn-druck-test')?.addEventListener('click', () => {
-      document.documentElement.dataset.printMode = 'kalibrierung';
-      window.print();
-    });
-    window.addEventListener('afterprint', () => {
-      delete document.documentElement.dataset.printMode;
-    });
-
     if (this.btnFokusSwitch) {
       this.btnFokusSwitch.checked = fokusGespeichert;
     }
@@ -333,7 +308,7 @@ export class SettingsManager {
     }
 
     if (this.btnThemeToggle) {
-      this.btnThemeToggle.addEventListener('click', () => {
+      registriereBefehl('thema', () => {
         if (!this.isReady) return;
         /** @type {Record<string, string>} */
         const cycle = { auto: 'light', light: 'dark', dark: 'auto' };
@@ -443,11 +418,11 @@ export class SettingsManager {
     };
     versatzX?.addEventListener('change', versatzAendern);
     versatzY?.addEventListener('change', versatzAendern);
-    document.getElementById('btn-druck-versatz-null')?.addEventListener('click', () => {
+    registriereBefehl('druck-versatz-null', () => {
       this.settings.printOffset = { x: 0, y: 0 };
       this.updateSettings();
     });
-    document.getElementById('btn-druck-test')?.addEventListener('click', () => {
+    registriereBefehl('druck-test', () => {
       document.documentElement.dataset.printMode = 'kalibrierung';
       window.print();
     });
@@ -678,7 +653,7 @@ export function initAgentenHilfe() {
 
   /* Ein Klick: Kanal einschalten und die Anleitung in die Zwischenablage.
      Der Text nennt Endpunkt, Werkzeuge und den haeufigsten Fehlerfall. */
-  knopfLive?.addEventListener('click', async () => {
+  if (knopfLive) registriereBefehl('agent-konfig', async () => {
     const m = await agentenKanalEinschalten();
     abonniereStatus(m);
     void ladeAnzahl();

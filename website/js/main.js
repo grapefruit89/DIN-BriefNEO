@@ -5,7 +5,7 @@
 import { initAddonDispatcher } from './addons.js';
 import { AddressIntelligence, initOfflineAddresses, initSenderSync } from './address.js';
 import { initApi } from './api.js';
-import { debugLog, Events, eventBus, initToastSystem, installiereLog } from './core.js';
+import { debugLog, Events, eventBus, initToastSystem, installiereLog, registriereBefehl } from './core.js';
 import { initDatePicker } from './date-picker.js';
 import { initFormatSync, toggleBlockquote, toggleInlineFormat, UIProtections } from './document.js';
 import { DraftManager } from './draft-manager.js';
@@ -311,9 +311,7 @@ function initApp() {
     });
 
     if (btnPrint) {
-      btnPrint.addEventListener('click', () => {
-        window.print();
-      });
+      registriereBefehl('drucken', () => window.print());
     }
 
     // Globaler Schutz vor Blinks nativer Caret-Delegation (PositionForPoint):
@@ -398,9 +396,9 @@ function initApp() {
       for (const btn of [btnBold, btnItalic, btnQuote]) {
         btn.addEventListener('pointerdown', (e) => e.preventDefault());
       }
-      btnBold.addEventListener('click', () => toggleInlineFormat(textEl, 'b'));
-      btnItalic.addEventListener('click', () => toggleInlineFormat(textEl, 'i'));
-      btnQuote.addEventListener('click', () => toggleBlockquote(textEl));
+      registriereBefehl('fett', () => toggleInlineFormat(textEl, 'b'));
+      registriereBefehl('kursiv', () => toggleInlineFormat(textEl, 'i'));
+      registriereBefehl('zitat', () => toggleBlockquote(textEl));
       initFormatSync();
     }
   }

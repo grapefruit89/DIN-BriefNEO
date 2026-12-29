@@ -9,7 +9,7 @@ import { istAdressEinfuegung, parseAdresse, pruefePlzOrt } from '../website/js/a
 import { adressRelevanz, ermittleGeoBias, GEO_BIAS_TTL_MS, strassenSuchPfad } from '../website/js/geoapify-addon.js';
 import { AddressData as AddressDataDirect, AddressIntelligence as AddressIntelligenceDirect, BUNDESLAENDER as BUNDESLAENDERDirect, buildFirmenIndex as buildFirmenIndexDirect, buildOrtIndex as buildOrtIndexDirect, getDistrict as getDistrictDirect, normalizePostcode as normalizePostcodeDirect, resolveCity as resolveCityDirect, resolvePostcode as resolvePostcodeDirect } from '../website/js/address-data.js';
 import { deleteBlob, loadBlob, saveBlob } from '../website/js/binary-storage.js';
-import { Constants, createEventBus, Events, eventBus, initToastSystem } from '../website/js/core.js';
+import { Constants, createEventBus, Events, eventBus, initToastSystem, registriereBefehl } from '../website/js/core.js';
 import { leseDatum, monatsName } from '../website/js/date-picker.js';
 import { briefAlsMarkdown, markdownDateiname, richTextAlsMarkdown } from '../website/js/export-markdown.js';
 import { initApi } from '../website/js/api.js';
@@ -3497,7 +3497,10 @@ describe('Init degradiert statt abzubrechen (Invariante 2026-11-22)', () => {
     /* Export, Kopieren und Import sind drei Features. Ein fehlender
        Import-Knopf darf den Export nicht abschalten. */
     const box = document.createElement('div');
-    box.innerHTML = '<button id="btn-export-dinletter"></button>';
+    /* Neue Verdrahtung (#67): Der Knopf feuert ein Command-Event am
+       commandfor-Ziel #seitenleiste, der delegierte Listener faengt es in
+       der Capture-Phase. Ohne Ziel und Attribute taete der Klick nichts. */
+    box.innerHTML = '<aside id="seitenleiste"><button id="btn-export-dinletter" commandfor="seitenleiste" command="--exportieren"></button></aside>';
     document.body.append(box);
     const original = /** @type {any} */ (window).showSaveFilePicker;
     let dateiname = null;
@@ -7178,6 +7181,45 @@ describe('Ausgabegruppe (B75)', () => {
       assert(btn, `${id} in der Sekundaerleiste`);
       assert(btn?.classList.contains('btn'), `${id} nutzt die gemeinsame .btn-Optik`);
     }
+  });
+});
+
+describe('Command-Naht (#67)', () => {
+  it('Kern-Aktionen sind deklarative Custom Commands, ein delegierter Listener', async () => {
+    const [html, core] = await Promise.all([
+      (await fetch('/website/index.html')).text(),
+      (await fetch('/website/js/core.js')).text(),
+    ]);
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const knoepfe = [['btn-theme-toggle', '--thema'], ['btn-print', '--drucken'], ['btn-export-dinletter', '--exportieren'], ['btn-import-dinletter', '--importieren'], ['btn-copy-dinletter', '--kopieren'], ['btn-export-md', '--markdown'], ['btn-bold', '--fett'], ['btn-italic', '--kursiv'], ['btn-quote', '--zitat'], ['btn-druck-test', '--druck-test'], ['btn-druck-versatz-null', '--druck-versatz-null'], ['btn-agent-konfig', '--agent-konfig']];
+    assert(knoepfe.length === 12, 'alle 12 deklarativen Kern-Knoepfe geprueft');
+    for (const [id, befehl] of knoepfe) {
+      const btn = doc.getElementById(id);
+      assert(btn?.getAttribute('command') === befehl, `${id} traegt command=${befehl}`);
+      assert(btn?.getAttribute('commandfor') === 'seitenleiste', `${id} zielt auf die Seitenleiste`);
+    }
+    assert((core.match(/addEventListener\('command'/g) || []).length === 1, 'genau ein delegierter command-Listener im Kern');
+  });
+
+  it('echter Klick erreicht den Handler genau einmal (CommandEvent bubbelt nicht)', () => {
+    /* Regression: CommandEvent wird am commandfor-Ziel dispatcht,
+     * bubbles=false. Ohne Capture-Phase saehe document ihn nie und alle
+     * 12 Knoepfe taeten nichts — Regex auf Quelltext beweist das nicht. */
+    const ziel = document.createElement('aside');
+    ziel.id = 'seitenleiste-testziel';
+    const knopf = document.createElement('button');
+    knopf.setAttribute('commandfor', 'seitenleiste-testziel');
+    knopf.setAttribute('command', '--testbefehl-67');
+    document.body.append(ziel, knopf);
+    let laeufe = 0;
+    /** @type {HTMLElement | null} */
+    let quelle = null;
+    registriereBefehl('testbefehl-67', (q) => { laeufe += 1; quelle = q; });
+    knopf.click();
+    assertEqual(laeufe, 1, 'Handler lief genau einmal');
+    assert(quelle === knopf, 'Handler bekommt den ausloesenden Knopf als Quelle');
+    ziel.remove();
+    knopf.remove();
   });
 });
 

@@ -1876,7 +1876,7 @@ describe('W30-W52 — CSS/Plattform/Verdrahtung (#43 Bündel 2/3, A74-A76)', () 
     assertEqual(max.W30, 50, 'W30 physisch');
     assertEqual(max.W39, 98, 'W39 !important');
     assertEqual(max.W41, 12, 'W41 .then');
-    assertEqual(max.W50, 29, 'W50 Klick-Handler');
+    assertEqual(max.W50, 15, 'W50 Klick-Handler');
     assertEqual(max.W51, 2, 'W51 Escape');
   });
 });

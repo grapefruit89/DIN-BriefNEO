@@ -61,6 +61,7 @@ export class SettingsManager {
     this.pluginFensterSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('plugin-brieffenster'));
     this.pluginFristSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('plugin-fristenrechner'));
     this.pluginVorlagenSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('plugin-vorlagen'));
+    this.pluginDoctorSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('plugin-doctor'));
     this.btnFokusSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('toggle-fokus-modus'));
 
     this.isReady = false;
@@ -98,6 +99,7 @@ export class SettingsManager {
     setzeSchalter(/** @type {HTMLInputElement | null} */ (this.pluginFensterSwitch), this.settings.pluginBrieffenster === true);
     setzeSchalter(/** @type {HTMLInputElement | null} */ (this.pluginFristSwitch), this.settings.pluginFristenrechner === true);
     setzeSchalter(/** @type {HTMLInputElement | null} */ (this.pluginVorlagenSwitch), this.settings.pluginVorlagen === true);
+    setzeSchalter(/** @type {HTMLInputElement | null} */ (this.pluginDoctorSwitch), this.settings.pluginDoctor === true);
 
     /* Unterrand 20/30mm: steuert --rand-u, das im Druck das padding-bottom
      * von #kern setzt. Nur zwei Werte — alles andere faellt auf DIN 5008
@@ -158,7 +160,8 @@ export class SettingsManager {
     if (this.settings.pluginGirocode === true) void toggleAddon('girocode', true);
     if (this.settings.pluginBrieffenster === true) void toggleAddon('brieffenster', true);
     if (this.settings.pluginFristenrechner === true) void toggleAddon('fristenrechner', true);
-    if (this.settings.pluginVorlagen === true) void toggleAddon('vorlagen', true);
+    if (this.settings.pluginVorlagen === true) toggleAddon('vorlagen', true).catch((e) => console.warn(e));
+    if (this.settings.pluginDoctor === true) toggleAddon('doctor', true).catch((e) => console.warn(e));
     if (this.settings.debugPanel === true) void toggleAddon('debug', true);
   }
 
@@ -415,7 +418,17 @@ export class SettingsManager {
         if (!this.isReady) return;
         this.settings.pluginVorlagen = pluginVorlagen.checked;
         this.updateSettings();
-        void toggleAddon('vorlagen', pluginVorlagen.checked);
+        toggleAddon('vorlagen', pluginVorlagen.checked).catch((e) => console.warn(e));
+      });
+    }
+
+    const pluginDoctor = this.pluginDoctorSwitch;
+    if (pluginDoctor) {
+      pluginDoctor.addEventListener('change', () => {
+        if (!this.isReady) return;
+        this.settings.pluginDoctor = pluginDoctor.checked;
+        this.updateSettings();
+        toggleAddon('doctor', pluginDoctor.checked).catch((e) => console.warn(e));
       });
     }
 

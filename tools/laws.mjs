@@ -1580,7 +1580,7 @@ const regelRatsche = (() => {
      Debug-Schalter, Addon-Grenze statt main.js-Sonderweg. */
   /* PR B (#48/#69/#58): zwei neue Addons + <install> — Budget begründet
      angehoben, Bestand danach wieder eingefroren (A79). */
-  const BUDGET_BYTES = { '.js': 758000, '.css': 176000, '.html': 47500 };
+  const BUDGET_BYTES = { '.js': 753878, '.css': 174737, '.html': 47557 };
   const BUDGET_DOM_ELEMENTE = 529;
   const MAX_SELEKTOR_TIEFE = 4;
   const MAX_LITERAL_LAUF = 39; // laengster String-Literal-Lauf im Kern: 33 (live-bridge)

@@ -31,4 +31,5 @@ nicht verändern.
 | `testbrief/` | Popkultur-Testbrief-Generator |
 | `bezugszeichen/` | Bezugszeichenzeile — vorbereitet, inaktiv (#49), kein Rendering |
 | `vorlagen/` | Brief-Vorlagen als Popover-Dropdown (#48) |
+| `doctor/` | Doctor-Bericht, nur Observe (#58) |
 | `debug-panel/` | Debug-Panel-Werte (Schalter „Debug-Panel“); Markup/CSS statisch im Kern, FOUC-Guard |

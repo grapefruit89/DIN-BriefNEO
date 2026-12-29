@@ -1,0 +1,38 @@
+/* Doctor (#58): Bericht-Panel, verschiebt nichts (G2). */
+#addon-doctor {
+  position: fixed;
+  inset-inline-start: 6mm;
+  bottom: 6mm;
+  width: 72mm;
+  padding: 2.5mm;
+  background: Canvas;
+  color: CanvasText;
+  border: 0.3mm solid currentColor;
+  border-radius: 1.5mm;
+  font: 8pt/1.35 system-ui, sans-serif;
+  z-index: 40;
+  display: grid;
+  gap: 1.5mm;
+}
+
+#addon-doctor h3 {
+  margin: 0;
+  font-size: 9pt;
+}
+
+.doctor-liste {
+  margin: 0;
+  padding-inline-start: 4mm;
+  display: grid;
+  gap: 0.8mm;
+}
+
+.doctor-liste li[data-ok="false"] {
+  font-weight: 600;
+}
+
+@media print {
+  #addon-doctor {
+    display: none;
+  }
+}

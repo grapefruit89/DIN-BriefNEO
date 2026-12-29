@@ -40,6 +40,7 @@ import { fensterGeometrie, pruefeFensterPassung, stempelSvg, umschlagGeometrie, 
 import { berechneFrist, feiertage, feiertagName, fristSatz, naechsterWerktag, activate as fristActivate, dispose as fristDispose } from '../website/addons/fristenrechner/fristenrechner.js';
 import { activate as giroActivate, dispose as giroDispose } from '../website/addons/girocode/girocode.js';
 import { activate as vorlagenActivate, dispose as vorlagenDispose, leseVorlagen, markierePlatzhalter } from '../website/addons/vorlagen/vorlagen.js';
+import { activate as doctorActivate, bewerteBefund, dispose as doctorDispose } from '../website/addons/doctor/doctor.js';
 
 /* STORAGE_KEYS.draft ('din_draft_current') ist der autoritative Draft-Key. */
 const DRAFT_KEY = STORAGE_KEYS.draft;
@@ -8366,6 +8367,19 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
     assertEqual(manifest.id, '.', 'Manifest trägt explizite id (Voraussetzung <install>)');
     const main = await (await fetch('/website/js/main.js')).text();
     assert(!main.includes('serviceWorker'), 'kein Service Worker durch die Hintertür');
+  });
+
+  it('Doctor berichtet nur, ändert nichts (#58)', async () => {
+    const befund = bewerteBefund({ temporal: true, popover: true, quota: 104857600, usage: 1048576, addonsAn: ['doctor'], platzhalter: 2, betreff: true, text: true });
+    assertEqual(befund.length, 5, 'fünf Berichtzeilen');
+    assert(!befund[4].ok && befund[4].detail.includes('Platzhalter'), 'Export-Verify meldet Platzhalter');
+    const vorher = document.getElementById('text')?.textContent;
+    doctorActivate();
+    await new Promise((r) => setTimeout(r, 50));
+    assert(document.getElementById('addon-doctor'), 'Panel erscheint');
+    assertEqual(document.getElementById('text')?.textContent, vorher, 'Brief unverändert');
+    doctorDispose();
+    assert(!document.getElementById('addon-doctor'), 'dispose entfernt restlos');
   });
 
   it('GiroCode und Fristenrechner erscheinen und verschwinden restlos', async () => {

@@ -35,6 +35,7 @@ import { DOCUMENT_SCHEMA_V5 } from './schema.js';
  * @property {boolean} [pluginBrieffenster] Addon „Brieffenster" (DIN-Sichtfenster)
  * @property {boolean} [pluginFristenrechner] Addon „Fristenrechner" (§ 193 BGB)
  * @property {boolean} [pluginVorlagen] Addon „Brief-Vorlagen" (#48)
+ * @property {boolean} [pluginDoctor] Addon „Doctor" (#58, nur Bericht)
  * @property {number} [nachtHelligkeit] Grundhelligkeit der Nachtpalette (0.38-0.68)
  * @property {boolean} [agentKanal] Live-Kanal eingeschaltet
  * @property {number} [blattBreitePx] Blattbreite in CSS-Pixeln (210 mm = 793,7 px)
@@ -71,6 +72,7 @@ export const DEFAULT_SETTINGS = {
   pluginBrieffenster: false,
   pluginFristenrechner: false,
   pluginVorlagen: false,
+  pluginDoctor: false,
   previewFont: 'default',
   /* Ansicht, keine Briefdaten: Nacht-Grundhelligkeit der Palette.
      Der Blatt-Zoom wird bewusst NICHT gespeichert (siehe ansicht.js). */

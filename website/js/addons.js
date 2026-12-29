@@ -37,6 +37,7 @@ export const ADDON_REGISTRY = /** @type {const} */ ({
   fristenrechner: () => import('../addons/fristenrechner/fristenrechner.js'),
   debug: () => import('../addons/debug-panel/debug-panel.js'),
   vorlagen: () => import('../addons/vorlagen/vorlagen.js'),
+  doctor: () => import('../addons/doctor/doctor.js'),
   /* Vorbereitet, inaktiv (#49): kein Schalter, kein Rendering. */
   bezugszeichen: () => import('../addons/bezugszeichen/bezugszeichen.js'),
 });

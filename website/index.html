@@ -195,6 +195,14 @@
           </label>
           <a class="seitenleiste-link" href="https://github.com/grapefruit89/DIN-BriefNEO" target="_blank" rel="noopener noreferrer">Projekt auf GitHub</a>
 
+          <!-- #69: Deklaratives <install> (Chrome 158), 0 Zeilen JS, kein
+               Service Worker. Ohne Support bleibt der Fallback-Text als
+               ehrlicher Hinweis aufs Browser-Menü, kein toter Button. -->
+          <details class="seitenleiste-einklapp">
+            <summary class="seitenleiste-label">App installieren</summary>
+            <install><span class="seitenleiste-unterzeile">Installation über das Browser-Menü (App installieren).</span></install>
+          </details>
+
           <details class="seitenleiste-einklapp">
             <summary class="seitenleiste-label">Geoapify API-Key</summary>
             <label for="input-geoapify-key" class="seitenleiste-unterzeile">Optional für Adressvorschläge</label>
@@ -229,6 +237,16 @@
             <input type="checkbox" id="plugin-fristenrechner" class="sr-only" data-addon-toggle="fristenrechner">
             <label for="plugin-fristenrechner" class="btn-latch">
               <span class="btn-latch-text">Fristenrechner</span>
+              <span class="btn-latch-led"></span>
+            </label>
+            <input type="checkbox" id="plugin-vorlagen" class="sr-only" data-addon-toggle="vorlagen">
+            <label for="plugin-vorlagen" class="btn-latch">
+              <span class="btn-latch-text">Brief-Vorlagen</span>
+              <span class="btn-latch-led"></span>
+            </label>
+            <input type="checkbox" id="plugin-doctor" class="sr-only" data-addon-toggle="doctor">
+            <label for="plugin-doctor" class="btn-latch">
+              <span class="btn-latch-text">Doctor (Bericht)</span>
               <span class="btn-latch-led"></span>
             </label>
           </details>

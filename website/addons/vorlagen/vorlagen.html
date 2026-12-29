@@ -1,0 +1,34 @@
+<!-- Brief-Vorlagen (#48): Inhalte als <template>, nicht als JS-Strings.
+     Neue Vorlage = neues <template> hier, kein Kern-Commit.
+     Platzhalter stehen in [eckigen Klammern] und werden beim Übernehmen
+     als <mark> erkennbar gemacht. -->
+<template data-vorlage="kuendigung" data-titel="Kündigung">
+  <span data-feld="betreff">Kündigung des Vertrags [Vertragsnummer]</span>
+  <span data-feld="anrede">Sehr geehrte Damen und Herren,</span>
+  <span data-feld="text">hiermit kündige ich den oben genannten Vertrag fristgerecht zum [Datum]. Bitte bestätigen Sie mir den Erhalt dieser Kündigung und das Vertragsende schriftlich.</span>
+  <span data-feld="grussformel">Mit freundlichen Grüßen</span>
+</template>
+<template data-vorlage="mahnung" data-titel="Mahnung">
+  <span data-feld="betreff">Zahlungserinnerung zur Rechnung [Rechnungsnummer]</span>
+  <span data-feld="anrede">Sehr geehrte Damen und Herren,</span>
+  <span data-feld="text">die Rechnung [Rechnungsnummer] über [Betrag] Euro war am [Fälligkeitsdatum] fällig. Bitte überweisen Sie den offenen Betrag bis zum [Frist]. Sollten Sie bereits gezahlt haben, betrachten Sie dieses Schreiben als gegenstandslos.</span>
+  <span data-feld="grussformel">Mit freundlichen Grüßen</span>
+</template>
+<template data-vorlage="angebot" data-titel="Angebot">
+  <span data-feld="betreff">Angebot: [Leistung]</span>
+  <span data-feld="anrede">Sehr geehrte Damen und Herren,</span>
+  <span data-feld="text">gerne biete ich Ihnen [Leistung] zum Preis von [Betrag] Euro an. Das Angebot ist bis zum [Datum] gültig. Über Ihre Rückmeldung freue ich mich.</span>
+  <span data-feld="grussformel">Mit freundlichen Grüßen</span>
+</template>
+<template data-vorlage="bewerbung" data-titel="Bewerbung">
+  <span data-feld="betreff">Bewerbung als [Stelle]</span>
+  <span data-feld="anrede">Sehr geehrte Damen und Herren,</span>
+  <span data-feld="text">mit großem Interesse bewerbe ich mich um die Stelle als [Stelle]. Meine Erfahrung in [Bereich] bringe ich gerne in Ihr Unternehmen ein. Über eine Einladung zum Gespräch freue ich mich.</span>
+  <span data-feld="grussformel">Mit freundlichen Grüßen</span>
+</template>
+<template data-vorlage="allgemein" data-titel="Allgemein">
+  <span data-feld="betreff">[Betreff]</span>
+  <span data-feld="anrede">Sehr geehrte Damen und Herren,</span>
+  <span data-feld="text">[Ihr Anliegen in eigenen Worten.]</span>
+  <span data-feld="grussformel">Mit freundlichen Grüßen</span>
+</template>

@@ -1,0 +1,47 @@
+/* Brief-Vorlagen (#48): Popover im Top-Layer, verschiebt nichts (G2). */
+#addon-vorlagen {
+  position: fixed;
+  inset-inline-end: 6mm;
+  bottom: 6mm;
+  width: 62mm;
+  z-index: 40;
+}
+
+.vorlagen-popover {
+  width: 62mm;
+  padding: 2.5mm;
+  background: Canvas;
+  color: CanvasText;
+  border: 0.3mm solid currentColor;
+  border-radius: 1.5mm;
+  font: 8pt/1.35 system-ui, sans-serif;
+}
+
+.vorlagen-liste {
+  display: grid;
+  gap: 1.5mm;
+}
+
+.vorlagen-bestaetigung {
+  display: grid;
+  gap: 1.5mm;
+}
+
+.vorlage-platzhalter {
+  background: oklch(0.9 0.08 90);
+  color: inherit;
+  padding: 0 0.4mm;
+  border-radius: 0.6mm;
+}
+
+@media print {
+  #addon-vorlagen,
+  .vorlagen-popover {
+    display: none;
+  }
+
+  .vorlage-platzhalter {
+    background: none;
+    padding: 0;
+  }
+}

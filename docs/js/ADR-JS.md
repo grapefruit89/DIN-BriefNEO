@@ -219,3 +219,8 @@ Folgende Funktionen und Module aus früheren Versionen (Stand Commit `1b663fa`) 
 * **Keine Layout-Berechnungen in JS:** Sobald eine Funktion `offsetWidth`, `scrollWidth`, `getBoundingClientRect` o. ä. in einer Schleife aufruft, um Stile zu setzen, greift die Antipattern-Sonde P3.
 * **Top-Layer-Mandat:** Modals (`<dialog>`) und Toasts/Dropdowns (`[popover]`) rendern ausschließlich im Browser-Top-Layer. Niemals manuelle `z-index`-Werte über 100 vergeben.
 * **Single Source of Truth:** Änderungen an JavaScript-Signaturen, Modulen oder Aufgabenbereichen müssen zwingend in diesem Dokument (`ADR-JS.md`) gepflegt werden.
+
+## Angleichung 2026-12-29 (Refs #65)
+
+Prinzip HTML vor CSS vor JS gilt. Modulbestand und Größen sind keine Handliste mehr: generierte `docs/STRUCTURE.md` und Fähigkeitsmatrix sind die Sichten; alte KB-Angaben sind Historie.
+Status-Wahrheit: `docs/meta/ADR-REGISTER.md`.

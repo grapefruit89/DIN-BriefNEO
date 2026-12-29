@@ -324,3 +324,8 @@ f("HTML Checkbox Switch", typeof document !== "undefined" && "switch" in documen
 f("HTML Command Invoker API", typeof HTMLButtonElement !== "undefined" && "commandForElement" in HTMLButtonElement.prototype, "Chrome 135", "Produktiv"),
 f("HTML enterkeyhint Attribut", typeof document !== "undefined" && "enterKeyHint" in document.createElement("input"), "Chrome 77", "Produktiv")
 ```
+
+## Angleichung 2026-12-29 (Refs #65)
+
+Sidebar ist flach gebaut, Ghost-Text darf nicht in Druck/PDF lecken, und G11 gilt: kein ARIA/Screenreader-Markup, Zustand über `data-*`. Komponentenbestand steht in STRUCTURE.
+Status-Wahrheit: `docs/meta/ADR-REGISTER.md`.

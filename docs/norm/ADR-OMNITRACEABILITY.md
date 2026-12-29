@@ -142,3 +142,8 @@ Technologische Leitplanken stehen im [[Immutable-Law-Catalog]] (u. a. FileSystem
 **Bekannte Einschränkungen:**
 1. **IMR & Multi-Page-Synchronisation:** Die Registry beschreibt das fachliche Modell; die Implementierung synchronisiert über DOM-IDs primär Seite 1. Folgeseiten erhalten Kopfdaten nicht automatisch (aktuell akzeptiert — Kopfdaten stehen auf Seite 1).
 2. **PDF-Metadaten (Print-to-PDF):** XMP-Metadaten gelangen über `window.print()` nicht in den PDF-Stream; der Dateiname läuft über `document.title`.
+
+## Angleichung 2026-12-29 (Refs #65)
+
+Anspruch ehrlich begrenzt: Fitness/docs-index prüfen Form, Links, Register-Vollständigkeit und generierte Sichten. Sie beweisen nicht jede inhaltliche Aussage; ADR-Audits bleiben nötig.
+Status-Wahrheit: `docs/meta/ADR-REGISTER.md`.

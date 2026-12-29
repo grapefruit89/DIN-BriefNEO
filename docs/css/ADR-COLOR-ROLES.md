@@ -96,3 +96,8 @@ erst nach Kontrastlauf zum Default.
 - `website/css/base.css` — Basisvariablen, Rollen, Presets
 - `website/addons/debug-panel/debug-panel.js` — Vorschau-Auswahl
 - `tools/contrast.mjs` — Gate
+
+## Angleichung 2026-12-29 (Refs #65)
+
+Palette seit PR #56: warmes Papier, Neutral-Hue 82, Chroma-Faktor 3,2, Akzent-Hue 248; Nachtbasis bleibt G3 0,50. Das Rollenmodell gilt, die alten Farbwerte sind Historie.
+Status-Wahrheit: `docs/meta/ADR-REGISTER.md`.

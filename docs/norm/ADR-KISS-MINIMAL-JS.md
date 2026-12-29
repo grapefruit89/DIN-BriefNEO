@@ -119,3 +119,8 @@ Es ist verboten, bestehendes natives Verhalten (wie `:has(:checked)`) durch zus�
 * [[Immutable-Law-Catalog]] — Gesetze A1 (Zero-Build), A22 (Kein CSS-in-JS), A60 (Natives Verhalten vor JS-Zustand)
 * [[ADR-JS]] — JavaScript-Architektur und Modulgrenzen
 * [[ADR-HTML]] — Semantische HTML-Struktur und Native Controls
+
+## Angleichung 2026-12-29 (Refs #65)
+
+FOUC-Praxis ist strenger als die alte Toleranz: Boot-State plus FOUC-Matrix/Gate sind bewusste Verschärfung, kein Widerspruch zum Minimal-JS-Prinzip.
+Status-Wahrheit: `docs/meta/ADR-REGISTER.md`.

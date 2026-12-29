@@ -2,7 +2,7 @@
 id: adr-contenteditable-migration
 title: "ADR-CONTENTEDITABLE-MIGRATION: Einzeilige Felder von contenteditable zu input/textarea"
 type: adr
-status: active
+status: draft
 created: '2026-11-10'
 updated: '2026-11-10'
 tags:
@@ -96,3 +96,8 @@ Zweizeiligkeit (`data-feldtyp="zweizeilig"`, `text-wrap: balance`) entfällt
 
 - [[ADR-ANLAGEN-TEXTAREA]] (Pilot, ein Fall)
 - [[ADR-EINSEITEN-STILLGELEGT]] (Fallstrick 13)
+
+## Angleichung 2026-12-29 (Refs #65)
+
+Status bleibt ehrlich **proposed**: Migration ist nicht erfolgt, Frontmatter daher `draft`. Bauen oder begründet verwerfen ist eine Luigi-Entscheidung und wird hier nicht vorweggenommen.
+Status-Wahrheit: `docs/meta/ADR-REGISTER.md`.

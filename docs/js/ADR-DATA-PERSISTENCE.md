@@ -86,3 +86,8 @@ depends_on:
 - [[ADR-ANTIPATTERN]]
 
 - [[longevity-guidelines]]
+
+## Angleichung 2026-12-29 (Refs #65)
+
+Ist-Stand: `letterState` ist Sitzungs-SSoT, DOM ist Projektion mit Echo-Regel, Persistenz ist Schema v5 only, Text in localStorage und Binär in IndexedDB.
+Status-Wahrheit: `docs/meta/ADR-REGISTER.md`.

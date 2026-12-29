@@ -57,16 +57,6 @@ export function pruefeIban(iban) {
 }
 
 /**
- * Formatiert eine IBAN in Vierergruppen (nur Darstellung).
- * @param {string} iban
- * @returns {string}
- */
-export function formatiereIban(iban) {
-  const roh = String(iban || '').replace(/\s+/g, '').toUpperCase();
-  return (roh.match(/.{1,4}/g) || []).join(' ');
-}
-
-/**
  * Prüft eine BIC formal (ISO 9362: 4 Buchstaben Bank, 2 Land, 2 Ort, optional
  * 3 Zeichen Filiale).
  * @param {string} bic

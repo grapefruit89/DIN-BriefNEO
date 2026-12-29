@@ -38,6 +38,43 @@ export function matchFilePattern(filePath, patterns) {
   });
 }
 
+/** Maskiert CSS-Kommentare, ohne Zeilennummern zu verschieben. */
+function maskCssComments(src) {
+  return src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+}
+
+/**
+ * Maskiert Bloecke, deren Selektor auf `selectorRe` passt, samt Kindbloecken.
+ * Fuer den DIN-5008-Bypass-Schutz: `@page` darf rohe Millimeter tragen.
+ */
+function maskCssBlocks(src, selectorRe) {
+  const out = src.split('');
+  const stack = [];
+  let selectStart = 0;
+  let insideMasked = false;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === '{') {
+      const selector = src.slice(selectStart, i);
+      const masked = insideMasked || selectorRe.test(selector);
+      stack.push(masked);
+      insideMasked = masked;
+      if (masked) out[i] = ' ';
+      selectStart = i + 1;
+    } else if (ch === '}') {
+      stack.pop();
+      insideMasked = stack.length > 0 ? stack[stack.length - 1] : false;
+      if (insideMasked) out[i] = ' ';
+      selectStart = i + 1;
+    } else if (ch === ';') {
+      selectStart = i + 1;
+    } else if (insideMasked && ch !== '\n') {
+      out[i] = ' ';
+    }
+  }
+  return out.join('');
+}
+
 /* ==================================================================
    2. IMR-Registry
    ================================================================== */
@@ -92,42 +129,6 @@ function walkCode(dir, out = []) {
 
 function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
-/** Maskiert CSS-Kommentare, ohne Zeilennummern zu verschieben. */
-function maskCssComments(src) {
-  return src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
-}
-
-/**
- * Maskiert Bloecke, deren Selektor auf `selectorRe` passt, samt Kindbloecken.
- * Fuer den DIN-5008-Bypass-Schutz: `@page` darf rohe Millimeter tragen.
- */
-function maskCssBlocks(src, selectorRe) {
-  const out = src.split('');
-  const stack = [];
-  let selectStart = 0;
-  let insideMasked = false;
-  for (let i = 0; i < src.length; i++) {
-    const ch = src[i];
-    if (ch === '{') {
-      const selector = src.slice(selectStart, i);
-      const masked = insideMasked || selectorRe.test(selector);
-      stack.push(masked);
-      insideMasked = masked;
-      if (masked) out[i] = ' ';
-      selectStart = i + 1;
-    } else if (ch === '}') {
-      stack.pop();
-      insideMasked = stack.length > 0 ? stack[stack.length - 1] : false;
-      if (insideMasked) out[i] = ' ';
-      selectStart = i + 1;
-    } else if (ch === ';') {
-      selectStart = i + 1;
-    } else if (insideMasked && ch !== '\n') {
-      out[i] = ' ';
-    }
-  }
-  return out.join('');
-}
 function boundaryRe(term) {
   return new RegExp(`(?<![A-Za-z0-9äöüÄÖÜß])${escapeRe(term)}(?![A-Za-z0-9äöüÄÖÜß])`, 'g');
 }
@@ -444,44 +445,6 @@ const structuralLaws = (() => {
 
 
 
-/** Maskiert CSS-Kommentare, ohne Zeilennummern zu verschieben. */
-function maskCssComments(src) {
-  return src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
-}
-
-/**
- * Maskiert alle Bloecke, deren Selektor `#viewport` enthaelt, samt Kindbloecken.
- * A59 gilt nur fuer das A4-Blatt; `#viewport` ist der Schreibtisch (dort sind
- * etwa Scrollbalken-Farben aus dem UI-Theme legitim).
- */
-function maskViewportBlocks(src) {
-  const out = src.split('');
-  const stack = [];
-  let selectStart = 0;
-  let insideMasked = false;
-  for (let i = 0; i < src.length; i++) {
-    const ch = src[i];
-    if (ch === '{') {
-      const selector = src.slice(selectStart, i);
-      const masked = insideMasked || /#viewport\b/.test(selector);
-      stack.push(masked);
-      insideMasked = masked;
-      if (masked) out[i] = ' ';
-      selectStart = i + 1;
-    } else if (ch === '}') {
-      stack.pop();
-      insideMasked = stack.length > 0 ? stack[stack.length - 1] : false;
-      if (insideMasked) out[i] = ' ';
-      selectStart = i + 1;
-    } else if (ch === ';') {
-      selectStart = i + 1;
-    } else if (insideMasked && ch !== '\n') {
-      out[i] = ' ';
-    }
-  }
-  return out.join('');
-}
-
 function checkStructuralLaws(repoRoot) {
   const violations = [];
   const htmlFile = path.join(repoRoot, 'website/index.html');
@@ -688,7 +651,7 @@ function checkStructuralLaws(repoRoot) {
     for (const name of ['sheet-common.css', 'sheet-multipage.css']) {
       const sheetFile = path.join(cssDir, name);
       if (!fs.existsSync(sheetFile)) continue;
-      const sheetLines = maskViewportBlocks(maskCssComments(fs.readFileSync(sheetFile, 'utf8'))).split('\n');
+      const sheetLines = maskCssBlocks(maskCssComments(fs.readFileSync(sheetFile, 'utf8')), /#viewport\b/).split('\n');
       sheetLines.forEach((l, idx) => {
         for (const m of l.matchAll(themeVarRe)) {
           violations.push({ file: `website/css/${name}`, line: idx + 1, message: `A59: Theme-Variable "--${m[1]}" auf dem DIN-A4-Blatt verwendet. Blatt muss papier-eigene Token (--blatt-*) nutzen.` });

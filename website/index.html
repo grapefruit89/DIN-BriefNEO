@@ -10,6 +10,7 @@
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e2025">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="alternate" type="text/markdown" href="llms.txt" title="Anleitung für Agenten">
+    <link rel="manifest" href="manifest.webmanifest">
     <meta name="description" content="Normgerechter, datenschutzfreundlicher Brief-Editor nach DIN 5008 für geschäftliche und private Korrespondenz. Daten bleiben lokal (Adress-Suche optional extern).">
     <link rel="canonical" href="https://grapefruit89.github.io/DIN-BriefNEO/">
     <meta property="og:url" content="https://grapefruit89.github.io/DIN-BriefNEO/">
@@ -66,6 +67,12 @@
       DIN-BriefNEO benötigt Chromium 158+ (u. a. Temporal, Popover und native Dialoge).
       Bitte öffne die Seite in einer aktuellen Chromium-Version.
     </div>
+    <!-- #30: Hinweis statt kaputtem Layout. Nur Media Query, kein JS;
+         Schliessen per nativem details, Druck blendet ihn aus (base.css). -->
+    <details id="mobil-hinweis" class="mobil-hinweis nicht-drucken" open>
+      <summary>Desktop-Editor: Hinweis schließen</summary>
+      <p>Der Editor ist für Desktop gebaut — auf dem Handy fehlt das A4-Layout. Der Brief bleibt lesbar und druckbar, die Bearbeitung ist am Monitor vorgesehen (G10).</p>
+    </details>
     <a href="#viewport" class="skip-link">Zum Briefkern springen</a>
     <div id="app-shell">
       <div id="probe"></div>

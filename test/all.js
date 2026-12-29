@@ -7109,6 +7109,31 @@ describe('Sidebar-Bereinigung 2026-12-14: Brief, Einstellungen, Kopf, Popover', 
     assert(!exportGroup?.closest('#zone-setup'), 'Ausgabegruppe bleibt ausserhalb der Einstellungen');
   });
 
+  it('#30 Mobil-Hinweis: natives details, nur Media Query, nie im Druck', async () => {
+    const html = await (await fetch('/website/index.html')).text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const hinweis = doc.getElementById('mobil-hinweis');
+    assert(hinweis, '#mobil-hinweis existiert');
+    assertEqual(hinweis?.tagName, 'DETAILS', 'Hinweis ist natives details (schliessbar ohne JS)');
+    assert(hinweis?.querySelector('summary'), 'Hinweis hat summary zum Schliessen');
+    assert(hinweis?.classList.contains('nicht-drucken'), 'Hinweis ist als nicht-drucken markiert');
+    const css = await (await fetch('/website/css/base.css')).text();
+    assert(css.includes('@media (max-width: 900px), (pointer: coarse)'), 'Einblendung per Media Query (schmal oder grober Zeiger)');
+    assert(/\.mobil-hinweis \{\s*display: none;/.test(css), 'auf Desktop nicht vorhanden');
+    assert(/@media print \{\s*\.mobil-hinweis \{\s*display: none !important;/.test(css), 'Ausdruck/PDF enthaelt ihn nie');
+  });
+
+  it('#46 PWA-Manifest: standalone, Icon, kein Service Worker', async () => {
+    const manifest = await (await fetch('/website/manifest.webmanifest')).json();
+    assertEqual(manifest.display, 'standalone', 'Manifest display standalone');
+    assert(manifest.name && manifest.short_name, 'Manifest hat Name und Kurzname');
+    assert(manifest.start_url && manifest.theme_color && manifest.background_color, 'Manifest hat Start-URL und Farben');
+    assert(manifest.icons?.length >= 1 && manifest.icons[0].src === 'icon.svg', 'Manifest-Icon aus Envelope-Motiv');
+    const html = await (await fetch('/website/index.html')).text();
+    assert(html.includes('<link rel="manifest" href="manifest.webmanifest">'), 'index.html verlinkt Manifest');
+    assert(!html.includes('serviceWorker'), 'kein Service Worker registriert');
+  });
+
   it('Popover raus aus zone-dokument, Wrapper weg, ruhiger Footer', async () => {
     const html = await (await fetch('/website/index.html')).text();
     const doc = new DOMParser().parseFromString(html, 'text/html');

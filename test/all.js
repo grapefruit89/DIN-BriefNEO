@@ -602,11 +602,6 @@ describe('Geschäftsangaben (Addon, § 35a GmbHG)', () => {
     assertEqual(pruefeIban('XX00 0000 0000 0000 0000 00').ok, false, 'unbekannte Prüfsumme');
   });
 
-  it('IBAN: Formatierung in Vierergruppen', async () => {
-    const { formatiereIban } = await import('../website/addons/geschaeftsangaben/geschaeftsangaben.js');
-    assertEqual(formatiereIban('DE89370400440532013000'), 'DE89 3704 0044 0532 0130 00');
-    assertEqual(formatiereIban(''), '');
-  });
 
   it('BIC: 8 und 11 Stellen, Muster wird geprüft', async () => {
     const { pruefeBic } = await import('../website/addons/geschaeftsangaben/geschaeftsangaben.js');

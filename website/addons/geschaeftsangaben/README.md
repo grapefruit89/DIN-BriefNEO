@@ -23,7 +23,6 @@ Briefe falsch.
 | Funktion | Art | Prüfung |
 |---|---|---|
 | `pruefeIban` | rein | ISO 13616: Ländercode, Länge 15–34, Mod-97-Prüfsumme |
-| `formatiereIban` | rein | Vierergruppen für die Anzeige |
 | `pruefeBic` | rein | ISO 9362: 6 Buchstaben + 2 Zeichen (+ 3 optional) |
 | `fehlendeAngaben` | rein | § 35a: Firma, Sitz, Registergericht, Registernummer, Vertretungsberechtigte |
 | `aktiviere` | DOM | verdrahtet die Prüfungen mit den Fußzeilenfeldern, loggt das Ergebnis |

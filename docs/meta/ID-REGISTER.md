@@ -60,7 +60,7 @@ Format: Präfix in Großbuchstaben, Zahl ohne Trennzeichen, im Fließtext in Bac
 
 | Präfix | Bedeutung | Quelle der Wahrheit | Bereich | Maschinell geprüft |
 |---|---|---|---|---|
-| `A` | Immutable Law (Norm oder Verbot) | `docs/norm/Immutable-Law-Catalog.md` | A1–A71 | `tools/laws.mjs` |
+| `A` | Immutable Law (Norm oder Verbot) | `docs/norm/Immutable-Law-Catalog.md` | A1–A73 | `tools/laws.mjs` |
 | `H` | HARD BAN / PREFERRED innerhalb des Law Catalog | `docs/norm/Immutable-Law-Catalog.md` | H1–H11 | Teil von `tools/laws.mjs` |
 | `C` | Farb-Fallback-Kette (Stufenfolge) | `docs/norm/Immutable-Law-Catalog.md` (A16–A20) | C1 | `tools/laws.mjs` |
 | `P` | Projekt-Antipattern-Regel mit `max_violations`-Ratsche | `tools/antipatterns/project.json` | P1–P49 | `tools/fitness.mjs` |

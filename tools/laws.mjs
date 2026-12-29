@@ -1576,10 +1576,8 @@ const regelRatsche = (() => {
   /* Addon-eigenes Topic ausserhalb des Kern-Katalogs (core.js Events).
      Dokumentiert statt versteckt: genau dieses eine, kein Wildwuchs. */
   const ADDON_TOPICS = new Set(['dinbrief:testbrief.generated']);
-  /* .html +32 B (2026-12-29, Schritt 5): data-addon-toggle="debug" am
-     Debug-Schalter, Addon-Grenze statt main.js-Sonderweg. */
-  const BUDGET_BYTES = { '.js': 742310, '.css': 173349, '.html': 43979 };
-  const BUDGET_DOM_ELEMENTE = 517;
+  /* Budgets stehen als Daten in tools/budgets.json (#60 in #55 gefaltet):
+     Byte je Typ, DOM-Elemente, je Addon-Ordner, Assets. Motor kennt keine Zahl. */
   const MAX_SELEKTOR_TIEFE = 4;
   const MAX_LITERAL_LAUF = 39; // laengster String-Literal-Lauf im Kern: 33 (live-bridge)
 
@@ -1779,16 +1777,56 @@ const regelRatsche = (() => {
       }
     }
 
-    /* --- Budgets: Bytes je Typ + DOM-Elemente, Bestand eingefroren --- */
-    for (const [ext, budget] of Object.entries(BUDGET_BYTES)) {
-      const summe = walkFiles(website, [ext]).reduce((s, f) => s + fs.statSync(f).size, 0);
-      if (summe > budget) {
-        v('website', `Byte-Budget ${ext}: ${summe} > ${budget} eingefroren — Wachstum nur mit Begruendung und Budget-Anhebung im selben PR (A79).`);
+    /* --- Budgets (#60): Daten in tools/budgets.json, Bestand eingefroren --- */
+    {
+      let budgets = null;
+      try {
+        budgets = JSON.parse(lies(root, 'tools/budgets.json') || '');
+        if (budgets?._meta?.schema !== 'din-budgets/1') throw new Error('Schema din-budgets/1 fehlt');
+      } catch (err) {
+        v('tools/budgets.json', `Budget-Katalog unlesbar (fail-closed): ${err.message}`);
       }
-    }
-    const domElemente = (ohneHtmlKommentare(indexHtml).match(/<[a-z][\w-]*/g) || []).length;
-    if (domElemente > BUDGET_DOM_ELEMENTE) {
-      v('website/index.html', `DOM-Budget: ${domElemente} Elemente > ${BUDGET_DOM_ELEMENTE} eingefroren — neue UI-Flaeche braucht Begruendung (G6/A79).`);
+      if (budgets) {
+        const summeBytes = (dir) => {
+          if (!fs.existsSync(dir)) return 0;
+          return fs.readdirSync(dir, { withFileTypes: true }).reduce((sum, e) => {
+            const voll = path.join(dir, e.name);
+            return sum + (e.isDirectory() ? summeBytes(voll) : fs.statSync(voll).size);
+          }, 0);
+        };
+        for (const [ext, budget] of Object.entries(budgets.bytesJeTyp || {})) {
+          const summe = walkFiles(website, [ext]).reduce((sum, file) => sum + fs.statSync(file).size, 0);
+          if (summe > budget) {
+            v('website', `Byte-Budget ${ext}: ${summe} > ${budget} eingefroren — Wachstum nur mit Begruendung und Budget-Anhebung im selben PR (A79).`);
+          }
+        }
+        const domElemente = (ohneHtmlKommentare(indexHtml).match(/<[a-z][\w-]*/g) || []).length;
+        if (domElemente > budgets.domElemente) {
+          v('website/index.html', `DOM-Budget: ${domElemente} Elemente > ${budgets.domElemente} eingefroren — neue UI-Flaeche braucht Begruendung (G6/A79).`);
+        }
+        for (const dir of ordner) {
+          const budget = budgets.addonsBytes?.[dir];
+          if (typeof budget !== 'number') {
+            v(`website/addons/${dir}`, `Addon "${dir}" ohne Budget-Eintrag in tools/budgets.json — Bestand messen, eintragen, begruenden (#60).`);
+            continue;
+          }
+          const summe = summeBytes(path.join(addonRoot, dir));
+          if (summe > budget) {
+            v(`website/addons/${dir}`, `Addon-Budget ${dir}: ${summe} > ${budget} Bytes eingefroren — Wachstum nur mit Begruendung und Budget-Anhebung im selben PR (#60).`);
+          }
+        }
+        for (const dir of Object.keys(budgets.addonsBytes || {})) {
+          if (!ordner.includes(dir)) {
+            v('tools/budgets.json', `Budget-Eintrag "${dir}" ohne Addon-Ordner — veralteten Eintrag entfernen (Ratsche nur sinkend, #60).`);
+          }
+        }
+        for (const [pfad, budget] of Object.entries(budgets.assetsBytes || {})) {
+          const summe = summeBytes(path.join(website, pfad));
+          if (summe > budget) {
+            v(`website/${pfad}`, `Asset-Budget ${pfad}: ${summe} > ${budget} Bytes eingefroren — Wachstum nur mit Begruendung und Budget-Anhebung im selben PR (#60).`);
+          }
+        }
+      }
     }
 
     /* --- Multi-Tab-Guard-Bestand: Tab-Lock + storage-Sync duerfen nicht still fallen --- */

@@ -423,3 +423,33 @@ export function setzeIconText(el, iconId, label) {
   svg.append(use);
   el.replaceChildren(svg, document.createTextNode(` ${label}`));
 }
+
+/* =========================================================================================
+ * Command-Naht (#67): ein delegierter `command`-Listener fuer alle eigenen Aktionen.
+ * Buttons verdrahten deklarativ im HTML: commandfor="seitenleiste" command="--drucken".
+ * Reine UI-Mechanik (show-modal, Popover) braucht gar kein JS; eigene Aktionen
+ * registrieren sich hier statt eigener Klick-Handler pro Knopf.
+ * ========================================================================================= */
+/** @type {Map<string, (quelle: HTMLElement | null) => void>} */
+const befehle = new Map();
+let befehlsNahtAktiv = false;
+
+/**
+ * Registriert eine eigene Aktion fuer ein Custom Command (`command="--name"`).
+ * Erneutes Registrieren ersetzt den Handler (idempotent, kein Doppel-Feuern).
+ * @param {string} name ohne `--`-Praefix
+ * @param {(quelle: HTMLElement | null) => void} handler bekommt den ausloesenden Knopf
+ */
+export function registriereBefehl(name, handler) {
+  befehle.set(name, handler);
+  if (befehlsNahtAktiv) return;
+  befehlsNahtAktiv = true;
+  document.addEventListener('command', (ereignis) => {
+    const befehl = /** @type {{ command?: string, source?: EventTarget | null }} */ (ereignis);
+    if (!befehl.command?.startsWith('--')) return;
+    const handler = befehle.get(befehl.command.slice(2));
+    if (!handler) return;
+    ereignis.preventDefault();
+    handler(befehl.source instanceof HTMLElement ? befehl.source : null);
+  });
+}

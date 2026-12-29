@@ -14,7 +14,7 @@
  *  4. ImportExport (ehem. 52-import-export.js): JSON-Export/Import mit Metadaten-Header und Validierung.
  */
 
-import { Constants, debugLog, notify } from './core.js';
+import { Constants, debugLog, notify, registriereBefehl } from './core.js';
 import { exportiereMarkdown } from './export-markdown.js';
 import { Field } from './field.js';
 import { currentISODate } from './format.js';
@@ -819,7 +819,7 @@ export function initImportExport({ collectDraft, applyImport = null } = {}) {
      der Ausgabe unberuehrt (Degradation statt Abbruch). */
   const mdBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('btn-export-md'));
   if (mdBtn) {
-    mdBtn.addEventListener('click', () => {
+    registriereBefehl('markdown', () => {
       const draft = registeredDraftCollector ? registeredDraftCollector() : {};
       /* B107: der Export meldet mit `false`, wenn er scheitert. Vorher wurde
          der Rueckgabewert verworfen - der Klick tat dann sichtbar nichts. */
@@ -834,7 +834,7 @@ export function initImportExport({ collectDraft, applyImport = null } = {}) {
     await exportDocumentToFile(payload);
   };
 
-  exportBtn?.addEventListener('click', handleExport);
+  if (exportBtn) registriereBefehl('exportieren', () => { void handleExport(); });
 
   if (copyBtn) {
     /* Erfolgs-Feedback bleibt am Button statt als Toast: 2 s „✓ Kopiert",
@@ -842,7 +842,7 @@ export function initImportExport({ collectDraft, applyImport = null } = {}) {
     const kopierText = copyBtn.textContent;
     /** @type {ReturnType<typeof setTimeout> | undefined} */
     let kopierTimer;
-    copyBtn.addEventListener('click', async () => {
+    registriereBefehl('kopieren', async () => {
       try {
         const payload = buildDINLetterJSON(collectDraft);
         const jsonContent = JSON.stringify(payload, null, 2);
@@ -868,7 +868,7 @@ export function initImportExport({ collectDraft, applyImport = null } = {}) {
   });
 
   if (importBtn && importInput && importDialog) {
-    importBtn.addEventListener('click', () => {
+    registriereBefehl('importieren', () => {
       importInput.value = '';
       importInput.showPicker();
     });

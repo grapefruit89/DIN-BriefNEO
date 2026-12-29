@@ -83,7 +83,7 @@
           <label for="plugin-brieffenster" class="icon-btn" title="Brieffenster (DIN)">
             <svg class="icon"><use href="#i-ruler"></use></svg>
           </label>
-          <button type="button" id="btn-theme-toggle" class="icon-btn theme-toggle-btn" title="Farbschema wechseln">
+          <button type="button" id="btn-theme-toggle" commandfor="seitenleiste" command="--thema" class="icon-btn theme-toggle-btn" title="Farbschema wechseln">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon theme-icon-auto lucide lucide-sun-moon"><path d="M12 2v2"></path><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"></path><path d="M16 12a4 4 0 0 0-4-4"></path><path d="m19 5-1.256 1.256"></path><path d="M20 12h2"></path></svg>
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon theme-icon-light lucide lucide-sun"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon theme-icon-dark lucide lucide-moon-star"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"></path><path d="M20 3v4"></path><path d="M22 5h-4"></path></svg>
@@ -103,15 +103,15 @@
         </fieldset>
 
         <seitenleiste-schnellstart class="seitenleiste-export-group">
-          <button type="button" id="btn-print" class="btn primary w-full" title="Drucken oder als PDF speichern"><svg class="icon"><use href="#i-print"></use></svg> Drucken / PDF</button>
+          <button type="button" id="btn-print" commandfor="seitenleiste" command="--drucken" class="btn primary w-full" title="Drucken oder als PDF speichern"><svg class="icon"><use href="#i-print"></use></svg> Drucken / PDF</button>
           <details class="seitenleiste-einklapp datei-gruppe">
             <summary class="seitenleiste-label">Datei</summary>
             <seitenleiste-zeile class="seitenleiste-aktionen-leiste">
-              <button type="button" id="btn-export-dinletter" class="btn btn-kompakt w-full" title="Exportiert den Brief als .json-Datei">Exportieren</button>
-              <button type="button" id="btn-import-dinletter" class="btn btn-kompakt w-full" title="Importiert eine .json-Datei und ersetzt den aktuellen Brief">Öffnen</button>
+              <button type="button" id="btn-export-dinletter" commandfor="seitenleiste" command="--exportieren" class="btn btn-kompakt w-full" title="Exportiert den Brief als .json-Datei">Exportieren</button>
+              <button type="button" id="btn-import-dinletter" commandfor="seitenleiste" command="--importieren" class="btn btn-kompakt w-full" title="Importiert eine .json-Datei und ersetzt den aktuellen Brief">Öffnen</button>
               <input type="file" id="dinletter-uploader" accept=".json,application/json" hidden tabindex="-1">
-              <button type="button" id="btn-copy-dinletter" class="btn btn-kompakt w-full" title="Kopiert das vollständige Brief-JSON direkt in die Zwischenablage">Kopieren</button>
-              <button type="button" id="btn-export-md" class="btn btn-kompakt w-full" title="Lädt den Brief als Markdown-Datei (.md) herunter">Markdown</button>
+              <button type="button" id="btn-copy-dinletter" commandfor="seitenleiste" command="--kopieren" class="btn btn-kompakt w-full" title="Kopiert das vollständige Brief-JSON direkt in die Zwischenablage">Kopieren</button>
+              <button type="button" id="btn-export-md" commandfor="seitenleiste" command="--markdown" class="btn btn-kompakt w-full" title="Lädt den Brief als Markdown-Datei (.md) herunter">Markdown</button>
             </seitenleiste-zeile>
           </details>
           <button type="button" id="btn-testbrief" class="btn btn-ghost w-full" data-addon="testbrief" data-addon-action="start" title="Zufälligen DIN-5008-Musterbrief generieren">
@@ -123,9 +123,9 @@
         <section id="zone-dokument" class="seitenleiste-zone">
           <h3 class="seitenleiste-label" id="titel-textformatierung">Textformatierung</h3>
           <seitenleiste-zeile class="seitenleiste-btn-row format-reihe">
-            <button type="button" id="btn-bold" class="btn btn-format" data-pressed="false" title="Fett (Strg+B)"><span class="format-label">Fett</span></button>
-            <button type="button" id="btn-italic" class="btn btn-format" data-pressed="false" title="Kursiv (Strg+I)"><span class="format-label">Kursiv</span></button>
-            <button type="button" id="btn-quote" class="btn btn-format" data-pressed="false" title="Zitat (Strg+Q)"><span class="format-label">Zitat</span></button>
+            <button type="button" id="btn-bold" commandfor="seitenleiste" command="--fett" class="btn btn-format" data-pressed="false" title="Fett (Strg+B)"><span class="format-label">Fett</span></button>
+            <button type="button" id="btn-italic" commandfor="seitenleiste" command="--kursiv" class="btn btn-format" data-pressed="false" title="Kursiv (Strg+I)"><span class="format-label">Kursiv</span></button>
+            <button type="button" id="btn-quote" commandfor="seitenleiste" command="--zitat" class="btn btn-format" data-pressed="false" title="Zitat (Strg+Q)"><span class="format-label">Zitat</span></button>
           </seitenleiste-zeile>
 
           <label for="seitenleiste-postvermerk-select" class="seitenleiste-label">Postvermerk</label>
@@ -249,8 +249,8 @@
             <label class="seitenleiste-unterzeile" for="druck-versatz-y">Versatz Y (mm)</label>
             <input type="number" id="druck-versatz-y" class="input-field" min="-10" max="10" step="0.5" value="0">
             <seitenleiste-zeile class="workbench-actions">
-              <button type="button" id="btn-druck-test" class="btn" title="Fensterumriss und Falzmarken als Kalibrierblatt drucken">Fenster-Testdruck</button>
-              <button type="button" id="btn-druck-versatz-null" class="btn" title="Druckversatz auf 0 mm zurücksetzen">Nullstellung</button>
+              <button type="button" id="btn-druck-test" commandfor="seitenleiste" command="--druck-test" class="btn" title="Fensterumriss und Falzmarken als Kalibrierblatt drucken">Fenster-Testdruck</button>
+              <button type="button" id="btn-druck-versatz-null" commandfor="seitenleiste" command="--druck-versatz-null" class="btn" title="Druckversatz auf 0 mm zurücksetzen">Nullstellung</button>
             </seitenleiste-zeile>
           </details>
 
@@ -273,7 +273,7 @@
             </label>
             <small id="agenten-kanal-status" class="agenten-kanal-status">aus</small>
             <p id="agenten-netz-hinweis" class="agenten-netz-hinweis" hidden></p>
-            <button type="button" id="btn-agent-konfig" class="btn w-full agenten-kopieren"
+            <button type="button" id="btn-agent-konfig" commandfor="seitenleiste" command="--agent-konfig" class="btn w-full agenten-kopieren"
                     title="Verbindungsanleitung für einen Agenten kopieren">Verbindung kopieren</button>
           </details>
         </section>

@@ -7181,6 +7181,22 @@ describe('Ausgabegruppe (B75)', () => {
   });
 });
 
+describe('Command-Naht (#67)', () => {
+  it('Kern-Aktionen sind deklarative Custom Commands, ein delegierter Listener', async () => {
+    const [html, core] = await Promise.all([
+      (await fetch('/website/index.html')).text(),
+      (await fetch('/website/js/core.js')).text(),
+    ]);
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    for (const [id, befehl] of [['btn-print', '--drucken'], ['btn-bold', '--fett'], ['btn-export-dinletter', '--exportieren'], ['btn-theme-toggle', '--thema']]) {
+      const btn = doc.getElementById(id);
+      assert(btn?.getAttribute('command') === befehl, `${id} traegt command=${befehl}`);
+      assert(btn?.getAttribute('commandfor') === 'seitenleiste', `${id} zielt auf die Seitenleiste`);
+    }
+    assert((core.match(/addEventListener\('command'/g) || []).length === 1, 'genau ein delegierter command-Listener im Kern');
+  });
+});
+
 describe('Sidebar-Bereinigung 2026-12-14: Brief, Einstellungen, Kopf, Popover', () => {
   it('Brieffenster-Toggle sitzt im Kopf, Musterbrief oben, Test & Demo in Einstellungen', async () => {
     const [html, css, settingsSrc] = await Promise.all([

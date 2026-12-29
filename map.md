@@ -48,6 +48,7 @@ summary: "Kanonische LLM-Map, Verzeichnis-Inventar und Task-to-File-Matrix für 
 | **Druck- & Layout-Messungen** | `tools/measure.mjs` | `node tools/measure.mjs pdf` |
 | **Testbrief-Generator & Figuren** | `website/addons/testbrief/testbrief.js`, `figuren.json` | `node tools/measure.mjs brief` |
 | **Fitness-Score & SSoT-Gate** | `tools/fitness.mjs` | `node tools/fitness.mjs` |
+| **Bezugszeichen (inaktiv, #49)** | `website/addons/bezugszeichen/` | `--filter=Bezugszeichen` |
 
 ---
 

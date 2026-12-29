@@ -35,6 +35,8 @@ export const ADDON_REGISTRY = /** @type {const} */ ({
   girocode: () => import('../addons/girocode/girocode.js'),
   brieffenster: () => import('../addons/brieffenster/brieffenster.js'),
   fristenrechner: () => import('../addons/fristenrechner/fristenrechner.js'),
+  /* Vorbereitet, inaktiv (#49): kein Schalter, kein Rendering. */
+  bezugszeichen: () => import('../addons/bezugszeichen/bezugszeichen.js'),
 });
 
 /** @typedef {keyof typeof ADDON_REGISTRY} AddonId */

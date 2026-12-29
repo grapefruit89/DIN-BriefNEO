@@ -663,6 +663,49 @@ describe('Geschäftsangaben (Addon, § 35a GmbHG)', () => {
   });
 });
 
+describe('Bezugszeichen (Addon, vorbereitet und inaktiv, #49)', () => {
+  /* Nutzer-Entscheidung 2026-12-23: im Code anlegen, nicht auf dem Brief
+     scharf schalten. Diese Tests beweisen die Inaktivität, nicht die
+     Funktion: kein Element, kein Schalter, kein Schema-Eingriff. */
+  it('Datenmodell: vier Leitwoerter in DIN-Reihenfolge, AKTIV ist false', async () => {
+    const mod = await import('../website/addons/bezugszeichen/bezugszeichen.js');
+    assertEqual(mod.AKTIV, false, 'vorbereitet heisst nicht eingeschaltet');
+    assertEqual(mod.FELDER.map((f) => f.leitwort).join('|'),
+      'Ihr Zeichen|Unser Zeichen|Ihr Schreiben vom|Datum', 'Leitwoerter');
+    assertEqual(mod.GEOMETRIE_MM.spalten, 4, 'vier Spalten');
+  });
+
+  it('Normalisierung: unbekannte Schluessel fallen weg, Werte getrimmt', async () => {
+    const { normalisiereBezugszeichen } = await import('../website/addons/bezugszeichen/bezugszeichen.js');
+    const r = normalisiereBezugszeichen({ 'bezugs-ihr-zeichen': '  AZ-1 ', fremd: 'x', 'bezugs-datum': 42 });
+    assertEqual(r['bezugs-ihr-zeichen'], 'AZ-1', 'getrimmt');
+    assertEqual(r['bezugs-datum'], '', 'Nicht-Text wird leer');
+    assertEqual('fremd' in r, false, 'unbekannter Schluessel faellt weg');
+    assertEqual(normalisiereBezugszeichen(null)['bezugs-unser-zeichen'], '', 'null ist leer');
+  });
+
+  it('activate/dispose bauen nichts: kein Element, kein Stylesheet, kein Attribut', async () => {
+    const mod = await import('../website/addons/bezugszeichen/bezugszeichen.js');
+    const vorher = document.documentElement.getAttributeNames().join(',');
+    const dispose = mod.activate({});
+    assertEqual(document.querySelector('.bezugszeichenzeile'), null, 'kein Element auf dem Blatt');
+    assertEqual(document.querySelector('link[href*="bezugszeichen"]'), null, 'kein Stylesheet geladen');
+    assertEqual(document.documentElement.getAttributeNames().join(','), vorher, 'kein Attribut gesetzt');
+    dispose();
+    mod.dispose();
+  });
+
+  it('kein Schalter, kein Markup, kein Schema-Feld: Brief bleibt unveraendert', async () => {
+    const html = await (await fetch('/website/index.html')).text();
+    assert(!html.includes('bezugszeichen'), 'kein Markup und kein Schalter in index.html');
+    const { DOCUMENT_SCHEMA_V5 } = await import('../website/js/schema.js');
+    assert(!DOCUMENT_SCHEMA_V5.some((id) => id.startsWith('bezugs-')), 'Schema v5 unveraendert');
+    const css = await (await fetch('/website/addons/bezugszeichen/bezugszeichen.css')).text();
+    assert(css.includes('.bezugszeichenzeile'), 'Geometrie vorbereitet');
+    assert(css.includes('--geometrie-infoblock-y-b-mm'), 'an Kern-Token verankert');
+  });
+});
+
 describe('Datum überlebt den Reload (F5, Batch 05)', () => {
   /* Befund aus dem Batch-05-Review, gemessen am 2026-11-15: der Restore setzte
    * `data-dirty` nur im Zweig für NICHT-native Felder — #datum ist ein <input>,

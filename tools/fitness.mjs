@@ -233,9 +233,11 @@ activeLayers.forEach(layer => {
 
 const ANTIPATTERN_RULES = Array.from(ruleMap.values());
 
-/* Severities, die melden, aber nicht blockieren. Sie zaehlen auch nicht in den
- * Fitness-Nenner: sonst faellt der Score unter 100 %, obwohl die Regel bewusst
- * kein Gate ist (so sind P2 und P38 deklariert). */
+/* Severities, die melden, aber nicht blockieren (so sind P2 und P38
+ * deklariert). Treffer werden aus dem Fitness-Nenner entfernt, damit der
+ * Score nicht unter 100 % faellt, obwohl die Regel bewusst kein Gate ist;
+ * eine neutrale Regel ohne Treffer zaehlt dagegen als bestanden im Nenner
+ * (siehe evaluateAntipatterns). */
 const NEUTRAL_SEVERITIES = new Set(['warning', 'info']);
 
 const CUSTOM_CHECKS = {
@@ -1412,14 +1414,26 @@ ${produktionscodeTabelle()}
 |---|---|
 | din.mjs | Zentrale CLI: Test, Fitness, Laws, Dev, Measure, Data, Docs, Content |
 | dev.sh | Server 8088 + Debug-Browser (CDP :9222) mit Altprozess-Bereinigung |
-| runtime/ | M1: Browser-, CDP- und Dev-Laufzeit (static-server, cdp, runner, live) |
-| measure/ | M2: Geometrie-, Druck-, PDF-, TTC- und Pixel-Messung |
-| fitness/ | M3: Score-Engine, DB-Build, Stand-Hash, Repo-Map-Check |
-| laws/ | M4: Die 7 Verfassungs-Sonden (imr, structural, isolation, links, terms, coverage, ids) |
-| content/ | M5: Daten-Pipelines & Inhalts-Sync (PLZ, Grosskunden, Backlog, Dossier, Chrome-Radar, ADR) |
+| runtime.mjs | Browser-, CDP- und Dev-Laufzeit (Static-Server, CDP, Test-Runner, Live-Kanal) |
+| measure.mjs | Geometrie-, Druck-, PDF-, TTC- und Pixel-Messung |
+| fitness.mjs | Fitness-Score-Engine, Struktur-Generator, Stand-Hash, Repo-Map-Check |
+| laws.mjs | Die 7 Verfassungs-Sonden (imr, structural, isolation, links, terms, coverage, ids) |
+| content.mjs | Daten-Pipelines & Inhalts-Sync (PLZ, Grosskunden, Backlog, Dossier, Chrome-Radar, ADR) |
+| contrast.mjs | WCAG-Kontrast-Gate (Farb-Tokens, Tag/Nacht, getoente Zeilen) |
+| blatt-scroll.mjs | Gate G1/G7: Blattbreite 900 px, Scrollen nur mehrseitig/Zoom |
+| seitenleisten-budget.mjs | Gate G2: Seitenleiste und Zonen scrollen nie |
+| sidebar-xray.mjs | Sidebar-Messung (Diagnose) |
+| fuzz-fouc.mjs | FOUC-Matrix (Boot-/CSS-Ladekette) |
+| no-fly.mjs | No-Fly-Gate (G9) |
+| docs-index.mjs | Docs-Index-Check und -Generator |
+| fixture.mjs | Fixture-Drift-Check (Test-Felder gegen website/index.html) |
+| color-tokens.mjs | Farb-Token-Spiegel fuer Kontrast-Gate und Browser-Tests |
+| antipatterns/ | Antipattern-Regelschichten (base.json, web.json, project.json) |
+| data/ | PLZ- und Kreissitz-Daten der Daten-Pipeline (OpenPLZ, Wikidata) |
 | fonts/ | DIN-5008 Font-Subsetting (Python) |
-| oneoff/ | Archivierte Einmalskripte (check-feature, og-image, seeder-diff) |
 | browser-audit.html | Interaktives Browser-Feature-Audit (GUI) |
+| README.md | Werkzeug-Uebersicht und Einstieg |
+| boilerplate.config.json | Konfiguration der Boilerplate-/Frontmatter-Pruefung |
 
 ## Dokumentation (\`docs/\`)
 | Ordner | Zweck |
@@ -1427,12 +1441,9 @@ ${produktionscodeTabelle()}
 | css/ | CSS-Architektur, Sheets, Geometrie, Multi-Page, No-Scroll |
 | js/ | JS-Module, State-Management, Salutation, Autocomplete |
 | data/ | Daten-Pipelines, PLZ- und Großkundendaten |
-| fonts/ | Typografie & DIN-5008 Schriften |
-| addons/ | Addon-Dokumentation & Erweiterungen |
 | norm/ | Verfassung, Law Catalog, Longevity Guidelines, Spezifikation, IMR |
 | meta/ | Arbeitsweise, Decision-Log, Backlog, Roadmap, Tooling-Übersicht |
 | archive/ | Eingefrorene historische Artefakte & Reviews (nicht normativ) |
-| audit/ | Zeitbezogene Sprint- und Review-Spezifikationen |
 
 ## Tests (\`test/\`)
 | Datei | Zweck |
@@ -1440,6 +1451,8 @@ ${produktionscodeTabelle()}
 | all.js | Unit-Tests (Sanitizer, Caret, Domain-Funktionen) |
 | runner.js | Zero-Dependency Test-Runner (Konsole & Browser) |
 | index.html | Test-Einstiegspunkt für den Browser |
+| corpus/ | Adress-/Anrede-Korpus (address-cases.json + Runner) |
+| fixtures/ | Test-Fixtures (Felder gegen website/index.html) |
 `;
 
   // Stand = Inhalts-Hash des Rumpfs; damit ist die Datei idempotent (Lauf 2

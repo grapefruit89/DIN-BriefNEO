@@ -18,6 +18,10 @@
  *   node tools/measure.mjs brief -n 50 [-q] [--json]
  *   node tools/measure.mjs ttc --runs 30 --profile all
  *   node tools/measure.mjs pixel <zielordner>
+ *
+ * CDP-Client: verbinde() aus tools/runtime.mjs (einzige Implementierung).
+ * Browser-Start/Launch bleibt bewusst hier (eigene Browser-Wahl, Flags,
+ * Cleanup, Timeouts) — Restdifferenz zu runtime.launch, kein stiller Umbau.
  */
 
 import { execFileSync, spawn } from 'node:child_process';
@@ -40,6 +44,7 @@ import {
   waehleBesetzung,
   waehleSzenario,
 } from '../website/addons/testbrief/testbrief.js';
+import { verbinde } from './runtime.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -106,23 +111,7 @@ export async function measureSheet({ port = 9222, urlTeil = '127.0.0.1:8088', id
     throw new Error(`Kein Tab mit "${urlTeil}" auf Port ${port}. Offene Tabs:\n${offen}`);
   }
 
-  const ws = new WebSocket(seite.webSocketDebuggerUrl);
-  let id = 0;
-  const offen = new Map();
-  ws.onmessage = (e) => {
-    const m = JSON.parse(e.data);
-    if (m.id && offen.has(m.id)) {
-      offen.get(m.id)?.(m);
-      offen.delete(m.id);
-    }
-  };
-  const send = (method, params = {}) =>
-    new Promise((r) => {
-      const i = ++id;
-      offen.set(i, r);
-      ws.send(JSON.stringify({ id: i, method, params }));
-    });
-  await new Promise((r) => { ws.onopen = r; });
+  const { send, close: wsClose } = await verbinde(seite.webSocketDebuggerUrl);
   await send('Runtime.enable');
 
   const vorbereitung = ids.length ? `window.__messIds = ${JSON.stringify(ids)};` : `delete window.__messIds;`;
@@ -135,7 +124,7 @@ export async function measureSheet({ port = 9222, urlTeil = '127.0.0.1:8088', id
     throw new Error(`Messung fehlgeschlagen: ${r.result.exceptionDetails.exception?.description}`);
   }
   const wert = r.result?.result?.value;
-  ws.close();
+  wsClose();
   return wert;
 }
 
@@ -186,23 +175,7 @@ export async function measurePrint({ url = 'http://127.0.0.1:8088/index.html', b
     throw new Error('kein Tab gefunden');
   }
 
-  const ws = new WebSocket(ziel.webSocketDebuggerUrl);
-  let id = 0;
-  const offen = new Map();
-  ws.onmessage = (e) => {
-    const m = JSON.parse(e.data);
-    if (m.id && offen.has(m.id)) {
-      offen.get(m.id)?.(m);
-      offen.delete(m.id);
-    }
-  };
-  const send = (method, params = {}) =>
-    new Promise((r) => {
-      const i = ++id;
-      offen.set(i, r);
-      ws.send(JSON.stringify({ id: i, method, params }));
-    });
-  await new Promise((r) => { ws.onopen = r; });
+  const { send, close: wsClose } = await verbinde(ziel.webSocketDebuggerUrl);
   await send('Runtime.enable');
   await send('Emulation.setEmulatedMedia', { media: 'print' });
   await send('Page.navigate', { url });
@@ -214,7 +187,7 @@ export async function measurePrint({ url = 'http://127.0.0.1:8088/index.html', b
     awaitPromise: true,
   });
   const wert = r.result?.result?.value;
-  ws.close();
+  wsClose();
   browser.kill('SIGKILL');
   try { rmSync(profil, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* Cleanup-Race: Temp-Profil darf liegen bleiben */ }
   return wert;
@@ -365,23 +338,7 @@ export async function measurePdf(argv = process.argv.slice(2)) {
     return 3;
   }
 
-  const ws = new WebSocket(ziel.webSocketDebuggerUrl);
-  let cdpId = 0;
-  const offen = new Map();
-  ws.onmessage = (e) => {
-    const m = JSON.parse(e.data);
-    if (m.id && offen.has(m.id)) {
-      offen.get(m.id)?.(m);
-      offen.delete(m.id);
-    }
-  };
-  const send = (method, params = {}) =>
-    new Promise((r) => {
-      const i = ++cdpId;
-      offen.set(i, r);
-      ws.send(JSON.stringify({ id: i, method, params }));
-    });
-  await new Promise((r) => { ws.onopen = r; });
+  const { send, close: wsClose } = await verbinde(ziel.webSocketDebuggerUrl);
   await send('Runtime.enable');
   await send('Page.enable');
 
@@ -411,7 +368,7 @@ export async function measurePdf(argv = process.argv.slice(2)) {
       returnByValue: true,
       awaitPromise: true,
     });
-    ws.close();
+    wsClose();
     browser.kill('SIGKILL');
     try { rmSync(profil, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* Cleanup-Race: Temp-Profil darf liegen bleiben */ }
     const daten = JSON.parse(res.result?.result?.value || '{}');
@@ -463,7 +420,7 @@ export async function measurePdf(argv = process.argv.slice(2)) {
     marginRight: 0,
   });
 
-  ws.close();
+  wsClose();
   browser.kill('SIGKILL');
   try { rmSync(profil, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* Cleanup-Race: Temp-Profil darf liegen bleiben */ }
 
@@ -579,16 +536,7 @@ export async function probeTtc({ runs = 10, profileName = 'local' } = {}) {
   const tab = liste.find((t) => t.type === 'page' && (t.url || '').startsWith('http://127.0.0.1:8088'));
   if (!tab) throw new Error('Kein Tab auf 127.0.0.1:8088 — läuft din dev?');
 
-  const ws = new WebSocket(tab.webSocketDebuggerUrl);
-  let id = 0;
-  const offen = new Map();
-  ws.onmessage = (e) => {
-    const m = JSON.parse(e.data);
-    if (m.id && offen.has(m.id)) { offen.get(m.id)(m); offen.delete(m.id); }
-  };
-  const send = (method, params = {}) =>
-    new Promise((r) => { const i = ++id; offen.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
-  await new Promise((r) => { ws.onopen = r; });
+  const { send, close: wsClose } = await verbinde(tab.webSocketDebuggerUrl);
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Network.enable');
@@ -608,7 +556,7 @@ export async function probeTtc({ runs = 10, profileName = 'local' } = {}) {
       ergebnisse.push(r.result.result.value);
     }
   }
-  ws.close();
+  wsClose();
   return { runs, profile: profileName, ergebnisse };
 }
 
@@ -624,21 +572,15 @@ export async function diffPixels(zielOrdner) {
   const tab = liste.find((t) => t.type === 'page' && (t.url || '').startsWith('http://127.0.0.1:8088'));
   if (!tab) throw new Error('Kein Tab auf 127.0.0.1:8088 — läuft din dev?');
 
-  const ws = new WebSocket(tab.webSocketDebuggerUrl);
-  let id = 0;
-  const offen = new Map();
-  ws.onmessage = (e) => {
-    const m = JSON.parse(e.data);
-    if (m.id && offen.has(m.id)) { offen.get(m.id)(m); offen.delete(m.id); }
-  };
+  const { send: sendOhneTimeout, close: wsClose } = await verbinde(tab.webSocketDebuggerUrl);
   const send = (method, params = {}) =>
     new Promise((resolve, reject) => {
-      const i = ++id;
-      const t = setTimeout(() => { offen.delete(i); reject(new Error(`CDP ${method} Timeout`)); }, 90000);
-      offen.set(i, (m) => { clearTimeout(t); resolve(m); });
-      ws.send(JSON.stringify({ id: i, method, params }));
+      const t = setTimeout(() => reject(new Error(`CDP ${method} Timeout`)), 90000);
+      sendOhneTimeout(method, params).then(
+        (m) => { clearTimeout(t); resolve(m); },
+        (e) => { clearTimeout(t); reject(e); },
+      );
     });
-  await new Promise((r) => { ws.onopen = r; });
   await send('Page.enable');
   await send('Runtime.enable');
 
@@ -651,7 +593,7 @@ export async function diffPixels(zielOrdner) {
       pdfNamen.push(datei);
     }
   }
-  ws.close();
+  wsClose();
   return pdfNamen;
 }
 

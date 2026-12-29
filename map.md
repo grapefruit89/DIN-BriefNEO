@@ -22,6 +22,10 @@ summary: "Kanonische LLM-Map, Verzeichnis-Inventar und Task-to-File-Matrix für 
 | [`tools/`](tools/) | CLI-Werkzeuge: Server (`dev.sh`), Gates (`build_db.js`), Runner |
 | `fonts/` | Rohschriften (`.ttf`) und Typografie-Pipeline (`fonts/subset_fonts.py`). **Nicht versioniert** (Lizenz) — Zeichensatz und Aufbau: [`docs/norm/ADR-TYPOGRAPHY.md`](docs/norm/ADR-TYPOGRAPHY.md) |
 | [`test/`](test/) | Test-Suite: Unit-Tests, Korpus-Gate (76/80), Chrome-Runner ([`test/all.js`](test/all.js)) |
+| `skills/` | Agenten-Skills, flach im Root (Pfad in `opencode.json`) |
+| `parked/` | Eingefrorene Vorarbeit, bewusst außerhalb von `website/` |
+| `.trash/` | Geschützt, nie löschen |
+| Root-Dateien | Grund je Eintrag: README, Abschnitt „Repo-Aufbau“ |
 | [`docs/archive/batch/`](docs/archive/batch/) | Historische Batch-Verarbeitung, Kontrakte und Kaskaden-Skripte |
 
 ---

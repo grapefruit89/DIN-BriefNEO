@@ -111,6 +111,7 @@ export class SettingsManager {
     if (randUSwitch instanceof HTMLInputElement) setzeSchalter(randUSwitch, randU === 30);
     document.documentElement.style.removeProperty('--rand-u');
 
+    this.#applyPrintOffset();
     this.#spiegleLayoutFlags();
     this.#applyPlugins();
   }
@@ -141,6 +142,31 @@ export class SettingsManager {
     document.documentElement.setAttribute('data-plugin-fristenrechner', this.settings.pluginFristenrechner === true ? 'true' : 'false');
 
     const fokusGespeichert = Boolean(this.settings.fokusModus && this.settings.fokusModus !== 'aus');
+    /* #52: Kalibrierung — Eingaben, Nullstellung (G4), Fenster-Testdruck. */
+    const versatzX = document.getElementById('druck-versatz-x');
+    const versatzY = document.getElementById('druck-versatz-y');
+    const versatzAendern = () => {
+      if (!this.isReady) return;
+      this.settings.printOffset = {
+        x: versatzX instanceof HTMLInputElement ? Number(versatzX.value) || 0 : 0,
+        y: versatzY instanceof HTMLInputElement ? Number(versatzY.value) || 0 : 0
+      };
+      this.updateSettings();
+    };
+    versatzX?.addEventListener('change', versatzAendern);
+    versatzY?.addEventListener('change', versatzAendern);
+    document.getElementById('btn-druck-versatz-null')?.addEventListener('click', () => {
+      this.settings.printOffset = { x: 0, y: 0 };
+      this.updateSettings();
+    });
+    document.getElementById('btn-druck-test')?.addEventListener('click', () => {
+      document.documentElement.dataset.printMode = 'kalibrierung';
+      window.print();
+    });
+    window.addEventListener('afterprint', () => {
+      delete document.documentElement.dataset.printMode;
+    });
+
     if (this.btnFokusSwitch) {
       this.btnFokusSwitch.checked = fokusGespeichert;
     }
@@ -155,6 +181,25 @@ export class SettingsManager {
     if (this.settings.pluginGirocode === true) void toggleAddon('girocode', true);
     if (this.settings.pluginBrieffenster === true) void toggleAddon('brieffenster', true);
     if (this.settings.pluginFristenrechner === true) void toggleAddon('fristenrechner', true);
+  }
+
+  /** #52: Druckversatz normalisieren (0,5-mm-Schritte, ±10 mm), CSS-Variablen
+   * setzen (wirken nur in @media print) und Eingaben spiegeln. */
+  #applyPrintOffset() {
+    const roh = this.settings.printOffset;
+    const norm = (/** @type {unknown} */ v) => {
+      const n = typeof v === 'number' && Number.isFinite(v) ? v : 0;
+      return Math.max(-10, Math.min(10, Math.round(n * 2) / 2));
+    };
+    const x = norm(roh?.x);
+    const y = norm(roh?.y);
+    this.settings.printOffset = { x, y };
+    document.documentElement.style.setProperty('--druck-versatz-x', `${x}mm`);
+    document.documentElement.style.setProperty('--druck-versatz-y', `${y}mm`);
+    const ix = document.getElementById('druck-versatz-x');
+    const iy = document.getElementById('druck-versatz-y');
+    if (ix instanceof HTMLInputElement && document.activeElement !== ix) ix.value = String(x);
+    if (iy instanceof HTMLInputElement && document.activeElement !== iy) iy.value = String(y);
   }
 
   #spiegleLayoutFlags() {
@@ -384,6 +429,31 @@ export class SettingsManager {
         void toggleAddon('fristenrechner', pluginFrist.checked);
       });
     }
+
+    /* #52: Kalibrierung — Eingaben, Nullstellung (G4), Fenster-Testdruck. */
+    const versatzX = document.getElementById('druck-versatz-x');
+    const versatzY = document.getElementById('druck-versatz-y');
+    const versatzAendern = () => {
+      if (!this.isReady) return;
+      this.settings.printOffset = {
+        x: versatzX instanceof HTMLInputElement ? Number(versatzX.value) || 0 : 0,
+        y: versatzY instanceof HTMLInputElement ? Number(versatzY.value) || 0 : 0
+      };
+      this.updateSettings();
+    };
+    versatzX?.addEventListener('change', versatzAendern);
+    versatzY?.addEventListener('change', versatzAendern);
+    document.getElementById('btn-druck-versatz-null')?.addEventListener('click', () => {
+      this.settings.printOffset = { x: 0, y: 0 };
+      this.updateSettings();
+    });
+    document.getElementById('btn-druck-test')?.addEventListener('click', () => {
+      document.documentElement.dataset.printMode = 'kalibrierung';
+      window.print();
+    });
+    window.addEventListener('afterprint', () => {
+      delete document.documentElement.dataset.printMode;
+    });
 
     if (this.btnFokusSwitch) {
       this.btnFokusSwitch.addEventListener('change', () => {

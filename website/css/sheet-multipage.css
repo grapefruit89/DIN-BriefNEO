@@ -391,7 +391,9 @@ din-blatt {
     display: block;
     font-size: 10.5pt;
     margin-top: var(--raster-zeile);
-    margin-bottom: calc(3 * var(--raster-zeile));
+    /* #53: Die 3 Rasterzeilen Abstand trägt jetzt der Signatur-Slot im
+       Fluss (#unterschriftsbild-container), nicht mehr diese Margin. */
+    margin-bottom: 0;
     break-after: avoid;
   }
 
@@ -569,7 +571,8 @@ din-blatt {
        Spiegel: `@scope (din-blatt) :scope` setzt ausserhalb des Druckblocks
        dieselben Werte, und die Datei hat kein @media screen. Entfernt
        2026-11-15 (B88-Nachtrag), 0 Pixel Unterschied im PDF-Vergleich. */
-    transform: none !important;
+    /* #52: Druckversatz wirkt nur hier (@media print), Bildschirm/G1 frei. */
+    translate: var(--druck-versatz-x, 0mm) var(--druck-versatz-y, 0mm) !important;
     /* -25mm: hebt den Oberrand aus @page wieder auf, damit das Blatt bei
        Papierkante 0 beginnt (sonst wandern alle absoluten Y-Werte um 25mm). */
     margin: calc(-1 * var(--rand-o)) 0 0 0 !important;
@@ -631,6 +634,34 @@ din-blatt {
      konnte es nicht sehen, weil im Testbrief kein Signaturbild haengt. */
   #unterschriftsbild-container {
     break-inside: avoid !important;
+  }
+
+  /* #52: Fenster-Testdruck — nur Umriss (85×45mm an DIN-Position der
+     gewählten Form) plus Falz-/Lochmarken, kein Briefkern. */
+  :root[data-print-mode="kalibrierung"] #kern,
+  :root[data-print-mode="kalibrierung"] #infoblock,
+  :root[data-print-mode="kalibrierung"] #anschriftfeld,
+  :root[data-print-mode="kalibrierung"] #geschaeftsangaben {
+    visibility: hidden !important;
+  }
+
+  :root[data-print-mode="kalibrierung"] din-falzmarke-1,
+  :root[data-print-mode="kalibrierung"] din-falzmarke-2,
+  :root[data-print-mode="kalibrierung"] din-lochmarke {
+    visibility: visible !important;
+  }
+
+  :root[data-print-mode="kalibrierung"] #kalibrier-fenster {
+    display: block !important;
+    position: absolute;
+    left: 25mm;
+    top: var(--anschriftfeld-y);
+    width: 85mm;
+    height: calc(var(--geometrie-briefkopf-y-b-mm) * 1mm);
+    border: 0.5pt solid oklch(0 0 0);
+    box-sizing: border-box;
+    font: 9pt sans-serif;
+    padding: 2mm;
   }
 
   /* Leerer Anlagenblock wird nicht gedruckt — der Ghost-Text bleibt on-screen. */

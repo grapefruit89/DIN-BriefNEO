@@ -1332,7 +1332,7 @@ describe('D1 Stufe 6: Import ohne Reload', () => {
     schema_version: 5,
     fields: { text: 'IMPORTIERT', 'empfaenger-ort': '53111 Bonn', datum: '9. November 2026' },
     layout: { form: 'form-a', marks: false },
-    signature: { transform: { x: 1, y: 2, scale: 0.5, rot: 0 } }
+    signature: { transform: { offsetX: 1, offsetY: 2, scale: 0.5, rot: 0 } }
   });
 
   it('apply ersetzt RAM + DOM und ruft keinen Reload', () => {
@@ -1511,7 +1511,7 @@ describe('Import/Export: DIN-Brief-JSON-Payload (pure Funktionen)', () => {
     assert(!parseDinLetterPayload({ ...base, layout: { form: 'form-c' } }).ok, 'ungültige form abgelehnt');
     assert(!parseDinLetterPayload({ ...base, layout: { marks: 1 } }).ok, 'marks als Zahl abgelehnt');
     assert(!parseDinLetterPayload({ ...base, layout: [] }).ok, 'layout als Array abgelehnt');
-    assert(!parseDinLetterPayload({ ...base, signature: { transform: { x: 'ungueltig', y: 0, scale: 1, rot: 0 } } }).ok, 'ungültige Koordinaten abgelehnt');
+    assert(!parseDinLetterPayload({ ...base, signature: { transform: { offsetX: 'ungueltig', offsetY: 0, scale: 1, rot: 0 } } }).ok, 'ungültige Koordinaten abgelehnt');
     assert(parseDinLetterPayload({ ...base, layout: { form: 'form-a', marks: true } }).ok, 'gültiges layout akzeptiert');
   });
 
@@ -1576,7 +1576,8 @@ describe('Import/Export: DIN-Brief-JSON-Payload (pure Funktionen)', () => {
     const idxBetreff = payload._meta.schema.indexOf('betreff');
     assertEqual(payload.fields[idxBetreff], 'V4 Test');
     assert(!('placed' in payload.signature), 'signature.placed ist gestrichen (kein Leser)');
-    assertEqual(typeof payload.signature.transform.x, 'number');
+    assertEqual(typeof payload.signature.transform.offsetX, 'number');
+    assert(!('printOffset' in payload), '#52 Druckversatz steht in keinem Brief-Export');
   });
 
   it('buildDINLetterJSON erzeugt exakt dasselbe Datenmodell wie Export-Payload (SSoT / DeepEqual)', () => {
@@ -1646,7 +1647,7 @@ describe('Import/Export: DIN-Brief-JSON-Payload (pure Funktionen)', () => {
     const settings = {
       layout: 'form-a',
       marks: true,
-      signatureState: { x: 15.5, y: 102.3, scale: 0.75, rot: 2 }
+      signatureState: { offsetX: 15.5, offsetY: -4, scale: 0.75, rot: 2 }
     };
 
     const payload = buildDinLetterPayload(originalDraft, settings);
@@ -2816,13 +2817,13 @@ describe('51-storage: Primitive KISS Funktionen & STORAGE_KEYS', () => {
   it('Export enthält kein Base64 und kein Signaturbild — nur signature.transform', () => {
     const payload = buildDinLetterPayload(
       { text: 'Testtext' },
-      { signatureState: { x: 12, y: 95, scale: 0.6, rot: 5 } }
+      { signatureState: { offsetX: 12, offsetY: 9, scale: 0.6, rot: 5 } }
     );
     const serialized = JSON.stringify(payload);
     assert(!/base64/i.test(serialized), 'Export enthält kein Base64');
     assert(!serialized.includes('data:image'), 'Export enthält keine Bilddaten');
     assert(!('font' in payload), 'kein font-Feld im Export');
-    assertEqual(payload.signature.transform.x, 12, 'die Position ist enthalten');
+    assertEqual(payload.signature.transform.offsetX, 12, 'die Position ist enthalten');
   });
 });
 
@@ -5365,7 +5366,7 @@ describe('SignatureFeature: 2-Zustände Button & Handle-Bereinigung', () => {
       (await fetch('/website/css/sheet-common.css')).text(),
       (await fetch('/website/js/signature.js')).text(),
     ]);
-    assert(/z-index:\s*100;/.test(css), 'Signatur-Container liegt ueber #text');
+    assert(/#unterschriftsbild-container\s*\{[^}]*z-index:\s*2;/.test(css), 'Signatur-Slot liegt ueber #text');
     assert(css.includes('#unterschriftsbild-container[data-has-image="true"] .unterschriftsbild-griff'), 'Anfasser sind bei geladenem Bild sichtbar');
     const griffBlock = css.slice(css.indexOf('.unterschriftsbild-griff, .unterschriftsbild-drehgriff {'));
     assert(griffBlock.slice(0, griffBlock.indexOf('}')).includes('pointer-events: auto;'), 'Anfasser sind pointer-aktiv');
@@ -6502,7 +6503,7 @@ describe('Schlussblock untrennbar (Issue #51)', () => {
     });
   });
 
-  it('großes Signaturbild sprengt die Fluss-Einheit nicht (Overlay bleibt bis #53 ungekoppelt)', async () => {
+  it('großes Signaturbild sprengt die Fluss-Einheit nicht (Slot im Fluss, #53)', async () => {
     await mitBrief(async ({ doc, win, warteLayout }) => {
       const cv = doc.createElement('canvas');
       cv.width = 600;
@@ -6519,8 +6520,8 @@ describe('Schlussblock untrennbar (Issue #51)', () => {
       });
       const sig = /** @type {HTMLElement} */ (doc.getElementById('unterschriftsbild-container'));
       sig.dataset.hasImage = 'true';
-      sig.style.setProperty('--sig-x', '25mm');
-      sig.style.setProperty('--sig-y', '180mm');
+      sig.style.setProperty('--sig-offset-x', '0px');
+      sig.style.setProperty('--sig-offset-y', '0px');
       sig.style.setProperty('--sig-scale', '1');
       sig.style.setProperty('--sig-rot', '0deg');
       await warteLayout();
@@ -6535,7 +6536,7 @@ describe('Schlussblock untrennbar (Issue #51)', () => {
       assertEqual(uebergang.pLast, 1, 'Signaturbild aendert den Umbruch nicht');
       assertEqual(uebergang.pGruss, 1, 'Signaturbild aendert die Einheit nicht');
       assertEqual(uebergang.pName, 1, 'Signaturbild aendert den Namen nicht');
-      assertEqual(seiteVon(sig), 0, 'Overlay bleibt in #51 frei auf Seite 1 (#53 koppelt es)');
+      assertEqual(seiteVon(sig), 1, 'Slot wandert mit der Einheit auf Seite 2 (#53)');
     });
   });
 });
@@ -8777,6 +8778,67 @@ describe('Design-Bündel #35–#38: Farbe, Sidebar-Ordnung, flache Hierarchie, G
     });
   });
 });
+
+describe('Druck-Bündel #52/#53/#61: Kalibrierung, Signatur-Slot, Angriffs-Fixtures', () => {
+  it('#61: SVG-Sanitizer entfernt aktive und externe Inhalte', () => {
+    const angriffe = [
+      '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(2)</script><path d="M0 0h10"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><foreignObject><body xmlns="http://www.w3.org/1999/xhtml">x</body></foreignObject><path d="M0 0h10"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><a href="javascript:alert(1)"><path d="M0 0h10"/></a></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><image href="https://example.invalid/track.png"/><path d="M0 0h10"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><animate attributeName="href" values="javascript:alert(1)"/><path style="fill:url(https://example.invalid/x)" d="M0 0h10"/></svg>'
+    ];
+    for (const angriff of angriffe) {
+      const sauber = bereinigeSignaturSvg(angriff) || '';
+      assert(!/script|foreignObject|onload|javascript:|example\.invalid|animate/i.test(sauber), `Angriff bereinigt: ${angriff.slice(0, 40)}`);
+      assert(sauber.includes('<path'), 'Zeichnung bleibt erhalten');
+    }
+    const intern = bereinigeSignaturSvg('<svg xmlns="http://www.w3.org/2000/svg"><defs><path id="p" d="M0 0h10"/></defs><use href="#p"/></svg>') || '';
+    assert(intern.includes('href="#p"'), 'interne Fragment-Referenz bleibt');
+    assertEqual(bereinigeSignaturSvg('<html><body>kein SVG</body></html>'), null);
+  });
+
+  it('#53: Altstand-Transform migriert auf Anker, Werte geklemmt', () => {
+    const alt = parseDinLetterPayload({
+      format: DINLETTER_FORMAT, schema_version: 5,
+      _meta: { schema: [...DOCUMENT_SCHEMA_V5] },
+      /* Toggle-Felder sind Boolean (Schema v5); '' waere ungueltig und der
+         Import wuerde zu Recht ablehnen — Testdaten muessen echt sein. */
+      fields: DOCUMENT_SCHEMA_V5.map((/** @type {string} */ f) => f.startsWith('toggle-') ? false : ''),
+      layout: { form: 'form-b', marks: true },
+      signature: { transform: { x: 40, y: 180, scale: 9, rot: 90 } }
+    });
+    assert(alt.ok, 'Altstand importierbar');
+    assertEqual(alt.signature?.transform?.offsetX, 0);
+    assertEqual(alt.signature?.transform?.offsetY, 0);
+    assertEqual(alt.signature?.transform?.scale, 2.5);
+    assertEqual(alt.signature?.transform?.rot, 15);
+  });
+
+  it('#52/#53: HTML/CSS-Vertrag (Slot im Fluss, Versatz nur Druck)', async () => {
+    const [html, common, multipage] = await Promise.all([
+      (await fetch('/website/index.html')).text(),
+      (await fetch('/website/css/sheet-common.css')).text(),
+      (await fetch('/website/css/sheet-multipage.css')).text()
+    ]);
+    const kern = html.slice(html.indexOf('id="kern"'), html.indexOf('id="folgekoepfe"'));
+    assert(kern.indexOf('id="grussformel"') < kern.indexOf('id="unterschriftsbild-container"'), 'Slot nach Grußformel');
+    assert(kern.indexOf('id="unterschriftsbild-container"') < kern.indexOf('id="unterschrift"'), 'Slot vor Name');
+    assert(kern.indexOf('id="unterschrift"') < kern.indexOf('id="anlagenvermerk"'), 'Anlagen bleiben einzeln danach');
+    assert(html.includes('id="druck-versatz-x"') && html.includes('step="0.5"'), 'Versatz in 0,5-mm-Schritten');
+    assert(html.includes('id="btn-druck-test"') && html.includes('id="btn-druck-versatz-null"'), 'Testdruck + Nullstellung');
+    assert(html.includes('§ 126 BGB'), 'Rechtshinweis an der Upload-Stelle');
+    assert(/#unterschriftsbild-container\s*\{[^}]*position:\s*relative;[^}]*height:\s*calc\(3 \* var\(--raster-zeile/s.test(common), 'Slot reserviert Höhe im Fluss');
+    assert(!common.includes('mix-blend-mode: multiply'), 'kein Multiply-Weißkasten-Trick');
+    const druck = multipage.slice(multipage.indexOf('@media print'));
+    /* Einzel-Eigenschaft translate (modern, Fitness-konform), keine
+       klassische transform-Funktion. */
+    assert(druck.includes('translate: var(--druck-versatz-x, 0mm) var(--druck-versatz-y, 0mm)'), 'Versatz nur im Druck');
+    assert(druck.includes('#kalibrier-fenster') && druck.includes('width: 85mm') && druck.includes('height: calc(var(--geometrie-briefkopf-y-b-mm) * 1mm)'), 'Fensterumriss 85x45');
+    assert(druck.includes('top: var(--anschriftfeld-y)'), 'Fenster an DIN-Position der Form');
+  });
+});
+
 
 run().then((ok) => {
   /** @type {any} */ (window).__TESTS_PASSED = ok;

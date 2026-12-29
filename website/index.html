@@ -171,7 +171,8 @@
           <button type="button" id="btn-unterschrift-aktion" class="btn w-full" data-state="empty">
             <svg class="icon"><use href="#i-pen"></use></svg> Unterschrift / Stempel laden
           </button>
-          <input type="file" id="unterschriftsbild-datei" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden">
+          <input type="file" id="unterschriftsbild-datei" accept="image/png,image/webp,image/jpeg,image/svg+xml" class="hidden">
+          <small class="seitenleiste-unterzeile">PNG/WebP mit Transparenz; gedruckte Unterschrift ersetzt keine eigenhändige (§ 126 BGB).</small>
         </section>
 
         <!-- Zone 3: Grundeinstellungen & Setup (Seltenes eingeklappt). -->
@@ -240,6 +241,16 @@
             <seitenleiste-zeile class="workbench-actions">
               <button type="button" id="btn-demo-lang" class="btn" data-addon="testbrief" data-addon-action="demo" data-addon-arg="lang" title="Fügt langen 2-3 Seiten Fließtext ein">Langer Text</button>
               <button type="button" id="btn-demo-kurz" class="btn" data-addon="testbrief" data-addon-action="start" title="Zufälligen DIN-5008-Musterbrief generieren">1 Seite</button>
+            </seitenleiste-zeile>
+            <span class="seitenleiste-label">Drucker-Kalibrierung</span>
+            <small class="seitenleiste-unterzeile">Erst Fenster-Testdruck falten und im Umschlag prüfen, dann Versatz einstellen. Wirkt nur auf den Druck.</small>
+            <label class="seitenleiste-unterzeile" for="druck-versatz-x">Versatz X (mm)</label>
+            <input type="number" id="druck-versatz-x" class="input-field" min="-10" max="10" step="0.5" value="0">
+            <label class="seitenleiste-unterzeile" for="druck-versatz-y">Versatz Y (mm)</label>
+            <input type="number" id="druck-versatz-y" class="input-field" min="-10" max="10" step="0.5" value="0">
+            <seitenleiste-zeile class="workbench-actions">
+              <button type="button" id="btn-druck-test" class="btn" title="Fensterumriss und Falzmarken als Kalibrierblatt drucken">Fenster-Testdruck</button>
+              <button type="button" id="btn-druck-versatz-null" class="btn" title="Druckversatz auf 0 mm zurücksetzen">Nullstellung</button>
             </seitenleiste-zeile>
           </details>
 
@@ -330,12 +341,20 @@
               <input type="text" id="anrede" data-atom data-font="10.5" class="single-line" placeholder="Sehr geehrte Damen und Herren," autocomplete="off" spellcheck="false" autocapitalize="sentences" maxlength="70">
               <din-text id="text" data-font="10.5" data-feldtyp="rich mehrzeilig" contenteditable="true" enterkeyhint="enter" spellcheck="true" autocapitalize="sentences" writingsuggestions="false" data-placeholder="Klicken und schreiben: Form A/B, Marken und Anschriftbereich stehen automatisch richtig. Alles bleibt in Ihrem Browser — kein Konto, keine Cloud, kein Tracking. Links Drucken / PDF, oder Musterbrief ansehen."></din-text>
               <input type="text" id="grussformel" data-atom data-font="10.5" class="single-line" placeholder="Mit freundlichen Grüßen" autocomplete="off" spellcheck="false" autocapitalize="sentences" maxlength="45">
+            <div id="unterschriftsbild-container">
+              <div class="unterschriftsbild-rahmen" id="unterschriftsbild-box">
+                <div class="unterschriftsbild-griff bottom-right" data-aktion="resize"></div>
+                <div class="unterschriftsbild-drehgriff" data-aktion="rotate"></div>
+                <img id="unterschriftsbild-vorschau" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'/%3E" alt="Unterschrift" draggable="false">
+              </div>
+            </div>
               <input type="text" id="unterschrift" data-atom data-font="10.5" class="single-line" enterkeyhint="done" placeholder="Ihr getippter Name" autocomplete="off" spellcheck="false" autocapitalize="words" maxlength="45">
               <din-anlagenvermerk id="anlagenvermerk" data-margin-top="12.69">
                 <label for="anlagen-angabe" class="anlagen-heading">Anlagen</label>
                 <textarea id="anlagen-angabe" name="anlagen-angabe" rows="2" data-feldtyp="mehrzeilig" spellcheck="false" autocapitalize="sentences" writingsuggestions="false" placeholder=" "></textarea>
               </din-anlagenvermerk>
             </din-kern>
+            <div id="kalibrier-fenster"><span>Fenster 85 × 45 mm</span></div>
             <div id="folgekoepfe"></div>
             <din-geschaeftsangaben id="geschaeftsangaben" data-font="7.5">
               <input type="text" id="fuss-firma" data-atom class="single-line" placeholder="Muster GmbH" autocomplete="off" spellcheck="false" maxlength="60">
@@ -352,13 +371,6 @@
               <input type="text" id="fuss-anschrift" data-atom class="single-line" placeholder="Musterstraße 1, 12345 Musterstadt" autocomplete="off" spellcheck="false" maxlength="60">
               <din-seitennummerierung id="seitennummerierung" hidden></din-seitennummerierung>
             </din-geschaeftsangaben>
-            <div id="unterschriftsbild-container">
-              <div class="unterschriftsbild-rahmen" id="unterschriftsbild-box">
-                <div class="unterschriftsbild-griff bottom-right" data-aktion="resize"></div>
-                <div class="unterschriftsbild-drehgriff" data-aktion="rotate"></div>
-                <img id="unterschriftsbild-vorschau" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'/%3E" alt="Unterschrift" draggable="false">
-              </div>
-            </div>
           </din-blatt>
         </div>
       </main>

@@ -22,6 +22,8 @@
  * Produktions-Domain sind verschiedene Origins und stören sich nicht.
  */
 
+import { registriereBefehl } from './core.js';
+
 const SPERRE = 'briefneo-tab-lock';
 const KANAL = 'briefneo-tabs';
 
@@ -86,5 +88,5 @@ export function initTabLock() {
     if (daten.typ === 'anfrage' && freigeben) freigeben();
   });
 
-  knopf?.addEventListener('click', () => kanal.postMessage({ typ: 'anfrage' }));
+  if (knopf) registriereBefehl('tab-uebernehmen', () => kanal.postMessage({ typ: 'anfrage' }));
 }

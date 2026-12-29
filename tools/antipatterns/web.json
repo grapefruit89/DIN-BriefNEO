@@ -884,13 +884,13 @@
       "severity": "critical",
       "check": "regex",
       "category": "platform",
-      "description": "Klick-Handler sind Zähler-Ratsche A76, Bestand 15 eingefroren, nur sinkend (#67 baut ab). Ersatz: Invoker Commands/Custom Commands, ein delegierter command-Listener.",
+      "description": "Klick-Handler sind Zähler-Ratsche A76, Bestand 5 eingefroren, nur sinkend (#67 baut ab). Ersatz: Invoker Commands/Custom Commands, ein delegierter command-Listener.",
       "pattern": "addEventListener\\(\\s*['\\\"]click['\\\"]|\\.onclick\\s*=",
       "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
       "file_patterns": [
         "*.js"
       ],
-      "max_violations": 15,
+      "max_violations": 5,
       "exemptions": []
     },
     {

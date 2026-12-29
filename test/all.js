@@ -1876,7 +1876,7 @@ describe('W30-W52 — CSS/Plattform/Verdrahtung (#43 Bündel 2/3, A74-A76)', () 
     assertEqual(max.W30, 50, 'W30 physisch');
     assertEqual(max.W39, 98, 'W39 !important');
     assertEqual(max.W41, 12, 'W41 .then');
-    assertEqual(max.W50, 15, 'W50 Klick-Handler');
+    assertEqual(max.W50, 5, 'W50 Klick-Handler');
     assertEqual(max.W51, 2, 'W51 Escape');
   });
 });
@@ -3548,7 +3548,7 @@ describe('Init degradiert statt abzubrechen (Invariante 2026-11-22)', () => {
     /* Neue Verdrahtung (#67): Der Knopf feuert ein Command-Event am
        commandfor-Ziel #seitenleiste, der delegierte Listener faengt es in
        der Capture-Phase. Ohne Ziel und Attribute taete der Klick nichts. */
-    box.innerHTML = '<aside id="seitenleiste"><button id="btn-export-dinletter" commandfor="seitenleiste" command="--exportieren"></button></aside>';
+    box.innerHTML = '<button id="btn-export-dinletter" commandfor="seitenleiste" command="--exportieren"></button>';
     document.body.append(box);
     const original = /** @type {any} */ (window).showSaveFilePicker;
     let dateiname = null;
@@ -7247,6 +7247,14 @@ describe('Command-Naht (#67)', () => {
       assert(btn?.getAttribute('commandfor') === 'seitenleiste', `${id} zielt auf die Seitenleiste`);
     }
     assert((core.match(/addEventListener\('command'/g) || []).length === 1, 'genau ein delegierter command-Listener im Kern');
+    /* PR 2/2: restliche Knopf-Aktionen deklarativ, Ziele je Bereich. */
+    const weitere = [['btn-unterschrift-aktion', '--unterschrift-aktion', 'seitenleiste'], ['btn-schrift-aktion', '--schrift-aktion', 'seitenleiste'], ['btn-testbrief', '--addon', 'seitenleiste'], ['btn-demo-lang', '--addon', 'seitenleiste'], ['btn-demo-kurz', '--addon', 'seitenleiste'], ['tab-uebernehmen', '--tab-uebernehmen', 'tab-sperre'], ['dbg-einheit-px', '--dbg-einheit-px', 'debug-panel'], ['dbg-copy-json', '--dbg-copy-json', 'debug-panel'], ['dbg-copy-log', '--dbg-copy-log', 'debug-panel']];
+    for (const [id, befehl, ziel] of weitere) {
+      const btn = doc.getElementById(id);
+      assert(btn?.getAttribute('command') === befehl, `${id} traegt command=${befehl}`);
+      assert(btn?.getAttribute('commandfor') === ziel, `${id} zielt auf ${ziel}`);
+    }
+    assert(doc.querySelectorAll('[data-dbg-liste][command="--dbg-liste"]').length === 3, 'drei Debug-Listen-Knoepfe deklarativ');
   });
 
   it('echter Klick erreicht den Handler genau einmal (CommandEvent bubbelt nicht)', () => {

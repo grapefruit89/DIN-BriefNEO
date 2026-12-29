@@ -114,7 +114,7 @@
               <button type="button" id="btn-export-md" commandfor="seitenleiste" command="--markdown" class="btn btn-kompakt w-full" title="Lädt den Brief als Markdown-Datei (.md) herunter">Markdown</button>
             </seitenleiste-zeile>
           </details>
-          <button type="button" id="btn-testbrief" class="btn btn-ghost w-full" data-addon="testbrief" data-addon-action="start" title="Zufälligen DIN-5008-Musterbrief generieren">
+          <button type="button" id="btn-testbrief" commandfor="seitenleiste" command="--addon" class="btn btn-ghost w-full" data-addon="testbrief" data-addon-action="start" title="Zufälligen DIN-5008-Musterbrief generieren">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
             <span>Musterbrief laden</span>
           </button>
@@ -168,7 +168,7 @@
           </label>
 
           <span class="seitenleiste-label">Unterschrift / Stempel</span>
-          <button type="button" id="btn-unterschrift-aktion" class="btn w-full" data-state="empty">
+          <button type="button" id="btn-unterschrift-aktion" commandfor="seitenleiste" command="--unterschrift-aktion" class="btn w-full" data-state="empty">
             <svg class="icon"><use href="#i-pen"></use></svg> Unterschrift / Stempel laden
           </button>
           <input type="file" id="unterschriftsbild-datei" accept="image/png,image/webp,image/jpeg,image/svg+xml" class="hidden">
@@ -183,7 +183,7 @@
               <option value="default" selected>Inter</option>
             </optgroup>
           </select>
-          <button type="button" id="btn-schrift-aktion" class="btn w-full" data-font-state="empty">
+          <button type="button" id="btn-schrift-aktion" commandfor="seitenleiste" command="--schrift-aktion" class="btn w-full" data-font-state="empty">
             <svg class="icon"><use href="#i-font"></use></svg> Eigene Schriftart laden
           </button>
           <input type="file" id="font-uploader" accept=".woff2,.ttf,.otf" class="hidden">
@@ -239,8 +239,8 @@
               <span id="seiten-status" class="workbench-status">Seite …</span>
             </summary>
             <seitenleiste-zeile class="workbench-actions">
-              <button type="button" id="btn-demo-lang" class="btn" data-addon="testbrief" data-addon-action="demo" data-addon-arg="lang" title="Fügt langen 2-3 Seiten Fließtext ein">Langer Text</button>
-              <button type="button" id="btn-demo-kurz" class="btn" data-addon="testbrief" data-addon-action="start" title="Zufälligen DIN-5008-Musterbrief generieren">1 Seite</button>
+              <button type="button" id="btn-demo-lang" commandfor="seitenleiste" command="--addon" class="btn" data-addon="testbrief" data-addon-action="demo" data-addon-arg="lang" title="Fügt langen 2-3 Seiten Fließtext ein">Langer Text</button>
+              <button type="button" id="btn-demo-kurz" commandfor="seitenleiste" command="--addon" class="btn" data-addon="testbrief" data-addon-action="start" title="Zufälligen DIN-5008-Musterbrief generieren">1 Seite</button>
             </seitenleiste-zeile>
             <span class="seitenleiste-label">Drucker-Kalibrierung</span>
             <small class="seitenleiste-unterzeile">Erst Fenster-Testdruck falten und im Umschlag prüfen, dann Versatz einstellen. Wirkt nur auf den Druck.</small>
@@ -409,7 +409,7 @@
            dann frei und zeigt dieselbe Meldung.</p>
       </div>
       <div class="dialog-actions">
-        <button type="button" id="tab-uebernehmen" class="btn primary">Hier übernehmen</button>
+        <button type="button" id="tab-uebernehmen" commandfor="tab-sperre" command="--tab-uebernehmen" class="btn primary">Hier übernehmen</button>
       </div>
     </dialog>
 
@@ -465,14 +465,14 @@
           </header>
           <menu class="debug-zoom-zeile">
             <li><button type="button" id="dbg-breite-minus" class="btn">−</button></li>
-            <li><button type="button" id="dbg-einheit-px" class="btn" data-pressed="true">px</button></li>
-            <li><button type="button" id="dbg-einheit-prozent" class="btn" data-pressed="false">%</button></li>
+            <li><button type="button" id="dbg-einheit-px" commandfor="debug-panel" command="--dbg-einheit-px" class="btn" data-pressed="true">px</button></li>
+            <li><button type="button" id="dbg-einheit-prozent" commandfor="debug-panel" command="--dbg-einheit-prozent" class="btn" data-pressed="false">%</button></li>
             <li><button type="button" id="dbg-breite-plus" class="btn">+</button></li>
           </menu>
           <output id="dbg-breite-wert" for="dbg-breite-minus dbg-breite-plus">900 px</output>
           <menu class="debug-zoom-zeile">
-            <li><button type="button" id="dbg-breite-einpassen" class="btn">Einpassen</button></li>
-            <li><button type="button" id="dbg-breite-original" class="btn" hidden
+            <li><button type="button" id="dbg-breite-einpassen" commandfor="debug-panel" command="--dbg-einpassen" class="btn">Einpassen</button></li>
+            <li><button type="button" id="dbg-breite-original" commandfor="debug-panel" command="--dbg-original" class="btn" hidden
                     title="Auf Standardgröße zurücksetzen"><svg class="icon"><use href="#i-rotate-ccw"></use></svg></button></li>
           </menu>
           <small>−/+ gedrückt halten läuft weiter. Der Zurücksetzen-Knopf erscheint, sobald der Standard (900 px) verstellt ist.</small>
@@ -481,24 +481,24 @@
         <section class="debug-block">
           <header class="debug-block-kopf">
             <strong>Anrede &amp; Grußformel</strong>
-            <button type="button" class="btn" data-dbg-liste="anrede-gruss" title="Tonalität, aktueller Wert und alle Angebote in die Zwischenablage">Copy</button>
+            <button type="button" class="btn" commandfor="debug-panel" command="--dbg-liste" data-dbg-liste="anrede-gruss" title="Tonalität, aktueller Wert und alle Angebote in die Zwischenablage">Copy</button>
           </header>
         </section>
         <section class="debug-block">
           <header class="debug-block-kopf">
             <strong>Straßen (Absender &amp; Empfänger)</strong>
-            <button type="button" class="btn" data-dbg-liste="strassen" title="Aktueller Wert und alle Angebote beider Straßenfelder (fragt Geoapify live ab, kostet zwei Abrufe)">Copy</button>
+            <button type="button" class="btn" commandfor="debug-panel" command="--dbg-liste" data-dbg-liste="strassen" title="Aktueller Wert und alle Angebote beider Straßenfelder (fragt Geoapify live ab, kostet zwei Abrufe)">Copy</button>
           </header>
         </section>
         <section class="debug-block">
           <header class="debug-block-kopf">
             <strong>PLZ + Ort (Absender &amp; Empfänger)</strong>
-            <button type="button" class="btn" data-dbg-liste="orte" title="Aktueller Wert und alle Angebote beider Ortsfelder (lokal, keine Netzanfrage)">Copy</button>
+            <button type="button" class="btn" commandfor="debug-panel" command="--dbg-liste" data-dbg-liste="orte" title="Aktueller Wert und alle Angebote beider Ortsfelder (lokal, keine Netzanfrage)">Copy</button>
           </header>
         </section>
         <menu class="debug-knoepfe">
-          <li><button type="button" class="btn" id="dbg-copy-json" title="Debug-Werte, Brief-JSON und Fehler als JSON in die Zwischenablage"><svg class="icon"><use href="#i-copy"></use></svg> Zustand (.json)</button></li>
-          <li><button type="button" class="btn" id="dbg-copy-log" title="Nur die Fehler und Warnungen in die Zwischenablage"><svg class="icon"><use href="#i-copy"></use></svg> Fehler (.txt)</button></li>
+          <li><button type="button" class="btn" id="dbg-copy-json" commandfor="debug-panel" command="--dbg-copy-json" title="Debug-Werte, Brief-JSON und Fehler als JSON in die Zwischenablage"><svg class="icon"><use href="#i-copy"></use></svg> Zustand (.json)</button></li>
+          <li><button type="button" class="btn" id="dbg-copy-log" commandfor="debug-panel" command="--dbg-copy-log" title="Nur die Fehler und Warnungen in die Zwischenablage"><svg class="icon"><use href="#i-copy"></use></svg> Fehler (.txt)</button></li>
         </menu>
       </section>
 

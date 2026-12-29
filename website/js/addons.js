@@ -1,5 +1,5 @@
 // @ts-check
-import { Constants, notify } from './core.js';
+import { Constants, notify, registriereBefehl } from './core.js';
 // @adr [[ADR-KISS-MINIMAL-JS]] {AddonManager}
 
 /**
@@ -163,31 +163,23 @@ export async function toggleAddon(id, enabled, ctx = {}) {
 /**
  * Initialisiert die deklarative Event-Delegation auf dem Container (Seitenleiste).
  * Reagiert auf:
- * - Klicks auf [data-addon]
+ * - Custom Commands (--addon) von [data-addon]-Knoepfen
  * - Changes auf [data-addon-toggle]
  * @param {HTMLElement | Document} [root]
  */
 export function initAddonDispatcher(root = document) {
-  // 1. Klick-Delegation für Aktions-Buttons
-  root.addEventListener('click', (e) => {
-    const target = /** @type {HTMLElement | null} */ (e.target);
-    const btn = target?.closest?.('button[data-addon], [data-addon][data-addon-action]');
-    if (!btn || !(btn instanceof HTMLElement)) return;
-
+  // 1. Command-Delegation (#67): Buttons tragen commandfor/command="--addon",
+  //    data-addon/-action/-arg benennen Ziel und Aktion. Kein Klick-Handler.
+  registriereBefehl('addon', (btn) => {
+    if (!btn) return;
     const addonId = btn.dataset.addon;
     if (!addonId) return;
-
     const action = btn.dataset.addonAction || 'start';
     const arg = btn.dataset.addonArg || null;
-
-    invokeAddon(addonId, action, arg, { event: e })
+    invokeAddon(addonId, action, arg, {})
       .catch((err) => {
-        /* invokeAddon loggt bereits; der Nutzer braucht eine sichtbare Meldung,
-           sonst endet der Klick nach dem Spinner ohne Wirkung (B107). */
         console.error(`[AddonManager] Aktion "${action}" von "${addonId}" fehlgeschlagen:`, err);
         notify(Constants.TOASTS.SYSTEM.ADDON_ERROR, 'error');
-      })
-      .finally(() => {
       });
   });
 

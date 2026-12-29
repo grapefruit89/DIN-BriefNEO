@@ -133,6 +133,7 @@ taxonomy:
     - github
     - AGENTS.md
     - README.md
+    - CHANGELOG.md
     - map.md
     - CLAUDE.md
     - GEMINI.md

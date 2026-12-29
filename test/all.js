@@ -8196,6 +8196,20 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
   });
 });
 
+
+describe('CalVer: Version ist ein Datum, eine Quelle (#45)', () => {
+  it('package.json traegt JJ.MM.TT und CHANGELOG denselben Stand', async () => {
+    const [paket, changelog] = await Promise.all([
+      fetch('/package.json').then((r) => r.text()),
+      fetch('/CHANGELOG.md').then((r) => r.text()),
+    ]);
+    const version = JSON.parse(paket).version;
+    assert(/^\d{2}\.\d{2}\.\d{2}$/.test(version), `CalVer JJ.MM.TT statt ${version}`);
+    assert(changelog.includes(`## [${version}]`), 'CHANGELOG-Eintrag zur Version fehlt');
+    assert(!paket.includes('4.2.0'), 'alte Versionsnummer 4.2.0 noch in package.json');
+  });
+});
+
 describe('G10: Nur Chromium 158+ (Nutzer-Gesetz)', () => {
   it('Doktrin steht in AGENTS, Law-Catalog und Baseline-Guideline', async () => {
     const [agents, katalog, guideline, paket] = await Promise.all([

@@ -456,3 +456,6 @@ export function registriereBefehl(name, handler) {
     handler(befehl.source instanceof HTMLElement ? befehl.source : null);
   }, true);
 }
+
+/** Entfernt eine registrierte Aktion (Addon-Abbau: kein Handler-Leak). @param {string} name */
+export function entferneBefehl(name) { befehle.delete(name); }

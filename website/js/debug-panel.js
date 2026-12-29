@@ -20,7 +20,7 @@
 import { flacheVorschlaege, ortsVorschlaege, vorschlagZusatz } from './address.js';
 import { AddressIntelligence } from './address-data.js';
 import { BREITE_MAX, BREITE_ORIGINAL, nachtCss, nachtKontrastMin, passendeBreite, speichereAnsicht, wendeBlattBreite, wendeNachtpalette } from './ansicht.js';
-import { holeLog } from './core.js';
+import { holeLog, registriereBefehl } from './core.js';
 import { collectDraft } from './document.js';
 import { feldWert } from './field.js';
 import { aktuelleStunde, formatZahl } from './format.js';
@@ -286,27 +286,25 @@ function alsJson(wert) {
  * @param {HTMLElement} knopf
  * @param {() => Promise<void>} aktion
  */
-function mitFeedback(knopf, aktion) {
+async function mitFeedback(knopf, aktion) {
   const original = knopf.textContent;
-  knopf.addEventListener('click', async () => {
-    try {
+  try {
       await aktion();
       knopf.textContent = '✓ Kopiert';
     } catch (err) {
       knopf.textContent = '✗ Fehler';
       console.error('[Debug-panel] Kopieren fehlgeschlagen:', err);
     }
-    setTimeout(() => {
-      knopf.textContent = original;
-    }, 2000);
-  });
+  setTimeout(() => {
+    knopf.textContent = original;
+  }, 2000);
 }
 
 function verdrahteKnoepfe() {
   const jsonKnopf = document.getElementById('dbg-copy-json');
   const logKnopf = document.getElementById('dbg-copy-log');
   if (jsonKnopf) {
-    mitFeedback(jsonKnopf, async () => {
+    registriereBefehl('dbg-copy-json', () => void mitFeedback(jsonKnopf, async () => {
       let erzeugt = '';
       try {
         erzeugt = Temporal.Now.zonedDateTimeISO('Europe/Berlin').toString();
@@ -320,11 +318,12 @@ function verdrahteKnoepfe() {
         fehler: holeLog()
       };
       await navigator.clipboard.writeText(alsJson(nutzlast));
-    });
+    }));
   }
-  for (const knopf of document.querySelectorAll('[data-dbg-liste]')) {
-    const art = /** @type {HTMLElement} */ (knopf).dataset.dbgListe || '';
-    mitFeedback(/** @type {HTMLElement} */ (knopf), async () => {
+  registriereBefehl('dbg-liste', (knopf) => {
+    if (!knopf) return;
+    const art = knopf.dataset.dbgListe || '';
+    void mitFeedback(knopf, async () => {
       /** @type {string[]} */
       let zeilen;
       /* Drei Bloecke, je ein Knopf: Anrede+Gruss, Strassen, PLZ+Ort.
@@ -353,16 +352,16 @@ function verdrahteKnoepfe() {
       }
       await navigator.clipboard.writeText(zeilen.join('\n').trimEnd());
     });
-  }
+  });
 
   if (logKnopf) {
-    mitFeedback(logKnopf, async () => {
+    registriereBefehl('dbg-copy-log', () => void mitFeedback(logKnopf, async () => {
       const log = holeLog();
       const text = log.length
         ? log.map((e) => `[${e.stufe}] #${e.nr} ${e.text}`).join('\n')
         : 'Keine Fehler oder Warnungen im Ringpuffer.';
       await navigator.clipboard.writeText(text);
-    });
+    }));
   }
 }
 
@@ -496,19 +495,19 @@ function initAnsichtRegler() {
   };
   wiederholen(/** @type {HTMLElement} */ (minus), -1);
   wiederholen(/** @type {HTMLElement} */ (plus), 1);
-  knopfPx?.addEventListener('click', () => {
+  registriereBefehl('dbg-einheit-px', () => {
     einheit = 'px';
     speichereAnsicht('zoomEinheit', 'px');
     zeige();
   });
-  knopfProzent?.addEventListener('click', () => {
+  registriereBefehl('dbg-einheit-prozent', () => {
     einheit = 'prozent';
     speichereAnsicht('zoomEinheit', 'prozent');
     zeige();
   });
   /* Einpassen: Breite so anpassen, dass Breite UND Hoehe hineinpassen.
      Erneuter Klick stellt die Originalbreite (900 px) wieder her (Toggle). */
-  document.getElementById('dbg-breite-einpassen')?.addEventListener('click', () => {
+  registriereBefehl('dbg-einpassen', () => {
     const passend = Math.min(BREITE_MAX, passendeBreite());
     if (breite === passend) {
       breite = BREITE_ORIGINAL;
@@ -517,7 +516,7 @@ function initAnsichtRegler() {
     }
     zeige();
   });
-  zuruecksetzen?.addEventListener('click', () => {
+  registriereBefehl('dbg-original', () => {
     breite = BREITE_ORIGINAL;
     zeige();
   });

@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "layer": "web",
   "id_space": "JSON-IDs (W*) bleiben. Normative IDs nur in catalog_ref.",
   "description": "Web-Mechanik-Sonden. In website/css/*.css gilt 100 % OKLCH / light-dark() / color-mix() (W4-W6 als HARD BAN). Norm: Immutable-Law-Catalog.",
@@ -182,6 +182,328 @@
       "pattern": "\\balert\\s*\\(|\\bconfirm\\s*\\(|\\bprompt\\s*\\(",
       "file_patterns": [
         "*.js"
+      ],
+      "exemptions": []
+    },
+    {
+      "id": "W12",
+      "catalog_ref": [
+        "A72"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "var-Deklaration ist Catalog HARD BAN A72. Ersatz: const, sonst let. Fremdcode qrcodegen.js ist einzeln ausgenommen.",
+      "pattern": "\\bvar\\s+[A-Za-z_$]",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "exemptions": [
+        {
+          "file": "website/addons/girocode/qrcodegen.js",
+          "pattern": ".*"
+        }
+      ]
+    },
+    {
+      "id": "W13",
+      "catalog_ref": [
+        "A72"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "==/!= (lose Gleichheit) ist Catalog HARD BAN A72, Ausnahme == null/!= null. Ersatz: ===/!==. Fremdcode qrcodegen.js ausgenommen.",
+      "pattern": "(?<![=!<>])(?<!null\\s)==(?![=])(?!\\s*null\\b)|!=(?!=)(?!\\s*null\\b)",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "exemptions": [
+        {
+          "file": "website/addons/girocode/qrcodegen.js",
+          "pattern": ".*"
+        }
+      ]
+    },
+    {
+      "id": "W14",
+      "catalog_ref": [
+        "A72"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "String.prototype.substr() ist deprecated (A72). Ersatz: slice()/substring().",
+      "pattern": "\\.substr\\s*\\(",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "exemptions": []
+    },
+    {
+      "id": "W15",
+      "catalog_ref": [
+        "A72"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "Globales escape()/unescape() ist deprecated (A72). Ersatz: encodeURIComponent()/decodeURIComponent().",
+      "pattern": "(?<![\\w$.])escape\\s*\\(|(?<![\\w$.])unescape\\s*\\(",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "exemptions": []
+    },
+    {
+      "id": "W16",
+      "catalog_ref": [
+        "A72"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "Globales isNaN()/isFinite() mit Zwangskonvertierung ist HARD BAN A72. Ersatz: Number.isNaN()/Number.isFinite().",
+      "pattern": "(?<![\\w$.])isNaN\\s*\\(|(?<![\\w$.])isFinite\\s*\\(",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "exemptions": []
+    },
+    {
+      "id": "W17",
+      "catalog_ref": [
+        "A72"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "parseInt() ohne Radix ist HARD BAN A72. Ersatz: parseInt(wert, 10) oder Number().",
+      "pattern": "\\bparseInt\\s*\\(\\s*[^,()]+\\)",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "exemptions": []
+    },
+    {
+      "id": "W18",
+      "catalog_ref": [
+        "A72"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "keyCode/which/keypress sind deprecated (A72). Ersatz: event.key / event.code, keydown/keyup.",
+      "pattern": "\\bkeyCode\\b|\\.which\\b|[\\'\"]keypress[\\'\"]",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "exemptions": []
+    },
+    {
+      "id": "W19",
+      "catalog_ref": [
+        "A72"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "unload-Event ist HARD BAN A72 (verhindert bfcache). Ersatz: pagehide/visibilitychange; beforeunload bleibt erlaubt.",
+      "pattern": "addEventListener\\s*\\(\\s*[\\'\"]unload[\\'\"]|\\bonunload\\s*=",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js",
+        "*.html"
+      ],
+      "exemptions": []
+    },
+    {
+      "id": "W20",
+      "catalog_ref": [
+        "A73"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "html",
+      "description": "Inline-on*-Handler sind HARD BAN A73. Ersatz: addEventListener oder Invoker Commands (commandfor/command).",
+      "pattern": "\\son[a-z]+\\s*=",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.html"
+      ],
+      "exemptions": []
+    },
+    {
+      "id": "W21",
+      "catalog_ref": [
+        "A73"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "html",
+      "description": "javascript:-URLs in href/src/action sind HARD BAN A73 (XSS-Pfad). Ersatz: <button> mit Listener/Invoker Command. Schutzpruefungen im JS sind kein Treffer.",
+      "pattern": "\\b(?:href|src|action)\\s*=\\s*[\"\\']\\s*javascript\\s*:",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.html"
+      ],
+      "exemptions": []
+    },
+    {
+      "id": "W22",
+      "catalog_ref": [
+        "A73"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "html",
+      "description": "Deprecated Tags/Attribute (center, font, marquee, align, bgcolor, ...) sind HARD BAN A73. Ersatz: semantisches HTML + CSS.",
+      "pattern": "<(?:center|font|marquee|frame|frameset|applet|basefont|strike|tt|big)\\b|\\s(?:align|bgcolor|background|bordercolor|cellpadding|cellspacing|hspace|vspace|nowrap)\\s*=",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.html"
+      ],
+      "exemptions": []
+    },
+    {
+      "id": "W23",
+      "catalog_ref": [
+        "A73"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "html",
+      "description": "tabindex > 0 ist HARD BAN A73 (zerstoert natuerliche Fokusreihenfolge). Ersatz: DOM-Reihenfolge, tabindex 0/-1.",
+      "pattern": "tabindex\\s*=\\s*[\"\\']?[1-9]",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.html"
+      ],
+      "exemptions": []
+    },
+    {
+      "id": "W24",
+      "catalog_ref": [
+        "A73"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "html",
+      "description": "href=\"#\" ist HARD BAN A73 (Pseudo-Link). Ersatz: <button> oder echte Ziel-URL mit Fragment.",
+      "pattern": "href\\s*=\\s*[\"\\']#[\"\\']",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.html"
+      ],
+      "exemptions": []
+    },
+    {
+      "id": "W25",
+      "catalog_ref": [
+        "A72"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "throw mit String-Literal ist HARD BAN A72. Ersatz: throw new Error(...).",
+      "pattern": "\\bthrow\\s+[\"\\'`]",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "exemptions": []
+    },
+    {
+      "id": "W26",
+      "catalog_ref": [
+        "A72"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "new Array/Object/String/Number/Boolean ist HARD BAN A72. Ersatz: [] / {} / String() / Number() / Boolean() ohne new.",
+      "pattern": "\\bnew\\s+(?:Array|Object|String|Number|Boolean)\\s*\\(",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "exemptions": []
+    },
+    {
+      "id": "W27",
+      "catalog_ref": [
+        "A72"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "document.cookie ist HARD BAN A72 (kein Cookie-Speicher, Daten lokal). Ersatz: localStorage/IndexedDB nach Datenart.",
+      "pattern": "\\bdocument\\s*\\.\\s*cookie\\b",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "exemptions": []
+    },
+    {
+      "id": "W28",
+      "catalog_ref": [
+        "A72"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "javascript",
+      "description": "console.log/debug/info ausserhalb des Debug-Gates ist HARD BAN A72. Ersatz: debugLog() in core.js; console.warn/error fuer echte Fehler bleiben erlaubt.",
+      "pattern": "\\bconsole\\s*\\.\\s*(?:log|debug|info)\\s*\\(",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.js"
+      ],
+      "exemptions": [
+        {
+          "file": "website/js/core.js",
+          "pattern": "debugAktiv"
+        }
+      ]
+    },
+    {
+      "id": "W29",
+      "catalog_ref": [
+        "A73"
+      ],
+      "class": "hard_ban",
+      "severity": "critical",
+      "check": "regex",
+      "category": "html",
+      "description": "target=\"_blank\" ohne rel=\"noopener\" ist HARD BAN A73 (Reverse Tabnabbing). Ersatz: rel=\"noopener\" ergaenzen.",
+      "pattern": "^(?![^>]*\\brel\\s*=\\s*[\"\\'][^\"\\']*noopener)[^>]*\\btarget\\s*=\\s*[\"\\']_blank[\"\\']",
+      "ignore_line_pattern": "^\\s*(?://|\\*|/\\*|<!--)",
+      "file_patterns": [
+        "*.html"
       ],
       "exemptions": []
     }

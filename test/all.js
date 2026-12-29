@@ -1743,6 +1743,52 @@ describe('W1 — Kommentare', () => {
   });
 });
 
+describe('W12-W29 — JS/HTML-Altlasten (#43 Bündel 1, A72/A73)', () => {
+  /* Positiv-/Negativ-Fixtures je Regel: Verstoß wird gefunden, Kommentar,
+     Schutzprüfung und erlaubte Form schlagen nicht fehl an. */
+  const FIXTURES = {
+    W12: ['var x = 1;', 'const x = 1;'],
+    W13: ['if (a == b) {}', 'if (a == null) {}'],
+    W14: ['s.substr(1);', 's.slice(1);'],
+    W15: ['escape(s);', 'encodeURIComponent(s);'],
+    W16: ['isNaN(x);', 'Number.isNaN(x);'],
+    W17: ['parseInt(x);', 'parseInt(s.substring(1, 3), 16);'],
+    W18: ['event.keyCode;', 'event.key;'],
+    W19: ["addEventListener('unload', f);", "addEventListener('beforeunload', f);"],
+    W20: ['<button onclick="f()">x</button>', '<button commandfor="d">x</button>'],
+    W21: ['<a href="javascript:f()">x</a>', '<a href="https://example.org">x</a>'],
+    W22: ['<center>x</center>', '<div class="mitte">x</div>'],
+    W23: ['<div tabindex="2">x</div>', '<div tabindex="0">x</div>'],
+    W24: ['<a href="#">x</a>', '<a href="#ziel">x</a>'],
+    W25: ['throw "fehler";', 'throw new Error("fehler");'],
+    W26: ['new Array(3);', 'Array.from({ length: 3 });'],
+    W27: ['document.cookie = "a=b";', 'localStorage.setItem("a", "b");'],
+    W28: ['console.log(x);', 'console.warn(x);'],
+    W29: ['<a target="_blank" href="https://example.org">x</a>', '<a target="_blank" rel="noopener" href="https://example.org">x</a>'],
+  };
+
+  it('jede Regel trifft ihren Verstoß und lässt die erlaubte Form durch', async () => {
+    const data = await (await fetch('/tools/antipatterns/web.json')).json();
+    for (const [id, [positiv, negativ]] of Object.entries(FIXTURES)) {
+      const rule = data.rules.find((/** @type {any} */ r) => r.id === id);
+      assert(rule, `${id} existiert`);
+      const re = new RegExp(rule.pattern);
+      const ignoreRe = new RegExp(rule.ignore_line_pattern);
+      assert(re.test(positiv), `${id} findet: ${positiv}`);
+      assert(!re.test(negativ), `${id} lässt durch: ${negativ}`);
+      assert(ignoreRe.test(`// ${positiv}`), `${id} ignoriert Kommentarzeilen`);
+    }
+  });
+
+  it('bekannte Schutzprüfungen sind kein Fehlalarm', async () => {
+    const data = await (await fetch('/tools/antipatterns/web.json')).json();
+    const w21 = data.rules.find((/** @type {any} */ r) => r.id === 'W21');
+    assert(!new RegExp(w21.pattern).test("if (/^\\s*javascript:/i.test(attr.value)) {}"), 'W21: Blocklist-Guard in signature.js');
+    const w13 = data.rules.find((/** @type {any} */ r) => r.id === 'W13');
+    assert(new RegExp(w13.ignore_line_pattern).test(' * Seeder == Restore'), 'W13: Kommentar in draft-model.js');
+  });
+});
+
 describe('Popover: geschlossene Overlays blockieren keine Klickfläche', () => {
   it('belegt im geschlossenen Zustand keinen Layout-Kasten', () => {
     const popovers = [...document.querySelectorAll('[popover]')];

@@ -222,6 +222,13 @@ Soweit nicht anders markiert: HARD BAN.
 | A40 | HARD BAN | Icon-Fonts | Inline-SVG | unnötige Last |
 | A41 | HARD BAN | Google Fonts / Font-Dienste | Systemfonts + optionale lokale WOFF2 | Offline / DSGVO |
 
+### JS/HTML-Altlasten (Amendment 2026-12-29, Issue #43 Bündel 1)
+
+| # | Stufe | ANTIPATTERN | Ersatz | Grund |
+| :--- | :--- | :--- | :--- | :--- |
+| A72 | HARD BAN | JS-Altlasten in `website/**`: `var`; `==`/`!=` (Ausnahme `== null`); `substr()`; globales `escape()`/`unescape()`; globales `isNaN()`/`isFinite()`; `parseInt()` ohne Radix; `keyCode`/`which`/`keypress`; `unload`-Event; `throw "string"`; `new Array/Object/String/Number/Boolean`; `document.cookie`; `console.log/debug/info` außerhalb des Debug-Gates | `const`/`let`; `===`/`!==`; `slice()`; `encodeURIComponent()`; `Number.isNaN()`; `parseInt(wert, 10)`; `event.key`/`event.code`; `pagehide`; `throw new Error()`; `[]`/`{}`/Konvertierung ohne `new`; `localStorage`/IndexedDB; `debugLog()` | Deprecated oder fehleranfällige Alt-Mechanik; die Plattform kann alles davon nativ und sicherer. `console.warn/error` für echte Fehler und `beforeunload` bleiben erlaubt. Fremdcode `qrcodegen.js` ist für `var`/`==` einzeln ausgenommen. Sonden: W12–W19, W25–W28. |
+| A73 | HARD BAN | HTML-Altlasten in `website/**`: Inline-`on*`-Handler; `javascript:`-URLs; Deprecated-Tags/-Attribute (`center`, `font`, `marquee`, `align`, `bgcolor`, …); `tabindex > 0`; `href="#"`; `target="_blank"` ohne `rel="noopener"` | `addEventListener`/Invoker Commands; `<button>`; semantisches HTML + CSS; DOM-Reihenfolge; echte Ziele; `rel="noopener"` | Verhalten gehört nicht ins Markup, Pseudo-Links und Präsentationselemente brechen Semantik, Fokusreihenfolge und Sicherheit. Sonden: W20–W24, W29. |
+
 ------
 
 ## PART III — SINGLE SOURCE, KEINE 15 KOPIEN

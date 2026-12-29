@@ -44,7 +44,7 @@ JSON-Schema). Die Liste kommt aus `website/js/werkzeuge.js`:
 <!-- WERKZEUGE:START (generiert aus website/js/werkzeuge.js) -->
 - `brief_hilfe` — Zeigt den Feldkatalog (was gehört in welches Feld, Pflicht, Beispiel, maxlength), die Schalter und die Funktionssignaturen. Immer zuerst aufrufen, wenn unklar ist, wohin ein Wert gehört.
 - `brief_lesen` — Liest alle Feldwerte des aktuellen Briefs (Empfänger, Absender, Datum, Betreff, Anrede, Text, Grußformel, Fußzeile) und den Stand der Schalter.
-- `brief_setzen` — Schreibt genau ein Feld oder einen Schalter. Feld-IDs liefert brief_hilfe; Schalter sind toggle-anlagen, toggle-fuss, toggle-falzmarken, toggle-fokus-modus und erwarten einen booleschen wert. Text wird als reiner Text geschrieben (HTML-Tags werden entfernt).
+- `brief_setzen` — Schreibt genau ein Feld oder einen Schalter. Feld-IDs liefert brief_hilfe; Schalter sind toggle-fuss, toggle-falzmarken, toggle-fokus-modus und erwarten einen booleschen wert. Text wird als reiner Text geschrieben (HTML-Tags werden entfernt).
 - `brief_adresse_setzen` — Setzt den Empfänger- oder Absenderblock. Leere Angaben werden übersprungen, vorhandene Werte bleiben stehen.
 - `brief_anrede_setzen` — Wählt Anrede und Grußformel passend zu Name, Firma und Tonalität (formal, polite, casual) und schreibt beide Felder.
 - `brief_datum_setzen` — Schreibt das Briefdatum in deutscher Langform. Akzeptiert ISO (2026-11-23), 23.11.2026 oder bereits 23. November 2026.

@@ -1579,11 +1579,11 @@ const regelRatsche = (() => {
   /* .html +32 B (2026-12-29, Schritt 5): data-addon-toggle="debug" am
      Debug-Schalter, Addon-Grenze statt main.js-Sonderweg.
      PR A (#50/#28, 2026-12-29): Addon verlauf (Adressbuch/Profile/
-     Verlauf) — .js +25064 B, .css +1444 B, .html +299 B, DOM +4
+     Verlauf) — .js +25074 B, .css +1444 B, .html +299 B, DOM +4
      (Schalter + Label in Erweiterungen). Neue Funktion auf
      ausdruecklichen Auftrag, kein Kern-Wachstum: Addon ist lazy und
      loeschbar, Kern-Diff nur Registry/Schalter/Settings. */
-  const BUDGET_BYTES = { '.js': 767374, '.css': 174793, '.html': 44278 };
+  const BUDGET_BYTES = { '.js': 767384, '.css': 174793, '.html': 44278 };
   const BUDGET_DOM_ELEMENTE = 521;
   const MAX_SELEKTOR_TIEFE = 4;
   const MAX_LITERAL_LAUF = 39; // laengster String-Literal-Lauf im Kern: 33 (live-bridge)

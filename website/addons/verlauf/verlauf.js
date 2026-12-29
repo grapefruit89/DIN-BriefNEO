@@ -154,14 +154,14 @@ export function labelAusPayload(payload) {
     /* Tags per Index-Scan entfernen statt Regex-replace (CodeQL:
        incomplete-multi-character-sanitization, wie laws.mjs). */
     let text = '';
-    let i = 0;
+    let pos = 0;
     for (;;) {
-      const start = wert.indexOf('<', i);
-      if (start < 0) { text += wert.slice(i); break; }
-      text += wert.slice(i, start);
+      const start = wert.indexOf('<', pos);
+      if (start < 0) { text += wert.slice(pos); break; }
+      text += wert.slice(pos, start);
       const ende = wert.indexOf('>', start + 1);
       if (ende < 0) break;
-      i = ende + 1;
+      pos = ende + 1;
     }
     return text.trim();
   };

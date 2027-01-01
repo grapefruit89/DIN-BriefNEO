@@ -1,0 +1,432 @@
+{
+  "_meta": {
+    "schema": "browser-radar/v1",
+    "herkunft": "Issue #31 (Chrome-Radar, Chromestatus-Dump 03.09.2026, Verfügbarkeit in Chrome 158 gemessen) plus CSS-Wrapped-2026-Kommentar vom 2026-12-26",
+    "baseline": "Chromium 158+ (G10). Die alte Zeile „Basis ist Chromium 150+“ aus dem Issue ist damit korrigiert.",
+    "regeln": [
+      "Eine Zeile je Fähigkeit; neue Fähigkeit = Datenzeile, kein Code.",
+      "probe.art: css/supports = CSS.supports(...), element = Eigenschaft am Prototyp, api = Pfad auf window, keine = ehrlich manuell (graue Lampe).",
+      "status: kandidat | erledigt | verworfen. Erledigte und Verworfene getrennt, nie doppelt gebaut.",
+      "Kein Polyfill, kein Flag: grün heißt, der laufende Browser kann es jetzt."
+    ],
+    "spalten": [
+      "id",
+      "name",
+      "gruppe",
+      "status",
+      "probe",
+      "nutzen",
+      "quelle"
+    ]
+  },
+  "kandidaten": [
+    {
+      "id": "unprintable-areas",
+      "name": "Unprintable Areas via CSS",
+      "gruppe": "Druck",
+      "status": "kandidat",
+      "probe": {
+        "art": "keine",
+        "wert": ""
+      },
+      "nutzen": "Druckerränder auslesen statt 20 mm raten",
+      "quelle": "https://chromestatus.com/feature/5515971464527872"
+    },
+    {
+      "id": "css-page-descriptor",
+      "name": "CSSPageDescriptor für @page",
+      "gruppe": "Druck",
+      "status": "kandidat",
+      "probe": {
+        "art": "api",
+        "wert": "CSSPageDescriptor"
+      },
+      "nutzen": "Folgeseitenkopf über CSSOM statt String-Bau",
+      "quelle": "https://chromestatus.com/feature/5196252624060416"
+    },
+    {
+      "id": "margin-trim",
+      "name": "margin-trim",
+      "gruppe": "Druck",
+      "status": "kandidat",
+      "probe": {
+        "art": "css",
+        "wert": "margin-trim: block"
+      },
+      "nutzen": "Randmarge automatisch verwerfen statt :first-child-Regeln",
+      "quelle": "https://chromestatus.com/feature/5197863732772864"
+    },
+    {
+      "id": "fit-content-laenge",
+      "name": "CSS fit-content() als Länge",
+      "gruppe": "Druck",
+      "status": "kandidat",
+      "probe": {
+        "art": "css",
+        "wert": "inline-size: fit-content(10ch)"
+      },
+      "nutzen": "Kürzere Breitenregeln statt min()/calc()-Ketten",
+      "quelle": "https://chromestatus.com/feature/5173684820115456"
+    },
+    {
+      "id": "shrink-to-fit",
+      "name": "shrink-to-fit container",
+      "gruppe": "Druck",
+      "status": "kandidat",
+      "probe": {
+        "art": "keine",
+        "wert": ""
+      },
+      "nutzen": "Anschriftblock schrumpft auf längste Zeile",
+      "quelle": "https://chromestatus.com/feature/5196081949442048"
+    },
+    {
+      "id": "text-indent-hanging",
+      "name": "text-indent: hanging each-line",
+      "gruppe": "Typografie",
+      "status": "kandidat",
+      "probe": {
+        "art": "css",
+        "wert": "text-indent: hanging each-line"
+      },
+      "nutzen": "Hängender Einzug nativ ohne padding-Krücke",
+      "quelle": "https://chromestatus.com/feature/5084062739988480"
+    },
+    {
+      "id": "text-decoration-inset",
+      "name": "text-decoration-inset",
+      "gruppe": "Typografie",
+      "status": "kandidat",
+      "probe": {
+        "art": "css",
+        "wert": "text-decoration-inset: 1px"
+      },
+      "nutzen": "Feinjustage für Hervorhebungen",
+      "quelle": "https://chromestatus.com/feature/5178263526834176"
+    },
+    {
+      "id": "text-justify",
+      "name": "text-justify",
+      "gruppe": "Typografie",
+      "status": "kandidat",
+      "probe": {
+        "art": "css",
+        "wert": "text-justify: inter-word"
+      },
+      "nutzen": "Wortabstände im optionalen Blocksatz steuern",
+      "quelle": "https://chromestatus.com/feature/5079678972985344"
+    },
+    {
+      "id": "text-fit",
+      "name": "CSS text-fit",
+      "gruppe": "Typografie",
+      "status": "kandidat",
+      "probe": {
+        "art": "css",
+        "wert": "text-fit: grow"
+      },
+      "nutzen": "Betreff-Schrift passt sich der Zeile an statt Überlauf",
+      "quelle": "https://chromestatus.com/feature/5104141688635392"
+    },
+    {
+      "id": "text-overflow-string",
+      "name": "text-overflow: <string>",
+      "gruppe": "Typografie",
+      "status": "kandidat",
+      "probe": {
+        "art": "css",
+        "wert": "text-overflow: \"…\""
+      },
+      "nutzen": "Eigener Abschneide-Text für lange Firmennamen",
+      "quelle": "https://chromestatus.com/feature/6294595288825856"
+    },
+    {
+      "id": "relative-alpha",
+      "name": "Relative Alpha rgb(from …)",
+      "gruppe": "Typografie",
+      "status": "kandidat",
+      "probe": {
+        "art": "css",
+        "wert": "color: rgb(from red r g b / alpha)"
+      },
+      "nutzen": "Alpha relativ zur Ursprungsfarbe statt color-mix()",
+      "quelle": "https://chromestatus.com/feature/5070160203481088"
+    },
+    {
+      "id": "contrast-color",
+      "name": "contrast-color()",
+      "gruppe": "Typografie",
+      "status": "kandidat",
+      "probe": {
+        "art": "css",
+        "wert": "color: contrast-color(red)"
+      },
+      "nutzen": "AA-Kontrast automatisch statt manueller Prüfung je Fläche",
+      "quelle": "https://chromestatus.com/feature/4841046007742464"
+    },
+    {
+      "id": "supports-at-rule",
+      "name": "at-rule() + named-feature() in @supports",
+      "gruppe": "Struktur",
+      "status": "kandidat",
+      "probe": {
+        "art": "supports",
+        "wert": "at-rule(@media)"
+      },
+      "nutzen": "Feature-Erkennung rein in CSS statt JS",
+      "quelle": "https://chromestatus.com/feature/5110744177836032"
+    },
+    {
+      "id": "css-mixins",
+      "name": "CSS mixins (@mixin)",
+      "gruppe": "Struktur",
+      "status": "kandidat",
+      "probe": {
+        "art": "supports",
+        "wert": "at-rule(@mixin)"
+      },
+      "nutzen": "Wiederkehrende Blatt-Regeln benennen",
+      "quelle": "https://chromestatus.com/feature/5108022310469632"
+    },
+    {
+      "id": "highlight",
+      "name": "::highlight(*)",
+      "gruppe": "Struktur",
+      "status": "kandidat",
+      "probe": {
+        "art": "api",
+        "wert": "CSS.highlights"
+      },
+      "nutzen": "Markierung, falls Suche/Markierung kommt",
+      "quelle": "https://chromestatus.com/feature/5174965228929024"
+    },
+    {
+      "id": "flex-wrap-balance",
+      "name": "flex-wrap: balance",
+      "gruppe": "Struktur",
+      "status": "kandidat",
+      "probe": {
+        "art": "css",
+        "wert": "flex-wrap: balance"
+      },
+      "nutzen": "Anschriftblöcke brechen ausgeglichen statt hart",
+      "quelle": "https://chromestatus.com/feature/4547107962486784"
+    },
+    {
+      "id": "gap-decorations",
+      "name": "CSS Gap Decorations",
+      "gruppe": "Struktur",
+      "status": "kandidat",
+      "probe": {
+        "art": "keine",
+        "wert": ""
+      },
+      "nutzen": "Trennlinien in Grid-Lücken statt Border im Sidebar-Grid",
+      "quelle": "https://chromestatus.com/feature/5157805733183488"
+    },
+    {
+      "id": "base-select",
+      "name": "Customizable <select> (appearance: base-select)",
+      "gruppe": "Struktur",
+      "status": "kandidat",
+      "probe": {
+        "art": "css",
+        "wert": "appearance: base-select"
+      },
+      "nutzen": "Native stylbare Liste statt eigener Anrede-Liste",
+      "quelle": "https://chromestatus.com/feature/6222145025867776"
+    },
+    {
+      "id": "dialog-closedby",
+      "name": "dialog closedby=\"any\"",
+      "gruppe": "Struktur",
+      "status": "kandidat",
+      "probe": {
+        "art": "element",
+        "wert": "HTMLDialogElement.closedBy"
+      },
+      "nutzen": "Light-Dismiss deklarativ ohne JS-Verdrahtung",
+      "quelle": "https://developer.chrome.com/blog/css-wrapped-2026-case-study"
+    },
+    {
+      "id": "details-name",
+      "name": "Exklusives Accordion per details name",
+      "gruppe": "Struktur",
+      "status": "kandidat",
+      "probe": {
+        "art": "element",
+        "wert": "HTMLDetailsElement.name"
+      },
+      "nutzen": "Ein Attribut statt JS, das andere Gruppen schließt",
+      "quelle": "https://developer.chrome.com/blog/css-wrapped-2026-case-study"
+    },
+    {
+      "id": "move-before",
+      "name": "moveBefore()",
+      "gruppe": "Struktur",
+      "status": "kandidat",
+      "probe": {
+        "art": "api",
+        "wert": "Element.prototype.moveBefore"
+      },
+      "nutzen": "Knoten mit Zustand umhängen statt neu rendern",
+      "quelle": "https://developer.chrome.com/blog/css-wrapped-2026-case-study"
+    },
+    {
+      "id": "praeferenz-audit",
+      "name": "Präferenz-Audit (forced-colors, reduced-motion, pointer)",
+      "gruppe": "Struktur",
+      "status": "kandidat",
+      "probe": {
+        "art": "keine",
+        "wert": ""
+      },
+      "nutzen": "Ein Durchlauf, nur wenn Blatt 900 px und Druck unverändert bleiben",
+      "quelle": "https://developer.chrome.com/blog/css-wrapped-2026-case-study"
+    },
+    {
+      "id": "view-transitions",
+      "name": "Element-scoped View Transitions",
+      "gruppe": "Struktur",
+      "status": "erledigt",
+      "probe": {
+        "art": "api",
+        "wert": "Element.prototype.startViewTransition"
+      },
+      "nutzen": "core.js nutzt target.startViewTransition() bereits",
+      "quelle": "https://chromestatus.com/feature/5109852273377280"
+    },
+    {
+      "id": "field-sizing",
+      "name": "field-sizing: content",
+      "gruppe": "Struktur",
+      "status": "erledigt",
+      "probe": {
+        "art": "css",
+        "wert": "field-sizing: content"
+      },
+      "nutzen": "Feldhöhe ohne JS-Messung, im Einsatz",
+      "quelle": ""
+    },
+    {
+      "id": "text-box-trim",
+      "name": "text-box-trim",
+      "gruppe": "Typografie",
+      "status": "erledigt",
+      "probe": {
+        "art": "css",
+        "wert": "text-box-trim: both"
+      },
+      "nutzen": "Optische Zeilenhöhe, im Einsatz",
+      "quelle": ""
+    },
+    {
+      "id": "starting-style",
+      "name": "@starting-style",
+      "gruppe": "Struktur",
+      "status": "erledigt",
+      "probe": {
+        "art": "supports",
+        "wert": "at-rule(@starting-style)"
+      },
+      "nutzen": "Einblenden ohne Timer-Hacks, im Einsatz",
+      "quelle": ""
+    },
+    {
+      "id": "light-dark",
+      "name": "light-dark() + color-scheme",
+      "gruppe": "Typografie",
+      "status": "erledigt",
+      "probe": {
+        "art": "css",
+        "wert": "color: light-dark(red, blue)"
+      },
+      "nutzen": "Hell/Dunkel/System, im Einsatz",
+      "quelle": ""
+    },
+    {
+      "id": "has",
+      "name": ":has()",
+      "gruppe": "Struktur",
+      "status": "erledigt",
+      "probe": {
+        "art": "supports",
+        "wert": "selector(:has(*))"
+      },
+      "nutzen": "Zustand ohne Klassen-JS, im Einsatz",
+      "quelle": ""
+    },
+    {
+      "id": "popover",
+      "name": "Popover API",
+      "gruppe": "Struktur",
+      "status": "erledigt",
+      "probe": {
+        "art": "element",
+        "wert": "HTMLElement.popover"
+      },
+      "nutzen": "Toasts, Listen, Dialoge ohne z-index-Stapel, im Einsatz",
+      "quelle": ""
+    },
+    {
+      "id": "invoker-commands",
+      "name": "Invoker Commands (commandfor)",
+      "gruppe": "Struktur",
+      "status": "erledigt",
+      "probe": {
+        "art": "element",
+        "wert": "HTMLButtonElement.commandForElement"
+      },
+      "nutzen": "Dialoge ohne Click-Handler, im Einsatz",
+      "quelle": ""
+    },
+    {
+      "id": "column-wrap",
+      "name": "column-wrap / column-height",
+      "gruppe": "Druck",
+      "status": "erledigt",
+      "probe": {
+        "art": "css",
+        "wert": "column-wrap: balance"
+      },
+      "nutzen": "Echte Seitenbänder im Mehrseiten-Umbruch, im Einsatz",
+      "quelle": ""
+    },
+    {
+      "id": "scrollspy",
+      "name": "ScrollSpy (scroll-target-group)",
+      "gruppe": "Struktur",
+      "status": "verworfen",
+      "probe": {
+        "art": "keine",
+        "wert": ""
+      },
+      "nutzen": "Sidebar scrollt nie (Pattex), es gibt nichts zu spyen",
+      "quelle": ""
+    },
+    {
+      "id": "fremd-stack",
+      "name": "Astro / Open Props / PostCSS",
+      "gruppe": "Struktur",
+      "status": "verworfen",
+      "probe": {
+        "art": "keine",
+        "wert": ""
+      },
+      "nutzen": "Fremd-Stack und Build-Schritt, gegen die Gesetze",
+      "quelle": ""
+    },
+    {
+      "id": "scroll-animationen",
+      "name": "Scroll-Driven Animations als Deko",
+      "gruppe": "Struktur",
+      "status": "verworfen",
+      "probe": {
+        "art": "keine",
+        "wert": ""
+      },
+      "nutzen": "Kein Nutzen am Brief, Bewegungsrisiko",
+      "quelle": ""
+    }
+  ]
+}

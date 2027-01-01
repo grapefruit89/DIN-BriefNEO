@@ -1577,9 +1577,12 @@ const regelRatsche = (() => {
      Dokumentiert statt versteckt: genau dieses eine, kein Wildwuchs. */
   const ADDON_TOPICS = new Set(['dinbrief:testbrief.generated']);
   /* .html +32 B (2026-12-29, Schritt 5): data-addon-toggle="debug" am
-     Debug-Schalter, Addon-Grenze statt main.js-Sonderweg. */
-  const BUDGET_BYTES = { '.js': 742310, '.css': 173349, '.html': 43979 };
-  const BUDGET_DOM_ELEMENTE = 517;
+     Debug-Schalter, Addon-Grenze statt main.js-Sonderweg.
+     Browser-Radar (#31, 2027-01-01, A79): neues Addon auf Luigis Auftrag,
+     .js +6528 B, .css +1475 B, .html +298 B, DOM +4 (Schalter) — danach
+     wieder eingefroren. Kandidaten-Daten liegen in kandidaten.json. */
+  const BUDGET_BYTES = { '.js': 748838, '.css': 174824, '.html': 44277 };
+  const BUDGET_DOM_ELEMENTE = 521;
   const MAX_SELEKTOR_TIEFE = 4;
   const MAX_LITERAL_LAUF = 39; // laengster String-Literal-Lauf im Kern: 33 (live-bridge)
 

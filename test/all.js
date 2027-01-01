@@ -39,6 +39,7 @@ import { ibanGueltig } from '../website/addons/geschaeftsangaben/geschaeftsangab
 import { fensterGeometrie, pruefeFensterPassung, stempelSvg, umschlagGeometrie, UMSCHLAG, activate as fensterActivate, dispose as fensterDispose } from '../website/addons/brieffenster/brieffenster.js';
 import { berechneFrist, feiertage, feiertagName, fristSatz, naechsterWerktag, activate as fristActivate, dispose as fristDispose } from '../website/addons/fristenrechner/fristenrechner.js';
 import { activate as giroActivate, dispose as giroDispose } from '../website/addons/girocode/girocode.js';
+import { lampenZustand, pruefeProbe, activate as radarActivate, dispose as radarDispose } from '../website/addons/browser-radar/browser-radar.js';
 
 /* STORAGE_KEYS.draft ('din_draft_current') ist der autoritative Draft-Key. */
 const DRAFT_KEY = STORAGE_KEYS.draft;
@@ -8374,6 +8375,61 @@ describe('Addon-Lebenszyklus (activate/dispose)', () => {
     fristDispose();
     assert(!document.getElementById('addon-fristenrechner'), 'Fristenrechner-Panel entfernt');
     assert(!document.getElementById('addon-fristenrechner-css'), 'Fristenrechner-Style entfernt');
+  });
+
+  it('Browser-Radar: Proben ehrlich gruen, rot oder manuell (#31)', () => {
+    const umgebung = {
+      CSS: { supports: (/** @type {string} */ w) => w.includes('margin-trim') },
+      CSSPageDescriptor: function () {},
+      HTMLDialogElement: class {},
+      Element: { prototype: {} },
+    };
+    assertEqual(pruefeProbe({ art: 'css', wert: 'margin-trim: block' }, umgebung), true, 'CSS-Probe trifft');
+    assertEqual(pruefeProbe({ art: 'css', wert: 'text-fit: grow' }, umgebung), false, 'CSS-Probe fehlt');
+    assertEqual(pruefeProbe({ art: 'api', wert: 'CSSPageDescriptor' }, umgebung), true, 'API-Probe trifft');
+    assertEqual(pruefeProbe({ art: 'api', wert: 'Element.prototype.moveBefore' }, umgebung), false, 'API-Probe fehlt');
+    assertEqual(pruefeProbe({ art: 'element', wert: 'HTMLDialogElement.closedBy' }, umgebung), false, 'Element-Probe fehlt');
+    assertEqual(pruefeProbe({ art: 'keine', wert: '' }, umgebung), null, 'ohne Probe ehrlich manuell');
+    assertEqual(lampenZustand(/** @type {any} */ ({ status: 'kandidat' }), true).lampe, 'gruen', 'verfuegbar = gruen');
+    assertEqual(lampenZustand(/** @type {any} */ ({ status: 'kandidat' }), false).lampe, 'rot', 'fehlt = rot');
+    assertEqual(lampenZustand(/** @type {any} */ ({ status: 'verworfen' }), true).lampe, 'grau', 'verworfen bleibt grau');
+  });
+
+  it('Browser-Radar: Kandidaten als Daten, Gruppen und Status getrennt (#31)', async () => {
+    const res = await fetch('/website/addons/browser-radar/kandidaten.json');
+    assert(res.ok, 'kandidaten.json erreichbar');
+    const daten = await res.json();
+    assertEqual(daten._meta.schema, 'browser-radar/v1', 'Schema benannt');
+    assert(daten._meta.baseline.includes('158'), 'Baseline 158 korrigiert');
+    const kandidaten = daten.kandidaten;
+    assert(kandidaten.length >= 30, `Kandidaten vorhanden (${kandidaten.length})`);
+    for (const gruppe of ['Druck', 'Typografie', 'Struktur']) {
+      assert(kandidaten.some((/** @type {any} */ k) => k.gruppe === gruppe && k.status === 'kandidat'), `Gruppe ${gruppe} besetzt`);
+    }
+    assert(kandidaten.some((/** @type {any} */ k) => k.status === 'erledigt'), 'Erledigte getrennt');
+    assert(kandidaten.some((/** @type {any} */ k) => k.status === 'verworfen'), 'Verworfene getrennt');
+    const ids = new Set(kandidaten.map((/** @type {any} */ k) => k.id));
+    assertEqual(ids.size, kandidaten.length, 'keine doppelte ID');
+  });
+
+  it('Browser-Radar erscheint mit Laempchen und verschwindet restlos (#31)', async () => {
+    radarActivate({});
+    try {
+      const panel = document.getElementById('addon-browser-radar');
+      assert(panel, 'Radar-Panel vorhanden');
+      assert(document.getElementById('addon-browser-radar-css'), 'Radar-Stylesheet eingebunden');
+      for (let i = 0; i < 50 && !panel?.querySelector('[data-kandidat]'); i++) {
+        await new Promise((ok) => setTimeout(ok, 20));
+      }
+      const zeilen = panel?.querySelectorAll('[data-kandidat]') ?? [];
+      assert(zeilen.length >= 30, `alle Kandidaten als Zeilen (${zeilen.length})`);
+      assert(panel?.querySelector('[data-lampe="gruen"]'), 'mindestens eine gruene Lampe live');
+      assert(panel?.textContent?.includes('verfügbar'), 'Bilanz im Panel');
+    } finally {
+      radarDispose();
+    }
+    assert(!document.getElementById('addon-browser-radar'), 'Radar-Panel entfernt (loeschbar)');
+    assert(!document.getElementById('addon-browser-radar-css'), 'Radar-Style entfernt (loeschbar)');
   });
 
   it('GiroCode nimmt den Absendernamen, wenn #fuss-firma leer ist', () => {

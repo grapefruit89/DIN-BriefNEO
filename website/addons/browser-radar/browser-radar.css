@@ -1,0 +1,80 @@
+/* website/addons/browser-radar/browser-radar.css
+ * Externes Stylesheet statt <style>-Injektion (CSP style-src 'self').
+ * Fest positioniert wie die anderen Addon-Panels; eigener Scrollbereich,
+ * die Seitenleiste bleibt Pattex (G2). Lampenfarben über data-lampe,
+ * kein ARIA (G11) — das Wort steht daneben.
+ */
+
+#addon-browser-radar {
+  position: fixed;
+  inset-inline-end: 6mm;
+  bottom: 6mm;
+  width: 86mm;
+  max-height: 78vh;
+  overflow: auto;
+  padding: 2.5mm;
+  background: Canvas;
+  color: CanvasText;
+  border: 0.3mm solid currentColor;
+  border-radius: 1.5mm;
+  font: 8pt/1.35 system-ui, sans-serif;
+  z-index: 40;
+  display: grid;
+  gap: 1.5mm;
+}
+
+#addon-browser-radar h3,
+#addon-browser-radar h4 {
+  margin: 0;
+}
+
+#addon-browser-radar h3 {
+  font-size: 9pt;
+}
+
+#addon-browser-radar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 1mm;
+}
+
+#addon-browser-radar li {
+  display: grid;
+  grid-template-columns: 3mm 1fr auto;
+  gap: 0 1.5mm;
+  align-items: baseline;
+}
+
+#addon-browser-radar li small {
+  grid-column: 2 / -1;
+  opacity: 0.75;
+}
+
+.radar-lampe {
+  width: 2.4mm;
+  height: 2.4mm;
+  border-radius: 50%;
+  align-self: center;
+  background: GrayText;
+}
+
+.radar-lampe[data-lampe="gruen"] {
+  background: oklch(0.72 0.19 145);
+}
+
+.radar-lampe[data-lampe="rot"] {
+  background: oklch(0.62 0.22 25);
+}
+
+.radar-zustand {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media print {
+  #addon-browser-radar {
+    display: none;
+  }
+}

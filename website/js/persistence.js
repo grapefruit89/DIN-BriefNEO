@@ -34,6 +34,7 @@ import { DOCUMENT_SCHEMA_V5 } from './schema.js';
  * @property {boolean} [pluginGirocode] Addon „GiroCode" (EPC-QR, offline)
  * @property {boolean} [pluginBrieffenster] Addon „Brieffenster" (DIN-Sichtfenster)
  * @property {boolean} [pluginFristenrechner] Addon „Fristenrechner" (§ 193 BGB)
+ * @property {boolean} [pluginBrowserRadar] Addon „Browser-Radar" (#31, Live-Proben)
  * @property {number} [nachtHelligkeit] Grundhelligkeit der Nachtpalette (0.38-0.68)
  * @property {boolean} [agentKanal] Live-Kanal eingeschaltet
  * @property {number} [blattBreitePx] Blattbreite in CSS-Pixeln (210 mm = 793,7 px)
@@ -69,6 +70,7 @@ export const DEFAULT_SETTINGS = {
   pluginGirocode: false,
   pluginBrieffenster: false,
   pluginFristenrechner: false,
+  pluginBrowserRadar: false,
   previewFont: 'default',
   /* Ansicht, keine Briefdaten: Nacht-Grundhelligkeit der Palette.
      Der Blatt-Zoom wird bewusst NICHT gespeichert (siehe ansicht.js). */

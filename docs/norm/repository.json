@@ -173,6 +173,12 @@
       "adr": "ADR-JS",
       "guide": "",
       "desc": "Fristenrechner (§ 193 BGB, Feiertage inkl. Ostern, Satzbausteine für #text)"
+    },
+    {
+      "file": "addons/browser-radar/browser-radar.js",
+      "adr": "ADR-JS",
+      "guide": "",
+      "desc": "Browser-Radar (#31): Live-Proben für Browser-Fähigkeiten, Kandidaten als Daten in kandidaten.json, grüne/rote Lämpchen"
     }
   ],
   "data": [

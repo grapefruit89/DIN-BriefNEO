@@ -4,7 +4,7 @@ title: "Chrome-CSS-Radar 2026 — was kommt, was wir schon nutzen"
 type: reference
 status: active
 created: '2026-11-23'
-updated: '2026-11-23'
+updated: '2027-01-01'
 tags:
   - din-briefneo
   - css
@@ -46,6 +46,12 @@ depends_on:
 | Invoker Commands (`commandfor`) | Dialoge | Dialoge ohne Click-Handler |
 | Customizable `<select>` (`::picker(select)`) | `.seitenleiste-select` (Postvermerk, Schriftart) | Auswahlliste ohne eigenes Popover |
 | Element-scoped View Transitions | `core.js` `transitionOn()` | Formular A/B ohne Seitenflackern (seit 2026 im Einsatz) |
+
+> **Live-Radar (#31):** Das Addon `website/addons/browser-radar/` (Standard
+> aus, Schalter „Browser-Radar“ unter Erweiterungen) führt die Proben aus
+> `kandidaten.json` gegen den laufenden Browser aus — grüne Lampe heißt
+> „kann er jetzt“, rote „fehlt noch“, graue „manuell“ oder „verworfen“.
+> Baseline ist Chromium 158+ (G10), nicht 150+.
 
 ## 2. Kandidaten, die zu DIN-BriefNEO passen
 

@@ -301,10 +301,10 @@
           </dl>
           <p class="agenten-stand" id="agenten-info-status">wird geprüft …</p>
         </div>
-        <ul id="plz-suggestions-popover" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
-        <ul id="strasse-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
-        <ul id="anrede-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
-        <ul id="gruss-vorschlaege" popover="auto" class="vorschlag-liste nicht-drucken"></ul>
+        <ul id="plz-suggestions-popover" popover class="vorschlag-liste nicht-drucken"></ul>
+        <ul id="strasse-vorschlaege" popover class="vorschlag-liste nicht-drucken"></ul>
+        <ul id="anrede-vorschlaege" popover class="vorschlag-liste nicht-drucken"></ul>
+        <ul id="gruss-vorschlaege" popover class="vorschlag-liste nicht-drucken"></ul>
       </aside>
       <main id="viewport">
         <!-- Container bleibt: Zentrierung und Druck-Umbau hängen daran. -->
@@ -376,7 +376,7 @@
       </main>
     </div>
 
-    <div id="hinweis-v4" popover="auto" class="hinweis-container type-info nicht-drucken">
+    <div id="hinweis-v4" popover class="hinweis-container type-info nicht-drucken">
       <span id="hinweis-message"></span>
       <button type="button" id="hinweis-close" popovertarget="hinweis-v4" popovertargetaction="hide">×</button>
     </div>
@@ -400,7 +400,7 @@
       </form>
     </dialog>
     
-    <dialog id="tab-sperre" class="glass-dialog nicht-drucken">
+    <dialog id="tab-sperre" class="glass-dialog nicht-drucken" closedby="none">
       <h2 id="tab-sperre-titel" class="din-info-title">Der Brief ist schon offen</h2>
       <div class="din-info-content">
         <p>Dieser Brief läuft bereits in einem anderen Tab. Zwei Tabs würden sich
